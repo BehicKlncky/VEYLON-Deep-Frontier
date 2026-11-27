@@ -17,7 +17,7 @@ class UrbanUndergroundQaSceneTest {
     @EnumSource(value = GameMode.class, names = {"SURVIVAL", "CREATIVE"})
     void theTourWalksEveryUndergroundAndRooftopRouteWithOrdinaryControls(GameMode mode) {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_UNDERGROUND, mode);
+        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, mode);
         game.appState = Game.AppState.PLAYING;
         UrbanQaScenes scenes = new UrbanQaScenes(game);
         HotkeyRouter router = new HotkeyRouter(game);
@@ -43,9 +43,9 @@ class UrbanUndergroundQaSceneTest {
     }
 
     @Test
-    void theTourNeedsTheUndergroundGenerator() {
+    void theTourRefusesTheWilderness() {
         Game game = new Game();
-        game.newWorld(7, true, World.GEN_URBAN_DISTRICTS, GameMode.SURVIVAL);
+        game.newWorld(7, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
         assertThrows(IllegalStateException.class, () -> new UrbanQaScenes(game).stage("urban_underground"));
     }
 }

@@ -20,7 +20,7 @@ class UrbanRefugeQaSceneTest {
     @EnumSource(value = GameMode.class, names = {"SURVIVAL", "CREATIVE"})
     void theTourSetsUpAHomeMeetsRealThreatsSleepsSafeAndIsRefusedTheCampsBed(GameMode mode) {
         Game game = new Game();
-        game.newWorld(RefugeWorldArena.SEED, true, World.GEN_URBAN_REFUGES, mode);
+        game.newWorld(RefugeWorldArena.SEED, true, World.GEN_URBAN_ECONOMY, mode);
         game.appState = Game.AppState.PLAYING;
         UrbanQaScenes scenes = new UrbanQaScenes(game);
         HotkeyRouter router = new HotkeyRouter(game);
@@ -55,9 +55,9 @@ class UrbanRefugeQaSceneTest {
     }
 
     @Test
-    void theTourNeedsTheRefugeGenerator() {
+    void theTourRefusesTheWilderness() {
         Game game = new Game();
-        game.newWorld(7, true, World.GEN_URBAN_STRONGHOLDS, GameMode.SURVIVAL);
+        game.newWorld(7, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
         assertThrows(IllegalStateException.class, () -> new UrbanQaScenes(game).stage("urban_refuge"));
     }
 }

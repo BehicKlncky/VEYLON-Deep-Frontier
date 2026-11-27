@@ -12,7 +12,7 @@ class UrbanSliceQaSceneTest {
     @Test
     void stagingChangesNothingAndTheRouteCannotPassWithoutTheFrameStep() {
         Game g = new Game();
-        g.newWorld(7, true, World.GEN_URBAN_ENCOUNTERS, GameMode.SURVIVAL);
+        g.newWorld(7, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         g.appState = Game.AppState.PLAYING;
         Vector3f spawn = new Vector3f(g.player.pos);
         int berries = g.player.inventory.count(ItemType.DRIED_BERRY);
@@ -32,9 +32,9 @@ class UrbanSliceQaSceneTest {
     }
 
     @Test
-    void theSliceNeedsTheEncounterGenerator() {
+    void theSliceRefusesTheWilderness() {
         Game g = new Game();
-        g.newWorld(7, true, World.GEN_URBAN_STARTER, GameMode.SURVIVAL);
+        g.newWorld(7, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
         assertThrows(IllegalStateException.class, () -> new UrbanQaScenes(g).stage("urban_slice"));
     }
 }

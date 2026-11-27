@@ -48,9 +48,9 @@ class UrbanEconomyQaSceneTest {
     }
 
     @Test
-    void theTourNeedsTheEconomyGenerator() {
+    void theTourRefusesTheWilderness() {
         Game game = new Game();
-        game.newWorld(7, true, World.GEN_URBAN_MISSIONS, GameMode.SURVIVAL);
+        game.newWorld(7, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
         assertThrows(IllegalStateException.class, () -> new UrbanQaScenes(game).stage("urban_economy"));
     }
 }
