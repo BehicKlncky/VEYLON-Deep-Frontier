@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Encounter catalogue five on generated generator-14 worlds (urban milestone 15): the production
+ * The ecology of encounter catalogue five on generated cities (urban milestone 15): the production
  * gate admits the quarantine's Veilmaws, the city's wildlife and the Breacher from their planned
  * anchors, under their own caps; dormancy keeps injuries; deaths are permanent; a Veilmaw whose
  * node is gone withers instead of returning; wildlife keeps to its habitat and hunting it is finite.
@@ -175,6 +175,6 @@ class UrbanEcologyPopulationTest {
         assertEquals(0, c.entities.encounters.activeAliens(c) + c.entities.encounters.activeWildlife(c));
         assertEquals(EcologySites.ROOM_GROWTH, com.veylon.world.urban.UrbanIds.roomIndex(
                 EcologyWorldArena.first(c, UrbanSpecies.VEILMAW).id()));
-        assertEquals(EncounterAnchors.catalogue(c.world), 5);
+        assertEquals(6, EncounterAnchors.catalogue(c.world));
     }
 }

@@ -160,8 +160,8 @@ class UrbanEcologySaveTest {
         Path valid = directory.resolve("valid.sav");
         assertTrue(SaveSystem.save(g, valid));
         byte[] save = Files.readAllBytes(valid), payload = UrbanPopulationSection.write(g);
-        assertEquals(2, ByteBuffer.wrap(payload).getInt(0), "catalogue five writes version 2");
-        assertEquals(5, ByteBuffer.wrap(payload).getInt(4));
+        assertEquals(2, ByteBuffer.wrap(payload).getInt(0), "the city writes version 2");
+        assertEquals(6, ByteBuffer.wrap(payload).getInt(4), "of encounter catalogue six");
         int maw = -1, ram = -1;
         for (int row : rows(payload)) {
             if (species(payload, row).equals("veilmaw")) { maw = row; }
@@ -170,7 +170,7 @@ class UrbanEcologySaveTest {
         assertTrue(maw > 0 && ram > 0);
         java.util.Map<String, byte[]> invalid = new java.util.LinkedHashMap<>();
         byte[] versionOne = payload.clone(); ByteBuffer.wrap(versionOne).putInt(0, 1); invalid.put("version one", versionOne);
-        byte[] catalogueFour = payload.clone(); ByteBuffer.wrap(catalogueFour).putInt(4, 4); invalid.put("catalogue four", catalogueFour);
+        byte[] catalogueFive = payload.clone(); ByteBuffer.wrap(catalogueFive).putInt(4, 5); invalid.put("catalogue five", catalogueFive);
         byte[] unknown = payload.clone(); unknown[maw + 10 + 6] = 'x'; invalid.put("unknown species", unknown); // "veilmax"
         byte[] wrongSpecies = payload.clone(); // "breacher" and "murkhare" are both eight letters
         System.arraycopy("murkhare".getBytes(StandardCharsets.UTF_8), 0, wrongSpecies, ram + 10, 8); invalid.put("species unlike its plan", wrongSpecies);
