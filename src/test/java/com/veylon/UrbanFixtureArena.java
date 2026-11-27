@@ -10,10 +10,10 @@ import com.veylon.world.World;
 import org.joml.Vector3f;
 
 /**
- * A street-network world with {@link FixtureShowcase} built near the spawn,
- * written as saved edits, for the package-04 fixture tests. It drives the
- * production commands: real movement, the F-key sweep, the break command and
- * the targeting raycast.
+ * A city world (generator 20) with {@link FixtureShowcase} built near the spawn,
+ * written as saved edits, as the player would build it, for the package-04
+ * fixture tests. It drives the production commands: real movement, the F-key
+ * sweep, the break command, the deposit and the targeting raycast.
  */
 public final class UrbanFixtureArena {
 
@@ -34,7 +34,7 @@ public final class UrbanFixtureArena {
     }
 
     public static UrbanFixtureArena create(Game game, GameMode mode) {
-        game.newWorld(SEED, true, World.GEN_URBAN_STREETS, mode);
+        game.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, mode);
         game.entities.creatures.clear();
         game.entities.npcs.clear();
         game.player.inventory.clear();
@@ -107,6 +107,23 @@ public final class UrbanFixtureArena {
     public void fillInventory() {
         for (int i = 0; i < game.player.inventory.size(); i++) {
             game.player.inventory.set(i, new ItemStack(ItemType.STONE, ItemType.STONE.maxStack));
+        }
+    }
+
+    /**
+     * Puts a stack into the open storage screen through the production deposit. A container the
+     * player built is their own storage in the city, which keeps no inventory for it until
+     * something is put in.
+     */
+    public void deposit(ItemType item, int count) {
+        int slot = 0;
+        while (game.player.inventory.get(slot) != null) {
+            slot++;
+        }
+        game.player.inventory.set(slot, new ItemStack(item, count));
+        int moved = game.transferPlayerItemToCrate(slot);
+        if (moved != count) {
+            throw new AssertionError("deposited " + moved + " of " + count + " " + item);
         }
     }
 

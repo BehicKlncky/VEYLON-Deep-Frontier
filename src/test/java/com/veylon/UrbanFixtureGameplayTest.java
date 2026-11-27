@@ -20,9 +20,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Urban package 04: doors, windows, stairs and searchable furniture through the
- * production movement, F-key, break and placement commands, in Survival and
- * Creative. Collision is checked by walking, raycasts by the targeting cast.
+ * Urban package 04: doors, windows, stairs and storage furniture, built in the city as the player
+ * would build them, through the production movement, F-key, deposit, break and placement
+ * commands, in Survival and Creative. Collision is checked by walking, raycasts by the targeting
+ * cast.
  */
 class UrbanFixtureGameplayTest {
 
@@ -52,7 +53,8 @@ class UrbanFixtureGameplayTest {
         assertTrue(a.walkTo(a.house.westRoom(), 4f), "an open doorway lets the player through");
 
         a.aim(door);
-        assertEquals("[F] Close door", a.prompt());
+        // In the city an open door is carried away by a standing hold, and crouching takes it apart.
+        assertEquals("[F] Close door  ·  crouch and hold LMB to take it apart", a.prompt());
         a.pressF();
         assertSame(BlockType.METAL_DOOR, a.block(door));
         assertSame(BlockType.METAL_DOOR, a.above(door));
@@ -133,7 +135,8 @@ class UrbanFixtureGameplayTest {
         a.standAt(a.house.westRoom());
         a.game.player.crouching = true;
         a.aim(door);
-        assertEquals("[F] Bar the door from this side", a.prompt());
+        // A closed wooden door comes down only open, and the city says so.
+        assertEquals("[F] Bar the door from this side  ·  Open the wooden door to take it off its hinges", a.prompt());
         a.pressF();
         assertEquals(FixtureStates.LOCK_BARRED, a.game.world.fixtures.lockAt(door.x(), door.y(), door.z()));
 
@@ -233,18 +236,21 @@ class UrbanFixtureGameplayTest {
     }
 
     @Test
-    void aCabinetIsSearchedLikeACrateAndItsContentsNeverVanishOrDouble() {
+    void aCabinetThePlayerBuiltIsTheirStorageAndItsContentsNeverVanishOrDouble() {
         UrbanFixtureArena a = UrbanFixtureArena.create(GameMode.SURVIVAL);
         Vec3i cabinet = a.house.cabinet();
         a.standAt(a.house.eastRoom());
         a.aim(cabinet);
-        assertEquals("[F] Search cabinet", a.prompt());
+        // The city's ledger keeps a built container as the player's own: nothing to search, and no
+        // inventory until something is put in.
+        assertEquals("[F] Open the cabinet (your storage)", a.prompt());
         a.pressF();
         assertEquals(Game.UiMode.CRATE, a.game.uiMode);
+        assertNull(a.game.openCrate);
+        a.deposit(ItemType.BANDAGE, 5);
+        a.deposit(ItemType.COOKED_MEAT, 3);
         Inventory stash = a.game.openCrate;
         assertSame(stash, a.game.world.crateContents.get(cabinet));
-        stash.add(ItemType.BANDAGE, 5);
-        stash.add(ItemType.COOKED_MEAT, 3);
         a.game.closeScreens();
 
         a.fillInventory();
@@ -263,15 +269,18 @@ class UrbanFixtureGameplayTest {
 
         a.game.player.hotbarSel = slotOf(a.game.player.inventory, ItemType.CABINET);
         assertTrue(a.game.placeSelectedBlockAt(cabinet.x(), cabinet.y(), cabinet.z()));
-        assertTrue(a.game.world.crateContents.get(cabinet).isEmpty(), "a rebuilt cabinet is empty");
+        assertNull(a.game.world.crateContents.get(cabinet), "a rebuilt cabinet is empty");
+        assertTrue(a.game.openCrateAt(cabinet));
+        assertNull(a.game.openCrate, "and opens with nothing in it");
     }
 
     @Test
     void creativeEmptiesAContainerIntoTheInventoryButGainsNoFurniture() {
         UrbanFixtureArena a = UrbanFixtureArena.create(GameMode.CREATIVE);
         Vec3i locker = a.house.locker();
+        a.standAt(new Vec3i(locker.x(), locker.y(), locker.z() - 1)); // a deposit needs the container in reach
         a.game.openCrateAt(locker);
-        a.game.openCrate.add(ItemType.SCRAP, 4);
+        a.deposit(ItemType.SCRAP, 4);
         a.game.closeScreens();
         assertTrue(a.game.completePlayerBlockBreak(locker));
         assertEquals(4, a.game.player.inventory.count(ItemType.SCRAP));
@@ -282,8 +291,9 @@ class UrbanFixtureGameplayTest {
     void aBlastOrFireTakesAContainersContentsWithItSoNothingResurrects() {
         UrbanFixtureArena a = UrbanFixtureArena.create(GameMode.SURVIVAL);
         Vec3i shelf = a.house.shelf();
+        a.standAt(a.house.eastRoom()); // a deposit needs the container in reach
         a.game.openCrateAt(shelf);
-        a.game.openCrate.add(ItemType.BANDAGE, 2);
+        a.deposit(ItemType.BANDAGE, 2);
         a.game.closeScreens();
         // The path a blast takes (ExplosionSystem) and a fire's burn-out (ASH).
         a.game.world.setBlock(shelf.x(), shelf.y(), shelf.z(), BlockType.ASH, true);
@@ -293,7 +303,7 @@ class UrbanFixtureGameplayTest {
         a.game.player.hotbarSel = slotOf(a.game.player.inventory, ItemType.SHELF);
         assertTrue(a.game.placeSelectedBlockAt(shelf.x(), shelf.y(), shelf.z()));
         a.game.openCrateAt(shelf);
-        assertTrue(a.game.openCrate.isEmpty(), "the burnt shelf's bandages do not come back");
+        assertNull(a.game.openCrate, "the burnt shelf's bandages do not come back");
     }
 
     @Test
@@ -302,7 +312,7 @@ class UrbanFixtureGameplayTest {
         Vec3i cabinet = a.house.cabinet();
         a.standAt(a.house.eastRoom());
         assertTrue(a.game.openCrateAt(cabinet));
-        a.game.openCrate.add(ItemType.BANDAGE, 3);
+        a.deposit(ItemType.BANDAGE, 3);
         a.game.player.inventory.add(ItemType.SCRAP, 2);
         // A blast takes the cabinet while its screen is open.
         a.game.world.setBlock(cabinet.x(), cabinet.y(), cabinet.z(), BlockType.AIR, true);

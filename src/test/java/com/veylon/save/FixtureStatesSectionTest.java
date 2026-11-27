@@ -88,15 +88,16 @@ class FixtureStatesSectionTest {
     void searchableFurnitureKeepsItsContentsAndIdentityThroughTheSaveFile() throws IOException {
         UrbanFixtureArena a = UrbanFixtureArena.create(GameMode.SURVIVAL);
         Vec3i cabinet = a.house.cabinet(), locker = a.house.locker();
+        a.standAt(a.house.eastRoom()); // a deposit needs the container in reach
         a.game.openCrateAt(cabinet);
-        a.game.openCrate.add(com.veylon.item.ItemType.BANDAGE, 4);
+        a.deposit(com.veylon.item.ItemType.BANDAGE, 4);
         a.game.closeScreens();
         Game loaded = new Game();
         assertTrue(SaveSystem.load(loaded, save(a.game, "furniture.sav")));
         assertSame(BlockType.CABINET, loaded.world.getBlock(cabinet.x(), cabinet.y(), cabinet.z()));
         assertEquals(4, loaded.world.crateContents.get(cabinet).count(com.veylon.item.ItemType.BANDAGE));
         assertSame(BlockType.LOCKER, loaded.world.getBlock(locker.x(), locker.y(), locker.z()));
-        assertTrue(loaded.openCrateAt(cabinet), "still searchable after the load");
+        assertTrue(loaded.openCrateAt(cabinet), "still opens after the load");
     }
 
     @Test
