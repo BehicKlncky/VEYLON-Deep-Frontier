@@ -18,7 +18,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Generated generator-15 worlds for the milestone-16 tests: the planned camp and hidden refuge
+ * Generated city worlds (generator 20) for the milestone-16 tests: the planned camp and hidden refuge
  * nearest the spawn, and the production frame step. Only the player's pose is staged; residents,
  * needs, doors and storage go through the game's own ticks and commands.
  */
@@ -30,7 +30,7 @@ public final class SurvivorWorldArena {
     }
 
     public static Game session(long seed, GameMode mode) {
-        return session(seed, mode, World.GEN_URBAN_SURVIVORS, new AudioManager());
+        return session(seed, mode, World.GEN_URBAN_ECONOMY, new AudioManager());
     }
 
     /** A session of any generator whose sound requests a probe observes. */
