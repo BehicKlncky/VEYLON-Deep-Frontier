@@ -21,7 +21,7 @@ class GeneratedShapedStairStateTest {
     @Test
     void aBrokenGeneratedTreadStaysAbsentAfterLoadingOverALiveOldWorld() {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_SHAPED_STAIRS, GameMode.SURVIVAL);
+        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         var parcel = game.world.urban.regionPlan(0, 0).refuge();
         var plan = game.world.urban.buildingAt(parcel.x0(), parcel.z0());
         Vec3i feet = plan.stairs().getFirst().route().get(1);
@@ -32,11 +32,11 @@ class GeneratedShapedStairStateTest {
         Path save = directory.resolve("broken-generated-stair.sav");
         assertTrue(SaveSystem.save(game, save));
         Game loaded = new Game();
-        loaded.newWorld(7, true, World.GEN_URBAN_APARTMENTS, GameMode.CREATIVE);
+        loaded.newWorld(7, true, World.GEN_URBAN_ECONOMY, GameMode.CREATIVE);
         assertTrue(SaveSystem.load(loaded, save));
         loaded.world.getOrCreateChunk(Math.floorDiv(tread.x(), 16), Math.floorDiv(tread.z(), 16));
-        assertEquals(World.GEN_URBAN_SHAPED_STAIRS, loaded.world.generatorVersion);
-        assertEquals(UrbanRevision.LAYOUT_SHAPED_STAIRS, loaded.world.urban.layoutRevision());
+        assertEquals(World.GEN_URBAN_ECONOMY, loaded.world.generatorVersion);
+        assertEquals(UrbanRevision.LAYOUT_ECONOMY, loaded.world.urban.layoutRevision());
         assertSame(BlockType.AIR, loaded.world.getBlock(tread.x(), tread.y(), tread.z()));
         assertEquals(BuildingPlanDiagnostics.fingerprint(plan), BuildingPlanDiagnostics.fingerprint(
                 loaded.world.urban.buildingAt(parcel.x0(), parcel.z0())));

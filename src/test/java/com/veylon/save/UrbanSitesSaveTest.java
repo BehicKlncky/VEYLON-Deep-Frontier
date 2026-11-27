@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@code urban.sites} v1 (urban milestone 16): the same people, injuries, needs, deaths and
  * standing come back from a save, whether they were on screen or dormant, across repeated loads
- * and reactivation; nothing is resurrected or renumbered; a generator-15 save without the section,
+ * and reactivation; nothing is resurrected or renumbered; a city save without the section,
  * and malformed data, fail the whole load and leave the live world alone; the legacy settlement
  * codec never writes a survivor site.
  */
@@ -110,7 +110,7 @@ class UrbanSitesSaveTest {
     }
 
     @Test
-    void aGeneratorFifteenSaveWithoutItsSitesFailsAndLeavesTheLiveWorldAlone() throws IOException {
+    void aCitySaveWithoutItsSitesFailsAndLeavesTheLiveWorldAlone() throws IOException {
         Game g = history();
         Path file = directory.resolve("missing.sav");
         assertTrue(SaveSystem.save(g, file));

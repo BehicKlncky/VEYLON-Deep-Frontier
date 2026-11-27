@@ -31,24 +31,26 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The urban generator and its revisions survive a save through the production
- * path, legacy saves stay free of urban state, and revision metadata this
- * build cannot honour fails the load before the live world is touched.
+ * The city and its revisions survive a save through the production path, wilderness saves stay
+ * free of urban state, and revision metadata this build cannot honour fails the load before the
+ * live world is touched.
  */
 class UrbanMetaSectionTest {
 
     private static final long SEED = 20_261_007L;
     private static final int ENVELOPE_MAGIC = 0x53334543; // "S3EC"
+    private static final int LAYOUT = UrbanRevision.LAYOUT_ECONOMY;
+    private static final int CONTENT = UrbanRevision.ECONOMY_CONTENT;
 
     @TempDir
     Path dir;
 
     @Test
-    void anUrbanWorldRoundTripsItsGeneratorAndRevisionsThroughProductionBootstrap()
+    void aCityRoundTripsItsGeneratorAndRevisionsThroughProductionBootstrap()
             throws IOException {
-        Game original = urbanWorld(SEED);
-        assertEquals(World.GEN_URBAN, original.world.generatorVersion);
-        assertEquals(UrbanRevision.STARTER_CONTENT, original.world.urban.contentRevision(),
+        Game original = city(SEED);
+        assertEquals(World.GEN_URBAN_ECONOMY, original.world.generatorVersion);
+        assertEquals(CONTENT, original.world.urban.contentRevision(),
                 "a fresh world records its generator's content revision before generating");
         Vec3i edit = new Vec3i(10, UrbanDatum.STREET_Y + 1, 10);
         original.world.setBlock(edit.x(), edit.y(), edit.z(), BlockType.PLANK, true);
@@ -56,19 +58,17 @@ class UrbanMetaSectionTest {
 
         Map<String, byte[]> sections = sections(Files.readAllBytes(save));
         assertTrue(sections.containsKey(UrbanMetaSection.ID));
-        assertEquals(List.of(1, UrbanRevision.LAYOUT_DATUM_PLACEHOLDER,
-                        UrbanRevision.STARTER_CONTENT),
+        assertEquals(List.of(1, LAYOUT, CONTENT),
                 ints(sections.get(UrbanMetaSection.ID)), "urban.meta v1: version, layout, content");
 
         Game loaded = new Game();
         assertTrue(SaveSystem.load(loaded, save));
-        assertEquals(World.GEN_URBAN, loaded.world.generatorVersion);
-        assertEquals(UrbanRevision.LAYOUT_DATUM_PLACEHOLDER, loaded.world.urban.layoutRevision());
-        assertEquals(UrbanRevision.STARTER_CONTENT, loaded.world.urban.contentRevision());
+        assertEquals(World.GEN_URBAN_ECONOMY, loaded.world.generatorVersion);
+        assertEquals(LAYOUT, loaded.world.urban.layoutRevision());
+        assertEquals(CONTENT, loaded.world.urban.contentRevision());
         assertEquals(BlockType.PLANK, loaded.world.getBlock(edit.x(), edit.y(), edit.z()));
-        assertEquals(BlockType.STONE_BRICK,
-                loaded.world.getBlock(-20, UrbanDatum.STREET_Y, -20), "geometry re-derived");
         assertChunksMatch(original.world, loaded.world, -1, -1);
+        assertChunksMatch(original.world, loaded.world, -2, -2);
         assertTrue(loaded.world.settlements.isEmpty());
         assertNull(loaded.world.campPos);
         assertNull(loaded.faction.campPos);
@@ -76,21 +76,15 @@ class UrbanMetaSectionTest {
     }
 
     @Test
-    void aStreetNetworkWorldRoundTripsItsLayoutGeometryAndSpawn() throws IOException {
-        Game original = new Game();
-        original.newWorld(SEED, true, World.GEN_URBAN_STREETS, GameMode.SURVIVAL);
-        assertEquals(UrbanRevision.LAYOUT_STREET_NETWORK, original.world.urban.layoutRevision());
+    void aCityRoundTripsItsGeometryAndSpawn() throws IOException {
+        Game original = city(SEED);
         int[] spawn = original.world.urban.spawnColumn();
         Vec3i edit = new Vec3i(spawn[0], UrbanDatum.STREET_Y + 1, spawn[1] + 1);
         original.world.setBlock(edit.x(), edit.y(), edit.z(), BlockType.PLANK, true);
         Path save = save(original, "streets.sav");
-        assertEquals(List.of(1, UrbanRevision.LAYOUT_STREET_NETWORK, UrbanRevision.STARTER_CONTENT),
-                ints(sections(Files.readAllBytes(save)).get(UrbanMetaSection.ID)));
 
         Game loaded = new Game();
         assertTrue(SaveSystem.load(loaded, save));
-        assertEquals(World.GEN_URBAN_STREETS, loaded.world.generatorVersion);
-        assertEquals(UrbanRevision.LAYOUT_STREET_NETWORK, loaded.world.urban.layoutRevision());
         assertEquals(BlockType.PLANK, loaded.world.getBlock(edit.x(), edit.y(), edit.z()));
         assertEquals(List.of(spawn[0], spawn[1]), List.of(loaded.world.urban.spawnColumn()[0],
                 loaded.world.urban.spawnColumn()[1]), "the spawn is re-derived from the plan");
@@ -103,60 +97,26 @@ class UrbanMetaSectionTest {
                 loaded.world.urban.parcelAt(spawn[0] - 2, spawn[1]), "the refuge parcel keeps its identity");
         assertTrue(loaded.entities.creatures.isEmpty(), "no surface wildlife after a load either");
 
-        // urban.meta that names the datum layout under the street generator is refused.
+        // urban.meta that names another generator's layout under the city's is refused.
         byte[] bytes = Files.readAllBytes(save);
         Game live = new Game();
         live.newWorld(SEED + 9, true, World.GEN_CAVE_IDENTITIES);
         World liveWorld = live.world;
         assertFalse(SaveSystem.load(live, write("mismatch.sav", withPayload(bytes,
-                meta(1, UrbanRevision.LAYOUT_DATUM_PLACEHOLDER, UrbanRevision.STARTER_CONTENT)))));
+                meta(1, LAYOUT - 1, CONTENT)))));
         assertSame(liveWorld, live.world);
     }
 
     @Test
-    void buildingTemplateRevisionIsSelectedBeforeLoadBootstrapAndRecomputesStableReservations() throws IOException {
-        Game original = new Game();
-        original.newWorld(SEED, true, World.GEN_URBAN_PLANS, GameMode.SURVIVAL);
-        var parcel = original.world.urban.regionPlan(0, 0).refuge();
-        var plan = original.world.urban.buildingAt(parcel.x0(), parcel.z0());
-        assertEquals(1, original.world.urban.buildingTemplateRevision());
-        Path file = save(original, "building-plans.sav");
-        byte[] bytes = Files.readAllBytes(file);
-        assertEquals(List.of(1, UrbanRevision.LAYOUT_BUILDING_PLANS, UrbanRevision.STARTER_CONTENT),
-                ints(sections(bytes).get(UrbanMetaSection.ID)), "existing meta layout, no new codec bytes");
-        Game loaded = new Game();
-        assertTrue(SaveSystem.load(loaded, file));
-        assertEquals(1, loaded.world.urban.buildingTemplateRevision());
-        assertEquals(0, loaded.world.urban.cachedBuildingPlans(), "load never needs to stamp or restore a plan cache");
-        assertEquals(plan, loaded.world.urban.buildingAt(parcel.x1(), parcel.z1()));
-        assertChunksMatch(original.world, loaded.world, Math.floorDiv(parcel.x0(), 16), Math.floorDiv(parcel.z0(), 16));
-
-        World preserved = loaded.world;
-        assertFalse(SaveSystem.load(loaded, write("wrong-plan-layout.sav", withPayload(bytes,
-                meta(1, UrbanRevision.LAYOUT_STREET_NETWORK, UrbanRevision.STARTER_CONTENT)))));
-        assertSame(preserved, loaded.world);
-        assertFalse(SaveSystem.load(loaded, write("plans-absent-meta.sav", withoutSection(bytes, UrbanMetaSection.ID))),
-                "a city save without its revisions is refused");
-        assertSame(preserved, loaded.world);
-        assertEquals(plan, loaded.world.urban.buildingAt(parcel.x0(), parcel.z0()));
-
-        loaded.newWorld(SEED + 1, true, World.GEN_URBAN_PLANS, GameMode.CREATIVE);
-        assertEquals(0, loaded.world.urban.cachedBuildingPlans(), "a new world owns a fresh derived cache");
-        loaded.newWorld(SEED, true, World.GEN_URBAN_STREETS, GameMode.SURVIVAL);
-        assertEquals(0, loaded.world.urban.buildingTemplateRevision());
-        assertNull(loaded.world.urban.buildingAt(parcel.x0(), parcel.z0()), "generator 5 is never silently upgraded");
-    }
-
-    @Test
     void loadingOverALiveWorldRehearsesTheUrbanStateAndReplacesTheWorld() throws IOException {
-        Path save = save(urbanWorld(SEED), "urban.sav");
+        Path save = save(city(SEED), "urban.sav");
         Game live = new Game();
         live.newWorld(SEED + 1, true, World.GEN_CAVE_IDENTITIES);
         assertTrue(live.entities.npcs.size() > 0, "fixture: the legacy camp has residents");
 
         assertTrue(SaveSystem.load(live, save));
         assertTrue(live.world.isUrban());
-        assertEquals(UrbanRevision.STARTER_CONTENT, live.world.urban.contentRevision());
+        assertEquals(CONTENT, live.world.urban.contentRevision());
         assertNull(live.faction.campPos, "the legacy camp does not follow the player");
         assertTrue(live.entities.npcs.isEmpty());
     }
@@ -177,40 +137,25 @@ class UrbanMetaSectionTest {
     }
 
     @Test
-    void anUrbanSaveWithoutUrbanMetaOrWithAnotherContentRevisionIsRefused() throws IOException {
-        byte[] bytes = Files.readAllBytes(save(urbanWorld(SEED), "urban.sav"));
-        assertFalse(SaveSystem.load(new Game(), write("stripped.sav", withoutSection(bytes, UrbanMetaSection.ID))),
-                "every city this build saves records its revisions");
-        // A new world of this generator records the starter content; this build writes no other.
-        for (int other : new int[]{1, 2}) {
-            assertFalse(SaveSystem.load(new Game(), write("content-" + other + ".sav", withPayload(bytes,
-                    meta(1, UrbanRevision.LAYOUT_DATUM_PLACEHOLDER, other)))), "content " + other);
-        }
-    }
-
-    @Test
     void revisionMetadataThisBuildCannotHonourFailsTheLoadAndKeepsTheLiveWorld()
             throws IOException {
-        byte[] urban = Files.readAllBytes(save(urbanWorld(SEED), "urban.sav"));
+        byte[] urban = Files.readAllBytes(save(city(SEED), "urban.sav"));
         Game legacyGame = new Game();
         legacyGame.newWorld(SEED + 2, true, World.GEN_CAVE_IDENTITIES);
         byte[] legacy = Files.readAllBytes(save(legacyGame, "legacy.sav"));
-        int layout = UrbanRevision.LAYOUT_DATUM_PLACEHOLDER;
-        int content = UrbanRevision.STARTER_CONTENT;
 
         Map<String, byte[]> damaged = new LinkedHashMap<>();
-        damaged.put("newer section version", withPayload(urban, meta(2, layout, content)));
-        damaged.put("layout of another generator", withPayload(urban, meta(1, layout + 1, content)));
-        damaged.put("layout zero", withPayload(urban, meta(1, 0, content)));
-        damaged.put("newer content revision", withPayload(urban, meta(1, layout, UrbanRevision.CURRENT_CONTENT + 1)));
-        damaged.put("the economy's content revision in an earlier layout",
-                withPayload(urban, meta(1, layout, UrbanRevision.ECONOMY_CONTENT)));
-        damaged.put("content revision zero", withPayload(urban, meta(1, layout, 0)));
-        damaged.put("negative content revision", withPayload(urban, meta(1, layout, -1)));
-        damaged.put("trailing bytes", withPayload(urban, meta(1, layout, content, 0)));
-        damaged.put("truncated", withPayload(urban, meta(1, layout)));
+        damaged.put("newer section version", withPayload(urban, meta(2, LAYOUT, CONTENT)));
+        damaged.put("layout of another generator", withPayload(urban, meta(1, LAYOUT - 1, CONTENT)));
+        damaged.put("layout zero", withPayload(urban, meta(1, 0, CONTENT)));
+        damaged.put("newer content revision", withPayload(urban, meta(1, LAYOUT, UrbanRevision.CURRENT_CONTENT + 1)));
+        damaged.put("an earlier content revision", withPayload(urban, meta(1, LAYOUT, CONTENT - 1)));
+        damaged.put("content revision zero", withPayload(urban, meta(1, LAYOUT, 0)));
+        damaged.put("negative content revision", withPayload(urban, meta(1, LAYOUT, -1)));
+        damaged.put("trailing bytes", withPayload(urban, meta(1, LAYOUT, CONTENT, 0)));
+        damaged.put("truncated", withPayload(urban, meta(1, LAYOUT)));
         damaged.put("urban.meta in a legacy world",
-                withExtraSection(legacy, UrbanMetaSection.ID, meta(1, layout, content)));
+                withExtraSection(legacy, UrbanMetaSection.ID, meta(1, LAYOUT, CONTENT)));
         damaged.put("generator above the supported maximum",
                 withInt(urban, SaveHeader.LENGTH - Integer.BYTES, World.MAX_SUPPORTED_GENERATOR + 1));
         damaged.put("generator zero", withInt(urban, SaveHeader.LENGTH - Integer.BYTES, 0));
@@ -228,32 +173,28 @@ class UrbanMetaSectionTest {
         // The same damage refused on the title screen, where there is no rehearsal.
         Game title = new Game();
         assertFalse(SaveSystem.load(title, write("newer.sav",
-                withPayload(urban, meta(1, layout, UrbanRevision.CURRENT_CONTENT + 1)))));
+                withPayload(urban, meta(1, LAYOUT, UrbanRevision.CURRENT_CONTENT + 1)))));
     }
 
     /**
-     * The economy city (generator 20, milestone 23) records content revision 4, the only one its layout
-     * accepts: a save that names any other is refused before the live world is touched, never rolled
-     * against tables it was not created with.
+     * The city (generator 20, the economy of urban milestone 23) records content revision 4, the only
+     * one its layout accepts: a save that names any other is refused before the live world is touched,
+     * never rolled against tables it was not created with.
      */
     @Test
-    void anEconomyCityKeepsContentRevisionFourAndRefusesAnyOther() throws IOException {
-        Game original = new Game();
-        original.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
-        assertEquals(UrbanRevision.ECONOMY_CONTENT, original.world.urban.contentRevision());
+    void theCityKeepsContentRevisionFourAndRefusesAnyOther() throws IOException {
+        Game original = city(SEED);
         byte[] bytes = Files.readAllBytes(save(original, "economy.sav"));
-        assertEquals(List.of(1, UrbanRevision.LAYOUT_ECONOMY, UrbanRevision.ECONOMY_CONTENT),
-                ints(sections(bytes).get(UrbanMetaSection.ID)));
 
         Game loaded = new Game();
         assertTrue(SaveSystem.load(loaded, write("economy-copy.sav", bytes)));
         assertEquals(World.GEN_URBAN_ECONOMY, loaded.world.generatorVersion);
-        assertEquals(UrbanRevision.ECONOMY_CONTENT, loaded.world.urban.contentRevision());
+        assertEquals(CONTENT, loaded.world.urban.contentRevision());
 
         World live = loaded.world;
-        for (int other : new int[]{1, UrbanRevision.STARTER_CONTENT}) {
+        for (int other : new int[]{1, 2, UrbanRevision.STARTER_CONTENT}) {
             assertFalse(SaveSystem.load(loaded, write("economy-" + other + ".sav", withPayload(bytes,
-                    meta(1, UrbanRevision.LAYOUT_ECONOMY, other)))), "content " + other + " in the economy city");
+                    meta(1, LAYOUT, other)))), "content " + other + " in the city");
             assertSame(live, loaded.world, "a refused revision leaves the live world alone");
         }
         assertFalse(SaveSystem.load(loaded, write("economy-no-meta.sav", withoutSection(bytes, UrbanMetaSection.ID))),
@@ -264,24 +205,24 @@ class UrbanMetaSectionTest {
     @Test
     void aLoadingWorldCannotReadItsContentRevisionUntilTheSaveRestoresIt() {
         Game loading = new Game();
-        loading.newWorld(SEED, false, World.GEN_URBAN);
+        loading.newWorld(SEED, false, World.GEN_URBAN_ECONOMY);
         assertFalse(loading.world.urban.contentRevisionResolved());
         assertThrows(IllegalStateException.class, () -> loading.world.urban.contentRevision(),
                 "nothing may roll urban content while a load is still restoring its revision");
         assertFalse(SaveSystem.save(loading, dir.resolve("unresolved.sav")),
                 "an unresolved revision is never written as if it were known");
 
-        Game fresh = urbanWorld(SEED);
-        assertEquals(UrbanRevision.STARTER_CONTENT, fresh.world.urban.contentRevision());
+        Game fresh = city(SEED);
+        assertEquals(CONTENT, fresh.world.urban.contentRevision());
     }
 
     // ------------------------------------------------------------------
     // Fixtures
     // ------------------------------------------------------------------
 
-    private static Game urbanWorld(long seed) {
+    private static Game city(long seed) {
         Game game = new Game();
-        game.newWorld(seed, true, World.GEN_URBAN, GameMode.SURVIVAL);
+        game.newWorld(seed, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         return game;
     }
 

@@ -30,8 +30,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@code urban.utilities} v1 (urban milestone 19): the water drawn from a building's taps and every
  * device's switch, fuel and wear come back from every load exactly, so emptied pipes stay empty and
- * nothing is refilled or caught up; a generator-18 save without the section, the section in any
- * other world and every malformed row fail the whole load and leave the live world alone.
+ * nothing is refilled or caught up; a city save without the section, the section in the
+ * wilderness and every malformed row fail the whole load and leave the live world alone.
  */
 class UrbanUtilitiesSectionTest {
     @TempDir Path directory;
@@ -124,7 +124,7 @@ class UrbanUtilitiesSectionTest {
     }
 
     @Test
-    void aGeneratorEighteenSaveWithoutItsUtilitiesFailsAndLeavesTheLiveWorldAlone() throws IOException {
+    void aCitySaveWithoutItsUtilitiesFailsAndLeavesTheLiveWorldAlone() throws IOException {
         Game g = history().game();
         Path file = directory.resolve("missing.sav");
         assertTrue(SaveSystem.save(g, file));

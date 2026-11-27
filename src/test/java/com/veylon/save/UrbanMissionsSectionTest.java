@@ -27,9 +27,9 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@code urban.missions} v1 (urban milestone 20): what a layout-sixteen survivor has learned toward
+ * {@code urban.missions} v1 (urban milestone 20): what a survivor in the city has learned toward
  * the city's communications comes back from every load exactly, and is never learned twice; a
- * generator-19 save without the section, the section in an earlier world and every malformed field
+ * city save without the section, the section in the wilderness and every malformed field
  * fail the whole load and leave the live world alone.
  */
 class UrbanMissionsSectionTest {
@@ -43,7 +43,7 @@ class UrbanMissionsSectionTest {
      * mission.
      */
     private static History history() {
-        Game g = SurvivorWorldArena.session(SurvivorWorldArena.SEED, GameMode.SURVIVAL, World.GEN_URBAN_MISSIONS,
+        Game g = SurvivorWorldArena.session(SurvivorWorldArena.SEED, GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY,
                 new AudioManager());
         SurvivorSites.Site campPlan = SurvivorWorldArena.nearest(g, SurvivorSites.Kind.CAMP);
         SurvivorWorldArena.standAt(g, campPlan.entry());
@@ -104,7 +104,7 @@ class UrbanMissionsSectionTest {
     }
 
     @Test
-    void aGeneratorNineteenSaveWithoutItsMissionsFailsAndLeavesTheLiveWorldAlone() throws IOException {
+    void aCitySaveWithoutItsMissionsFailsAndLeavesTheLiveWorldAlone() throws IOException {
         Game g = history().game();
         Path file = directory.resolve("missing.sav");
         assertTrue(SaveSystem.save(g, file));
@@ -122,16 +122,16 @@ class UrbanMissionsSectionTest {
     }
 
     @Test
-    void theSectionInAnEarlierWorldIsRejected() throws IOException {
-        Game earlier = SurvivorWorldArena.session(SurvivorWorldArena.SEED, GameMode.SURVIVAL, World.GEN_URBAN_UTILITIES,
+    void theSectionInTheWildernessIsRejected() throws IOException {
+        Game wild = SurvivorWorldArena.session(SurvivorWorldArena.SEED, GameMode.SURVIVAL, World.WILDERNESS_NEW_WORLD_GENERATOR,
                 new AudioManager());
-        assertFalse(UrbanMissionsSection.manages(earlier), "no missions before layout sixteen");
-        Path file = directory.resolve("earlier.sav");
-        assertTrue(SaveSystem.save(earlier, file));
+        assertFalse(UrbanMissionsSection.manages(wild), "no missions outside the city");
+        Path file = directory.resolve("wild.sav");
+        assertTrue(SaveSystem.save(wild, file));
         byte[] save = Files.readAllBytes(file);
-        Path appended = directory.resolve("earlier-appended.sav");
+        Path appended = directory.resolve("wild-appended.sav");
         Files.write(appended, CreativeSaveSections.append(save, UrbanMissionsSection.ID, emptyPayload()));
-        assertFalse(SaveSystem.load(earlier, appended), "generator 18 has no objective to restore");
+        assertFalse(SaveSystem.load(wild, appended), "the wilderness has no objective to restore");
     }
 
     /** Field offsets of the payload as written. */

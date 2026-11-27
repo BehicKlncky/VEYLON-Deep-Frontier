@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@code urban.fortifications} v1 (urban milestone 18): a damaged barricade's and a brace's strength
- * come back from a load exactly; a generator-17 save without the section, the section in any other
- * world and every malformed row fail the whole load and leave the live world alone.
+ * come back from a load exactly; a city save without the section, the section in the wilderness
+ * and every malformed row fail the whole load and leave the live world alone.
  */
 class UrbanFortificationsSectionTest {
     @TempDir Path directory;
@@ -67,7 +67,7 @@ class UrbanFortificationsSectionTest {
     }
 
     @Test
-    void aGeneratorSeventeenSaveWithoutItsFortificationsFailsAndLeavesTheLiveWorldAlone() throws IOException {
+    void aCitySaveWithoutItsFortificationsFailsAndLeavesTheLiveWorldAlone() throws IOException {
         Fixture fx = history();
         Path file = directory.resolve("missing.sav");
         assertTrue(SaveSystem.save(fx.game(), file));
@@ -85,17 +85,17 @@ class UrbanFortificationsSectionTest {
     }
 
     @Test
-    void theSectionInAnEarlierWorldIsRejected() throws IOException {
-        Game earlier = com.veylon.SurvivorWorldArena.session(RefugeWorldArena.SEED, GameMode.SURVIVAL,
-                World.GEN_URBAN_STRONGHOLDS, new com.veylon.engine.AudioManager());
-        assertFalse(UrbanFortificationsSection.manages(earlier), "no fortification rules before layout fourteen");
-        Path file = directory.resolve("earlier.sav");
-        assertTrue(SaveSystem.save(earlier, file));
+    void theSectionInTheWildernessIsRejected() throws IOException {
+        Game wild = com.veylon.SurvivorWorldArena.session(RefugeWorldArena.SEED, GameMode.SURVIVAL,
+                World.WILDERNESS_NEW_WORLD_GENERATOR, new com.veylon.engine.AudioManager());
+        assertFalse(UrbanFortificationsSection.manages(wild), "no fortification rules outside the city");
+        Path file = directory.resolve("wild.sav");
+        assertTrue(SaveSystem.save(wild, file));
         byte[] save = Files.readAllBytes(file);
         byte[] empty = ByteBuffer.allocate(12).putInt(1).putInt(0).putInt(0).array();
-        Path appended = directory.resolve("earlier-appended.sav");
+        Path appended = directory.resolve("wild-appended.sav");
         Files.write(appended, CreativeSaveSections.append(save, UrbanFortificationsSection.ID, empty));
-        assertFalse(SaveSystem.load(earlier, appended), "generator 16 has no fortifications to restore");
+        assertFalse(SaveSystem.load(wild, appended), "the wilderness has no fortifications to restore");
     }
 
     @Test

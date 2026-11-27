@@ -17,7 +17,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@code urban.discovery} v1 (milestone 14): what a layout-ten survivor has found survives a save
+ * {@code urban.discovery} v1 (milestone 14): what a survivor in the city has found survives a save
  * and a load, absence means nothing found, a world without routes refuses the section, and a
  * damaged section fails the whole load while the live world carries on.
  */
@@ -27,7 +27,7 @@ class UrbanDiscoverySaveTest {
 
     private static Game underground() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_URBAN_UNDERGROUND, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         return g;
     }
 
@@ -94,14 +94,14 @@ class UrbanDiscoverySaveTest {
             assertFalse(SaveSystem.load(g, file), "damaged section " + i + " is refused");
             assertSame(world, g.world, "the live world survives a rejected load");
         }
-        Game twelve = new Game();
-        twelve.newWorld(SEED, true, World.GEN_URBAN_DISTRICTS, GameMode.SURVIVAL);
-        Path older = directory.resolve("twelve.sav");
-        assertTrue(SaveSystem.save(twelve, older));
-        Path foreign = directory.resolve("twelve-with-discovery.sav");
+        Game wild = new Game();
+        wild.newWorld(SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
+        Path older = directory.resolve("wild.sav");
+        assertTrue(SaveSystem.save(wild, older));
+        Path foreign = directory.resolve("wild-with-discovery.sav");
         Files.write(foreign, CreativeSaveSections.append(Files.readAllBytes(older), UrbanDiscoverySection.ID, payload(1)));
-        var world = twelve.world;
-        assertFalse(SaveSystem.load(twelve, foreign), "a world without routes has nothing to discover");
-        assertSame(world, twelve.world);
+        var world = wild.world;
+        assertFalse(SaveSystem.load(wild, foreign), "a world without routes has nothing to discover");
+        assertSame(world, wild.world);
     }
 }

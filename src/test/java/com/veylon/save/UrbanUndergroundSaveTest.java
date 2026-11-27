@@ -29,7 +29,7 @@ class UrbanUndergroundSaveTest {
     @Test
     void routeEditsAndOpenedDoorsSurviveASaveAndALoad() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_URBAN_UNDERGROUND, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         World w = g.world;
         TransitStation station = w.urban.segment(true, 0, 0).station();
         Vec3i door = station.plan().fixtures().stream()
@@ -54,8 +54,8 @@ class UrbanUndergroundSaveTest {
         Game loaded = new Game();
         assertTrue(SaveSystem.load(loaded, file));
         World l = loaded.world;
-        assertEquals(World.GEN_URBAN_UNDERGROUND, l.generatorVersion);
-        assertEquals(UrbanRevision.LAYOUT_UNDERGROUND, l.urban.layoutRevision());
+        assertEquals(World.GEN_URBAN_ECONOMY, l.generatorVersion);
+        assertEquals(UrbanRevision.LAYOUT_ECONOMY, l.urban.layoutRevision());
         assertTrue(l.urban.hasDistricts() && l.urban.hasUnderground());
         l.ensureChunks(platform.x(), platform.z(), 2, 1_000);
         l.ensureChunks(passage.x(), passage.z(), 1, 1_000);

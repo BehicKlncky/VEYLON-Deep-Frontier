@@ -26,7 +26,7 @@ class UrbanRefugesSectionTest {
         assertEquals(anchor, g.world.urban.refugeAnchor);
         assertEquals(0f, g.world.collectorWater.get(site.collector()));
         assertEquals(0f, g.world.campfireFuel.get(site.fire()));
-        g.newWorld(7, false, World.GEN_URBAN_STARTER);
+        g.newWorld(7, false, World.GEN_URBAN_ECONOMY);
         assertNull(g.world.urban.refugeAnchor, "load bootstrap cannot claim or refill");
         assertTrue(g.world.collectorWater.isEmpty()); assertTrue(g.world.campfireFuel.isEmpty());
     }
@@ -36,7 +36,7 @@ class UrbanRefugesSectionTest {
         Game g = session(); byte[] good = UrbanRefugesSection.write(g);
         byte[][] corrupt = {good.clone(), good.clone(), good.clone(), good.clone(),
                 java.util.Arrays.copyOf(good, good.length + 1), java.util.Arrays.copyOf(good, good.length - 1)};
-        ByteBuffer.wrap(corrupt[0]).putInt(0, 2);
+        ByteBuffer.wrap(corrupt[0]).putInt(0, 3); // a version no build wrote
         ByteBuffer.wrap(corrupt[1]).putLong(5, 7);
         ByteBuffer.wrap(corrupt[2]).putInt(17, 45);
         corrupt[3][4] = 2;
@@ -66,10 +66,10 @@ class UrbanRefugesSectionTest {
     }
 
     private static Game session() {
-        Game g = new Game(); g.newWorld(7, true, World.GEN_URBAN_STARTER, GameMode.SURVIVAL); return g;
+        Game g = new Game(); g.newWorld(7, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL); return g;
     }
 
-    /** Generator 17 with the starter claim and the neighbour's first-floor flat claimed as home. */
+    /** The city with the starter claim and the neighbour's first-floor flat claimed as home. */
     private static Game refuges() {
         Game g = com.veylon.RefugeWorldArena.session(GameMode.SURVIVAL);
         var b = com.veylon.RefugeWorldArena.neighbour(g);
@@ -79,7 +79,7 @@ class UrbanRefugesSectionTest {
     }
 
     @Test
-    void generatorSeventeenClaimsTheirBedsAndHomeComeBackExactly() {
+    void theCitysClaimsTheirBedsAndHomeComeBackExactly() {
         Game g = refuges();
         var before = g.world.urban.refuges;
         Path save = directory.resolve("claims.sav");
@@ -98,7 +98,7 @@ class UrbanRefugesSectionTest {
     }
 
     @Test
-    void everyMalformedClaimFailsTheWholeLoadAndEachWorldReadsOnlyItsOwnVersion() throws IOException {
+    void everyMalformedClaimFailsTheWholeLoad() throws IOException {
         Game g = refuges();
         byte[] good = UrbanRefugesSection.write(g);
         // version, starter (presence, building, anchor), count, then two 29-byte claims and home.
@@ -110,7 +110,7 @@ class UrbanRefugesSectionTest {
         long other = com.veylon.world.urban.UrbanIds.floor(com.veylon.world.urban.UrbanIds.building(
                 com.veylon.world.urban.UrbanIds.parcel(com.veylon.world.urban.UrbanIds.district(0, 0), 127), 0), 0);
         java.util.List<byte[]> bad = java.util.List.of(
-                withInt(good, 0, 1),                                     // generator 17 reads only version 2
+                withInt(good, 0, 1),                                     // the city reads only version 2
                 withInt(good, 25, 4),                                    // more claims than any survivor keeps
                 withLong(good, second, com.veylon.world.urban.UrbanIds.parent(secondFloor)), // a building, not a storey
                 withLong(good, second, other),                           // a storey of no planned building
@@ -130,12 +130,6 @@ class UrbanRefugesSectionTest {
                     "malformed case " + index + " must fail");
         }
         assertDoesNotThrow(() -> UrbanRefugesSection.read(good, com.veylon.RefugeWorldArena.session(GameMode.SURVIVAL)));
-        // An earlier starter world reads only version 1, so a claims payload is no use there.
-        Game starter = session();
-        assertThrows(IOException.class, () -> UrbanRefugesSection.read(good, starter));
-        byte[] v1 = UrbanRefugesSection.write(starter);
-        assertEquals(1, ByteBuffer.wrap(v1).getInt(0), "generators before 17 keep writing version 1");
-        assertEquals(25, v1.length, "byte for byte the starter layout");
     }
 
     private static byte[] withInt(byte[] b, int at, int value) {

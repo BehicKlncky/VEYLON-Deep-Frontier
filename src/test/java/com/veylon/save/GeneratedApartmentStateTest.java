@@ -26,7 +26,7 @@ class GeneratedApartmentStateTest {
     @Test
     void savedUnlockOpenDoorBreaksAndDestroyedFurnitureOverrideGeneratedDefaults() {
         Game original = new Game();
-        original.newWorld(20260731, true, World.GEN_URBAN_APARTMENTS, GameMode.SURVIVAL);
+        original.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         BuildingPlan plan = occupied(original.world);
         ParcelPlan p = plan.parcel();
         original.world.ensureChunks((p.x0() + p.x1()) / 2, (p.z0() + p.z1()) / 2, 2, 100);
@@ -59,10 +59,10 @@ class GeneratedApartmentStateTest {
         Path save = directory.resolve("generated-apartment.sav");
         assertTrue(SaveSystem.save(original, save));
         Game loaded = new Game();
-        loaded.newWorld(7, true, World.GEN_URBAN, GameMode.CREATIVE);
+        loaded.newWorld(7, true, World.GEN_URBAN_ECONOMY, GameMode.CREATIVE);
         assertTrue(SaveSystem.load(loaded, save));
         assertEquals(GameMode.SURVIVAL, loaded.gameMode());
-        assertEquals(UrbanRevision.LAYOUT_GENERATED_APARTMENTS, loaded.world.urban.layoutRevision());
+        assertEquals(UrbanRevision.LAYOUT_ECONOMY, loaded.world.urban.layoutRevision());
         assertEquals(BuildingPlanDiagnostics.fingerprint(plan), BuildingPlanDiagnostics.fingerprint(
                 loaded.world.urban.buildingAt(p.x0(), p.z0())));
         assertEquals(FixtureStates.LOCK_NONE, loaded.world.fixtureLockAt(lock.x(), lock.y(), lock.z()));

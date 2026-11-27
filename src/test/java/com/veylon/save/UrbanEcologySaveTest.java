@@ -7,14 +7,10 @@ import com.veylon.entity.GameMode;
 import com.veylon.entity.Npc;
 import com.veylon.settlement.NpcArchetype;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
 import com.veylon.world.urban.UrbanSpecies;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -26,10 +22,10 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@code urban.population} version 2 (encounter catalogue five, urban milestone 15): every
+ * {@code urban.population} version 2 (encounter catalogue six in the city, urban milestone 15): every
  * species keeps its identity, injuries, bindings and tombstones across repeated loads; a burnt
  * node keeps its Veilmaw dead; malformed data and the wrong version fail the whole load and leave
- * the live world alone; catalogues one to four keep version 1.
+ * the live world alone.
  */
 class UrbanEcologySaveTest {
     @TempDir Path directory;
@@ -198,29 +194,7 @@ class UrbanEcologySaveTest {
     }
 
     @Test
-    void earlierCataloguesKeepVersionOneAndRejectVersionTwo() throws Exception {
-        Game g = new Game();
-        g.newWorld(EcologyWorldArena.SEED, true, World.GEN_URBAN_UNDERGROUND, GameMode.SURVIVAL);
-        Path save = directory.resolve("underground.sav");
-        assertTrue(SaveSystem.save(g, save));
-        byte[] payload = UrbanPopulationSection.write(g);
-        assertEquals(1, ByteBuffer.wrap(payload).getInt(0));
-        assertEquals(4, ByteBuffer.wrap(payload).getInt(4));
-        var bytes = new ByteArrayOutputStream();
-        try (var out = new DataOutputStream(bytes)) {
-            out.writeInt(2); out.writeInt(4); out.writeInt(0);
-        }
-        Path broken = directory.resolve("v2-in-13.sav");
-        Files.write(broken, CreativeSaveSections.replace(Files.readAllBytes(save), UrbanPopulationSection.ID, bytes.toByteArray()));
-        var world = g.world;
-        assertFalse(SaveSystem.load(g, broken));
-        assertSame(world, g.world);
-        assertTrue(SaveSystem.load(g, save));
-    }
-
-    @Test
-    void aVersionOneRowNeverNamesANewSpecies() throws IOException {
-        // Catalogue five never writes version 1, and version 1 knows only the Veilbound.
+    void everySpeciesIdNamesItsSpeciesAndNoUnknownIdNamesOne() {
         assertNull(UrbanSpecies.byId("veilmax"));
         assertEquals(UrbanSpecies.VEILBOUND, UrbanSpecies.byId("veilbound"));
         for (UrbanSpecies s : UrbanSpecies.values()) {

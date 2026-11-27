@@ -123,18 +123,16 @@ class UrbanPopulationSaveTest {
         assertTrue(SaveSystem.load(g, valid));
     }
 
-    @Test void oldWorldsRemainEncounterFreeAndAbsenceOfNewStateIsNotAnUpgrade() throws Exception {
-        Game g = new Game(); Path save = directory.resolve("old.sav");
-        for (int generator : new int[]{World.GEN_CAVE_IDENTITIES, World.GEN_URBAN_STARTER}) {
-            g.newWorld(7, true, generator, GameMode.SURVIVAL);
-            assertTrue(SaveSystem.save(g, save)); assertTrue(SaveSystem.load(g, save));
-            assertEquals(generator, g.world.generatorVersion);
-            assertFalse(UrbanEncounterDirector.manages(g.world));
-            g.entities.encounters.slowTick(g); assertEquals(0, g.entities.encounters.size());
-            byte[] unexpected = CreativeSaveSections.append(Files.readAllBytes(save), UrbanPopulationSection.ID,
-                    new byte[]{0,0,0,1,0,0,0,1,0,0,0,0});
-            Path broken = directory.resolve("unexpected.sav"); Files.write(broken, unexpected);
-            var oldWorld = g.world; assertFalse(SaveSystem.load(g, broken)); assertSame(oldWorld, g.world);
-        }
+    @Test void theWildernessRemainsEncounterFreeAndRefusesAPopulationSection() throws Exception {
+        Game g = new Game(); Path save = directory.resolve("wild.sav");
+        g.newWorld(7, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
+        assertTrue(SaveSystem.save(g, save)); assertTrue(SaveSystem.load(g, save));
+        assertEquals(World.WILDERNESS_NEW_WORLD_GENERATOR, g.world.generatorVersion);
+        assertFalse(UrbanEncounterDirector.manages(g.world));
+        g.entities.encounters.slowTick(g); assertEquals(0, g.entities.encounters.size());
+        byte[] unexpected = CreativeSaveSections.append(Files.readAllBytes(save), UrbanPopulationSection.ID,
+                new byte[]{0,0,0,1,0,0,0,1,0,0,0,0});
+        Path broken = directory.resolve("unexpected.sav"); Files.write(broken, unexpected);
+        var wildWorld = g.world; assertFalse(SaveSystem.load(g, broken)); assertSame(wildWorld, g.world);
     }
 }

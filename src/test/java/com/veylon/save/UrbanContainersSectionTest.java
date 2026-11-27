@@ -39,7 +39,7 @@ class UrbanContainersSectionTest {
         assertEquals(123,loaded.world.crateContents.get(f.position()).get(0).freshness);
         assertEquals(1,loaded.world.crateContents.size());
         assertArrayEquals(UrbanContainersSection.write(original),UrbanContainersSection.write(loaded));
-        loaded.newWorld(8,true,World.GEN_URBAN_SHAPED_STAIRS);
+        loaded.newWorld(8,true,World.GEN_URBAN_ECONOMY);
         assertEquals(0,loaded.world.urban.containers.size());
         assertTrue(loaded.world.crateContents.isEmpty());
     }

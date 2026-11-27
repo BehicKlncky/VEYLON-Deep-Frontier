@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@code urban.visits} v1 (urban milestone 21): the districts walked and buildings entered survive a
  * save and a load; absence (a save written before package 21) means nothing walked or entered; an
- * earlier city refuses the section; and a damaged section fails the whole load while the live world
+ * wilderness refuses the section; and a damaged section fails the whole load while the live world
  * carries on.
  */
 class UrbanVisitsSectionTest {
@@ -29,7 +29,7 @@ class UrbanVisitsSectionTest {
 
     private static Game city() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_URBAN_MISSIONS, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         return g;
     }
 
@@ -113,18 +113,18 @@ class UrbanVisitsSectionTest {
     }
 
     @Test
-    void anEarlierCityRefusesTheSectionAndWritesNone() throws Exception {
-        Game eighteen = new Game();
-        eighteen.newWorld(SEED, true, World.GEN_URBAN_UTILITIES, GameMode.SURVIVAL);
-        Path older = directory.resolve("eighteen.sav");
-        assertTrue(SaveSystem.save(eighteen, older));
+    void theWildernessRefusesTheSectionAndWritesNone() throws Exception {
+        Game wild = new Game();
+        wild.newWorld(SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
+        Path older = directory.resolve("wild.sav");
+        assertTrue(SaveSystem.save(wild, older));
         byte[] saved = Files.readAllBytes(older);
         assertThrows(IOException.class, () -> CreativeSaveSections.replace(saved, UrbanVisitsSection.ID, null),
-                "a generator-18 save carries no urban.visits");
-        Path foreign = directory.resolve("eighteen-with-visits.sav");
+                "a wilderness save carries no urban.visits");
+        Path foreign = directory.resolve("wild-with-visits.sav");
         Files.write(foreign, CreativeSaveSections.append(saved, UrbanVisitsSection.ID, payload(1, new long[0])));
-        var world = eighteen.world;
-        assertFalse(SaveSystem.load(eighteen, foreign), "an earlier city keeps no visits");
-        assertSame(world, eighteen.world);
+        var world = wild.world;
+        assertFalse(SaveSystem.load(wild, foreign), "the wilderness keeps no visits");
+        assertSame(world, wild.world);
     }
 }

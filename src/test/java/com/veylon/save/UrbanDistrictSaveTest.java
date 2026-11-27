@@ -1,72 +1,36 @@
 package com.veylon.save;
 
 import com.veylon.Game;
-import com.veylon.UrbanEncounterArena;
 import com.veylon.entity.GameMode;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.World;
 import com.veylon.world.urban.DistrictMap;
 import com.veylon.world.urban.DistrictPlan;
-import com.veylon.world.urban.EncounterAnchors;
 import com.veylon.world.urban.UrbanDatum;
 import com.veylon.world.urban.UrbanDistrict;
 import com.veylon.world.urban.UrbanOverlay;
-import com.veylon.world.urban.UrbanRevision;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.ByteBuffer;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Generator 12 (milestone 13): encounter catalogue three is frozen with it, and what a survivor
- * does to the districts' overlays (scraping contamination, breaching a cordon, draining a
- * flooded street) survives a save and a load as ordinary recorded edits.
+ * The districts of the city (milestone 13): what a survivor does to the districts' overlays
+ * (scraping contamination, breaching a cordon, draining a flooded street) survives a save and a
+ * load as ordinary recorded edits.
  */
 class UrbanDistrictSaveTest {
     private static final int Y = UrbanDatum.STREET_Y;
     @TempDir Path directory;
 
     @Test
-    void generatorTwelveReadsOnlyEncounterCatalogueThree() throws Exception {
-        Game g = new Game();
-        g.newWorld(7, true, World.GEN_URBAN_DISTRICTS, GameMode.SURVIVAL);
-        UrbanEncounterArena.activate(g, true);
-        assertEquals(3, EncounterAnchors.catalogue(g.world));
-        byte[] payload = UrbanPopulationSection.write(g);
-        assertEquals(1, ByteBuffer.wrap(payload).getInt(0), "codec version is unchanged");
-        assertEquals(3, ByteBuffer.wrap(payload).getInt(4));
-        Path valid = directory.resolve("districts.sav");
-        assertTrue(SaveSystem.save(g, valid));
-        assertTrue(SaveSystem.load(g, valid));
-        assertEquals(World.GEN_URBAN_DISTRICTS, g.world.generatorVersion);
-        assertEquals(UrbanRevision.LAYOUT_DISTRICTS, g.world.urban.layoutRevision());
-        assertEquals(1, g.entities.encounters.size());
-        for (int catalogue : new int[]{1, 2, 4}) {
-            byte[] other = payload.clone();
-            ByteBuffer.wrap(other).putInt(4, catalogue);
-            Path broken = directory.resolve("catalogue-" + catalogue + ".sav");
-            Files.write(broken, CreativeSaveSections.replace(Files.readAllBytes(valid), UrbanPopulationSection.ID, other));
-            var world = g.world;
-            var player = g.player;
-            assertFalse(SaveSystem.load(g, broken), "catalogue " + catalogue + " is not generator 12's");
-            assertSame(world, g.world, "the live world survives a rejected load");
-            assertSame(player, g.player);
-        }
-        Game eleven = new Game();
-        eleven.newWorld(7, true, World.GEN_URBAN_CIVIC, GameMode.SURVIVAL);
-        assertEquals(2, ByteBuffer.wrap(UrbanPopulationSection.write(eleven)).getInt(4), "generator 11 is unchanged");
-    }
-
-    @Test
     void scrapedContaminationABreachedCordonAndADrainedStreetStayThatWay() throws Exception {
         long seed = 20260731L;
         Game g = new Game();
-        g.newWorld(seed, true, World.GEN_URBAN_DISTRICTS, GameMode.SURVIVAL);
+        g.newWorld(seed, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         Vec3i tainted = first(g, seed, UrbanDistrict.QUARANTINE, UrbanOverlay.CONTAMINATED, Y);
         Vec3i fence = first(g, seed, UrbanDistrict.QUARANTINE, UrbanOverlay.FENCE, Y + 1);
         Vec3i water = first(g, seed, UrbanDistrict.FLOODED, UrbanOverlay.STANDING_WATER, Y + 1);

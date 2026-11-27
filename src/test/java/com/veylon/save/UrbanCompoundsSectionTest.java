@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@code urban.compounds} v1 (urban milestone 17): a stronghold's pass, wanted status, last sighting
- * and missing stores and a raider yard's hunt cooldown come back from a load exactly; a generator-16
+ * and missing stores and a raider yard's hunt cooldown come back from a load exactly; a city
  * save without the section, and a row that contradicts its compound, fail the whole load and leave
  * the live world alone.
  */
@@ -71,7 +71,7 @@ class UrbanCompoundsSectionTest {
     }
 
     @Test
-    void aGeneratorSixteenSaveWithoutItsCompoundsFailsAndLeavesTheLiveWorldAlone() throws IOException {
+    void aCitySaveWithoutItsCompoundsFailsAndLeavesTheLiveWorldAlone() throws IOException {
         Game g = history();
         Path file = directory.resolve("missing.sav");
         assertTrue(SaveSystem.save(g, file));
