@@ -10,8 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Generated generator-18 worlds for the milestone-19 tests: the refuge city of the milestone-18
- * arena under the rules of refuge utilities. Only the player's pose, aim and kit are staged.
+ * Generated city worlds (generator 20) for the milestone-19 tests: the refuge city of the
+ * milestone-18 arena under the rules of refuge utilities. Only the player's pose, aim and kit are
+ * staged.
  */
 public final class UtilityWorldArena {
     public static final long SEED = RefugeWorldArena.SEED;
@@ -24,7 +25,7 @@ public final class UtilityWorldArena {
     }
 
     public static Game session(long seed, GameMode mode) {
-        return SurvivorWorldArena.session(seed, mode, World.GEN_URBAN_UTILITIES, new AudioManager());
+        return SurvivorWorldArena.session(seed, mode, World.GEN_URBAN_ECONOMY, new AudioManager());
     }
 
     /** Every planned basin of a building: the taps on its pipes. */
