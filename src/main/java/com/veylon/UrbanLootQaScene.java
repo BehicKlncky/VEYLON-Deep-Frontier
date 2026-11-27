@@ -36,18 +36,27 @@ final class UrbanLootQaScene {
                 +" owned="+UrbanIds.format(owned.id())+" evidence=scripted-production-search-and-transfer; no staged loot");
     }
 
+    /** The spawn region's first kitchen cupboard of a variant that holds something when first searched. */
     private BuildingPlan.Fixture select(BuildingPlan.Variant variant) {
         for (var parcel : game.world.urban.regionPlan(0,0).parcels()) {
             var building=game.world.urban.buildingAt(parcel.x0(),parcel.z0());
             if (building.variant()!=variant) { continue; }
             for (var fixture : building.fixtures()) {
                 if (fixture.kind()==BuildingPlan.FixtureKind.CONTAINER
-                        && BuildingFurnishing.containerUse(building,fixture)==BuildingFurnishing.ContainerUse.KITCHEN_CABINET) {
+                        && BuildingFurnishing.containerUse(building,fixture)==BuildingFurnishing.ContainerUse.KITCHEN_CABINET
+                        && holdsSomething(fixture)) {
                     return fixture;
                 }
             }
         }
-        throw new IllegalStateException("loot QA seed has no "+variant+" kitchen cupboard");
+        throw new IllegalStateException("loot QA seed has no "+variant+" kitchen cupboard with anything in it");
+    }
+
+    /** The city's tables roll some cupboards empty (content revision 4); a transfer needs one that is not. */
+    private boolean holdsSomething(BuildingPlan.Fixture fixture) {
+        var plan=UrbanContainers.planned(game.world,fixture.position());
+        var held=plan==null ? null : UrbanContainers.firstRoll(game.world,plan);
+        return held!=null && !held.isEmpty();
     }
 
     private void open(BuildingPlan.Fixture fixture) {
@@ -67,7 +76,7 @@ final class UrbanLootQaScene {
         if (phase==0 || passed) { return; }
         if (phase==1 && elapsed>=4 && !game.crateSearching()) {
             kitchenNoise=game.noise.countCategory("rummage")>0;
-            if (game.transferCrateItemToPlayer(0,1)!=1
+            if (game.transferCrateItemToPlayer(heldSlot(),1)!=1
                     || game.settlementManager.reputation(game,HumanFaction.FREE_SETTLERS)!=initialReputation) {
                 throw new IllegalStateException("abandoned kitchen transfer failed or counted as theft");
             }
@@ -78,7 +87,7 @@ final class UrbanLootQaScene {
         if (phase==2 && elapsed>=5) { open(owned); phase=3; }
         if (phase==3 && elapsed>=9 && !game.crateSearching()) {
             ownedNoise=game.noise.countCategory("rummage")>0;
-            if (game.transferCrateItemToPlayer(0,1)!=1) { throw new IllegalStateException("owned cupboard transfer failed"); }
+            if (game.transferCrateItemToPlayer(heldSlot(),1)!=1) { throw new IllegalStateException("owned cupboard transfer failed"); }
             System.out.println("[urban-qa] loot owned searched=true taken=1 owner="
                     +UrbanIds.format(game.world.urban.containers.at(owned.position()).ownerId)
                     +" reputation="+game.settlementManager.reputation(game,HumanFaction.FREE_SETTLERS));
@@ -93,6 +102,14 @@ final class UrbanLootQaScene {
             if (!passed) { throw new IllegalStateException("native loot simulation/ownership gate failed"); }
         }
         if (elapsed>=13 && !passed) { throw new IllegalStateException("native loot searches did not complete on simulation ticks"); }
+    }
+
+    /** The open crate's first slot that holds a stack: the city's rolls leave gaps (content revision 4). */
+    private int heldSlot() {
+        for (int i=0;game.openCrate!=null && i<game.openCrate.size();i++) {
+            if (game.openCrate.get(i)!=null) { return i; }
+        }
+        return 0;
     }
 
     boolean passed() { return passed; }
