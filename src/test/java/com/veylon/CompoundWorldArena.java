@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Generated generator-16 worlds for the milestone-17 tests: the planned stronghold and raider yard
+ * Generated city worlds (generator 20) for the milestone-17 tests: the planned stronghold and raider yard
  * nearest the spawn, and the production frame step. Only the player's pose, the clock and, where a
  * test says so, an infected body are staged; guards, gates, needs and storage go through the
  * game's own ticks and commands.
@@ -31,7 +31,7 @@ public final class CompoundWorldArena {
     }
 
     public static Game session(long seed, GameMode mode) {
-        return SurvivorWorldArena.session(seed, mode, World.GEN_URBAN_STRONGHOLDS, new AudioManager());
+        return SurvivorWorldArena.session(seed, mode, World.GEN_URBAN_ECONOMY, new AudioManager());
     }
 
     /** The planned compound of a kind whose anchor lies nearest the spawn, within three regions. */
