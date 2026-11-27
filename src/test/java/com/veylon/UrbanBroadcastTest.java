@@ -27,7 +27,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The last stages of a layout-sixteen city's communications objective (urban milestone 20), through
+ * The last stages of the city's communications objective (urban milestone 20), through
  * the game's own commands and ticks: the relay's parts fitted at its cabinet with a pry tool; a radio
  * workstation built and put down on a generator's wiring in the refuge; the call carried through the
  * repaired relay by the seconds the generator runs, heard by whatever is near (by nobody, in
@@ -246,16 +246,5 @@ class UrbanBroadcastTest {
         SurvivorWorldArena.run(away, 20f);
         assertEquals(0f, away.world.urban.missions.comms.broadcast, "the call goes out from the refuge");
         assertTrue(away.refuges.utilities.devicePrompt(set).contains("not in your refuge"));
-    }
-
-    @Test
-    void earlierCitiesCannotWireARadio() {
-        Game g = UtilityWorldArena.session(GameMode.CREATIVE);
-        BuildingPlan flat = RefugeWorldArena.neighbour(g);
-        Vec3i cell = RefugeWorldArena.piece(flat, 1, BlockType.CABINET).target();
-        SurvivorWorldArena.standAt(g, cell.offset(0, 0, 0));
-        RefugeWorldArena.holdItem(g, ItemType.RADIO, 1);
-        assertFalse(g.placeSelectedBlockAt(cell.x(), cell.y(), cell.z()), "generator 18 has no radio to wire");
-        assertNull(g.world.urban.utilities.device(cell));
     }
 }

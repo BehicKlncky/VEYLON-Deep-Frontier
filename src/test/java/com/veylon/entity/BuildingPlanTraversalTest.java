@@ -23,7 +23,7 @@ class BuildingPlanTraversalTest {
     void playerWalksEverySwitchbackUpAndBackInSurvivalAndCreativeWithoutJumping() {
         for (GameMode mode : GameMode.values()) {
             for (ParcelPlan.Side side : ParcelPlan.Side.values()) {
-                World world = new World(20260731, World.GEN_URBAN_PLANS);
+                World world = new World(20260731, World.GEN_URBAN_ECONOMY);
                 ParcelPlan parcel = world.urban.regionPlan(0, 0).parcels().stream()
                         .filter(p -> p.frontage() == side)
                         .max(Comparator.comparingInt(ParcelPlan::maxStoreys)).orElseThrow();

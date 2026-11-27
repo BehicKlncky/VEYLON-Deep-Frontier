@@ -108,7 +108,7 @@ class UrbanEncounterPopulationTest {
                 java.util.Collections.nCopies(UrbanEncounterDirector.MAX_RECORDS + 1,
                         g.entities.encounters.resident(id))));
         assertEquals(count, g.entities.encounters.size()); assertTrue(g.entities.encounters.resident(id).dead());
-        g.newWorld(7, true, World.GEN_URBAN_ENCOUNTERS);
+        g.newWorld(7, true, World.GEN_URBAN_ECONOMY);
         assertEquals(0, g.entities.encounters.size()); assertEquals(0, g.entities.encounters.lastSpawns);
     }
 
@@ -122,14 +122,14 @@ class UrbanEncounterPopulationTest {
         assertFalse(g.settlementManager.canSpawnNpc(g, SettlementManager.NpcCategory.INFECTED));
         assertTrue(RuntimeBudgetSnapshot.capture(g).withinHardLimits());
         assertEquals(12, RuntimeBudgetSnapshot.capture(g).npcs().infected());
-        g.newWorld(7, true, World.GEN_URBAN_ENCOUNTERS);
+        g.newWorld(7, true, World.GEN_URBAN_ECONOMY);
         for (int i = 0; i < 32; i++) {
             var n = g.entities.spawnNpc(g.world, "reserved capacity", 0, 41, 0);
             if (i < 24) { n.archetype = com.veylon.settlement.NpcArchetype.GUARD; n.residentIndex = i; }
         }
         assertFalse(g.settlementManager.canSpawnNpc(g, SettlementManager.NpcCategory.INFECTED));
         assertTrue(g.settlementManager.canSpawnNpc(g, SettlementManager.NpcCategory.COUNTERATTACK));
-        g.newWorld(7, true, World.GEN_URBAN_ENCOUNTERS);
+        g.newWorld(7, true, World.GEN_URBAN_ECONOMY);
         var a = UrbanEncounterArena.anchors(g).stream().filter(x -> !x.indoor()).findFirst().orElseThrow();
         UrbanEncounterArena.observeAway(g, a);
         for (int i = 0; i < 30; i++) {

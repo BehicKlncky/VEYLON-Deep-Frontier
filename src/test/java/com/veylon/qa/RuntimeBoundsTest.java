@@ -330,7 +330,7 @@ class RuntimeBoundsTest {
     @Test
     void streamingAcrossManyUrbanRegionsKeepsThePlanCacheAndQueuesBounded() {
         Game game = new Game();
-        game.newWorld(20260716L, true, World.GEN_URBAN_STREETS, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260716L, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
         // A diagonal walk through thirty regions, streaming chunks as a player would.
         for (int region = 0; region < 30; region++) {
             int x = region * 256 + 120;
@@ -351,7 +351,7 @@ class RuntimeBoundsTest {
     @Test
     void buildingPlanCacheEvictsAndRebuildsIdenticallyWithoutGeneratingChunksOrState() {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_PLANS, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
         var firstParcel = game.world.urban.regionPlan(0, 0).refuge();
         var first = game.world.urban.buildingAt(firstParcel.x0(), firstParcel.z0());
         int chunks = game.world.loadedCount();
@@ -376,7 +376,7 @@ class RuntimeBoundsTest {
     @Test
     void routeCataloguesAndTransitSegmentsStopAtTheirCaps() {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_UNDERGROUND, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
         var urban = game.world.urban;
         int chunks = game.world.loadedCount();
         // Pure queries along one candidate avenue and across a row of regions: more segments and
@@ -397,8 +397,8 @@ class RuntimeBoundsTest {
 
     @Test
     void survivorSitePlansStopAtTheirCap() {
-        // Layout thirteen's compounds live in the same site plans, and their claims in the route catalogues.
-        for (int generator : new int[]{World.GEN_URBAN_SURVIVORS, World.GEN_URBAN_STRONGHOLDS}) {
+        // The compounds live in the same site plans, and their claims in the route catalogues.
+        for (int generator : new int[]{World.GEN_URBAN_ECONOMY}) {
             Game game = new Game();
             game.newWorld(20260731, true, generator, com.veylon.entity.GameMode.SURVIVAL);
             var urban = game.world.urban;
@@ -420,7 +420,7 @@ class RuntimeBoundsTest {
     @Test
     void vehiclePlansStopAtTheirCap() {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_REFUGES, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
         var urban = game.world.urban;
         int chunks = game.world.loadedCount();
         int cap = com.veylon.world.urban.UrbanWorldState.MAX_REGION_PLANS;
@@ -470,7 +470,7 @@ class RuntimeBoundsTest {
     @Test
     void fortificationLedgersStopAtTheirCaps() {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_REFUGES, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
         var f = game.world.urban.fortifications;
         int damaged = com.veylon.world.urban.UrbanFortifications.MAX_DAMAGED;
         // Far from anything generated: the ledger never loads a chunk to remember a cell.
@@ -503,7 +503,7 @@ class RuntimeBoundsTest {
     @Test
     void refugeClaimsStopAtThree() {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_REFUGES, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
         var refuges = game.world.urban.refuges;
         assertEquals(1, refuges.size(), "the starter refuge is the first claim");
         var neighbour = com.veylon.RefugeWorldArena.neighbour(game);
@@ -548,7 +548,7 @@ class RuntimeBoundsTest {
     @Test
     void theMissionJournalHoldsFourInHandAndTheRecordsStopAtTheirCap() {
         com.veylon.Game game = com.veylon.SurvivorWorldArena.session(com.veylon.SurvivorWorldArena.SEED,
-                com.veylon.entity.GameMode.SURVIVAL, com.veylon.world.World.GEN_URBAN_MISSIONS,
+                com.veylon.entity.GameMode.SURVIVAL, com.veylon.world.World.GEN_URBAN_ECONOMY,
                 new com.veylon.engine.AudioManager());
         var ledger = game.world.urban.missions;
         var kind = com.veylon.world.urban.UrbanMissions.Kind.CLINIC_SUPPLIES;
@@ -628,7 +628,7 @@ class RuntimeBoundsTest {
     @Test
     void ecologyPlansAndCityCreaturesStopAtTheirCaps() {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_ECOLOGY, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
         var urban = game.world.urban;
         int chunks = game.world.loadedCount();
         // Pure ecology queries across more regions than the cache holds, generating nothing.
@@ -656,7 +656,7 @@ class RuntimeBoundsTest {
     @Test
     void residentsOpeningManyDoorsKeepTheirSwingShutTimersBounded() {
         Game game = new Game();
-        game.newWorld(20260716L, true, World.GEN_URBAN_STREETS, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260716L, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
         game.world.ensureChunks(10, 7, 1, 100);
         int doors = 0;
         for (int x = 0; x < 20; x++) {

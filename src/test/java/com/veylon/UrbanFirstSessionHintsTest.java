@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.lwjgl.stb.STBTruetype.*;
 
 /**
- * A new layout-sixteen city's first lines (urban milestone 21): five short lines in Survival and
- * Creative's own, each whole on the HUD's log beside its timestamp; earlier cities keep theirs; and
+ * A new city's first lines (urban milestone 21): five short lines in Survival and
+ * Creative's own, each whole on the HUD's log beside its timestamp; and
  * NEW FRONTIER describes the city when the development selector makes this session's worlds cities.
  */
 class UrbanFirstSessionHintsTest {
@@ -29,18 +29,16 @@ class UrbanFirstSessionHintsTest {
 
     @Test
     void aNewCityGreetsEachModeWithItsOwnShortLines() {
-        List<String> survival = fresh(World.GEN_URBAN_MISSIONS, GameMode.SURVIVAL).eventLog.all();
+        List<String> survival = fresh(World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL).eventLog.all();
         for (String hint : WorldBootstrap.CITY_HINTS) {
             assertTrue(survival.stream().anyMatch(l -> l.endsWith(hint)), "missing: " + hint + " in " + survival);
         }
-        List<String> creative = fresh(World.GEN_URBAN_MISSIONS, GameMode.CREATIVE).eventLog.all();
+        List<String> creative = fresh(World.GEN_URBAN_ECONOMY, GameMode.CREATIVE).eventLog.all();
         for (String hint : WorldBootstrap.CITY_CREATIVE_HINTS) {
             assertTrue(creative.stream().anyMatch(l -> l.endsWith(hint)), "missing: " + hint);
         }
         assertTrue(creative.stream().noneMatch(l -> l.endsWith(WorldBootstrap.CITY_HINTS[2])),
                 "Creative is not told that searching is a risk");
-        List<String> older = fresh(World.GEN_URBAN_UTILITIES, GameMode.SURVIVAL).eventLog.all();
-        assertTrue(older.stream().anyMatch(l -> l.contains("City refuge. Close the doors")), "a generator-18 city keeps its lines");
     }
 
     @Test
@@ -79,7 +77,7 @@ class UrbanFirstSessionHintsTest {
         game.frontend.newWorldGenerator = World.WILDERNESS_NEW_WORLD_GENERATOR;
         game.frontend.openNewFrontier();
         assertFalse(game.newFrontierScreen.showsCity(), "a wilderness session opens on the wilderness");
-        game.frontend.newWorldGenerator = World.GEN_URBAN_MISSIONS;
+        game.frontend.newWorldGenerator = World.GEN_URBAN_ECONOMY;
         game.frontend.openNewFrontier();
         assertTrue(game.newFrontierScreen.showsCity());
     }

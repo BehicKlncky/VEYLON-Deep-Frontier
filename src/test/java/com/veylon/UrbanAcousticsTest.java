@@ -27,7 +27,7 @@ class UrbanAcousticsTest {
     @BeforeAll
     static void city() {
         game = new Game();
-        game.newWorld(SEED, true, World.GEN_URBAN_MISSIONS, GameMode.CREATIVE);
+        game.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.CREATIVE);
         game.appState = Game.AppState.PLAYING;
         plan = UrbanAtmosphereTourPlan.of(game.world);
     }

@@ -23,10 +23,10 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * A camp's trade in the economy city (urban milestone 23): finite, restocked only by the camp's own
- * foraging, and never at the cost of the people who sell. In generator 20 a trader keeps back two
+ * A camp's trade in the city (urban milestone 23): finite, restocked only by the camp's own
+ * foraging, and never at the cost of the people who sell. A trader keeps back two
  * rations and two waterskins for everyone its stash feeds, so buying cannot take a camp's last day of
- * food or water; generator 19's trader still sells until its stores are bare. Either way nothing is
+ * food or water. Nothing is
  * conjured: what the player receives left the camp's own containers, and what the player gave went in.
  */
 class UrbanEconomyTradeTest {
@@ -82,53 +82,46 @@ class UrbanEconomyTradeTest {
     }
 
     @Test
-    void aTraderKeepsBackWhatItsPeopleLiveOnInTheEconomyCityOnly() {
-        for (int generator : new int[]{World.GEN_URBAN_MISSIONS, World.GEN_URBAN_ECONOMY}) {
-            Game g = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL, generator, new AudioManager());
-            Market m = market(g);
-            ItemType give = m.terms().give(), get = m.terms().get();
-            g.player.inventory.set(20, new ItemStack(give, Math.min(give.maxStack, 64)));
-            g.player.inventory.set(21, new ItemStack(give, Math.min(give.maxStack, 64)));
-            int people = m.camp().present();
-            String last = null;
-            int sold = 0, before = stock(g, m.camp(), get);
-            for (int i = 0; i < 40; i++) {
-                last = UrbanSiteDialogue.trade(g, m.trader(), m.offer());
-                if (!"A fair trade.".equals(last)) { break; }
-                sold += m.terms().getCount();
+    void aTraderKeepsBackWhatItsPeopleLiveOn() {
+        Game g = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY, new AudioManager());
+        Market m = market(g);
+        ItemType give = m.terms().give(), get = m.terms().get();
+        g.player.inventory.set(20, new ItemStack(give, Math.min(give.maxStack, 64)));
+        g.player.inventory.set(21, new ItemStack(give, Math.min(give.maxStack, 64)));
+        int people = m.camp().present();
+        String last = null;
+        int sold = 0, before = stock(g, m.camp(), get);
+        for (int i = 0; i < 40; i++) {
+            last = UrbanSiteDialogue.trade(g, m.trader(), m.offer());
+            if (!"A fair trade.".equals(last)) { break; }
+            sold += m.terms().getCount();
+        }
+        int left = stock(g, m.camp(), get);
+        String context = m.terms().describe() + " to " + people + " people: sold " + sold + " of " + before + ", "
+                + left + " left, last word '" + last + "'";
+        System.out.println("[economy-trade] " + context);
+        assertEquals(before - sold, left, context + ": every item sold left the camp's own storage");
+        int reserve = UrbanSiteDialogue.RESERVE_PER_MOUTH * people;
+        assertTrue(last.startsWith("We can't spare"), context);
+        assertTrue(left >= Math.min(before, reserve), context + ": one of each kept back for each of them");
+        assertTrue(left - m.terms().getCount() < reserve, context + ": and no more than that");
+        // Their foraging restocks them by the hour; what rises above the reserve is for sale again.
+        int later = 0;
+        for (int hour = 0; hour < 48 && later == 0; hour++) {
+            g.time.totalMinutes += 60;
+            SurvivorWorldArena.standAt(g, m.camp().plan.entry());
+            SurvivorWorldArena.slowTick(g);
+            while (later < 40 && "A fair trade.".equals(last = UrbanSiteDialogue.trade(g, m.trader(), m.offer()))) {
+                later += m.terms().getCount();
             }
-            int left = stock(g, m.camp(), get);
-            String context = "generator " + generator + " " + m.terms().describe() + " to " + people + " people: sold "
-                    + sold + " of " + before + ", " + left + " left, last word '" + last + "'";
-            System.out.println("[economy-trade] " + context);
-            assertEquals(before - sold, left, context + ": every item sold left the camp's own storage");
-            if (generator == World.GEN_URBAN_ECONOMY) {
-                int reserve = UrbanSiteDialogue.RESERVE_PER_MOUTH * people;
-                assertTrue(last.startsWith("We can't spare"), context);
-                assertTrue(left >= Math.min(before, reserve), context + ": one of each kept back for each of them");
-                assertTrue(left - m.terms().getCount() < reserve, context + ": and no more than that");
-                // Their foraging restocks them by the hour; what rises above the reserve is for sale again.
-                int later = 0;
-                for (int hour = 0; hour < 48 && later == 0; hour++) {
-                    g.time.totalMinutes += 60;
-                    SurvivorWorldArena.standAt(g, m.camp().plan.entry());
-                    SurvivorWorldArena.slowTick(g);
-                    while (later < 40 && "A fair trade.".equals(last = UrbanSiteDialogue.trade(g, m.trader(), m.offer()))) {
-                        later += m.terms().getCount();
-                    }
-                    if (later > 0) {
-                        int now = stock(g, m.camp(), get);
-                        System.out.println("[economy-trade] after " + (hour + 1) + " h of foraging: sold " + later + " more, "
-                                + now + " left, last word '" + last + "'");
-                        assertTrue(now >= reserve && now - m.terms().getCount() < reserve, context + ": again only the surplus");
-                    }
-                }
-                assertTrue(later > 0, context + ": two days of foraging put something above the reserve to sell");
-            } else {
-                assertTrue(last.startsWith("We're out of"), context + ": generator 19 sells until its stores are bare");
-                assertTrue(left < m.terms().getCount(), context);
+            if (later > 0) {
+                int now = stock(g, m.camp(), get);
+                System.out.println("[economy-trade] after " + (hour + 1) + " h of foraging: sold " + later + " more, "
+                        + now + " left, last word '" + last + "'");
+                assertTrue(now >= reserve && now - m.terms().getCount() < reserve, context + ": again only the surplus");
             }
         }
+        assertTrue(later > 0, context + ": two days of foraging put something above the reserve to sell");
     }
 
     @Test

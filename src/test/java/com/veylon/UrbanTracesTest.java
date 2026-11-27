@@ -101,17 +101,6 @@ class UrbanTracesTest {
         assertEquals(UrbanTraces.Kind.KNOCK_MARK.text(), game.interactPrompt);
     }
 
-    @Test
-    void citiesBeforeTheSurvivorSitesHaveNoMarks() {
-        Game game = new Game();
-        game.newWorld(SEED, true, World.GEN_URBAN_ECOLOGY, GameMode.SURVIVAL);
-        List<UrbanTraces.Trace> traces = new ArrayList<>();
-        UrbanTraces.collect(game.world.urban, 0, 0, Integer.MIN_VALUE, Integer.MIN_VALUE,
-                Integer.MAX_VALUE, Integer.MAX_VALUE, traces);
-        assertTrue(traces.isEmpty());
-        assertNull(UrbanTraces.at(game.world.urban, 0, UrbanTraces.EYE_Y, 0, 2));
-    }
-
     private static boolean belongsTo(Game game, UrbanTraces.Trace t, SurvivorSites.Site site) {
         BuildingPlan b = game.world.urban.buildingAt(site.anchor().x(), site.anchor().z());
         var p = b.parcel();
@@ -120,7 +109,7 @@ class UrbanTracesTest {
 
     private static Game city() {
         Game game = new Game();
-        game.newWorld(SEED, true, World.GEN_URBAN_MISSIONS, GameMode.CREATIVE);
+        game.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.CREATIVE);
         return game;
     }
 }

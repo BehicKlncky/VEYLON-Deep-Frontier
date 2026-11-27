@@ -13,8 +13,16 @@ class ShapedStairProjectileTest {
     @Test
     void anArrowPassesTheMissingUpperQuarterButHitsTheLowTread() {
         Game game = new Game();
-        game.newWorld(7, true, World.GEN_URBAN, GameMode.SURVIVAL);
+        game.newWorld(7, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         game.world.getOrCreateChunk(0, 0);
+        // Clear the arrow's flight: the city stands there, where the datum held air.
+        for (int x = 4; x <= 12; x++) {
+            for (int z = 4; z <= 12; z++) {
+                for (int y = 46; y <= 56; y++) {
+                    game.world.setBlock(x, y, z, BlockType.AIR, true);
+                }
+            }
+        }
         game.world.setBlock(8, 50, 8, BlockType.STAIRS_EAST, true);
         for (float y : new float[]{50.75f, 50.25f}) {
             game.projectiles.reset();

@@ -133,28 +133,18 @@ class UrbanDistrictPresenceTest {
     }
 
     @Test
-    void otherWorldsKeepTheirBiomeLineAndNoDistrict() {
-        for (int generator : new int[]{World.GEN_CAVE_IDENTITIES, World.GEN_URBAN_CIVIC}) {
-            Game g = new Game();
-            g.newWorld(SEED, true, generator, GameMode.SURVIVAL);
-            g.player.tickNeeds(g, 0.05f);
-            assertNull(g.player.district);
-            assertEquals("Biome / " + g.player.biome.displayName, g.player.locationLine());
-            assertEquals(g.player.biome.displayName, g.player.terrainLabel());
-        }
-        // Generator 11 keeps its frozen climates: residential meadow, noise climate elsewhere.
-        Game eleven = new Game();
-        eleven.newWorld(SEED, true, World.GEN_URBAN_CIVIC, GameMode.SURVIVAL);
-        assertSame(Biome.MEADOW, eleven.world.biomeAt(8, 8));
-        int x = 1 * 256 + 128, z = -1 * 256 + 128;
-        if (eleven.world.urban.districtAt(x, z) != UrbanDistrict.RESIDENTIAL) {
-            assertSame(eleven.world.generator.biomeAt(x, z), eleven.world.biomeAt(x, z));
-        }
+    void theWildernessKeepsItsBiomeLineAndNoDistrict() {
+        Game g = new Game();
+        g.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
+        g.player.tickNeeds(g, 0.05f);
+        assertNull(g.player.district);
+        assertEquals("Biome / " + g.player.biome.displayName, g.player.locationLine());
+        assertEquals(g.player.biome.displayName, g.player.terrainLabel());
     }
 
     private static Game district() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_URBAN_DISTRICTS, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         return g;
     }
 

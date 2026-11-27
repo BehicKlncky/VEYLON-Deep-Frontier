@@ -12,6 +12,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.World;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.ParcelPlan;
+import com.veylon.world.urban.SalvageTable;
 import com.veylon.world.urban.SurvivorSites;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.stb.STBTTFontinfo;
@@ -37,7 +38,7 @@ class UrbanInteractionPromptsTest {
     private static final Pattern INTERNAL = Pattern.compile("\\b[A-Z]{3,}(_[A-Z]+)*\\b|\\b[a-z]+_[a-z_]+\\b");
 
     private static Game city() {
-        Game g = SurvivorWorldArena.session(SurvivorWorldArena.SEED, GameMode.SURVIVAL, World.GEN_URBAN_MISSIONS,
+        Game g = SurvivorWorldArena.session(SurvivorWorldArena.SEED, GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY,
                 new AudioManager());
         SurvivorWorldArena.run(g, .2f);
         return g;
@@ -111,7 +112,10 @@ class UrbanInteractionPromptsTest {
     void cityContainersSayWhatTheyAreWhoseAndWhatSearchingCostsWithoutTouchingThem() {
         Game g = city();
         BuildingPlan neighbour = RefugeWorldArena.neighbour(g);
-        BuildingPlan.Fixture cupboard = RefugeWorldArena.piece(neighbour, 0, BlockType.CABINET);
+        // A sound cupboard: under the economy a worn one comes apart under any hold, and says so standing.
+        BuildingPlan.Fixture cupboard = RefugeWorldArena.fixture(neighbour, 0, f -> f.block() == BlockType.CABINET
+                && f.kind() == BuildingPlan.FixtureKind.CONTAINER
+                && SalvageTable.condition(g.world, f.position(), BlockType.CABINET) == SalvageTable.Condition.SOUND);
         String first = promptAt(g, cupboard.target(), cupboard.position());
         assertTrue(first.startsWith("[F] Search the ") && first.contains("(noisy, about "), first);
         assertNull(g.world.urban.containers.at(cupboard.position()), "a prompt rolls and records nothing");

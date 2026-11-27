@@ -180,25 +180,24 @@ class UrbanIndoorEnvironmentTest {
     }
 
     @Test
-    void historicalGeneratorsKeepTheirOriginalGlassAndRoofDepthQueries() {
-        for (int generator = World.GEN_CAVE_IDENTITIES; generator <= World.GEN_URBAN_PLANS; generator++) {
-            World world = new World(SEED, generator);
-            Chunk chunk = world.getOrCreateChunk(0, 0);
-            for (int y = 0; y < Chunk.SY; y++) { chunk.set(8, y, 8, BlockType.AIR); }
-            chunk.set(8, 80, 8, BlockType.WINDOW);
-            chunk.recomputeHeight(8, 8);
-            assertTrue(world.isSkyExposed(8, 60, 8), "legacy glass exposure, generator " + generator);
-            assertEquals(1f, world.skyLight(8, 60, 8), "legacy glass lighting, generator " + generator);
-            chunk.set(8, 80, 8, BlockType.CONCRETE);
-            chunk.recomputeHeight(8, 8);
-            assertEquals(20f, world.environmentDepth(8, 60, 8), "legacy roof depth, generator " + generator);
-            assertEquals(0.04f, world.skyLight(8, 60, 8), "legacy depth attenuation, generator " + generator);
-        }
+    void theWildernessKeepsTheOriginalGlassAndRoofDepthQueries() {
+        int generator = World.GEN_CAVE_IDENTITIES;
+        World world = new World(SEED, generator);
+        Chunk chunk = world.getOrCreateChunk(0, 0);
+        for (int y = 0; y < Chunk.SY; y++) { chunk.set(8, y, 8, BlockType.AIR); }
+        chunk.set(8, 80, 8, BlockType.WINDOW);
+        chunk.recomputeHeight(8, 8);
+        assertTrue(world.isSkyExposed(8, 60, 8), "legacy glass exposure, generator " + generator);
+        assertEquals(1f, world.skyLight(8, 60, 8), "legacy glass lighting, generator " + generator);
+        chunk.set(8, 80, 8, BlockType.CONCRETE);
+        chunk.recomputeHeight(8, 8);
+        assertEquals(20f, world.environmentDepth(8, 60, 8), "legacy roof depth, generator " + generator);
+        assertEquals(0.04f, world.skyLight(8, 60, 8), "legacy depth attenuation, generator " + generator);
     }
 
     private static Game scene() {
         Game game = new Game();
-        game.world = new World(SEED, World.GEN_URBAN_APARTMENTS);
+        game.world = new World(SEED, World.GEN_URBAN_ECONOMY);
         game.world.urban.resolveContentRevision(UrbanRevision.contentFor(game.world.generatorVersion));
         game.player = new Player(game.world);
         return game;

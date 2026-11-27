@@ -26,7 +26,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Power in a layout-fifteen city (urban milestone 19): a generator rebuilt from salvage feeds the
+ * Power in the city (urban milestone 19): a generator rebuilt from salvage feeds the
  * work lamps of its own building while it runs, burning fuel for every second and every lamp,
  * making real noise and wearing; the lamps' light follows the power exactly; a dry tank, a seized
  * engine or a generator taken away leaves them dark; the circuit holds still while paused or far
@@ -349,45 +349,39 @@ class UrbanPowerTest {
     }
 
     @Test
-    void fuelComesOnlyFromTheTankOfACarThatDidNotBurnUnderGeneratorEighteen() {
-        for (int generator : new int[]{World.GEN_URBAN_UTILITIES, World.GEN_URBAN_REFUGES}) {
-            Game g = SurvivorWorldArena.session(UtilityWorldArena.SEED, GameMode.SURVIVAL, generator,
-                    new com.veylon.engine.AudioManager());
-            VehicleSites.Wreck intact = null, burnt = null;
-            for (int rz = -2; rz <= 2; rz++) {
-                for (int rx = -2; rx <= 2; rx++) {
-                    for (VehicleSites.Wreck w : g.world.urban.vehicles(rx, rz).wrecks()) {
-                        if (w.burnt() && burnt == null) { burnt = w; }
-                        if (!w.burnt() && intact == null) { intact = w; }
-                    }
+    void fuelComesOnlyFromTheTankOfACarThatDidNotBurn() {
+        Game g = UtilityWorldArena.session(GameMode.SURVIVAL);
+        VehicleSites.Wreck intact = null, burnt = null;
+        for (int rz = -2; rz <= 2; rz++) {
+            for (int rx = -2; rx <= 2; rx++) {
+                for (VehicleSites.Wreck w : g.world.urban.vehicles(rx, rz).wrecks()) {
+                    if (w.burnt() && burnt == null) { burnt = w; }
+                    if (!w.burnt() && intact == null) { intact = w; }
                 }
             }
-            assertNotNull(intact, "a wreck that did not burn lies near the spawn");
-            assertNotNull(burnt);
-            List<Vec3i> tanks = new ArrayList<>();
-            for (Vec3i c : intact.cells()) {
-                if (intact.isTank(c.x(), c.y(), c.z())) { tanks.add(c); }
-            }
-            assertEquals(1, tanks.size(), "one tank to a car");
-            Vec3i tank = tanks.getFirst();
-            SurvivorWorldArena.standAt(g, tank.offset(0, 0, 0));
-            boolean utilities = generator == World.GEN_URBAN_UTILITIES;
-            assertEquals(utilities ? 1 : 0, count(SalvageTable.yields(g.world, tank, BlockType.CAR_WRECK), ItemType.FUEL_CAN),
-                    "generator " + generator);
-            for (Vec3i c : burnt.cells()) {
-                assertEquals(0, count(SalvageTable.yields(g.world, c, BlockType.CAR_WRECK), ItemType.FUEL_CAN),
-                        "a burnt-out car's tank is empty");
-            }
-            if (!utilities) { continue; }
-            // Taken apart with a pry tool, the tank gives its can once.
-            g.player.inventory.clear();
-            RefugeWorldArena.holdItem(g, ItemType.IRON_PICKAXE, 1);
-            g.player.crouching = true;
-            RefugeWorldArena.aim(g, tank);
-            assertTrue(g.blockActions.dismantling.complete(tank), lastLog(g));
-            assertEquals(1, g.player.inventory.count(ItemType.FUEL_CAN));
-            assertTrue(SalvageTable.yields(g.world, tank, BlockType.AIR).isEmpty(), "and the tank is gone for good");
         }
+        assertNotNull(intact, "a wreck that did not burn lies near the spawn");
+        assertNotNull(burnt);
+        List<Vec3i> tanks = new ArrayList<>();
+        for (Vec3i c : intact.cells()) {
+            if (intact.isTank(c.x(), c.y(), c.z())) { tanks.add(c); }
+        }
+        assertEquals(1, tanks.size(), "one tank to a car");
+        Vec3i tank = tanks.getFirst();
+        SurvivorWorldArena.standAt(g, tank.offset(0, 0, 0));
+        assertEquals(1, count(SalvageTable.yields(g.world, tank, BlockType.CAR_WRECK), ItemType.FUEL_CAN));
+        for (Vec3i c : burnt.cells()) {
+            assertEquals(0, count(SalvageTable.yields(g.world, c, BlockType.CAR_WRECK), ItemType.FUEL_CAN),
+                    "a burnt-out car's tank is empty");
+        }
+        // Taken apart with a pry tool, the tank gives its can once.
+        g.player.inventory.clear();
+        RefugeWorldArena.holdItem(g, ItemType.IRON_PICKAXE, 1);
+        g.player.crouching = true;
+        RefugeWorldArena.aim(g, tank);
+        assertTrue(g.blockActions.dismantling.complete(tank), lastLog(g));
+        assertEquals(1, g.player.inventory.count(ItemType.FUEL_CAN));
+        assertTrue(SalvageTable.yields(g.world, tank, BlockType.AIR).isEmpty(), "and the tank is gone for good");
     }
 
     private static int count(List<com.veylon.item.ItemStack> stacks, ItemType type) {

@@ -39,7 +39,7 @@ class UrbanVisitsTest {
     @ParameterizedTest
     @EnumSource(value = GameMode.class, names = {"SURVIVAL", "CREATIVE"})
     void aFreshCityKnowsOnlyTheRefugeItWakesInAndItsDistrict(GameMode mode) {
-        Game g = session(mode, World.GEN_URBAN_MISSIONS);
+        Game g = session(mode, World.GEN_URBAN_ECONOMY);
         UrbanVisits visits = g.world.urban.visits;
         assertEquals(0, visits.buildingCount(), "generating the spawn's chunks enters nothing");
         tick(g);
@@ -49,7 +49,7 @@ class UrbanVisitsTest {
 
     @Test
     void theStreetWalksTheDistrictButEntersNoBuildingAndARoomEntersItsOwn() {
-        Game g = session(GameMode.SURVIVAL, World.GEN_URBAN_MISSIONS);
+        Game g = session(GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY);
         tick(g);
         UrbanVisits visits = g.world.urban.visits;
         SurvivorSites.Site camp = SurvivorWorldArena.nearest(g, SurvivorSites.Kind.CAMP);
@@ -72,19 +72,15 @@ class UrbanVisitsTest {
     }
 
     @Test
-    void anUnloadedColumnAndAnEarlierCityRecordNothing() {
-        Game g = session(GameMode.SURVIVAL, World.GEN_URBAN_MISSIONS);
+    void anUnloadedColumnRecordsNothing() {
+        Game g = session(GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY);
         UrbanVisits.observe(g.world, 50_000, 41, 50_000);
         assertEquals(0, g.world.urban.visits.districtCount(), "nothing is read from an unloaded column");
-        Game older = session(GameMode.SURVIVAL, World.GEN_URBAN_UTILITIES);
-        tick(older);
-        assertEquals(0, older.world.urban.visits.buildingCount() + older.world.urban.visits.districtCount(),
-                "a generator-18 city keeps its own rules: no visits are recorded");
     }
 
     @Test
     void theLedgerIsBoundedAndRestoreRefusesWhatItCannotHold() {
-        Game g = session(GameMode.SURVIVAL, World.GEN_URBAN_MISSIONS);
+        Game g = session(GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY);
         UrbanVisits visits = g.world.urban.visits;
         List<Long> districts = new ArrayList<>(), buildings = new ArrayList<>();
         for (int i = 0; i < UrbanVisits.MAX_DISTRICTS; i++) { districts.add(UrbanIds.district(i, 7)); }

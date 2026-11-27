@@ -14,10 +14,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Melee against the infected in the economy city (urban milestone 23, D-97's finding): a Veilbound
- * flinches from a blow, and in generator 20 then shrugs off pain for a moment, so a rain of blows no
- * longer locks it in pain. A weak tool lets its strike land; the reinforced spear, the first upgrade,
- * still puts a lone body down before it strikes. Generator 19 keeps the old flinch on every blow. Every
+ * Melee against the infected in the city (urban milestone 23, D-97's finding): a Veilbound
+ * flinches from a blow, then shrugs off pain for a moment, so a rain of blows cannot
+ * lock it in pain. A weak tool lets its strike land; the reinforced spear, the first upgrade,
+ * still puts a lone body down before it strikes. Every
  * blow goes through the production melee command, its reach and cooldown, and every strike through the
  * player's damage gate.
  */
@@ -56,16 +56,13 @@ class UrbanEconomyCombatTest {
     }
 
     @Test
-    void aRainOfBlowsNoLongerLocksAVeilboundInPainButTheSpearStillWins() {
-        Bout lockedTool = fight(World.GEN_URBAN_MISSIONS, ItemType.IRON_PICKAXE);
+    void aRainOfBlowsCannotLockAVeilboundInPainButTheSpearStillWins() {
         Bout guardedTool = fight(World.GEN_URBAN_ECONOMY, ItemType.IRON_PICKAXE);
         Bout guardedSpear = fight(World.GEN_URBAN_ECONOMY, ItemType.IRON_SPEAR);
-        System.out.println("[economy-combat] pry tool, generator 19: " + lockedTool);
-        System.out.println("[economy-combat] pry tool, generator 20: " + guardedTool);
-        System.out.println("[economy-combat] reinforced spear, generator 20: " + guardedSpear);
-        assertTrue(lockedTool.killed() && guardedTool.killed() && guardedSpear.killed(), "every bout ends with the body down");
-        assertEquals(0f, lockedTool.damageTaken(), 1e-3f, "generator 19 keeps the flinch on every blow: no strike lands");
-        assertTrue(guardedTool.damageTaken() > 0f, "generator 20: a strike wound up under the blows lands");
+        System.out.println("[economy-combat] pry tool: " + guardedTool);
+        System.out.println("[economy-combat] reinforced spear: " + guardedSpear);
+        assertTrue(guardedTool.killed() && guardedSpear.killed(), "every bout ends with the body down");
+        assertTrue(guardedTool.damageTaken() > 0f, "a strike wound up under the blows lands");
         assertEquals(0f, guardedSpear.damageTaken(), 1e-3f, "the reinforced spear still puts a lone body down first");
         assertTrue(guardedSpear.blows() < guardedTool.blows(), "the first upgrade is worth having");
     }

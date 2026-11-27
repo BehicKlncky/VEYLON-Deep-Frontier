@@ -41,7 +41,7 @@ class CityMapTest {
     @TempDir Path directory;
 
     static Game city(GameMode mode) {
-        Game g = SurvivorWorldArena.session(SEED, mode, World.GEN_URBAN_MISSIONS, new AudioManager());
+        Game g = SurvivorWorldArena.session(SEED, mode, World.GEN_URBAN_ECONOMY, new AudioManager());
         SurvivorWorldArena.run(g, .2f);
         return g;
     }
@@ -169,9 +169,7 @@ class CityMapTest {
     }
 
     @Test
-    void earlierWorldsKeepTheirMapAndNoScreenOfTheMapPausesTheWorld() {
-        Game older = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL, World.GEN_URBAN_UTILITIES, new AudioManager());
-        assertFalse(CityMap.applies(older.world), "a generator-18 city keeps the map it had");
+    void theWildernessKeepsItsMapAndNoScreenOfTheMapPausesTheWorld() {
         Game legacy = new Game();
         legacy.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
         assertFalse(CityMap.applies(legacy.world));

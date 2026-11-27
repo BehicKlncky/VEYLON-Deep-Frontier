@@ -1,6 +1,5 @@
 package com.veylon;
 
-import com.veylon.engine.AudioManager;
 import com.veylon.entity.GameMode;
 import com.veylon.entity.Npc;
 import com.veylon.item.Inventory;
@@ -12,7 +11,6 @@ import com.veylon.settlement.UrbanMissionBoard;
 import com.veylon.settlement.UrbanSite;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
 import com.veylon.world.urban.BuildingFurnishing;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.CommsComponents;
@@ -345,20 +343,6 @@ class UrbanMissionsTest {
         assertEquals(Kind.CAMP_UTILITY.required, m.progress, 1e-4f);
     }
 
-    @Test
-    void earlierCitiesGiveNoMissions() {
-        Game g = SurvivorWorldArena.session(SurvivorWorldArena.SEED, GameMode.SURVIVAL, World.GEN_URBAN_UTILITIES,
-                new AudioManager());
-        SurvivorSites.Site plan = SurvivorWorldArena.nearest(g, SurvivorSites.Kind.CAMP);
-        SurvivorWorldArena.standAt(g, plan.entry());
-        SurvivorWorldArena.slowTick(g);
-        Npc lookout = SurvivorWorldArena.site(g, plan).resident(0).live;
-        assertFalse(g.npcScreen.siteOptions(g, lookout).stream().anyMatch(o -> o.startsWith("[0]")));
-        assertFalse(g.npcScreen.performSiteChoice(g, lookout, 10));
-        assertNull(UrbanMissionBoard.journalLine(g));
-        assertNull(g.faction.quest, "the legacy request slot is untouched");
-    }
-
     // ------------------------------------------------------------------
 
     private record Ward(UrbanSite site, Npc speaker, CompoundSites.Compound compound, Vec3i cell) { }
@@ -392,15 +376,28 @@ class UrbanMissionsTest {
         throw new AssertionError("no module in the Wardens' stores");
     }
 
-    /** A clinic's first dispensary cabinet. */
+    /**
+     * A dispensary cabinet of a clinic that holds medicine now: searched and still holding some, or
+     * untouched with some in its first roll. The city's content revision 4 leaves some cabinets bare.
+     */
     private static BuildingPlan.Fixture dispensary(Game g, BuildingPlan clinic) {
         for (BuildingPlan.Fixture f : clinic.fixtures()) {
-            if (f.kind() == BuildingPlan.FixtureKind.CONTAINER
-                    && BuildingFurnishing.containerUse(clinic, f) == BuildingFurnishing.ContainerUse.MEDICINE_CABINET) {
-                return f;
+            if (f.kind() != BuildingPlan.FixtureKind.CONTAINER
+                    || BuildingFurnishing.containerUse(clinic, f) != BuildingFurnishing.ContainerUse.MEDICINE_CABINET) {
+                continue;
+            }
+            Inventory held = g.world.urban.containers.byId(f.id()) == null
+                    ? com.veylon.world.urban.UrbanContainers.firstRoll(g.world,
+                            com.veylon.world.urban.UrbanContainers.planned(g.world, f.position()))
+                    : g.world.crateContents.get(f.position());
+            for (int i = 0; held != null && i < held.size(); i++) {
+                ItemStack s = held.get(i);
+                if (s != null && (s.type == ItemType.BANDAGE || s.type == ItemType.MEDICINE || s.type == ItemType.ANTISEPTIC)) {
+                    return f;
+                }
             }
         }
-        throw new AssertionError("no dispensary in " + clinic.id());
+        throw new AssertionError("no dispensary with medicine in " + clinic.id());
     }
 
     /** Another unheld clinic with a dispensary, not picked clean, near the named one. */

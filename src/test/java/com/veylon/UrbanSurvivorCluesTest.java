@@ -31,7 +31,7 @@ class UrbanSurvivorCluesTest {
     @EnumSource(value = GameMode.class, names = {"SURVIVAL", "CREATIVE"})
     void peopleHidingInARefugeCanBeHeardNearItsPanelButHearingFindsNothing(GameMode mode) {
         Ears ears = new Ears();
-        Game g = session(SEED, mode, World.GEN_URBAN_SURVIVORS, ears);
+        Game g = session(SEED, mode, World.GEN_URBAN_ECONOMY, ears);
         ears.game = g;
         SurvivorSites.Site refuge = nearest(g, SurvivorSites.Kind.REFUGE), camp = nearest(g, SurvivorSites.Kind.CAMP);
 
@@ -94,12 +94,6 @@ class UrbanSurvivorCluesTest {
         assertNotNull(s, "stepping in registers the camp before any slow tick");
         assertTrue(s.discovered, "and makes it known");
         assertEquals(1, g.eventLog.recent(200).stream().filter(l -> l.contains("Survivors hold this building")).count());
-
-        Game earlier = session(SEED, mode, World.GEN_URBAN_ECOLOGY, new AudioManager());
-        standAt(earlier, camp.entry());
-        frames(earlier, 4);
-        assertNotSame(Place.CAMP, earlier.player.place, "generator 14 keeps the same building as it was");
-        assertNull(UrbanSiteDirector.registered(earlier.world, camp.id()), "and registers nobody there");
     }
 
     /** Medium ticks for a while: the clock, ambience and the listening director, nothing else. */

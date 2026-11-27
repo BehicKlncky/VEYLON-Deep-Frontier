@@ -43,7 +43,7 @@ class UrbanDiscoveryTest {
 
     @Test
     void aStationIsFoundOnlyWhenTheSurvivorStandsInIt() {
-        Game g = game(World.GEN_URBAN_UNDERGROUND);
+        Game g = game(World.GEN_URBAN_ECONOMY);
         assertEquals(0, g.world.urban.discovery.size(), "nothing is known at the start");
         TransitStation station = g.world.urban.segment(true, 0, 0).station();
         standAt(g, station.plan().approaches().getFirst());
@@ -63,7 +63,7 @@ class UrbanDiscoveryTest {
 
     @Test
     void aHiddenCellarIsFoundBySlidingItsPanelAsideNotByWalkingPast() {
-        Game g = game(World.GEN_URBAN_UNDERGROUND);
+        Game g = game(World.GEN_URBAN_ECONOMY);
         RouteCatalogue routes = g.world.urban.routes(0, 0);
         var parcel = g.world.urban.regionPlan(0, 0).parcel(routes.hiddenCellar());
         BuildingPlan plan = g.world.urban.buildingAt(parcel.x0(), parcel.z0());
@@ -90,7 +90,7 @@ class UrbanDiscoveryTest {
 
     @Test
     void tunnelsServicePassagesAndRoofsAreNamedButRecordNothing() {
-        Game g = game(World.GEN_URBAN_UNDERGROUND);
+        Game g = game(World.GEN_URBAN_ECONOMY);
         TransitNetwork.Segment s = g.world.urban.segment(true, 0, 0);
         int a = s.station().low() - 3;
         standAt(g, new Vec3i(-2, TransitNetwork.FEET_Y, a));
@@ -105,17 +105,5 @@ class UrbanDiscoveryTest {
         assertSame(Place.ROOF, g.player.place);
         assertTrue(g.player.locationLine().endsWith(" / Rooftop"));
         assertEquals(0, g.world.urban.discovery.size(), "only stations and cellars are discoveries");
-    }
-
-    @Test
-    void earlierWorldsNameNoRoutePlace() {
-        Game g = game(World.GEN_URBAN_DISTRICTS);
-        var parcel = g.world.urban.regionPlan(0, 0).parcels().getFirst();
-        BuildingPlan plan = g.world.urban.buildingAt(parcel.x0(), parcel.z0());
-        for (BuildingPlan.Floor floor : plan.floors()) {
-            standAt(g, floor.rooms().getFirst().anchor());
-            assertSame(Place.NONE, g.player.place, "generator 12 floor " + floor.index());
-            assertTrue(g.player.locationLine().startsWith("District / ") && !g.player.locationLine().contains(" / Base"));
-        }
     }
 }

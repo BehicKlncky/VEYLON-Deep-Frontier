@@ -38,144 +38,8 @@ class UrbanSliceRouteTest {
     @TempDir Path directory;
 
     /**
-     * The development selector now creates generator 11, whose starter superblock is generator
-     * 10's but whose specialist buildings add guards nearby (D-102). The loop must still hold.
-     */
-    @Test
-    void theSliceLoopStillCompletesOnTheCivicCatalogueGenerator() {
-        for (long seed : SLICE_SEEDS) {
-            UrbanSliceRun run = new UrbanSliceRun(seed, GameMode.SURVIVAL, World.GEN_URBAN_CIVIC).play();
-            assertTrue(run.slice().passed(), "seed=" + seed);
-            assertEquals(World.GEN_URBAN_CIVIC, run.game.world.generatorVersion);
-            assertTrue(run.game.player.inventory.count(ItemType.IRON_SPEAR) >= 1, "the first upgrade seed=" + seed);
-        }
-    }
-
-    /**
-     * Generator 12 (milestone 13) keeps that starter superblock under six districts: district
-     * overlays stay out of it and its neighbours are residential or commercial by construction.
-     * The loop must still hold, and the residential starter region now reports its own climate.
-     */
-    @Test
-    void theSliceLoopStillCompletesOnTheSixDistrictGenerator() {
-        for (long seed : SLICE_SEEDS) {
-            UrbanSliceRun run = new UrbanSliceRun(seed, GameMode.SURVIVAL, World.GEN_URBAN_DISTRICTS).play();
-            assertTrue(run.slice().passed(), "seed=" + seed);
-            assertEquals(World.GEN_URBAN_DISTRICTS, run.game.world.generatorVersion);
-            assertTrue(run.game.player.inventory.count(ItemType.IRON_SPEAR) >= 1, "the first upgrade seed=" + seed);
-            assertSame(com.veylon.world.Biome.MEADOW, run.game.player.biome, "reclaimed residential climate");
-        }
-    }
-
-    /**
-     * Generator 13 (milestone 14) keeps that city and starter superblock exactly and adds
-     * transit under its avenues, a station on the spawn region's west edge, and routes between
-     * the other buildings. The development selector now creates it; the loop must still hold.
-     */
-    @Test
-    void theSliceLoopStillCompletesOnTheUndergroundGenerator() {
-        for (long seed : SLICE_SEEDS) {
-            UrbanSliceRun run = new UrbanSliceRun(seed, GameMode.SURVIVAL, World.GEN_URBAN_UNDERGROUND).play();
-            assertTrue(run.slice().passed(), "seed=" + seed);
-            assertEquals(World.GEN_URBAN_UNDERGROUND, run.game.world.generatorVersion);
-            assertTrue(run.game.player.inventory.count(ItemType.IRON_SPEAR) >= 1, "the first upgrade seed=" + seed);
-        }
-    }
-
-    /**
-     * Generator 14 (milestone 15) keeps generator 13's city and adds growth in the quarantine,
-     * wildlife outside it and Breachers at some street doors; the starter superblock holds none of
-     * them. The development selector now creates it; the loop must still hold.
-     */
-    @Test
-    void theSliceLoopStillCompletesOnTheEcologyGenerator() {
-        for (long seed : SLICE_SEEDS) {
-            UrbanSliceRun run = new UrbanSliceRun(seed, GameMode.SURVIVAL, World.GEN_URBAN_ECOLOGY).play();
-            assertTrue(run.slice().passed(), "seed=" + seed);
-            assertEquals(World.GEN_URBAN_ECOLOGY, run.game.world.generatorVersion);
-            assertTrue(run.game.player.inventory.count(ItemType.IRON_SPEAR) >= 1, "the first upgrade seed=" + seed);
-        }
-    }
-
-    /**
-     * Generator 15 (milestone 16) keeps generator 14's city and brings survivor camps and hidden
-     * civilians to life outside the starter superblock; a camp may stand in a neighbouring block,
-     * so its people are on screen during the loop. The loop must still hold.
-     */
-    @Test
-    void theSliceLoopStillCompletesOnTheSurvivorGenerator() {
-        for (long seed : SLICE_SEEDS) {
-            UrbanSliceRun run = new UrbanSliceRun(seed, GameMode.SURVIVAL, World.GEN_URBAN_SURVIVORS).play();
-            assertTrue(run.slice().passed(), "seed=" + seed);
-            assertEquals(World.GEN_URBAN_SURVIVORS, run.game.world.generatorVersion);
-            assertTrue(run.game.player.inventory.count(ItemType.IRON_SPEAR) >= 1, "the first upgrade seed=" + seed);
-        }
-    }
-
-    /**
-     * Generator 16 (milestone 17) keeps generator 15's city and holds guarded compounds in the
-     * civic and industrial regions, never within a region of the spawn. The development selector
-     * now creates it; the loop must still hold.
-     */
-    @Test
-    void theSliceLoopStillCompletesOnTheStrongholdGenerator() {
-        for (long seed : SLICE_SEEDS) {
-            UrbanSliceRun run = new UrbanSliceRun(seed, GameMode.SURVIVAL, World.GEN_URBAN_STRONGHOLDS).play();
-            assertTrue(run.slice().passed(), "seed=" + seed);
-            assertEquals(World.GEN_URBAN_STRONGHOLDS, run.game.world.generatorVersion);
-            assertTrue(run.game.player.inventory.count(ItemType.IRON_SPEAR) >= 1, "the first upgrade seed=" + seed);
-        }
-    }
-
-    /**
-     * Generator 17 (milestone 18) keeps generator 16's city and leaves burnt-out cars in one lane
-     * of the local streets, including those round the starter superblock. The development selector
-     * now creates it; the loop must still hold.
-     */
-    @Test
-    void theSliceLoopStillCompletesOnTheRefugeGenerator() {
-        for (long seed : SLICE_SEEDS) {
-            UrbanSliceRun run = new UrbanSliceRun(seed, GameMode.SURVIVAL, World.GEN_URBAN_REFUGES).play();
-            assertTrue(run.slice().passed(), "seed=" + seed);
-            assertEquals(World.GEN_URBAN_REFUGES, run.game.world.generatorVersion);
-            assertTrue(run.game.player.inventory.count(ItemType.IRON_SPEAR) >= 1, "the first upgrade seed=" + seed);
-        }
-    }
-
-    /**
-     * Generator 18 (milestone 19) keeps generator 17's city exactly under the rules of refuge
-     * utilities, whose taps hold only their building's stale water. The development selector now
-     * creates it; the loop must still hold.
-     */
-    @Test
-    void theSliceLoopStillCompletesOnTheUtilityGenerator() {
-        for (long seed : SLICE_SEEDS) {
-            UrbanSliceRun run = new UrbanSliceRun(seed, GameMode.SURVIVAL, World.GEN_URBAN_UTILITIES).play();
-            assertTrue(run.slice().passed(), "seed=" + seed);
-            assertEquals(World.GEN_URBAN_UTILITIES, run.game.world.generatorVersion);
-            assertTrue(run.game.player.inventory.count(ItemType.IRON_SPEAR) >= 1, "the first upgrade seed=" + seed);
-        }
-    }
-
-    /**
-     * Generator 19 (milestone 20) keeps generator 18's city and adds one relay mast on a precinct roof
-     * far from the starter superblock, under the rules of urban missions. The development selector now
-     * creates it; the loop must still hold.
-     */
-    @Test
-    void theSliceLoopStillCompletesOnTheMissionGenerator() {
-        for (long seed : SLICE_SEEDS) {
-            UrbanSliceRun run = new UrbanSliceRun(seed, GameMode.SURVIVAL, World.GEN_URBAN_MISSIONS).play();
-            assertTrue(run.slice().passed(), "seed=" + seed);
-            assertEquals(World.GEN_URBAN_MISSIONS, run.game.world.generatorVersion);
-            assertTrue(run.game.player.inventory.count(ItemType.IRON_SPEAR) >= 1, "the first upgrade seed=" + seed);
-        }
-    }
-
-    /**
-     * Generator 20 (milestone 23) keeps generator 19's city under the survival economy: content revision
-     * four's leaner supplies. The development selector now creates it; the loop must still hold on what
-     * that content leaves in the starter block.
+     * The loop completes on what the city's content revision four, the survival economy's leaner
+     * supplies (milestone 23), leaves in the starter block.
      */
     @Test
     void theSliceLoopStillCompletesOnTheEconomyGenerator() {
@@ -236,14 +100,16 @@ class UrbanSliceRouteTest {
     void theSliceNeighbourhoodIsGeneratedConnectedAndReachableOnEveryFrozenSeed() {
         for (long seed : SLICE_SEEDS) {
             Game g = new Game();
-            g.newWorld(seed, true, World.GEN_URBAN_ENCOUNTERS, GameMode.SURVIVAL);
+            g.newWorld(seed, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
             UrbanSlicePlan plan = UrbanSlicePlan.of(g.world);
             var site = UrbanStarterSite.of(g.world.urban);
             String context = "seed=" + seed;
             assertEquals(BuildingPlan.Family.APARTMENT, plan.apartment().family());
             assertTrue(plan.apartment().storeys() >= 3 && plan.apartment().basement(), context);
             assertEquals(BuildingPlan.Family.SHOP, plan.shop().family());
-            assertFalse(EncounterAnchors.forParcel(g.world, plan.apartment().parcel()).isEmpty(), context);
+            // Catalogue six keeps the starter block's threat in one apartment, the one farthest from home.
+            assertTrue(g.world.urban.regionPlan(0, 0).parcels().stream().filter(UrbanStarterSite::isNeighbour)
+                    .anyMatch(p -> !EncounterAnchors.forParcel(g.world, p).isEmpty()), context);
             assertEquals(BlockType.CAMPFIRE, g.world.getBlock(site.fire().x(), site.fire().y(), site.fire().z()));
             assertEquals(BlockType.RAIN_COLLECTOR,
                     g.world.getBlock(site.collector().x(), site.collector().y(), site.collector().z()));

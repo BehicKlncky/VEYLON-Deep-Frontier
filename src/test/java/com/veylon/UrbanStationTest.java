@@ -36,7 +36,7 @@ class UrbanStationTest {
 
     private static Game underground(long seed) {
         Game g = new Game();
-        g.newWorld(seed, true, World.GEN_URBAN_UNDERGROUND, GameMode.SURVIVAL);
+        g.newWorld(seed, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         return g;
     }
 
@@ -76,7 +76,7 @@ class UrbanStationTest {
         for (long seed : new long[]{SEED, -4242L, 7L}) {
             Game g = underground(seed);
             World world = g.world;
-            assertEquals(4, EncounterAnchors.catalogue(world));
+            assertEquals(6, EncounterAnchors.catalogue(world));
             assertTrue(EncounterAnchors.forStation(world, 0, 0).isEmpty(), "the spawn region's station is quiet");
             for (int rz = -2; rz <= 2; rz++) {
                 for (int rx = -2; rx <= 2; rx++) {

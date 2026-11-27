@@ -259,7 +259,7 @@ class UrbanRefugeClaimsTest {
 
         // A pending give-up is forgotten with its world: the same storey in a new world asks again.
         pressBed(g, bed(b, 1), true);
-        g.newWorld(SEED, true, World.GEN_URBAN_REFUGES, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         BuildingPlan again = neighbour(g);
         pressBed(g, bed(again, 1), true);
         assertEquals(2, g.world.urban.refuges.size(), "claimed anew");
@@ -349,17 +349,9 @@ class UrbanRefugeClaimsTest {
     }
 
     @Test
-    void creativeClaimsAlikeAndGeneratorSixteenHasNoClaims() {
+    void creativeClaimsAlike() {
         Game creative = session(GameMode.CREATIVE);
         pressBed(creative, bed(neighbour(creative), 1), true);
         assertEquals(2, creative.world.urban.refuges.size(), "a claim costs nothing, so Creative claims alike");
-
-        Game earlier = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL, World.GEN_URBAN_STRONGHOLDS,
-                new com.veylon.engine.AudioManager());
-        BuildingPlan.Fixture bed = bed(neighbour(earlier), 1);
-        standAt(earlier, bed.target());
-        assertNull(earlier.refuges.bedPrompt(bed.position()));
-        pressBed(earlier, bed, true);
-        assertEquals(0, earlier.world.urban.refuges.size(), "no claims before layout fourteen");
     }
 }

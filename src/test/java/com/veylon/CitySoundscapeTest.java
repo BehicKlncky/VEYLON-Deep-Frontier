@@ -152,7 +152,7 @@ class CitySoundscapeTest {
 
     private static Game session() {
         Game game = new Game();
-        game.newWorld(SEED, true, World.GEN_URBAN_MISSIONS, GameMode.SURVIVAL);
+        game.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         game.appState = Game.AppState.PLAYING;
         return game;
     }
@@ -199,7 +199,7 @@ class CitySoundscapeTest {
 
     private static Game scene() {
         Game game = new Game();
-        game.world = new World(SEED, World.GEN_URBAN_APARTMENTS);
+        game.world = new World(SEED, World.GEN_URBAN_ECONOMY);
         game.world.urban.resolveContentRevision(UrbanRevision.contentFor(game.world.generatorVersion));
         game.player = new Player(game.world);
         game.player.pos.set(8.5f, 41f, 8.5f);

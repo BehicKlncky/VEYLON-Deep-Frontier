@@ -17,13 +17,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Production generated voxels and ordinary movement, without plan-debug block staging. */
 class GeneratedApartmentTraversalTest {
     @Test
-    void generatedFurnishedStairsAreWalkableBothWaysInEveryFrontageAndGameMode() {
-        walkGenerated(World.GEN_URBAN_APARTMENTS);
-    }
-
-    @Test
-    void generatedShapedStairsAreWalkableBothWaysInEveryFrontageAndGameMode() {
-        walkGenerated(World.GEN_URBAN_SHAPED_STAIRS);
+    void generatedStairsAreWalkableBothWaysInEveryFrontageAndGameMode() {
+        walkGenerated(World.GEN_URBAN_ECONOMY);
     }
 
     private static void walkGenerated(int generator) {

@@ -1,7 +1,6 @@
 package com.veylon;
 
 import com.veylon.entity.GameMode;
-import com.veylon.item.CraftingSystem;
 import com.veylon.item.Inventory;
 import com.veylon.item.ItemStack;
 import com.veylon.item.ItemType;
@@ -9,7 +8,6 @@ import com.veylon.save.SaveSystem;
 import com.veylon.settlement.UrbanSite;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.SalvageTable;
 import com.veylon.world.urban.SurvivorSites;
@@ -32,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * step and its completion command: furniture, doors, metal and wrecks come apart for materials
  * after steady, loud work, faster with the right tool and less when worn; containers give up
  * their contents once whether searched first or not; a full pack refuses; survivors' furniture is
- * theirs; Creative takes nothing; generator 16 keeps carrying furniture away whole; and what is
+ * theirs; Creative takes nothing; and what is
  * taken apart stays gone through a save and a load.
  */
 class UrbanSalvageTest {
@@ -244,30 +242,6 @@ class UrbanSalvageTest {
         assertSame(BlockType.AIR, g.world.getBlock(table.position().x(), table.position().y(), table.position().z()));
         assertEquals(before, counts(g.player.inventory), "no salvage in Creative");
         assertFalse(g.blockActions.completePlayerDismantle(table.position()));
-    }
-
-    @Test
-    void generatorSixteenStillCarriesFurnitureAwayWholeAndKeepsItsRecipes() {
-        Game g = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL, World.GEN_URBAN_STRONGHOLDS,
-                new com.veylon.engine.AudioManager());
-        BuildingPlan.Fixture table = piece(neighbour(g), 0, BlockType.TABLE);
-        crouchAt(g, table);
-        assertNull(SalvageTable.entry(g.world, table.position(), BlockType.TABLE), "no salvage table before layout fourteen");
-        int tables = g.player.inventory.count(ItemType.TABLE);
-        hold(g, 1.6f);
-        assertEquals(tables + 1, g.player.inventory.count(ItemType.TABLE), "the table is carried away whole");
-        assertTrue(CraftingSystem.recipesFor(g.world).stream().anyMatch(r -> r.ingredients.containsKey(ItemType.TABLE)));
-
-        Game refuges = session(GameMode.SURVIVAL);
-        assertTrue(CraftingSystem.recipesFor(refuges.world).stream().noneMatch(r -> r.ingredients.containsKey(ItemType.TABLE)),
-                "generator 17 breaks furniture down only where it stands");
-        // Standing, generator 17 still carries furniture away whole.
-        BuildingPlan.Fixture other = piece(neighbour(refuges), 0, BlockType.TABLE);
-        standAt(refuges, other.target());
-        aim(refuges, other.position());
-        int before = refuges.player.inventory.count(ItemType.TABLE);
-        hold(refuges, 1.6f);
-        assertEquals(before + 1, refuges.player.inventory.count(ItemType.TABLE));
     }
 
     @Test

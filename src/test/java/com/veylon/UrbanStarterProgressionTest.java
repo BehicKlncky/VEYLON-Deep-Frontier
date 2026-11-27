@@ -47,11 +47,11 @@ class UrbanStarterProgressionTest {
                     .map(p -> g.world.urban.buildingAt(p.x0(), p.z0())).toList();
             assertTrue(buildings.stream().filter(b -> b.family() == BuildingPlan.Family.APARTMENT).count() >= 3);
             assertTrue(buildings.stream().anyMatch(b -> b.basement() && b.storeys() >= 3));
-            BuildingPlan apartment = buildings.stream().filter(b -> b.id() != site.refuge().id()
-                    && b.family() == BuildingPlan.Family.APARTMENT).findFirst().orElseThrow();
-            BuildingPlan shop = buildings.stream().filter(b -> b.family() == BuildingPlan.Family.SHOP).findFirst().orElseThrow();
+            assertTrue(buildings.stream().anyMatch(b -> b.family() == BuildingPlan.Family.SHOP));
+            // The city's content revision 4 spreads the starter guarantees over the block's ground floors,
+            // the refuge's own among them (its bathroom keeps the antiseptic).
             int food = 0, foodContainers = 0, water = 0;
-            for (BuildingPlan building : List.of(apartment, shop)) {
+            for (BuildingPlan building : buildings) {
                 for (var fixture : building.fixtures()) {
                     if (fixture.kind() != BuildingPlan.FixtureKind.CONTAINER || fixture.position().y() != 41) { continue; }
                     int[] door = g.world.urban.spawnColumn();
@@ -97,10 +97,13 @@ class UrbanStarterProgressionTest {
             assertTrue(g.interactWithBlockAt(bed.position())); assertTrue(g.sleeping);
             for (int tick = 0; tick < 100 && g.sleeping; tick++) { g.sleep.tickSleep(.1f); }
             assertFalse(g.sleeping); assertTrue(g.player.fatigue < 60, "rest reduces fatigue");
-            for (byte block : g.world.changedBlocks.values()) {
-                assertTrue(Set.of(BlockType.SAPLING, BlockType.TALL_GRASS, BlockType.HERB_PLANT,
+            for (var change : g.world.changedBlocks.entrySet()) {
+                byte block = change.getValue();
+                // A sapling of the city's planting grows into a tree while the route visits the block.
+                assertTrue(Set.of(BlockType.SAPLING, BlockType.TALL_GRASS, BlockType.HERB_PLANT, BlockType.LEAVES, BlockType.LOG,
                         BlockType.GRASS, BlockType.BERRY_BUSH).contains(BlockType.values()[Byte.toUnsignedInt(block)]),
-                        "only live ecology changes blocks during this route");
+                        "only live ecology changes blocks during this route: " + BlockType.values()[Byte.toUnsignedInt(block)]
+                                + " at " + change.getKey());
             }
             assertEquals(0, g.player.inventory.count(ItemType.LOG));
             assertEquals(0, g.player.inventory.count(ItemType.IRON_ORE));
@@ -125,9 +128,8 @@ class UrbanStarterProgressionTest {
         creative.player.hurtPhysical(creative, 1000, true);
         assertFalse(creative.player.dead); assertTrue(creative.player.abilities.invulnerable());
         assertSame(CraftingSystem.RECIPES, CraftingSystem.recipesFor(new World(7, World.GEN_CAVE_IDENTITIES)));
-        assertSame(CraftingSystem.RECIPES, CraftingSystem.recipesFor(new World(7, World.GEN_URBAN_SHAPED_STAIRS)));
-        assertSame(UrbanCrafting.RECIPES, CraftingSystem.recipesFor(survival.world));
-        for (Recipe recipe : UrbanCrafting.RECIPES) {
+        assertSame(UrbanCrafting.MISSION_RECIPES, CraftingSystem.recipesFor(survival.world));
+        for (Recipe recipe : UrbanCrafting.MISSION_RECIPES) {
             for (ItemType ingredient : recipe.ingredients.keySet()) {
                 assertFalse(Set.of(ItemType.LOG, ItemType.COAL, ItemType.COPPER_ORE, ItemType.IRON_ORE).contains(ingredient));
             }
@@ -229,7 +231,7 @@ class UrbanStarterProgressionTest {
     }
 
     static Game session(long seed, GameMode mode) {
-        Game g = new Game(); g.newWorld(seed, true, World.GEN_URBAN_STARTER, mode);
+        Game g = new Game(); g.newWorld(seed, true, World.GEN_URBAN_ECONOMY, mode);
         g.appState = Game.AppState.PLAYING; g.player.onGround = true;
         return g;
     }

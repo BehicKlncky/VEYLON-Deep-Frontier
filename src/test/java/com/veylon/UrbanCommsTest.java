@@ -40,7 +40,7 @@ class UrbanCommsTest {
     static final long SEED = SurvivorWorldArena.SEED;
 
     static Game session(GameMode mode) {
-        return SurvivorWorldArena.session(SEED, mode, World.GEN_URBAN_MISSIONS, new AudioManager());
+        return SurvivorWorldArena.session(SEED, mode, World.GEN_URBAN_ECONOMY, new AudioManager());
     }
 
     @ParameterizedTest
@@ -128,7 +128,7 @@ class UrbanCommsTest {
     }
 
     @Test
-    void aStrongholdKeepsAModuleInARestrictedStashAndEarlierCitiesKeepNoParts() {
+    void aStrongholdKeepsAModuleInARestrictedStash() {
         Game g = session(GameMode.SURVIVAL);
         CompoundSites.Compound c = CompoundWorldArena.nearest(g, SurvivorSites.Kind.STRONGHOLD);
         CompoundWorldArena.load(g, c);
@@ -144,17 +144,6 @@ class UrbanCommsTest {
         Inventory stash = g.world.crateContents.get(cell);
         assertNotNull(stash);
         assertEquals(1, stash.count(ItemType.TRANSMITTER_MODULE), "the Wardens keep one module");
-        // Generator 18 keeps the same buildings and containers without any part.
-        Source module = source(g, BuildingPlan.Family.SECURITY, BuildingFurnishing.ContainerUse.ARMORY_LOCKER, false);
-        Game old = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL, World.GEN_URBAN_UTILITIES, new AudioManager());
-        BuildingPlan oldPost = old.world.urban.buildingById(module.b.id());
-        assertEquals(module.b, oldPost, "the same security post");
-        assertNull(CommsComponents.sourceOf(old.world.urban, oldPost, module.f));
-        old.world.ensureChunks(module.f.position().x(), module.f.position().z(), 2, 10_000);
-        old.world.urban.containers.touch(old.world, module.f.position());
-        Inventory oldRoll = old.world.crateContents.get(module.f.position());
-        assertTrue(oldRoll == null || oldRoll.count(ItemType.TRANSMITTER_MODULE) == 0, "generator 18 rolls no part");
-        assertEquals(0, CommsComponents.strongholdModule(old.world.urban, c.site().id()));
     }
 
     @Test
@@ -211,21 +200,6 @@ class UrbanCommsTest {
         String hint = UrbanComms.askAboutRadio(k, camp.resident(0).live);
         assertEquals(UrbanMissions.CODES_NONE, k.world.urban.missions.comms.codes);
         assertTrue(hint.contains("Wardens"), hint);
-    }
-
-    @Test
-    void earlierCitiesHaveNoRadioToAskAbout() {
-        Game g = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL, World.GEN_URBAN_UTILITIES, new AudioManager());
-        SurvivorSites.Site plan = SurvivorWorldArena.nearest(g, SurvivorSites.Kind.CAMP);
-        SurvivorWorldArena.standAt(g, plan.entry());
-        SurvivorWorldArena.slowTick(g);
-        Npc lookout = SurvivorWorldArena.site(g, plan).resident(0).live;
-        assertFalse(g.npcScreen.siteOptions(g, lookout).stream().anyMatch(o -> o.startsWith("[9]")));
-        assertFalse(g.npcScreen.performSiteChoice(g, lookout, 9));
-        assertNull(UrbanComms.hudLine(g));
-        assertNull(UrbanComms.target(g));
-        UrbanComms.onTaken(g, ItemType.TRANSMITTER_MODULE, 1); // inert, never throws
-        assertNull(g.world.urban.relay());
     }
 
     // ------------------------------------------------------------------

@@ -26,25 +26,27 @@ class UrbanSurfaceSpawnGateTest {
     private static final int ROLLS = 3_000;
 
     @Test
-    void urbanWorldsSpawnNoWildlifeAndRollNoSurfacePlacedEvent() {
-        for (int generator : new int[]{World.GEN_URBAN, World.GEN_URBAN_STREETS, World.GEN_URBAN_PLANS}) {
-            Game g = new Game();
-            g.newWorld(4_242L, true, generator, GameMode.SURVIVAL);
-            assertTrue(g.entities.creatures.isEmpty(), "bootstrap populated a city with wildlife");
-            for (int i = 0; i < 300; i++) {
-                g.entities.slowTick(g);
-            }
-            assertEquals(0, g.entities.creatureCount(), "generator " + generator);
-
-            Set<EventType> rolled = roll(g);
-            for (EventType type : SURFACE_PLACED) {
-                assertFalse(rolled.contains(type), type + " fired in an urban world");
-            }
-            assertTrue(rolled.contains(EventType.TOXIC_FOG) && rolled.contains(EventType.ASHFALL),
-                    "weather-like events still happen in a city: " + rolled);
-            assertTrue(g.entities.npcs.isEmpty() && g.entities.creatures.isEmpty());
-            assertTrue(g.world.changedBlocks.isEmpty(), "no crater was carved");
+    void theCitySpawnsOnlyItsPlannedWildlifeAndRollsNoSurfacePlacedEvent() {
+        Game g = new Game();
+        g.newWorld(4_242L, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        assertTrue(g.entities.creatures.isEmpty(), "bootstrap populated a city with wildlife");
+        for (int i = 0; i < 300; i++) {
+            g.entities.slowTick(g);
         }
+        // The city's own wildlife comes from its planned habitats, each body bound to its anchor; the
+        // wilderness spawner puts nothing in a city.
+        assertTrue(g.entities.creatures.stream().allMatch(c -> c.encounterId != 0),
+                "only the city's planned wildlife: " + g.entities.creatures.stream().map(c -> c.type).toList());
+
+        Set<EventType> rolled = roll(g);
+        for (EventType type : SURFACE_PLACED) {
+            assertFalse(rolled.contains(type), type + " fired in an urban world");
+        }
+        assertTrue(rolled.contains(EventType.TOXIC_FOG) && rolled.contains(EventType.ASHFALL),
+                "weather-like events still happen in a city: " + rolled);
+        assertTrue(g.entities.npcs.stream().allMatch(n -> n.encounterId != 0)
+                && g.entities.creatures.stream().allMatch(c -> c.encounterId != 0), "the events bring nobody");
+        assertTrue(g.world.changedBlocks.isEmpty(), "no crater was carved");
     }
 
     @Test
@@ -52,7 +54,7 @@ class UrbanSurfaceSpawnGateTest {
         // A development save written mid-shower before the urban gates existed
         // restores the active event; its continuation must not carve the street.
         Game g = new Game();
-        g.newWorld(4_242L, true, World.GEN_URBAN_STREETS, GameMode.SURVIVAL);
+        g.newWorld(4_242L, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         g.events.active.add(new EventSystem.ActiveEvent(EventType.METEOR_SHOWER, 90f, 1f));
         for (int i = 0; i < 12; i++) {
             g.events.slowTick(g, 10f);

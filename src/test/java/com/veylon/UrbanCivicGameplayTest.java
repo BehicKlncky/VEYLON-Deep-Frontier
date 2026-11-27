@@ -94,8 +94,12 @@ class UrbanCivicGameplayTest {
                 && UrbanIds.parent(f.id()) == UrbanIds.parent(door.id())).findFirst().orElseThrow();
         assertEquals(LootTables.Table.SECURED, UrbanContainers.planned(g.world, locker.position()).table());
         stand(g, locker.target());
-        assertTrue(EnumSet.of(ItemType.SCRAP, ItemType.MUSKET_BALL, ItemType.BLACK_POWDER, ItemType.FLINTLOCK_PISTOL)
-                .containsAll(takeAll(g, locker.position())), "armoury stock");
+        // Content revision 4's secured table (scrap, balls, a bandage and, rarely, a pistol), and the relay's
+        // transmitter module, which the city's missions put in a security post's armoury.
+        Set<ItemType> stock = takeAll(g, locker.position());
+        assertTrue(EnumSet.of(ItemType.SCRAP, ItemType.MUSKET_BALL, ItemType.BANDAGE, ItemType.FLINTLOCK_PISTOL,
+                        ItemType.TRANSMITTER_MODULE)
+                .containsAll(stock), "armoury stock: " + stock);
 
         Game creative = session(GameMode.CREATIVE);
         BuildingPlan clinic = find(creative, b -> b.family() == Family.CLINIC
@@ -119,7 +123,8 @@ class UrbanCivicGameplayTest {
         aim(g, sign);
         String text = CivicCatalogue.signText(SEED, clinic);
         assertTrue(text.endsWith("Clinic & Pharmacy"), text);
-        assertEquals("Sign: \"" + text + "\"", prompt(g));
+        // The sign is worn: under the economy's salvage any hold takes it apart.
+        assertEquals("Sign: \"" + text + "\"  ·  hold LMB for 1 plank", prompt(g));
         aim(g, cell(clinic, BlockType.CAGE_BARS));
         assertEquals("Security bars over a window", prompt(g));
 
@@ -164,14 +169,14 @@ class UrbanCivicGameplayTest {
     }
 
     @Test
-    void aClinicLobbyGuardIsAProductionEncounterSavedUnderCatalogueTwo() {
+    void aClinicLobbyGuardIsAProductionEncounter() {
         Game g = session(GameMode.SURVIVAL);
         EncounterAnchors.Anchor guard = null;
         for (var anchor : UrbanEncounterArena.anchors(g)) {
             BuildingPlan b = g.world.urban.buildingAt(anchor.cell().x(), anchor.cell().z());
             if (anchor.indoor() && b != null && b.family() == Family.CLINIC) { guard = anchor; break; }
         }
-        assertNotNull(guard, "every unheld clinic keeps a lobby guard");
+        assertNotNull(guard, "a clinic inside its region's threat budget keeps its lobby guard");
         assertEquals(0, UrbanIds.roomIndex(guard.id()), "the guard waits in the lobby by the dispensary");
         UrbanEncounterArena.observeAway(g, guard);
         Npc body = g.entities.encounters.tryActivate(g, guard);
@@ -181,14 +186,14 @@ class UrbanCivicGameplayTest {
         assertTrue(SaveSystem.save(g, save));
         assertTrue(SaveSystem.load(g, save));
         assertNotNull(g.entities.encounters.resident(guard.id()), "the guard is a durable resident");
-        assertEquals(2, EncounterAnchors.catalogue(g.world));
+        assertEquals(6, EncounterAnchors.catalogue(g.world));
     }
 
     // ------------------------------------------------------------------
 
     static Game session(GameMode mode) {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_URBAN_CIVIC, mode);
+        g.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, mode);
         g.appState = Game.AppState.PLAYING;
         g.noise.reset();
         return g;

@@ -32,7 +32,7 @@ class IndoorNavigationTest {
     @ParameterizedTest @EnumSource(GameMode.class)
     void generatedApartmentPursuitClimbsTwoFloorsThenSearchesEvidenceAndGivesUp(GameMode mode) {
         Game g = new Game();
-        g.newWorld(20260731, true, World.GEN_URBAN_ENCOUNTERS, mode);
+        g.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, mode);
         g.entities.npcs.clear();
         BuildingPlan plan = g.world.urban.regionPlan(0, 0).parcels().stream()
                 .map(p -> g.world.urban.buildingAt(p.x0(), p.z0()))
@@ -90,7 +90,7 @@ class IndoorNavigationTest {
      */
     @Test void buildingExitsAndEntriesUseAnUnlockedEntranceOverANearerLockedOne() {
         Game g = new Game();
-        g.newWorld(20260731, true, World.GEN_URBAN_CIVIC, GameMode.SURVIVAL);
+        g.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         g.entities.npcs.clear();
         BuildingPlan clinic = null;
         for (int[] r : new int[][]{{0, 0}, {-1, -1}, {1, -1}, {-1, 0}, {0, -1}}) {
@@ -187,7 +187,7 @@ class IndoorNavigationTest {
 
     @Test void aNearbyUnloadedColumnIsNeverAnAirBridgeAndSupportEditsStopCachedMovement() {
         Game g = new Game();
-        g.world = new World(20260731, World.GEN_URBAN_STREETS);
+        g.world = new World(20260731, World.GEN_URBAN_ECONOMY);
         g.world.getOrCreateChunk(0, 0);
         for (int x = 0; x < 16; x++) { g.world.setBlock(x, 79, 8, BlockType.CONCRETE, true); }
         assertNull(Pathfinder.find(g.world, 14, 80, 8, 16, 80, 8, 700));
@@ -217,7 +217,7 @@ class IndoorNavigationTest {
     }
 
     @Test void longLoadedRouteUsesLocalLegsInsteadOfExpandingAnUnboundedSearch() {
-        Game g = new Game(); g.world = new World(42, World.GEN_URBAN_STREETS);
+        Game g = new Game(); g.world = new World(42, World.GEN_URBAN_ECONOMY);
         for (int cx = 0; cx < 7; cx++) { g.world.getOrCreateChunk(cx, 0); }
         for (int x = 0; x <= 100; x++) { g.world.setBlock(x, 79, 8, BlockType.CONCRETE, true); }
         Npc n = new Npc(g.world, "Long route subject"); n.pos.set(.5f, 80, 8.5f);
@@ -236,7 +236,7 @@ class IndoorNavigationTest {
     }
 
     @Test void residentFollowsGeneratedSwitchbacksBothWaysAcrossAllFrontagesAndRoofBasementBands() {
-        Game g = new Game(); g.newWorld(20260731, true, World.GEN_URBAN_ENCOUNTERS, GameMode.SURVIVAL);
+        Game g = new Game(); g.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         g.entities.npcs.clear();
         for (ParcelPlan.Side side : ParcelPlan.Side.values()) {
             BuildingPlan plan = g.world.urban.regionPlan(0, 0).parcels().stream()
@@ -268,7 +268,7 @@ class IndoorNavigationTest {
     }
 
     @Test void supportedLadderIsFollowableAndExcessiveDropsAreRejected() {
-        Game g = new Game(); g.world = new World(42, World.GEN_URBAN_STREETS);
+        Game g = new Game(); g.world = new World(42, World.GEN_URBAN_ECONOMY);
         g.world.getOrCreateChunk(0, 0);
         g.world.setBlock(8, 79, 8, BlockType.CONCRETE, true);
         g.world.setBlock(9, 83, 8, BlockType.CONCRETE, true);
@@ -289,7 +289,7 @@ class IndoorNavigationTest {
     }
 
     @Test void exhaustedLocalSearchReturnsAConnectedPrefixWithoutCachingItAsACompleteRoute() {
-        World w = new World(42, World.GEN_URBAN_STREETS); w.getOrCreateChunk(0, 0);
+        World w = new World(42, World.GEN_URBAN_ECONOMY); w.getOrCreateChunk(0, 0);
         for (int x = 0; x < 16; x++) { w.setBlock(x, 79, 8, BlockType.CONCRETE, true); }
         w.navigation.budget.beginTick();
         var prefix = Pathfinder.findSegment(w, 0, 80, 8, 15, 80, 8, 3);

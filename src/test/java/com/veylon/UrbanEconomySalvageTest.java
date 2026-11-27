@@ -21,13 +21,12 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Salvage in the economy city cannot be turned into more than it is worth (urban milestone 23).
+ * Salvage in the city cannot be turned into more than it is worth (urban milestone 23).
  *
  * <ul>
  *   <li>Nothing a recipe makes, put down and taken apart, gives back more of anything than the recipe
- *       spent, nor anything it did not spend. Generator 19 still lets a rebuilt workbench come apart
- *       for the workshop's spare part, minting the scarcest repair part from planks: the loop generator
- *       20 closes.</li>
+ *       spent, nor anything it did not spend: a rebuilt workbench never mints the workshop's spare
+ *       part from planks.</li>
  *   <li>A worn or wrecked piece comes apart under any hold, for what its wear leaves, instead of being
  *       carried off whole and set down sound somewhere else; only a sound piece is still carried away.</li>
  * </ul>
@@ -71,13 +70,7 @@ class UrbanEconomySalvageTest {
         assertTrue(checked.size() >= 9, "every recipe that puts down a piece with salvage: " + checked);
         assertTrue(checked.stream().anyMatch(s -> s.startsWith("Repair Workbench")), "the workbench is among them");
 
-        // The loop generator 20 closes: generator 19 still pays a rebuilt workbench's spare part.
-        Game old = session(World.GEN_URBAN_MISSIONS);
-        Vec3i oldCell = courtyard(old);
-        old.world.setBlock(oldCell.x(), oldCell.y(), oldCell.z(), BlockType.WORKBENCH, true);
-        assertTrue(SalvageTable.yields(old.world, oldCell, BlockType.WORKBENCH).stream()
-                .anyMatch(s -> s.type == ItemType.SPARE_PARTS), "generator 19 keeps its rule");
-        // While the workshop's own bench, planned there, still carries its part in the economy city.
+        // The workshop's own bench, planned there, still carries its part.
         assertTrue(SalvageTable.recipeFor(g.world, BlockType.WORKBENCH) != null);
     }
 
@@ -103,40 +96,36 @@ class UrbanEconomySalvageTest {
 
     @Test
     void aWornPieceComesApartUnderAnyHoldAndOnlyASoundOneIsCarriedAwayWhole() {
-        for (int generator : new int[]{World.GEN_URBAN_MISSIONS, World.GEN_URBAN_ECONOMY}) {
-            Game g = session(generator);
-            boolean economy = generator == World.GEN_URBAN_ECONOMY;
-            BuildingPlan.Fixture worn = table(g, SalvageTable.Condition.WORN);
-            BuildingPlan.Fixture sound = table(g, SalvageTable.Condition.SOUND);
-            g.player.crouching = false;
-            assertEquals(economy, g.blockActions.dismantling.applies(worn.position(), BlockType.TABLE),
-                    "generator " + generator + ": a standing hold on a worn table takes it apart only in the economy city");
-            assertFalse(g.blockActions.dismantling.applies(sound.position(), BlockType.TABLE),
-                    "generator " + generator + ": a sound table is still carried away whole");
-            if (!economy) { continue; }
+        Game g = session(World.GEN_URBAN_ECONOMY);
+        BuildingPlan.Fixture worn = table(g, SalvageTable.Condition.WORN);
+        BuildingPlan.Fixture sound = table(g, SalvageTable.Condition.SOUND);
+        g.player.crouching = false;
+        assertTrue(g.blockActions.dismantling.applies(worn.position(), BlockType.TABLE),
+                "a standing hold on a worn table takes it apart");
+        assertFalse(g.blockActions.dismantling.applies(sound.position(), BlockType.TABLE),
+                "a sound table is still carried away whole");
 
-            List<ItemStack> wornYield = SalvageTable.yields(g.world, worn.position(), BlockType.TABLE);
-            assertTrue(wornYield.stream().allMatch(s -> s.count < 3), "a worn table gives less than a sound one's three planks");
-            SurvivorWorldArena.standAt(g, worn.target());
-            RefugeWorldArena.aim(g, worn.position());
-            int planks = g.player.inventory.count(ItemType.PLANK);
-            RefugeWorldArena.hold(g, 10f);
-            Vec3i p = worn.position();
-            assertEquals(BlockType.AIR, g.world.getBlock(p.x(), p.y(), p.z()), "the worn table came apart where it stood");
-            assertEquals(0, g.player.inventory.count(ItemType.TABLE), "nothing was carried away whole");
-            assertEquals(planks + wornYield.getFirst().count, g.player.inventory.count(ItemType.PLANK),
-                    "it gave what its wear left: " + wornYield);
+        List<ItemStack> wornYield = SalvageTable.yields(g.world, worn.position(), BlockType.TABLE);
+        assertTrue(wornYield.stream().allMatch(s -> s.count < 3), "a worn table gives less than a sound one's three planks");
+        SurvivorWorldArena.standAt(g, worn.target());
+        RefugeWorldArena.aim(g, worn.position());
+        int planks = g.player.inventory.count(ItemType.PLANK);
+        RefugeWorldArena.hold(g, 10f);
+        Vec3i p = worn.position();
+        assertEquals(BlockType.AIR, g.world.getBlock(p.x(), p.y(), p.z()), "the worn table came apart where it stood");
+        assertEquals(0, g.player.inventory.count(ItemType.TABLE), "nothing was carried away whole");
+        assertEquals(planks + wornYield.getFirst().count, g.player.inventory.count(ItemType.PLANK),
+                "it gave what its wear left: " + wornYield);
 
-            // The sound table, carried away whole and set down, is worth exactly what it was where it stood.
-            List<ItemStack> soundYield = SalvageTable.yields(g.world, sound.position(), BlockType.TABLE);
-            SurvivorWorldArena.standAt(g, sound.target());
-            RefugeWorldArena.aim(g, sound.position());
-            RefugeWorldArena.hold(g, 10f);
-            assertEquals(1, g.player.inventory.count(ItemType.TABLE), "a sound table is carried away whole");
-            Vec3i cell = courtyard(g);
-            g.world.setBlock(cell.x(), cell.y(), cell.z(), BlockType.TABLE, true);
-            assertEquals(SalvageTable.describe(soundYield), SalvageTable.describe(SalvageTable.yields(g.world, cell, BlockType.TABLE)),
-                    "set down again it gives what it gave where it stood, never more");
-        }
+        // The sound table, carried away whole and set down, is worth exactly what it was where it stood.
+        List<ItemStack> soundYield = SalvageTable.yields(g.world, sound.position(), BlockType.TABLE);
+        SurvivorWorldArena.standAt(g, sound.target());
+        RefugeWorldArena.aim(g, sound.position());
+        RefugeWorldArena.hold(g, 10f);
+        assertEquals(1, g.player.inventory.count(ItemType.TABLE), "a sound table is carried away whole");
+        Vec3i cell = courtyard(g);
+        g.world.setBlock(cell.x(), cell.y(), cell.z(), BlockType.TABLE, true);
+        assertEquals(SalvageTable.describe(soundYield), SalvageTable.describe(SalvageTable.yields(g.world, cell, BlockType.TABLE)),
+                "set down again it gives what it gave where it stood, never more");
     }
 }

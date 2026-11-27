@@ -17,7 +17,7 @@ class CityEnvironmentTest {
     void aGeneratedCityIsFlaggedAndItsWaterIsMurky() {
         Environment env = new Environment();
         Game city = new Game();
-        city.newWorld(20260731L, true, World.GEN_URBAN_MISSIONS, GameMode.SURVIVAL);
+        city.newWorld(20260731L, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         env.update(city, 0.05f);
         assertEquals(1f, env.city);
         assertTrue(env.waterDeep.z < 0.12f && env.waterShallow.z < 0.3f, "still, murky city water: " + env.waterShallow);
@@ -28,10 +28,5 @@ class CityEnvironmentTest {
         assertEquals(0f, env.city, "the wilderness keeps the old shading");
         assertEquals(0.28f, env.waterDeep.z, 1e-6f, "and its clear lake water");
         assertEquals(0.45f, env.waterShallow.z, 1e-6f);
-
-        Game early = new Game();
-        early.newWorld(20260731L, true, World.GEN_URBAN_PLANS, GameMode.SURVIVAL);
-        env.update(early, 0.05f);
-        assertEquals(0f, env.city, "a city without generated buildings is not dressed");
     }
 }

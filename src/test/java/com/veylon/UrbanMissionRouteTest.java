@@ -37,8 +37,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The acceptance route of urban milestone 20 on the generated design city of seed 20260731
- * (generator 19, Survival): the long-term objective advanced from the first rumour to the city's
+ * The acceptance route of urban milestone 20 on the generated design city of seed 20260731 (the
+ * city, generator 20, Survival): the long-term objective advanced from the first rumour to the city's
  * answer through urban exploration, survivors, salvage and repairs alone, with no tree felled and no
  * ore mined, and with two missions on the way that matter: one that genuinely visits a hidden refuge
  * behind its loose panel and one through a stronghold's guarded access.
@@ -59,9 +59,14 @@ class UrbanMissionRouteTest {
         UrbanMissions ledger = g.world.urban.missions;
         BuildingPlan refuge = g.world.urban.buildingById(g.world.urban.refugeBuilding);
 
-        // The starter refuge's own stores: a pry tool, food, water and salvage to start from.
+        // The starter refuge's own stores: food, water and salvage to start from. The city's content
+        // revision 4 keeps the pry tool out of the refuge, in a neighbour's ground-floor locker.
         searchAll(g, refuge, 0, any -> true);
-        assertTrue(count(g, ItemType.IRON_PICKAXE) >= 1, "the refuge keeps a pry tool: " + deeds);
+        for (BuildingPlan flat : neighbours(g)) {
+            if (count(g, ItemType.IRON_PICKAXE) >= 1) { break; }
+            searchAll(g, flat, 0, f -> BuildingFurnishing.containerUse(flat, f) == BuildingFurnishing.ContainerUse.UTILITY_LOCKER);
+        }
+        assertTrue(count(g, ItemType.IRON_PICKAXE) >= 1, "a neighbour's locker keeps a pry tool: " + deeds);
 
         // C1: the nearest camp speaks of the relay, and gives three missions.
         SurvivorSites.Site campPlan = SurvivorWorldArena.nearest(g, SurvivorSites.Kind.CAMP);

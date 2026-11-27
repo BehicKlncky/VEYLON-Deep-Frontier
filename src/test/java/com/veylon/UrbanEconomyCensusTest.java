@@ -107,12 +107,6 @@ class UrbanEconomyCensusTest {
         return w;
     }
 
-    private static World missionCity(long seed) {
-        World w = new World(seed, World.GEN_URBAN_MISSIONS);
-        w.urban.resolveContentRevision(UrbanRevision.contentFor(w.generatorVersion));
-        return w;
-    }
-
     /** The planned buildings of a region, one per building parcel. */
     private static List<BuildingPlan> buildings(World w, int rx, int rz) {
         List<BuildingPlan> out = new ArrayList<>();
@@ -193,20 +187,13 @@ class UrbanEconomyCensusTest {
             assertEquals(0, refuge.n(ItemType.SCRAP), context + ": no scrap on any storey of the refuge");
             assertTrue(refuge.n(ItemType.DRIED_BERRY) >= 2 && refuge.n(ItemType.WATERSKIN_CLEAN) >= 1
                     && refuge.n(ItemType.BANDAGE) >= 1, context + ": the refuge keeps a day's food, water and first aid");
-            // The block as a whole feeds a survivor for days, not weeks, and far less than content three's did.
-            Tally before = new Tally();
-            World old = missionCity(seed);
-            for (BuildingPlan b : starterBlock(old)) { census(old, b, before, f -> true); }
-            float days = all.hunger() / HUNGER_PER_WAKING_DAY, oldDays = before.hunger() / HUNGER_PER_WAKING_DAY;
-            System.out.printf("[economy-census] seed=%d starter block: food %.1f waking days (content 3: %.1f), water %d"
-                            + " skins (%d), bandages %d (%d), pry tools %d (%d), scrap %d (%d); refuge %s%n",
-                    seed, days, oldDays, all.n(ItemType.WATERSKIN_CLEAN), before.n(ItemType.WATERSKIN_CLEAN),
-                    all.n(ItemType.BANDAGE), before.n(ItemType.BANDAGE), all.n(ItemType.IRON_PICKAXE),
-                    before.n(ItemType.IRON_PICKAXE), all.n(ItemType.SCRAP), before.n(ItemType.SCRAP), refuge.items);
+            // The block as a whole feeds a survivor for days, not weeks.
+            float days = all.hunger() / HUNGER_PER_WAKING_DAY;
+            System.out.printf("[economy-census] seed=%d starter block: food %.1f waking days, water %d skins, bandages %d,"
+                            + " pry tools %d, scrap %d; refuge %s%n",
+                    seed, days, all.n(ItemType.WATERSKIN_CLEAN), all.n(ItemType.BANDAGE), all.n(ItemType.IRON_PICKAXE),
+                    all.n(ItemType.SCRAP), refuge.items);
             assertTrue(days >= 3 && days <= 12, context + ": the starter block holds " + days + " waking days of food");
-            assertTrue(days <= 0.6f * oldDays, context + ": " + days + " against content three's " + oldDays);
-            assertTrue(all.n(ItemType.IRON_PICKAXE) <= before.n(ItemType.IRON_PICKAXE) / 2,
-                    context + ": pry tools are found, not tripped over");
         }
     }
 

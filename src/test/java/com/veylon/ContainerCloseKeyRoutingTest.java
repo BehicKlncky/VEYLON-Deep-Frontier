@@ -16,7 +16,7 @@ class ContainerCloseKeyRoutingTest {
     @Test
     void fClosesAFacedContainerWithoutReopeningItInTheSameFrame() {
         Game g = new Game();
-        g.newWorld(7, true, World.GEN_URBAN_STARTER, GameMode.SURVIVAL);
+        g.newWorld(7, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         g.appState = Game.AppState.PLAYING;
         HotkeyRouter router = new HotkeyRouter(g);
         BuildingPlan.Fixture cupboard = UrbanStarterSite.of(g.world.urban).refuge().fixtures().stream()

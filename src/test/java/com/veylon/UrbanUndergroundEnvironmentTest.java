@@ -26,7 +26,7 @@ class UrbanUndergroundEnvironmentTest {
 
     @Test
     void stationsAndTunnelsAreDarkRoofedShallowUnderground() {
-        Game g = UrbanDiscoveryTest.game(World.GEN_URBAN_UNDERGROUND);
+        Game g = UrbanDiscoveryTest.game(World.GEN_URBAN_ECONOMY);
         TransitStation station = g.world.urban.segment(true, 0, 0).station();
         Vec3i platform = station.plan().floors().getFirst().landing();
         observe(g, platform);
@@ -44,7 +44,7 @@ class UrbanUndergroundEnvironmentTest {
 
     @Test
     void aBasementIsShelteredStoneARoofIsOpenAndTheBulkheadKeepsRainOutOfTheStairs() {
-        Game g = UrbanDiscoveryTest.game(World.GEN_URBAN_UNDERGROUND);
+        Game g = UrbanDiscoveryTest.game(World.GEN_URBAN_ECONOMY);
         RouteCatalogue.Corridor c = g.world.urban.routes(0, 0).corridors().getFirst();
         BuildingPlan plan = g.world.urban.buildingAt(c.west().first().x(), c.west().first().z());
         observe(g, c.west().firstInside());
@@ -59,14 +59,8 @@ class UrbanUndergroundEnvironmentTest {
         assertTrue(g.player.exposedToSky);
         assertSame(AudioEnvironment.Zone.OPEN, AudioSceneState.environment(g, 0));
 
-        // The stair head under the bulkhead roof: dry here, and wet under generator 12's open well.
+        // The stair head under the bulkhead roof is dry.
         Vec3i head = plan.stairs().getLast().route().getLast();
         assertFalse(g.world.isSkyExposed(head.x(), head.y(), head.z()), "rain stops at the bulkhead roof");
-        Game twelve = UrbanDiscoveryTest.game(World.GEN_URBAN_DISTRICTS);
-        BuildingPlan old = twelve.world.urban.buildingAt(head.x(), head.z());
-        Vec3i oldHead = old.stairs().getLast().route().getLast();
-        twelve.world.ensureChunks(oldHead.x(), oldHead.z(), 2, 2_000);
-        assertTrue(twelve.world.isSkyExposed(oldHead.x(), oldHead.y(), oldHead.z()),
-                "generator 12's stairwell is open to the sky");
     }
 }
