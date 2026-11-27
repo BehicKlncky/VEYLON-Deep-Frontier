@@ -60,6 +60,83 @@ class WorldGeneratorFingerprintTest {
             0xc7e914449117bdd9L, 0x82273c0c999fcdc6L, 0xde29e867023f323cL};
 
     /**
+     * Generator 20, the city every new city world is built with: each kind of
+     * {@link WorldFingerprints}, measured on {@code 2f78150} (0.9.1) by 0.9.2 milestone 01 and
+     * pinned here before the pins of generators 4–19, which covered parts of this city, are retired
+     * (0.9.2 D-13). Its column queries equal the wilderness's: the city reads the same noise.
+     */
+    private static final List<Pin> CITY_PINS = List.of(
+            pin("terrain", WorldFingerprints::terrain,
+                    0xb9036588174436d2L, 0x80223cc179da0afbL, 0x2aba8a39e5c77757L),
+            pin("street plans", WorldFingerprints::streetPlans,
+                    0xac689e14183008bcL, 0x7a13452a8e7ed9f9L, 0x2f837887b9bbb30cL),
+            pin("building plans", WorldFingerprints::buildingPlans,
+                    0xb80763b64ac57e1eL, 0x736ab4750d631341L, 0xfe117dbe676a8e66L),
+            pin("furnished buildings", WorldFingerprints::furnishedBuildings,
+                    0xe92dd73e70f86936L, 0x1bb603fbcef21c85L, 0xdf916de722bfbb8dL),
+            pin("districts", WorldFingerprints::districts,
+                    0xdb419af656c21f7fL, 0xe39ff9511602d687L, 0x9e70a89c1415ac4bL),
+            pin("routes", WorldFingerprints::routes,
+                    0x1ef3497d881038faL, 0xe3ff041873124fd6L, 0x81faa688c0675baeL),
+            pin("ecology plans", WorldFingerprints::ecologyPlans,
+                    0xd597caa1a7b79d04L, 0x1c85c2c0ef3d9a1eL, 0xf8e5c6fe62b7addeL),
+            pin("encounter anchors", WorldFingerprints::ecologyAnchors,
+                    0x941fd7236ab1ddf2L, 0xbd5abadd6a7d9f9cL, 0xa892bc58c9e374edL),
+            pin("survivor sites", WorldFingerprints::survivorSites,
+                    0xd3ea364591b8b1adL, 0xff4a13963b7e3d69L, 0x68b0910c940f93a8L),
+            pin("compounds", WorldFingerprints::compounds,
+                    0x8bd36bfeca2d66b8L, 0x215cd4c07258f90aL, 0x35f0cd95a186be60L),
+            pin("compound chunks", WorldFingerprints::compoundChunks,
+                    0xefccb539249bc24cL, 0x92dadb31446b4242L, 0xc444381a488ff68aL),
+            pin("wrecks", WorldFingerprints::vehicles,
+                    0x9d00f321b44c234eL, 0xe04266f32dd7abdbL, 0xb83f5b8e2f88b2ecL),
+            pin("wreck chunks", WorldFingerprints::vehicleChunks,
+                    0x239a0a97d395c20dL, 0x8e19509e968a91f3L, 0x61c8f5407890e29cL),
+            pin("relay", WorldFingerprints::relay,
+                    0xa69545d61a0ae1f7L, 0x900bb3142bc8a524L, 0x81ca4e455a8f8685L),
+            pin("relay chunk", WorldFingerprints::relayChunk,
+                    0x6c583644a421997fL, 0xf7d3584d05da8759L, 0xc9142dbd24c3d5c3L),
+            pin("column queries", WorldFingerprints::columnQueries,
+                    0xc7e914449117bdd9L, 0x82273c0c999fcdc6L, 0xde29e867023f323cL));
+
+    @Test
+    void theCityMatchesEveryRecordedFingerprint() {
+        List<String> moved = new ArrayList<>();
+        for (Pin pin : CITY_PINS) {
+            for (int i = 0; i < SEEDS.length; i++) {
+                long actual = pin.fingerprint().of(SEEDS[i], World.GEN_URBAN_ECONOMY);
+                if (actual != pin.recorded()[i]) {
+                    moved.add(String.format("%s, seed %d: recorded 0x%016xL, generated 0x%016xL",
+                            pin.kind(), SEEDS[i], pin.recorded()[i], actual));
+                }
+            }
+        }
+        assertTrue(moved.isEmpty(), () -> """
+                The city (generator 20) changed:
+                  %s
+
+                Generator 20 is what every new city world generates. A refactor, an optimization
+                or the retirement of an older generator must leave it bit-identical (0.9.2 D-02):
+                if the change was not meant to alter the city, it is a bug. A change meant to
+                alter it re-records these pins, and SaveEpochGuardTest decides whether the save
+                epoch must rise.""".formatted(String.join("\n  ", moved)));
+    }
+
+    /** One kind of fingerprint and its recorded value for each of {@link #SEEDS}. */
+    private record Pin(String kind, Fingerprint fingerprint, long[] recorded) {
+    }
+
+    /** A function of {@link WorldFingerprints}: a fingerprint of what a generator makes from a seed. */
+    @FunctionalInterface
+    private interface Fingerprint {
+        long of(long seed, int generatorVersion);
+    }
+
+    private static Pin pin(String kind, Fingerprint fingerprint, long... recorded) {
+        return new Pin(kind, fingerprint, recorded);
+    }
+
+    /**
      * Generator 4, urban layout revision 1: the street datum placeholder,
      * recorded 2026-10-07 when it was introduced. Saved generator-4 worlds
      * re-derive it, so the city replaces it under a new generator version
