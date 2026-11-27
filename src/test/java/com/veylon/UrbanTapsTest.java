@@ -18,9 +18,9 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The taps of a layout-fifteen city (urban milestone 19): a building's planned basins share the
- * finite stale water left in its pipes, untreated, and nothing ever puts it back; a basin set down
- * by hand is still a rain collector, survivors' taps are theirs, and generator 17 is unchanged.
+ * The taps of the city (urban milestone 19): a building's planned basins share the finite stale
+ * water left in its pipes, untreated, and nothing ever puts it back; a basin set down by hand is
+ * still a rain collector, and survivors' taps are theirs.
  */
 class UrbanTapsTest {
     private static String lastLog(Game g) {
@@ -107,19 +107,6 @@ class UrbanTapsTest {
         assertNull(UrbanUtilities.tapBuilding(g.world, collector.x(), collector.y(), collector.z()));
         SurvivorWorldArena.pressF(g, collector);
         assertEquals(1, g.player.inventory.count(ItemType.WATERSKIN_CLEAN), "rainwater is clean");
-    }
-
-    @Test
-    void theRefugeCityKeepsItsBasinsAsEmptyCollectors() {
-        Game g = RefugeWorldArena.session(GameMode.SURVIVAL);
-        BuildingPlan b = RefugeWorldArena.neighbour(g);
-        BuildingPlan.Fixture basin = UtilityWorldArena.basins(b).getFirst();
-        g.player.inventory.clear();
-        UtilityWorldArena.giveEmptySkins(g, 1);
-        drawAt(g, basin);
-        assertEquals(1, g.player.inventory.count(ItemType.WATERSKIN_EMPTY), "generator 17 has no taps");
-        assertTrue(lastLog(g).contains("The collector holds 0.0 L"), lastLog(g));
-        assertNull(UrbanUtilities.tapBuilding(g.world, basin.position().x(), basin.position().y(), basin.position().z()));
     }
 
     @Test

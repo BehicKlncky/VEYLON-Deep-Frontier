@@ -28,7 +28,7 @@ import static com.veylon.RefugeWorldArena.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Taking things apart in a generator-17 city (urban milestone 18), through the production mining
+ * Taking things apart in the city (urban milestone 18), through the production mining
  * step and its completion command: furniture, doors, metal and wrecks come apart for materials
  * after steady, loud work, faster with the right tool and less when worn; containers give up
  * their contents once whether searched first or not; a full pack refuses; survivors' furniture is
@@ -112,7 +112,7 @@ class UrbanSalvageTest {
         holdItem(g, ItemType.IRON_PICKAXE, 1);
         Map<ItemType, Integer> before = counts(g.player.inventory);
         Map<ItemType, Integer> expected = of(SalvageTable.yields(g.world, pos, BlockType.LOCKER));
-        Inventory held = UrbanStarterSite.supplies(b, locker);
+        Inventory held = UrbanStarterSite.economySupplies(g.world.seed, b, locker);
         assertNotNull(held, "a starter neighbour's ground-floor locker keeps its reserved supplies");
         for (int i = 0; i < held.size(); i++) {
             if (held.get(i) != null) { expected.merge(held.get(i).type, held.get(i).count, Integer::sum); }
@@ -289,7 +289,7 @@ class UrbanSalvageTest {
         standAt(g, cabinet.target());
         aim(g, cabinet.position());
         g.updatePrompt();
-        assertEquals("[F] Search cabinet  ·  hold LMB for "
+        assertEquals("[F] Search the wardrobe (noisy, about 4 s)  ·  hold LMB for "
                 + SalvageTable.describe(SalvageTable.yields(g.world, cabinet.position(), BlockType.CABINET)), g.interactPrompt);
 
         VehicleSites.Wreck wreck = nearestWreck(g);

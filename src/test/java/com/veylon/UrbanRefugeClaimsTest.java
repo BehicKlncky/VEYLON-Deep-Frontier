@@ -71,7 +71,9 @@ class UrbanRefugeClaimsTest {
         assertEquals(g.world.urban.refugeAnchor, home.sleep, "slept in at the starter bed");
         assertEquals(UrbanPlaces.Place.REFUGE, UrbanPlaces.at(g.world, home.sleep.x(), home.sleep.y(), home.sleep.z()).place());
         String line = prompt(g, bed(starter, 0).position());
-        assertTrue(line.startsWith("[F] Sleep in your refuge  (") && line.endsWith("; crouch: give it up)"), line);
+        // The starter's bed is worn, so under the economy's salvage any hold takes it apart.
+        assertTrue(line.startsWith("[F] Sleep in your refuge  (")
+                && line.endsWith("; crouch: give it up)  ·  hold LMB for 3 fiber"), line);
         // Its cupboards are the refuge's storage; the storey above it was never claimed.
         BuildingPlan.Fixture cupboard = piece(starter, 0, BlockType.CABINET);
         standAt(g, cupboard.target());

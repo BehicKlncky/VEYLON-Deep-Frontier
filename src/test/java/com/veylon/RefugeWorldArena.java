@@ -15,7 +15,7 @@ import com.veylon.world.urban.VehicleSites;
 import java.util.function.Predicate;
 
 /**
- * Generated generator-17 worlds for the milestone-18 tests: the starter superblock's abandoned
+ * Generated city worlds (generator 20) for the milestone-18 tests: the starter superblock's abandoned
  * apartments and their furniture, the wreck nearest the spawn, and the production commands for
  * holding the attack button on a piece. Only the player's pose, aim and kit are staged.
  */
@@ -31,7 +31,7 @@ public final class RefugeWorldArena {
     }
 
     public static Game session(long seed, GameMode mode) {
-        return SurvivorWorldArena.session(seed, mode, World.GEN_URBAN_REFUGES, new AudioManager());
+        return SurvivorWorldArena.session(seed, mode, World.GEN_URBAN_ECONOMY, new AudioManager());
     }
 
     /** The first three-storey apartment beside the starter refuge, abandoned and furnished. */

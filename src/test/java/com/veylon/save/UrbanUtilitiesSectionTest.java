@@ -142,16 +142,17 @@ class UrbanUtilitiesSectionTest {
     }
 
     @Test
-    void theSectionInAnEarlierWorldIsRejected() throws IOException {
-        Game earlier = RefugeWorldArena.session(GameMode.SURVIVAL);
-        assertFalse(UrbanUtilitiesSection.manages(earlier), "no utility rules before layout fifteen");
-        Path file = directory.resolve("earlier.sav");
-        assertTrue(SaveSystem.save(earlier, file));
+    void theSectionInTheWildernessIsRejected() throws IOException {
+        Game wild = SurvivorWorldArena.session(RefugeWorldArena.SEED, GameMode.SURVIVAL,
+                World.WILDERNESS_NEW_WORLD_GENERATOR, new com.veylon.engine.AudioManager());
+        assertFalse(UrbanUtilitiesSection.manages(wild), "no utility rules outside the city");
+        Path file = directory.resolve("wild.sav");
+        assertTrue(SaveSystem.save(wild, file));
         byte[] save = Files.readAllBytes(file);
         byte[] empty = ByteBuffer.allocate(12).putInt(1).putInt(0).putInt(0).array();
-        Path appended = directory.resolve("earlier-appended.sav");
+        Path appended = directory.resolve("wild-appended.sav");
         Files.write(appended, CreativeSaveSections.append(save, UrbanUtilitiesSection.ID, empty));
-        assertFalse(SaveSystem.load(earlier, appended), "generator 17 has no utilities to restore");
+        assertFalse(SaveSystem.load(wild, appended), "the wilderness has no utilities to restore");
     }
 
     /** Offsets of the payload as written: a tap row, then the generator's, the lamp's and the purifier's rows. */
