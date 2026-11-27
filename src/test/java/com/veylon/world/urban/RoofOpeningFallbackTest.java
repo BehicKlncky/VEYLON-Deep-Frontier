@@ -12,7 +12,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Package 25 (D-248): under building template seven (generators 13 to 20) a parapet opening between
+ * Package 25 (D-248): in the city's buildings (template seven, with routes) a parapet opening between
  * two abutting roofs could stand where the roof's stair house was right inside it, a notch nobody on
  * that roof can reach. Every attempt of its building failed on it, so planning the building threw and
  * generating its chunks crashed the game. A last pass without such openings plans it; the roof next
@@ -27,40 +27,35 @@ class RoofOpeningFallbackTest {
             new Case(987_654_321L, -2, -3, 44, 42, 7_865_289_980_778_632_171L),
             new Case(-9_000_000_000_000_000_000L, -3, 0, 116, 114, 6_754_843_376_405_436_927L));
 
-    private static final int[] ROUTE_GENERATORS = {World.GEN_URBAN_UNDERGROUND, World.GEN_URBAN_ECOLOGY,
-            World.GEN_URBAN_SURVIVORS, World.GEN_URBAN_STRONGHOLDS, World.GEN_URBAN_REFUGES,
-            World.GEN_URBAN_UTILITIES, World.GEN_URBAN_MISSIONS, World.GEN_URBAN_ECONOMY};
-
     @Test
-    void theTwoParcelsThatCouldNotBePlannedPlanOnEveryRouteGeneratorAsTheyWereMeantToBe() {
-        for (int generator : ROUTE_GENERATORS) {
-            for (Case c : CASES) {
-                World w = new World(c.seed(), generator);
-                w.urban.resolveContentRevision(UrbanRevision.contentFor(generator));
-                DistrictPlan district = w.urban.regionPlan(c.rx(), c.rz());
-                RouteCatalogue routes = w.urban.routes(c.rx(), c.rz());
-                ParcelPlan parcel = parcel(district, c.parcel());
-                RouteCatalogue.Expect expect = routes.expected(c.parcel());
-                RouteCatalogue.Opening notch = routes.features(c.parcel()).openings().getFirst();
-                assertTrue(expect.facesBulkhead(notch.first()) && expect.facesBulkhead(notch.second()),
-                        "the recorded opening faces the stair house");
+    void theTwoParcelsThatCouldNotBePlannedPlanAsTheyWereMeantToBe() {
+        int generator = World.GEN_URBAN_ECONOMY;
+        for (Case c : CASES) {
+            World w = new World(c.seed(), generator);
+            w.urban.resolveContentRevision(UrbanRevision.contentFor(generator));
+            DistrictPlan district = w.urban.regionPlan(c.rx(), c.rz());
+            RouteCatalogue routes = w.urban.routes(c.rx(), c.rz());
+            ParcelPlan parcel = parcel(district, c.parcel());
+            RouteCatalogue.Expect expect = routes.expected(c.parcel());
+            RouteCatalogue.Opening notch = routes.features(c.parcel()).openings().getFirst();
+            assertTrue(expect.facesBulkhead(notch.first()) && expect.facesBulkhead(notch.second()),
+                    "the recorded opening faces the stair house");
 
-                BuildingPlanner.Result result = BuildingPlanner.planRoutes(c.seed(), parcel, district, routes);
-                assertTrue(result.attempts() > BuildingPlanner.MAX_ATTEMPTS
-                        && result.attempts() <= 2 * BuildingPlanner.MAX_ATTEMPTS, "planned in the last pass");
-                assertEquals(result.attempts() - 1, result.repairs().size(), "every failed attempt is named");
-                BuildingPlan plan = w.urban.buildingAt(parcel.x0(), parcel.z0());
-                assertEquals(BuildingPlanDiagnostics.fingerprint(result.plan()), BuildingPlanDiagnostics.fingerprint(plan));
-                assertTrue(AccessibilityValidator.inspect(plan).ok(), AccessibilityValidator.inspect(plan).summary());
-                assertEquals(UrbanRevision.BUILDING_TEMPLATE_ROUTES, plan.templateRevision());
-                assertEquals(expect.family(), plan.family());
-                assertEquals(expect.variant(), plan.variant(), "the building keeps its own state of ruin");
-                assertEquals(expect.storeys(), plan.storeys());
-                assertEquals(expect.basement(), plan.basement());
-                assertFalse(declares(plan, notch.first()), "no route is declared at the notch");
-                assertEquals(c.fingerprint(), BuildingPlanDiagnostics.fingerprint(plan),
-                        "generator " + generator + " parcel " + UrbanIds.format(parcel.id()) + " is pinned");
-            }
+            BuildingPlanner.Result result = BuildingPlanner.planRoutes(c.seed(), parcel, district, routes);
+            assertTrue(result.attempts() > BuildingPlanner.MAX_ATTEMPTS
+                    && result.attempts() <= 2 * BuildingPlanner.MAX_ATTEMPTS, "planned in the last pass");
+            assertEquals(result.attempts() - 1, result.repairs().size(), "every failed attempt is named");
+            BuildingPlan plan = w.urban.buildingAt(parcel.x0(), parcel.z0());
+            assertEquals(BuildingPlanDiagnostics.fingerprint(result.plan()), BuildingPlanDiagnostics.fingerprint(plan));
+            assertTrue(AccessibilityValidator.inspect(plan).ok(), AccessibilityValidator.inspect(plan).summary());
+            assertEquals(UrbanRevision.BUILDING_TEMPLATE_ROUTES, plan.templateRevision());
+            assertEquals(expect.family(), plan.family());
+            assertEquals(expect.variant(), plan.variant(), "the building keeps its own state of ruin");
+            assertEquals(expect.storeys(), plan.storeys());
+            assertEquals(expect.basement(), plan.basement());
+            assertFalse(declares(plan, notch.first()), "no route is declared at the notch");
+            assertEquals(c.fingerprint(), BuildingPlanDiagnostics.fingerprint(plan),
+                    "generator " + generator + " parcel " + UrbanIds.format(parcel.id()) + " is pinned");
         }
     }
 

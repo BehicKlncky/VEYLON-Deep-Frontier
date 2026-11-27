@@ -15,7 +15,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Layout twelve's survivor sites (urban milestone 16), planned on the design seeds: camps only in
+ * The city's survivor sites (urban milestone 16), planned on the design seeds: camps only in
  * held walk-up apartments outside the starter superblock and the quarantine, hidden refuges only
  * in the region's sealed cellar, stable resident ids and names, and every cell a person stands
  * on a planned, dry, standable cell inside its own site, the hidden ones out of reach of the hall.
@@ -28,7 +28,7 @@ class SurvivorSitesTest {
     void campsHoldTheGroundFloorOfAHeldWalkUpOutsideTheStarterAndTheQuarantine() {
         int camps = 0;
         for (long seed : DESIGN_SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_SURVIVORS);
+            World w = new World(seed, World.GEN_URBAN_ECONOMY);
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
                     DistrictPlan plan = w.urban.regionPlan(rx, rz);
@@ -68,7 +68,7 @@ class SurvivorSitesTest {
     void hiddenRefugesShelterCiviliansInTheSealedCellarOutOfReachOfTheHall() {
         int refuges = 0;
         for (long seed : DESIGN_SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_SURVIVORS);
+            World w = new World(seed, World.GEN_URBAN_ECONOMY);
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
                     SurvivorSites.Site refuge = w.urban.sites(rx, rz).refuge();
@@ -112,7 +112,7 @@ class SurvivorSitesTest {
     @Test
     void everyDesignSeedHasACampAndARefugeWithinTwoRegionsOfTheSpawn() {
         for (long seed : DESIGN_SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_SURVIVORS);
+            World w = new World(seed, World.GEN_URBAN_ECONOMY);
             boolean camp = false, refuge = false;
             for (int rz = -2; rz <= 2; rz++) {
                 for (int rx = -2; rx <= 2; rx++) {
@@ -128,7 +128,7 @@ class SurvivorSitesTest {
     @Test
     void sitePlansArePureStableAndResolvableByTheirBuildingId() {
         for (long seed : new long[]{20_260_731L, -4_242L}) {
-            World a = new World(seed, World.GEN_URBAN_SURVIVORS), b = new World(seed, World.GEN_URBAN_SURVIVORS);
+            World a = new World(seed, World.GEN_URBAN_ECONOMY), b = new World(seed, World.GEN_URBAN_ECONOMY);
             List<SurvivorSites.Site> first = new ArrayList<>(), second = new ArrayList<>();
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
@@ -158,17 +158,6 @@ class SurvivorSitesTest {
             assertNull(SurvivorSites.resolve(a.urban, UrbanIds.building(UrbanIds.parcel(UrbanIds.district(0, 0),
                     CityPlanner.STARTER_BLOCK * ParcelPlan.SLOTS_PER_SUPERBLOCK), 0)), "the starter refuge is no site");
         }
-    }
-
-    @Test
-    void earlierGeneratorsHaveNoSurvivorSites() {
-        World w = new World(7L, World.GEN_URBAN_ECOLOGY);
-        assertFalse(w.urban.hasSurvivors());
-        assertTrue(w.urban.hasEcology(), "layout eleven is unchanged");
-        assertThrows(IllegalStateException.class, () -> w.urban.sites(0, 0));
-        assertNull(SurvivorSites.resolve(w.urban, UrbanIds.building(UrbanIds.parcel(UrbanIds.district(0, 0), 0), 0)));
-        World s = new World(7L, World.GEN_URBAN_SURVIVORS);
-        assertTrue(s.urban.hasSurvivors() && s.urban.hasEcology() && s.urban.hasUnderground());
     }
 
     /** Beds, day cells, the safe cell, the entry and the stash: planned, standable, dry and inside the site. */

@@ -16,9 +16,9 @@ class FixturesTest {
 
     private static final int Y = 41;
 
-    /** A loaded street-network chunk cleared to air above a concrete floor. */
+    /** Four loaded city chunks cleared to air above a concrete floor. */
     private static World arena() {
-        World w = new World(20260731L, World.GEN_URBAN_STREETS);
+        World w = new World(20260731L, World.GEN_URBAN_ECONOMY);
         for (int cx = -1; cx <= 0; cx++) {
             for (int cz = -1; cz <= 0; cz++) {
                 w.getOrCreateChunk(cx, cz);
@@ -143,7 +143,7 @@ class FixturesTest {
 
     @Test
     void aChunkGeneratedAfterLoadTakesItsSavedFixtureStateAndDropsStaleOnes() {
-        World w = new World(20260731L, World.GEN_URBAN_STREETS);
+        World w = new World(20260731L, World.GEN_URBAN_ECONOMY);
         int cx = 40, cz = 40, x = cx * 16 + 5, z = cz * 16 + 5;
         assertNull(w.getChunk(cx, cz));
         // Structure that will contain a door, as a generator's slice would.

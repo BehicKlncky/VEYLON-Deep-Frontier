@@ -222,8 +222,8 @@ class CityPlannerTest {
     @Test
     void identitiesDoNotDependOnPlanningOrderOrCacheEviction() {
         long seed = SEEDS[1];
-        UrbanWorldState forward = new UrbanWorldState(seed, World.GEN_URBAN_STREETS);
-        UrbanWorldState churned = new UrbanWorldState(seed, World.GEN_URBAN_STREETS);
+        UrbanWorldState forward = new UrbanWorldState(seed, World.GEN_URBAN_ECONOMY);
+        UrbanWorldState churned = new UrbanWorldState(seed, World.GEN_URBAN_ECONOMY);
         DistrictPlan first = forward.regionPlan(-1, 1);
         // Plan the region, then forty others, evicting everything more than
         // once, then ask again: the second answer is a rebuild, not the cached one.
@@ -234,7 +234,7 @@ class CityPlannerTest {
         }
         DistrictPlan later = churned.regionPlan(-1, 1);
         assertTrue(later != evicted, "the plan was evicted and rebuilt");
-        DistrictPlan fresh = CityPlanner.plan(seed, LAYOUT, -1, 1);
+        DistrictPlan fresh = CityPlanner.planDistricts(seed, -1, 1);
         for (DistrictPlan other : List.of(later, fresh)) {
             assertEquals(first.parcels(), other.parcels(), "parcel ids, bounds and reservations");
             assertEquals(first.trees(), other.trees());

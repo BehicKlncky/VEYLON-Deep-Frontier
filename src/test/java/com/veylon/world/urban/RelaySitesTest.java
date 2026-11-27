@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Layout sixteen's relay mast (urban milestone 20): one per world, on the roof of an unheld building
+ * The city's relay mast (urban milestone 20): one per world, on the roof of an unheld building
  * of the civic precinct nearest the spawn, stamped in any chunk order without taking a step of any
  * walking route away, and impossible to break, blast or conjure.
  */
@@ -30,7 +30,7 @@ class RelaySitesTest {
     @Test
     void everyDesignSeedHasOneRelayOnAnUnheldPrecinctRoof() {
         for (long seed : SEEDS) {
-            World world = new World(seed, World.GEN_URBAN_MISSIONS);
+            World world = new World(seed, World.GEN_URBAN_ECONOMY);
             RelaySites.Site r = world.urban.relay();
             String context = "seed " + seed + ": " + r;
             assertNotNull(r, "seed " + seed + " has a relay");
@@ -61,7 +61,7 @@ class RelaySitesTest {
             assertEquals(RelaySites.MAST, r.mast().size());
             for (int h = 0; h < RelaySites.MAST; h++) { assertEquals(r.relay().offset(0, h + 1, 0), r.mast().get(h)); }
             // Pure: a fresh world, after plan caches churned elsewhere, plans the same relay.
-            World again = new World(seed, World.GEN_URBAN_MISSIONS);
+            World again = new World(seed, World.GEN_URBAN_ECONOMY);
             for (int rz = -4; rz <= 4; rz++) {
                 for (int rx = -4; rx <= 4; rx++) { again.urban.regionPlan(rx, rz); }
             }
@@ -75,8 +75,8 @@ class RelaySitesTest {
     @Test
     void theMastIsStampedInAnyChunkOrderAndItsRoofStaysWalkable() {
         for (long seed : new long[]{SEEDS[0], SEEDS[1], SEEDS[2]}) {
-            World forward = new World(seed, World.GEN_URBAN_MISSIONS);
-            World backward = new World(seed, World.GEN_URBAN_MISSIONS);
+            World forward = new World(seed, World.GEN_URBAN_ECONOMY);
+            World backward = new World(seed, World.GEN_URBAN_ECONOMY);
             RelaySites.Site r = forward.urban.relay();
             BuildingPlan b = forward.urban.buildingById(r.building());
             List<int[]> chunks = chunksUnder(b);
@@ -101,20 +101,6 @@ class RelaySitesTest {
             assertTrue(report.ok(), () -> context + " " + report.summary());
             assertTrue(forward.changedBlocks.isEmpty(), "the mast is generated, never an edit");
         }
-    }
-
-    @Test
-    void earlierGeneratorsHaveNoRelay() {
-        World mission = new World(SEEDS[0], World.GEN_URBAN_MISSIONS);
-        RelaySites.Site r = mission.urban.relay();
-        World utility = new World(SEEDS[0], World.GEN_URBAN_UTILITIES);
-        assertNull(utility.urban.relay());
-        assertFalse(utility.urban.relayAt(r.relay().x(), r.relay().y(), r.relay().z()));
-        utility.getOrCreateChunk(Math.floorDiv(r.relay().x(), Chunk.SX), Math.floorDiv(r.relay().z(), Chunk.SZ));
-        assertEquals(BlockType.AIR, utility.getBlock(r.relay().x(), r.relay().y(), r.relay().z()),
-                "generator 18's roof is open where generator 19 raises the mast");
-        assertEquals(utility.urban.buildingById(r.building()), mission.urban.buildingById(r.building()),
-                "the same building under it");
     }
 
     @Test

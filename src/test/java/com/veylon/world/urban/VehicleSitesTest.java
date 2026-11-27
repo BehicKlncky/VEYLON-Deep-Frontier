@@ -15,10 +15,10 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Layout fourteen's burnt-out cars (urban milestone 18) on the design seeds: a few wrecks in one
+ * The city's burnt-out cars (urban milestone 18) on the design seeds: a few wrecks in one
  * lane of the local streets of every region, never at a crossing, in water, on a hazard patch, on
  * a parcel or at a compound's gate; identical in every planning and chunk order; walked round on
- * the open lane and sidewalks; and nowhere in generator 16, which is otherwise the same city.
+ * the open lane and sidewalks.
  */
 class VehicleSitesTest {
     private static final long[] DESIGN_SEEDS = SurvivorSitesTest.DESIGN_SEEDS;
@@ -27,7 +27,7 @@ class VehicleSitesTest {
     @Test
     void wrecksStandInOneLaneOfALocalStreetClearOfCrossingsWaterHazardsLotsAndGates() {
         for (long seed : DESIGN_SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_REFUGES);
+            World w = new World(seed, World.GEN_URBAN_ECONOMY);
             int nearSpawn = 0;
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
@@ -85,7 +85,7 @@ class VehicleSitesTest {
     @Test
     void wrecksAreTheSameWhateverOrderTheCityIsPlannedIn() {
         for (long seed : new long[]{DESIGN_SEEDS[0], DESIGN_SEEDS[2]}) {
-            World a = new World(seed, World.GEN_URBAN_REFUGES), b = new World(seed, World.GEN_URBAN_REFUGES);
+            World a = new World(seed, World.GEN_URBAN_ECONOMY), b = new World(seed, World.GEN_URBAN_ECONOMY);
             List<String> forward = new ArrayList<>(), backward = new ArrayList<>();
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) { forward.add(String.valueOf(a.urban.vehicles(rx, rz))); }
@@ -99,7 +99,7 @@ class VehicleSitesTest {
 
     @Test
     void aWreckHasAnEngineABodyAndACabinOverItsMiddle() {
-        World w = new World(DESIGN_SEEDS[0], World.GEN_URBAN_REFUGES);
+        World w = new World(DESIGN_SEEDS[0], World.GEN_URBAN_ECONOMY);
         VehicleSites.Wreck wreck = nearest(w);
         List<Vec3i> cells = wreck.cells();
         assertEquals(12, cells.size(), "eight cells in the lower course and four in the cabin");
@@ -120,8 +120,8 @@ class VehicleSitesTest {
 
     @Test
     void aGeneratedWreckIsWholeInEveryChunkOrderAndTheStreetPastItStaysOpen() {
-        World forward = new World(DESIGN_SEEDS[1], World.GEN_URBAN_REFUGES);
-        World backward = new World(DESIGN_SEEDS[1], World.GEN_URBAN_REFUGES);
+        World forward = new World(DESIGN_SEEDS[1], World.GEN_URBAN_ECONOMY);
+        World backward = new World(DESIGN_SEEDS[1], World.GEN_URBAN_ECONOMY);
         VehicleSites.Wreck wreck = nearest(forward);
         List<long[]> chunks = chunksAround(wreck);
         for (long[] c : chunks) { forward.getOrCreateChunk((int) c[0], (int) c[1]); }
@@ -166,37 +166,6 @@ class VehicleSitesTest {
             if (across == line - VehicleSites.WIDTH) { return line; }
         }
         throw new AssertionError("wreck off its street");
-    }
-
-    @Test
-    void generatorSixteenIsTheSameCityWithoutTheWrecks() {
-        World strongholds = new World(DESIGN_SEEDS[2], World.GEN_URBAN_STRONGHOLDS);
-        World refuges = new World(DESIGN_SEEDS[2], World.GEN_URBAN_REFUGES);
-        VehicleSites.Wreck wreck = nearest(refuges);
-        for (int rz = -RANGE; rz <= RANGE; rz++) {
-            for (int rx = -RANGE; rx <= RANGE; rx++) {
-                assertSame(VehicleSites.NONE, strongholds.urban.vehicles(rx, rz), "no wreck before layout fourteen");
-                assertEquals(String.valueOf(strongholds.urban.sites(rx, rz).compounds()),
-                        String.valueOf(refuges.urban.sites(rx, rz).compounds()), "the compounds are layout thirteen's");
-                assertEquals(String.valueOf(strongholds.urban.sites(rx, rz).sites()),
-                        String.valueOf(refuges.urban.sites(rx, rz).sites()), "the survivor sites are layout thirteen's");
-            }
-        }
-        for (long[] c : chunksAround(wreck)) {
-            Chunk a = strongholds.getOrCreateChunk((int) c[0], (int) c[1]), b = refuges.getOrCreateChunk((int) c[0], (int) c[1]);
-            for (int x = 0; x < Chunk.SX; x++) {
-                for (int y = 0; y < Chunk.SY; y++) {
-                    for (int z = 0; z < Chunk.SZ; z++) {
-                        int wx = (int) c[0] * Chunk.SX + x, wz = (int) c[1] * Chunk.SZ + z;
-                        if (refuges.urban.wreckAt(wx, y, wz) != null) {
-                            assertSame(BlockType.AIR, a.get(x, y, z), "the lane is empty in generator 16");
-                        } else {
-                            assertSame(a.get(x, y, z), b.get(x, y, z), "the rest of the chunk is unchanged");
-                        }
-                    }
-                }
-            }
-        }
     }
 
     private static VehicleSites.Wreck nearest(World w) {

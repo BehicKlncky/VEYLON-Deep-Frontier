@@ -111,19 +111,17 @@ class WorldSeedDeterminismTest {
     }
 
     @Test
-    void anUrbanWorldReplaysIdenticallyAfterALegacyWorldRanInTheSameProcess() {
-        // The urban branch takes the same reset and reseed as every world and
-        // adds no random stream of its own that could carry state across: its
-        // plans are pure derivations, not streams (decision D-38).
-        for (int generator : new int[]{World.GEN_URBAN, World.GEN_URBAN_STREETS,
-                World.GEN_URBAN_PLANS, World.GEN_URBAN_APARTMENTS}) {
-            String first = simulate(20260716L, null, generator);
-            String afterLegacyWorld = simulate(20260716L, 20260716L, generator);
-            assertEquals(first, afterLegacyWorld,
-                    "an urban world must not inherit RNG state from a legacy world before it");
-            assertNotEquals(first, simulate(20260716L, null, World.GEN_CAVE_IDENTITIES),
-                    "the fingerprint must see which generator built the world");
-        }
+    void theCityReplaysIdenticallyAfterAWildernessWorldRanInTheSameProcess() {
+        // The city takes the same reset and reseed as every world and adds no random stream of its
+        // own that could carry state across: its plans are pure derivations, not streams (decision
+        // D-38).
+        int city = World.GEN_URBAN_ECONOMY;
+        String first = simulate(20260716L, null, city);
+        String afterWilderness = simulate(20260716L, 20260716L, city);
+        assertEquals(first, afterWilderness,
+                "the city must not inherit RNG state from a wilderness world before it");
+        assertNotEquals(first, simulate(20260716L, null, World.GEN_CAVE_IDENTITIES),
+                "the fingerprint must see which generator built the world");
     }
 
     @Test
@@ -144,7 +142,7 @@ class WorldSeedDeterminismTest {
         return simulate(seed, warmupSeed, World.GEN_CAVE_IDENTITIES);
     }
 
-    /** As above, building the measured world with {@code generator}; the warm-up is legacy. */
+    /** As above, building the measured world with {@code generator}; the warm-up is the wilderness. */
     private static String simulate(long seed, Long warmupSeed, int generator) {
         Game game = new Game();
         if (warmupSeed != null) {

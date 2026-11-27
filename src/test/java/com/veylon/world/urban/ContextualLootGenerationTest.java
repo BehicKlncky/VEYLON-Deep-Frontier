@@ -21,7 +21,7 @@ class ContextualLootGenerationTest {
     @Test
     void generatedNecessitiesHaveSeveralReachableRoomSourcesAndWeaponsStaySecured() {
         for (long seed : new long[]{20260731,7,-4242}) {
-            World world=new World(seed,World.GEN_URBAN_SHAPED_STAIRS);
+            World world=new World(seed,World.GEN_URBAN_ECONOMY);
             Map<ItemType,EnumSet<BuildingFurnishing.ContainerUse>> sources=new EnumMap<>(ItemType.class);
             int specialist=0;
             for (var parcel : world.urban.regionPlan(0,0).parcels()) {
@@ -52,9 +52,9 @@ class ContextualLootGenerationTest {
 
     @Test
     void boundarySpanningBuildingLootAndIdsDoNotDependOnChunkOrSearchOrder() {
-        World forward=new World(20260731,World.GEN_URBAN_SHAPED_STAIRS);
-        World reverse=new World(20260731,World.GEN_URBAN_SHAPED_STAIRS);
-        forward.urban.resolveContentRevision(2); reverse.urban.resolveContentRevision(2);
+        World forward=new World(20260731,World.GEN_URBAN_ECONOMY);
+        World reverse=new World(20260731,World.GEN_URBAN_ECONOMY);
+        forward.urban.resolveContentRevision(4); reverse.urban.resolveContentRevision(4); // the city's content
         var parcel=forward.urban.regionPlan(0,0).parcels().stream().filter(p -> Math.floorDiv(p.x0(),16)!=Math.floorDiv(p.x1(),16)
                 && forward.urban.buildingAt(p.x0(),p.z0()).variant()==BuildingPlan.Variant.INTACT).findFirst().orElseThrow();
         var building=forward.urban.buildingAt(parcel.x0(),parcel.z0());

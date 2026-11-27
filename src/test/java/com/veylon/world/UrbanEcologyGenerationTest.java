@@ -1,7 +1,6 @@
 package com.veylon.world;
 
 import com.veylon.util.Vec3i;
-import com.veylon.world.urban.DistrictPlan;
 import com.veylon.world.urban.EcologySites;
 import com.veylon.world.urban.RouteProof;
 import com.veylon.world.urban.UrbanDatum;
@@ -16,9 +15,9 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Generator 14 (milestone 15) as actually generated: each quarantine growth site's node and
+ * The city's ecology (milestone 15) as actually generated: each quarantine growth site's node and
  * membrane carpet are stamped from the plan, in any chunk order, over open ground a body still
- * walks across; generator 13 keeps the same city without them, and wildlife stamps nothing.
+ * walks across.
  */
 class UrbanEcologyGenerationTest {
     private static final long SEED = 20_260_731L;
@@ -55,7 +54,7 @@ class UrbanEcologyGenerationTest {
 
     @Test
     void theNodeAndItsCarpetAreStampedFromThePlanInAnyChunkOrder() {
-        World a = new World(SEED, World.GEN_URBAN_ECOLOGY);
+        World a = new World(SEED, World.GEN_URBAN_ECONOMY);
         Found found = firstSite(a);
         EcologySites.GrowthSite site = found.site();
         List<int[]> forward = square();
@@ -72,7 +71,7 @@ class UrbanEcologyGenerationTest {
         }
         // Reverse and shuffled orders stamp the same blocks.
         for (long shuffle : new long[]{-1, 11, 12}) {
-            World b = new World(SEED, World.GEN_URBAN_ECOLOGY);
+            World b = new World(SEED, World.GEN_URBAN_ECONOMY);
             List<int[]> order = new ArrayList<>(forward);
             if (shuffle < 0) { Collections.reverse(order); } else { Collections.shuffle(order, new Random(shuffle)); }
             generate(b, site.node(), order);
@@ -87,8 +86,8 @@ class UrbanEcologyGenerationTest {
     }
 
     @Test
-    void theCourtyardIsStillWalkedAroundTheNodeAndGeneratorThirteenHasNoGrowth() {
-        World w = new World(SEED, World.GEN_URBAN_ECOLOGY);
+    void theCourtyardIsStillWalkedAroundTheNode() {
+        World w = new World(SEED, World.GEN_URBAN_ECONOMY);
         Found found = firstSite(w);
         EcologySites.GrowthSite site = found.site();
         generate(w, site.node(), square());
@@ -99,28 +98,5 @@ class UrbanEcologyGenerationTest {
                 site.node().x() + 6, UrbanDatum.STREET_Y + 4, site.node().z() + 6);
         var proof = RouteProof.prove(w, box, List.of(from));
         assertTrue(proof.reached(to), "the carpet is ground: a body walks round the node");
-
-        World before = new World(SEED, World.GEN_URBAN_UNDERGROUND);
-        generate(before, site.node(), square());
-        assertNotSame(BlockType.GROWTH_NODE, before.getBlock(site.node().x(), site.node().y(), site.node().z()));
-        for (Vec3i m : site.membrane()) {
-            assertNotSame(BlockType.VEIL_MEMBRANE, before.getBlock(m.x(), m.y(), m.z()), "generator 13 is unchanged");
-        }
-        // Outside the quarantine the two generators stamp the same city: wildlife stamps nothing.
-        DistrictPlan spawn = w.urban.regionPlan(0, 0);
-        World w13 = new World(SEED, World.GEN_URBAN_UNDERGROUND);
-        for (int cz = 0; cz < 4; cz++) {
-            for (int cx = 0; cx < 4; cx++) {
-                Chunk c14 = w.getOrCreateChunk(spawn.rx * 16 + cx, spawn.rz * 16 + cz);
-                Chunk c13 = w13.getOrCreateChunk(spawn.rx * 16 + cx, spawn.rz * 16 + cz);
-                for (int y = 0; y < Chunk.SY; y++) {
-                    for (int lz = 0; lz < Chunk.SZ; lz++) {
-                        for (int lx = 0; lx < Chunk.SX; lx++) {
-                            assertSame(c13.get(lx, y, lz), c14.get(lx, y, lz));
-                        }
-                    }
-                }
-            }
-        }
     }
 }

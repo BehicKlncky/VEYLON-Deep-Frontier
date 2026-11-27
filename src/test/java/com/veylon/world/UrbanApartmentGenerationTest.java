@@ -25,7 +25,7 @@ class UrbanApartmentGenerationTest {
     @Test
     void allGeneratedRoomsAndReservationsHaveProductionEntryAndExitProof() {
         for (long seed : SEEDS) {
-            World world = new World(seed, World.GEN_URBAN_APARTMENTS);
+            World world = new World(seed, World.GEN_URBAN_ECONOMY);
             DistrictPlan district = world.urban.regionPlan(0, 0);
             // One complete 16x16 region deliberately exceeds the usual 15x15
             // matrix window, so no boundary parcel's rooms are omitted.
@@ -61,7 +61,7 @@ class UrbanApartmentGenerationTest {
     @Test
     void chunkOrdersPreserveBlocksHeightsLightsAndStableReservations() {
         for (long seed : SEEDS) {
-            World source = new World(seed, World.GEN_URBAN_APARTMENTS);
+            World source = new World(seed, World.GEN_URBAN_ECONOMY);
             ParcelPlan parcel = source.urban.regionPlan(0, 0).refuge();
             compareOrders(seed, Math.floorDiv(parcel.x0(), 16) - 1, Math.floorDiv(parcel.z0(), 16) - 1);
         }
@@ -85,7 +85,7 @@ class UrbanApartmentGenerationTest {
                 ordered.sort(Comparator.<int[]>comparingInt(c -> Math.max(Math.abs(c[0] - x0 - 2),
                         Math.abs(c[1] - z0 - 2))).thenComparingDouble(c -> Math.atan2(c[1] - z0 - 2, c[0] - x0 - 2)));
             }
-            World world = new World(seed, World.GEN_URBAN_APARTMENTS);
+            World world = new World(seed, World.GEN_URBAN_ECONOMY);
             for (int[] c : ordered) { world.getOrCreateChunk(c[0], c[1]); }
             assertEquals(0, world.pendingGenerationEditCount());
             if (reference != null) {
@@ -107,7 +107,7 @@ class UrbanApartmentGenerationTest {
 
     @Test
     void stampingIsIdempotentAndFinalisesLightsHeightsAndAdjacentMeshes() {
-        World world = new World(20260731, World.GEN_URBAN_APARTMENTS);
+        World world = new World(20260731, World.GEN_URBAN_ECONOMY);
         DistrictPlan district = world.urban.regionPlan(0, 0);
         ParcelPlan p = district.refuge();
         int cx = Math.floorDiv(p.x0(), 16), cz = Math.floorDiv(p.z0(), 16);
@@ -130,7 +130,7 @@ class UrbanApartmentGenerationTest {
 
     @Test
     void destructionPrecedesFixtureStateOnRegeneration() {
-        World first = new World(20260731, World.GEN_URBAN_APARTMENTS);
+        World first = new World(20260731, World.GEN_URBAN_ECONOMY);
         ParcelPlan p = first.urban.regionPlan(0, 0).refuge();
         BuildingPlan plan = first.urban.buildingAt(p.x0(), p.z0());
         BuildingPlan.Fixture fixture = plan.fixtures().stream()
@@ -149,7 +149,7 @@ class UrbanApartmentGenerationTest {
 
     @Test
     void replacementDoorsAtOccupiedEntrancesDoNotInheritTheGeneratedLock() {
-        World world = new World(20260731, World.GEN_URBAN_APARTMENTS);
+        World world = new World(20260731, World.GEN_URBAN_ECONOMY);
         for (ParcelPlan p : world.urban.regionPlan(0, 0).parcels()) {
             BuildingPlan plan = world.urban.buildingAt(p.x0(), p.z0());
             var door = plan.fixtures().stream().filter(BuildingPlan.Fixture::locked).findFirst();

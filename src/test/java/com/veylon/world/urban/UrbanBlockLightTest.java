@@ -19,7 +19,7 @@ class UrbanBlockLightTest {
 
     @Test
     void aTorchLightsItsOwnSideOfAWallAndNotTheOther() {
-        World city = staged(new World(SEED, World.GEN_URBAN_APARTMENTS));
+        World city = staged(new World(SEED, World.GEN_URBAN_ECONOMY));
         float open = city.blockLight(-4, Y, 0), behind = city.blockLight(4, Y, 0);
         assertTrue(open > .3f, "four cells away in the open the torch still lights: " + open);
         assertEquals(0f, behind, "the cell behind the wall is dark");
@@ -33,7 +33,7 @@ class UrbanBlockLightTest {
 
     @Test
     void doorwaysOpenLeavesAndGlassLetLightThroughAndClosedDoorsDoNot() {
-        World city = staged(new World(SEED, World.GEN_URBAN_APARTMENTS));
+        World city = staged(new World(SEED, World.GEN_URBAN_ECONOMY));
         float open = city.blockLight(-4, Y, 0);
         city.setBlock(2, Y, 0, BlockType.AIR, false);
         assertEquals(open, city.blockLight(4, Y, 0), 1e-6f, "a doorway in line with the torch lets it through");
@@ -48,7 +48,7 @@ class UrbanBlockLightTest {
 
     @Test
     void aRayCannotSqueezeBetweenTwoBlocksThatMeetAtAnEdge() {
-        World city = new World(SEED, World.GEN_URBAN_APARTMENTS);
+        World city = new World(SEED, World.GEN_URBAN_ECONOMY);
         load(city);
         city.setBlock(1, Y, 0, BlockType.CONCRETE, false);
         city.setBlock(0, Y, 1, BlockType.CONCRETE, false);

@@ -28,7 +28,7 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Generator 13 (milestone 14) as actually generated: transit under the boundary avenues, the
+ * The city's routes (milestone 14) as actually generated: transit under the boundary avenues, the
  * route catalogue's buildings, and the outside parts of their routes. Every route the package
  * promises is walked by the physical route proof in the generated world: street, basement,
  * service passage and back to the street; street, stairs, roof, connector and fire escape;
@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * halves agree across the region boundary and chunk order changes nothing.
  */
 class UrbanUndergroundGenerationTest {
-    private static final int GEN = World.GEN_URBAN_UNDERGROUND;
+    private static final int GEN = World.GEN_URBAN_ECONOMY;
     private static final long SEED = 20260731L;
 
     /** A world with region (0,0) and the bands of its west and north neighbours generated. */

@@ -8,8 +8,16 @@ import static org.junit.jupiter.api.Assertions.*;
 class StairGeometryTest {
     @Test
     void treadsSupportAtHalfAndFullHeightAndTargetTheActualFaceInAllFourDirections() {
-        World world = new World(7, World.GEN_URBAN);
+        World world = new World(7, World.GEN_URBAN_ECONOMY);
         world.getOrCreateChunk(0, 0);
+        // Clear the cells the test builds in: the city stands there, where the bare datum held only air.
+        for (int x = 3; x <= 13; x++) {
+            for (int z = 3; z <= 13; z++) {
+                for (int y = 48; y <= 54; y++) {
+                    world.setBlock(x, y, z, BlockType.AIR, true);
+                }
+            }
+        }
         for (BlockType type : new BlockType[]{BlockType.STAIRS_NORTH, BlockType.STAIRS_SOUTH,
                 BlockType.STAIRS_WEST, BlockType.STAIRS_EAST}) {
             world.setBlock(8, 50, 8, type, true);

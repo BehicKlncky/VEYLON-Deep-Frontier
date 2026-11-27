@@ -18,7 +18,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Layout thirteen's compounds (urban milestone 17) on the design seeds: a guarded stronghold of
+ * The city's compounds (urban milestone 17) on the design seeds: a guarded stronghold of
  * six held buildings in every civic region, exactly one raider yard within three regions of the
  * spawn, every person on a planned cell of their own compound, and in a generated world a
  * compound that only its gate (or, for raiders, its back way) lets anyone walk into.
@@ -31,7 +31,7 @@ class CompoundSitesTest {
     void everyCivicRegionNearTheSpawnHoldsAGuardedStrongholdOfSixHeldBuildings() {
         int strongholds = 0;
         for (long seed : DESIGN_SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_STRONGHOLDS);
+            World w = new World(seed, World.GEN_URBAN_ECONOMY);
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
                     DistrictPlan plan = w.urban.regionPlan(rx, rz);
@@ -81,7 +81,7 @@ class CompoundSitesTest {
     @Test
     void exactlyOneRaiderYardLiesWithinThreeRegionsOfTheSpawnInTheReservedIndustrialRegion() {
         for (long seed : DESIGN_SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_STRONGHOLDS);
+            World w = new World(seed, World.GEN_URBAN_ECONOMY);
             int yards = 0;
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
@@ -116,7 +116,7 @@ class CompoundSitesTest {
     @Test
     void campsAndEncountersNeverClaimACompoundsBuildings() {
         for (long seed : DESIGN_SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_STRONGHOLDS);
+            World w = new World(seed, World.GEN_URBAN_ECONOMY);
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
                     SurvivorSites sites = w.urban.sites(rx, rz);
@@ -140,7 +140,7 @@ class CompoundSitesTest {
     @Test
     void compoundsAreTheSameWhateverOrderTheCityIsPlannedIn() {
         for (long seed : new long[]{DESIGN_SEEDS[0], DESIGN_SEEDS[2]}) {
-            World a = new World(seed, World.GEN_URBAN_STRONGHOLDS), b = new World(seed, World.GEN_URBAN_STRONGHOLDS);
+            World a = new World(seed, World.GEN_URBAN_ECONOMY), b = new World(seed, World.GEN_URBAN_ECONOMY);
             List<String> forward = new ArrayList<>(), backward = new ArrayList<>();
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) { forward.add(String.valueOf(a.urban.sites(rx, rz).compounds())); }
@@ -153,23 +153,8 @@ class CompoundSitesTest {
     }
 
     @Test
-    void earlierGeneratorsPlanNoCompoundAndKeepTheirSites() {
-        World survivors = new World(7L, World.GEN_URBAN_SURVIVORS);
-        World strongholds = new World(7L, World.GEN_URBAN_STRONGHOLDS);
-        for (int rz = -RANGE; rz <= RANGE; rz++) {
-            for (int rx = -RANGE; rx <= RANGE; rx++) {
-                assertSame(CompoundClaims.NONE, survivors.urban.routes(rx, rz).claims());
-                assertTrue(survivors.urban.sites(rx, rz).compounds().isEmpty());
-                SurvivorSites.Site refuge = survivors.urban.sites(rx, rz).refuge();
-                // Compounds stand only in civic and industrial regions; hidden cellars only in residential ones.
-                assertEquals(refuge, strongholds.urban.sites(rx, rz).refuge(), "the hidden civilians are where they were");
-            }
-        }
-    }
-
-    @Test
     void aGeneratedStrongholdIsWalledButForItsLockedGate() {
-        World w = new World(DESIGN_SEEDS[0], World.GEN_URBAN_STRONGHOLDS);
+        World w = new World(DESIGN_SEEDS[0], World.GEN_URBAN_ECONOMY);
         CompoundSites.Compound c = nearest(w, SurvivorSites.Kind.STRONGHOLD);
         generate(w, c);
         checkStamped(w, c, BlockType.CONCRETE);
@@ -199,7 +184,7 @@ class CompoundSitesTest {
 
     @Test
     void aGeneratedRaiderYardLetsTheBackWayInWithItsGateShut() {
-        World w = new World(DESIGN_SEEDS[0], World.GEN_URBAN_STRONGHOLDS);
+        World w = new World(DESIGN_SEEDS[0], World.GEN_URBAN_ECONOMY);
         CompoundSites.Compound c = nearest(w, SurvivorSites.Kind.RAIDERS);
         generate(w, c);
         checkStamped(w, c, BlockType.RUBBLE);
@@ -235,7 +220,7 @@ class CompoundSitesTest {
 
     @Test
     void stampedCompoundsAreTheSameInAnyChunkOrder() {
-        World a = new World(DESIGN_SEEDS[2], World.GEN_URBAN_STRONGHOLDS), b = new World(DESIGN_SEEDS[2], World.GEN_URBAN_STRONGHOLDS);
+        World a = new World(DESIGN_SEEDS[2], World.GEN_URBAN_ECONOMY), b = new World(DESIGN_SEEDS[2], World.GEN_URBAN_ECONOMY);
         for (SurvivorSites.Kind kind : new SurvivorSites.Kind[]{SurvivorSites.Kind.STRONGHOLD, SurvivorSites.Kind.RAIDERS}) {
             CompoundSites.Compound c = nearest(a, kind);
             List<int[]> chunks = chunksOf(c);
@@ -379,7 +364,7 @@ class CompoundSitesTest {
     @Test
     void theStandingCheckIsTheSharedOne() {
         // The compound's open-ground cells are what the voxel clearance stands bodies on.
-        World w = new World(DESIGN_SEEDS[0], World.GEN_URBAN_STRONGHOLDS);
+        World w = new World(DESIGN_SEEDS[0], World.GEN_URBAN_ECONOMY);
         CompoundSites.Compound c = nearest(w, SurvivorSites.Kind.STRONGHOLD);
         generate(w, c);
         for (Vec3i p : c.patrol()) { assertTrue(VoxelClearance.standable(w, p.x(), p.y(), p.z()), "patrol " + p); }

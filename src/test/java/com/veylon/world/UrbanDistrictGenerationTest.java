@@ -4,11 +4,11 @@ import com.veylon.Game;
 import com.veylon.entity.GameMode;
 import com.veylon.world.urban.AccessibilityValidator;
 import com.veylon.world.urban.BuildingPlan;
-import com.veylon.world.urban.BuildingPlanDiagnostics;
 import com.veylon.world.urban.BuildingPlanner;
 import com.veylon.world.urban.DistrictMap;
 import com.veylon.world.urban.DistrictPlan;
 import com.veylon.world.urban.DistrictRules;
+import com.veylon.world.urban.EcologySites;
 import com.veylon.world.urban.EncounterAnchors;
 import com.veylon.world.urban.ParcelPlan;
 import com.veylon.world.urban.PlanVolume;
@@ -16,7 +16,7 @@ import com.veylon.world.urban.SuperblockPlan;
 import com.veylon.world.urban.UrbanDatum;
 import com.veylon.world.urban.UrbanDistrict;
 import com.veylon.world.urban.UrbanOverlay;
-import com.veylon.world.urban.UrbanStarterSite;
+import com.veylon.world.urban.UrbanSpecies;
 import com.veylon.world.urban.UrbanSurface;
 import com.veylon.util.Vec3i;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Generator 12: the six districts, their overlays and climates, as actually generated. */
 class UrbanDistrictGenerationTest {
-    private static final int GEN = World.GEN_URBAN_DISTRICTS;
+    private static final int GEN = World.GEN_URBAN_ECONOMY;
     private static final int Y = UrbanDatum.STREET_Y;
     private static final long SEED = 20260731L;
 
@@ -101,7 +101,12 @@ class UrbanDistrictGenerationTest {
                 assertSame(BlockType.CLAY, world.getBlock(x, Y, z), at);
                 assertSame(BlockType.AIR, world.getBlock(x, Y + 1, z), "a checkpoint is open " + at);
             }
-            case CONTAMINATED -> assertSame(BlockType.CONTAMINATED_GROUND, world.getBlock(x, Y, z), at);
+            case CONTAMINATED -> {
+                // The quarantine's growth carpets lie over its contaminated ground.
+                BlockType ground = world.getBlock(x, Y, z);
+                assertTrue(ground == BlockType.CONTAMINATED_GROUND || ground == BlockType.VEIL_MEMBRANE
+                        && carpeted(world, plan, x, z), at + ": " + ground);
+            }
             case OVERGROWN -> assertSame(BlockType.GRASS, world.getBlock(x, Y, z), at);
             case PLANTS -> {
                 BlockType plant = world.getBlock(x, Y + 1, z);
@@ -157,11 +162,10 @@ class UrbanDistrictGenerationTest {
     }
 
     @Test
-    void catalogueThreeSpendsEachDistrictsThreatBudgetAndKeepsTheStarterSlots() {
+    void eachDistrictSpendsItsThreatBudgetOnUnheldBuildings() {
         for (long seed : new long[]{SEED, -4242L, 7L}) {
             World world = new World(seed, GEN);
-            World ten = new World(seed, World.GEN_URBAN_ENCOUNTERS);
-            assertEquals(3, EncounterAnchors.catalogue(world));
+            assertEquals(6, EncounterAnchors.catalogue(world));
             for (UrbanDistrict district : UrbanDistrict.values()) {
                 DistrictPlan plan = region(world, district);
                 DistrictRules.Profile rules = DistrictRules.of(district);
@@ -175,18 +179,28 @@ class UrbanDistrictGenerationTest {
                         anchors++;
                     }
                 }
+                // The region's station and the quarantine's Veilmaws spend shares of the same budget.
+                anchors += EncounterAnchors.forStation(world, plan.rx, plan.rz).size();
+                for (int sb = 0; sb < 16; sb++) {
+                    anchors += (int) EncounterAnchors.forEcology(world, plan.rx, plan.rz, sb).stream()
+                            .filter(a -> a.species() == UrbanSpecies.VEILMAW).count();
+                }
                 assertTrue(anchors <= rules.threatMax(), district + " " + anchors);
                 assertTrue(anchors >= rules.threatMin() - 1, district + " budget spent: " + anchors);
             }
-            for (ParcelPlan parcel : world.urban.regionPlan(0, 0).parcels()) {
-                if (UrbanStarterSite.isNeighbour(parcel)) {
-                    assertEquals(EncounterAnchors.forParcel(ten, parcel), EncounterAnchors.forParcel(world, parcel),
-                            "the starter slots are generator 10's");
-                    assertEquals(BuildingPlanDiagnostics.fingerprint(ten.urban.buildingAt(parcel.x0(), parcel.z0())),
-                            BuildingPlanDiagnostics.fingerprint(world.urban.buildingAt(parcel.x0(), parcel.z0())));
+        }
+    }
+
+    /** Whether a column lies under one of its region's growth carpets (the city's ecology, milestone 15). */
+    private static boolean carpeted(World world, DistrictPlan plan, int x, int z) {
+        for (EcologySites.GrowthSite site : world.urban.ecology(plan.rx, plan.rz).growthSites()) {
+            for (Vec3i m : site.membrane()) {
+                if (m.x() == x && m.z() == z) {
+                    return true;
                 }
             }
         }
+        return false;
     }
 
     /** The first non-origin region of a district within three of the spawn. */

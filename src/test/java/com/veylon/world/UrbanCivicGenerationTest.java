@@ -7,11 +7,8 @@ import com.veylon.world.urban.BuildingPlanDiagnostics;
 import com.veylon.world.urban.BuildingPlanner;
 import com.veylon.world.urban.CivicCatalogue;
 import com.veylon.world.urban.DistrictPlan;
-import com.veylon.world.urban.EncounterAnchors;
 import com.veylon.world.urban.ParcelPlan;
 import com.veylon.world.urban.PlanVolume;
-import com.veylon.world.urban.UrbanIds;
-import com.veylon.world.urban.UrbanStarterSite;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -38,7 +35,7 @@ class UrbanCivicGenerationTest {
         for (long[] r : regions) {
             long seed = r[0];
             int rx = (int) r[1], rz = (int) r[2];
-            World world = new World(seed, World.GEN_URBAN_CIVIC);
+            World world = new World(seed, World.GEN_URBAN_ECONOMY);
             DistrictPlan district = world.urban.regionPlan(rx, rz);
             // A complete 16 x 16-chunk region, so no boundary parcel's rooms are omitted.
             for (int cz = rz * 16; cz < rz * 16 + 16; cz++) {
@@ -79,66 +76,6 @@ class UrbanCivicGenerationTest {
         }
     }
 
-    @Test
-    void theStarterSliceAndEveryWalkUpKeepGeneratorTenBlocksPlansAndEncounters() {
-        for (long seed : SEEDS) {
-            World ten = new World(seed, World.GEN_URBAN_ENCOUNTERS), eleven = new World(seed, World.GEN_URBAN_CIVIC);
-            int civic = 0;
-            for (ParcelPlan parcel : ten.urban.regionPlan(0, 0).parcels()) {
-                BuildingPlan a = ten.urban.buildingAt(parcel.x0(), parcel.z0());
-                BuildingPlan b = eleven.urban.buildingAt(parcel.x0(), parcel.z0());
-                if (b.family().walkUp()) {
-                    assertEquals(BuildingPlanDiagnostics.fingerprint(a), BuildingPlanDiagnostics.fingerprint(b),
-                            "walk-ups are generator 10's buildings");
-                    assertEquals(EncounterAnchors.forParcel(ten, parcel), EncounterAnchors.forParcel(eleven, parcel),
-                            "catalogue two keeps catalogue one's residential reservations");
-                } else {
-                    assertFalse(UrbanStarterSite.isNeighbour(parcel));
-                    civic++;
-                }
-            }
-            assertTrue(civic > 0);
-            ParcelPlan refuge = ten.urban.regionPlan(0, 0).refuge();
-            int cx0 = Math.floorDiv(refuge.x0(), 16) - 2, cz0 = Math.floorDiv(refuge.z0(), 16) - 2;
-            for (int cz = cz0; cz < cz0 + 6; cz++) {
-                for (int cx = cx0; cx < cx0 + 6; cx++) {
-                    Chunk a = ten.getOrCreateChunk(cx, cz), b = eleven.getOrCreateChunk(cx, cz);
-                    if (!civicIn(eleven, cx, cz)) {
-                        assertArrayEquals(UrbanApartmentGenerationTest.bytes(a), UrbanApartmentGenerationTest.bytes(b),
-                                "the slice neighbourhood is unchanged at chunk " + cx + "," + cz);
-                    }
-                }
-            }
-        }
-    }
-
-    @Test
-    void catalogueTwoGuardsEveryUnheldClinicAndSecurityPostAndResolvesItsIds() {
-        int guarded = 0;
-        for (long seed : new long[]{20260731, -4242, 7}) {
-            World world = new World(seed, World.GEN_URBAN_CIVIC);
-            for (int[] r : new int[][]{{0, 0}, {1, -1}, {-1, -1}}) {
-                for (ParcelPlan parcel : world.urban.regionPlan(r[0], r[1]).parcels()) {
-                    BuildingPlan plan = world.urban.buildingAt(parcel.x0(), parcel.z0());
-                    var anchors = EncounterAnchors.forParcel(world, parcel);
-                    boolean secured = plan.family() == Family.CLINIC || plan.family() == Family.SECURITY;
-                    if (plan.variant() == BuildingPlan.Variant.OCCUPIED) {
-                        assertTrue(anchors.isEmpty(), "held buildings have no infected");
-                    } else if (secured) {
-                        assertEquals(2, anchors.size());
-                        assertEquals(0, UrbanIds.roomIndex(anchors.get(1).id()), "the lobby guard");
-                        guarded++;
-                    }
-                    for (var anchor : anchors) {
-                        assertEquals(anchor, EncounterAnchors.resolve(world, anchor.id()));
-                        assertEquals(plan.id(), anchor.building());
-                    }
-                }
-            }
-        }
-        assertTrue(guarded > 0);
-    }
-
     private static boolean civicIn(World world, int cx, int cz) {
         for (int x = cx * 16; x < cx * 16 + 16; x++) {
             for (int z = cz * 16; z < cz * 16 + 16; z++) {
@@ -164,7 +101,7 @@ class UrbanCivicGenerationTest {
                 ordered.sort(Comparator.<int[]>comparingInt(c -> Math.max(Math.abs(c[0] - x0 - 2),
                         Math.abs(c[1] - z0 - 2))).thenComparingDouble(c -> Math.atan2(c[1] - z0 - 2, c[0] - x0 - 2)));
             }
-            World world = new World(seed, World.GEN_URBAN_CIVIC);
+            World world = new World(seed, World.GEN_URBAN_ECONOMY);
             for (int[] c : ordered) { world.getOrCreateChunk(c[0], c[1]); }
             assertEquals(0, world.pendingGenerationEditCount());
             if (reference != null) {

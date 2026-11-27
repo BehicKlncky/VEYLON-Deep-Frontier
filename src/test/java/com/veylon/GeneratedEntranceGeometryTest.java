@@ -21,7 +21,7 @@ class GeneratedEntranceGeometryTest {
     void generatedEntranceLeavesRestAtBothOuterJambsInEveryFrontageAndMode() {
         for (GameMode mode : GameMode.values()) {
             Game game = new Game();
-            game.world = new World(20260731, UrbanRevision.DEVELOPMENT_GENERATOR);
+            game.world = new World(20260731, World.GEN_URBAN_ECONOMY);
             game.world.urban.resolveContentRevision(UrbanRevision.CURRENT_CONTENT);
             game.player = new Player(game.world);
             game.restoreGameMode(mode, mode == GameMode.CREATIVE, false);
@@ -104,8 +104,7 @@ class GeneratedEntranceGeometryTest {
     void closedDoorSideTargetingHitsThePanelAndPassesItsFormerCubeFaces() {
         for (BlockType type : new BlockType[]{BlockType.WOOD_DOOR, BlockType.METAL_DOOR}) {
             for (boolean alongX : new boolean[]{true, false}) {
-                World world = new World(7, World.GEN_URBAN);
-                world.getOrCreateChunk(0, 0);
+                World world = clearedCity();
                 int dx = alongX ? 1 : 0, dz = alongX ? 0 : 1;
                 world.setBlock(8 - dx, 45, 8 - dz, BlockType.BRICK, false);
                 world.setBlock(8 + dx, 45, 8 + dz, BlockType.BRICK, false);
@@ -126,8 +125,7 @@ class GeneratedEntranceGeometryTest {
 
     @Test
     void aSurvivingDoorLeafKeepsItsOuterJambAfterItsPartnerIsBrokenOrRemoved() {
-        World world = new World(7, World.GEN_URBAN);
-        world.getOrCreateChunk(0, 0);
+        World world = clearedCity();
         world.setBlock(9, 45, 8, BlockType.BRICK, false);
         world.setBlock(8, 45, 8, BlockType.METAL_DOOR_OPEN, false);
         for (BlockType partner : new BlockType[]{BlockType.METAL_DOOR, BlockType.METAL_DOOR_OPEN,
@@ -147,5 +145,19 @@ class GeneratedEntranceGeometryTest {
         world.setBlock(8, 45, 8, BlockType.WINDOW_OPEN, false);
         assertTrue(FixtureGeometry.thinBox(world, 8, 45, 8, BlockType.WINDOW_OPEN, box));
         assertEquals(8f, box[0]);
+    }
+
+    /** A city chunk with the cells these tests build in cleared: the city stands where the datum held air. */
+    private static World clearedCity() {
+        World world = new World(7, World.GEN_URBAN_ECONOMY);
+        world.getOrCreateChunk(0, 0);
+        for (int x = 5; x <= 11; x++) {
+            for (int z = 5; z <= 11; z++) {
+                for (int y = 43; y <= 48; y++) {
+                    world.setBlock(x, y, z, BlockType.AIR, false);
+                }
+            }
+        }
+        return world;
     }
 }

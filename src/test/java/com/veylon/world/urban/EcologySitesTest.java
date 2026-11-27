@@ -24,7 +24,7 @@ class EcologySitesTest {
     void growthSitesLieOnlyInTheQuarantineOnOpenGroundClearOfBuildingsAndRoutes() {
         int sites = 0;
         for (long seed : SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_ECOLOGY);
+            World w = new World(seed, World.GEN_URBAN_ECONOMY);
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
                     DistrictPlan plan = w.urban.regionPlan(rx, rz);
@@ -70,7 +70,7 @@ class EcologySitesTest {
     void wildlifeKeepsToParksCourtyardsCanalsAndRoofsOutsideTheQuarantineAndStarter() {
         int parks = 0, roofs = 0, courtyards = 0, canals = 0;
         for (long seed : SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_ECOLOGY);
+            World w = new World(seed, World.GEN_URBAN_ECONOMY);
             Set<Long> ids = new HashSet<>();
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
@@ -135,11 +135,10 @@ class EcologySitesTest {
     }
 
     @Test
-    void theEcologyPlanIsPureAndEarlierCataloguesNeverKnowItsIds() {
+    void theEcologyPlanIsTheSameWhateverOrderItIsQueriedIn() {
         for (long seed : SEEDS) {
-            World a = new World(seed, World.GEN_URBAN_ECOLOGY);
-            World b = new World(seed, World.GEN_URBAN_ECOLOGY);
-            World underground = new World(seed, World.GEN_URBAN_UNDERGROUND);
+            World a = new World(seed, World.GEN_URBAN_ECONOMY);
+            World b = new World(seed, World.GEN_URBAN_ECONOMY);
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
                     b.urban.ecology(rx, rz); // b plans in ascending order, evicting as it goes
@@ -150,10 +149,6 @@ class EcologySitesTest {
                     // Different query orders and cache histories plan identical sites.
                     assertEquals(a.urban.ecology(rx, rz).growthSites(), b.urban.ecology(rx, rz).growthSites());
                     assertEquals(a.urban.ecology(rx, rz).slots(), b.urban.ecology(rx, rz).slots());
-                    for (var s : a.urban.ecology(rx, rz).slots()) {
-                        assertThrows(IllegalArgumentException.class, () -> EncounterAnchors.resolve(underground, s.encounterId()),
-                                "catalogue four never resolves an ecology id");
-                    }
                 }
             }
             assertTrue(a.urban.cachedEcologyPlans() <= UrbanWorldState.MAX_REGION_PLANS);
@@ -164,7 +159,7 @@ class EcologySitesTest {
     void breachersHoldOnlyStreetDoorsAndTheQuarantineBudgetCountsItsVeilmaws() {
         int breachers = 0;
         for (long seed : SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_ECOLOGY);
+            World w = new World(seed, World.GEN_URBAN_ECONOMY);
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
                     DistrictPlan plan = w.urban.regionPlan(rx, rz);
