@@ -17,7 +17,7 @@ final class UrbanSliceRun {
     double time;
 
     UrbanSliceRun(long seed, GameMode mode) {
-        this(seed, mode, World.GEN_URBAN_ENCOUNTERS);
+        this(seed, mode, World.GEN_URBAN_ECONOMY);
     }
 
     UrbanSliceRun(long seed, GameMode mode, int generator) {
