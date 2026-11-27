@@ -89,7 +89,9 @@ class UrbanLootGameplayTest {
         assertTrue(g.openCrateAt(owned.position())); simulate(g,3);
         var entry=g.world.urban.containers.at(owned.position());
         assertEquals(owned.building().id(),entry.ownerId);
-        ItemType type=g.openCrate.get(0).type; int taken=g.transferCrateItemToPlayer(0); assertTrue(taken>0);
+        // The city rolls each item into its own slot, so the cupboard's first stack need not sit in slot 0.
+        int slot=0; while (g.openCrate.get(slot)==null) { slot++; }
+        ItemType type=g.openCrate.get(slot).type; int taken=g.transferCrateItemToPlayer(slot); assertTrue(taken>0);
         float reputation=g.settlementManager.reputation(g,HumanFaction.FREE_SETTLERS); assertTrue(reputation<0);
         g.onCrateItemTaken(type,taken,1,1);
         assertEquals(reputation,g.settlementManager.reputation(g,HumanFaction.FREE_SETTLERS),"repeated callback is idempotent");
