@@ -217,22 +217,17 @@ public class World implements VoxelAccess {
     // settlements, fumaroles and the Gloomstalker depths) ask whether a world is
     // a city instead: the city gets none of them (decision D-02).
 
-    /** True for every generator version this build can build and load: the wilderness and the cities. */
+    /** True for every generator version this build can build and load: the wilderness and the city. */
     public static boolean isSupportedGenerator(int version) {
         return version == GEN_CAVE_IDENTITIES || isUrbanGenerator(version);
     }
 
-    /** Explicit urban layouts, including the frozen datum, street and plan-only versions. */
+    /**
+     * True for the city alone. The urban development layouts 4–19 were retired in 0.9.2: a world
+     * or a save naming one is refused.
+     */
     public static boolean isUrbanGenerator(int version) {
-        return version == GEN_URBAN || version == GEN_URBAN_STREETS
-                || version == GEN_URBAN_PLANS || version == GEN_URBAN_APARTMENTS
-                || version == GEN_URBAN_SHAPED_STAIRS || version == GEN_URBAN_STARTER
-                || version == GEN_URBAN_ENCOUNTERS || version == GEN_URBAN_CIVIC
-                || version == GEN_URBAN_DISTRICTS || version == GEN_URBAN_UNDERGROUND
-                || version == GEN_URBAN_ECOLOGY || version == GEN_URBAN_SURVIVORS
-                || version == GEN_URBAN_STRONGHOLDS || version == GEN_URBAN_REFUGES
-                || version == GEN_URBAN_UTILITIES || version == GEN_URBAN_MISSIONS
-                || version == GEN_URBAN_ECONOMY;
+        return version == GEN_URBAN_ECONOMY;
     }
 
     public boolean isUrban() {

@@ -101,9 +101,12 @@ public final class UrbanWorldState {
     public boolean refugeSectionRestored;
 
     /**
-     * @throws IllegalArgumentException for a generator that is not urban
+     * @throws IllegalArgumentException for a generator that is not the city
      */
     public UrbanWorldState(long seed, int generatorVersion) {
+        if (!com.veylon.world.World.isUrbanGenerator(generatorVersion)) {
+            throw new IllegalArgumentException("generator " + generatorVersion + " is not the city");
+        }
         this.seed = seed;
         this.layoutRevision = UrbanRevision.layoutRevisionOf(generatorVersion);
         this.buildingTemplateRevision = UrbanRevision.buildingTemplateRevisionOf(generatorVersion);

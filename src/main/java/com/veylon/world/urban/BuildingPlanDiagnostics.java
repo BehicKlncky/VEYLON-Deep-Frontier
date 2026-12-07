@@ -199,22 +199,23 @@ public final class BuildingPlanDiagnostics {
                 List.of(front, rear), core, maxStoreys);
     }
 
-    /** Headless diagnostic command; prints plans, never creates a World or accesses a save slot. */
+    /** Headless diagnostic command; prints the city's plans, never creates a World or accesses a save slot. */
     public static void main(String[] args) {
         for (long seed : new long[]{20260731, -4242, 7}) {
-            UrbanWorldState urban = new UrbanWorldState(seed, com.veylon.world.World.GEN_URBAN_PLANS);
+            UrbanWorldState urban = new UrbanWorldState(seed, com.veylon.world.World.GEN_URBAN_ECONOMY);
             DistrictPlan district = urban.regionPlan(0, 0);
             for (ParcelPlan.Use use : new ParcelPlan.Use[]{ParcelPlan.Use.REFUGE, ParcelPlan.Use.COMMERCIAL}) {
                 ParcelPlan parcel = district.parcels().stream().filter(p -> p.use() == use).findFirst().orElseThrow();
-                BuildingPlanner.Result result = BuildingPlanner.plan(seed, 1, parcel);
+                BuildingPlanner.Result result = BuildingPlanner.planRoutes(seed, parcel, district, urban.routes(0, 0));
                 BuildingPlan plan = result.plan();
                 System.out.printf(Locale.ROOT, "seed=%d id=%s fingerprint=0x%016x attempts=%d%n%s%n%s%n",
                         seed, UrbanIds.format(plan.id()), fingerprint(plan), result.attempts(),
                         result.validation().summary(), floor(plan, 0));
             }
         }
-        DistrictPlan district = CityPlanner.plan(20260731, 2, 0, 0);
-        BuildingPlan good = BuildingPlanner.plan(20260731, 1, district.refuge()).plan();
+        UrbanWorldState city = new UrbanWorldState(20260731, com.veylon.world.World.GEN_URBAN_ECONOMY);
+        ParcelPlan refuge = city.regionPlan(0, 0).refuge();
+        BuildingPlan good = city.buildingAt(refuge.x0(), refuge.z0());
         var departure = good.stairs().getFirst().route().getFirst();
         BuildingPlan invalid = good.withVoxels(good.voxels().edit()
                 .set(departure.x(), departure.y() + 2, departure.z(), BlockType.CONCRETE).build());

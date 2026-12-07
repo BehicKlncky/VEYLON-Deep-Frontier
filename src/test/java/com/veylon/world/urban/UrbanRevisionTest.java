@@ -13,55 +13,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class UrbanRevisionTest {
 
     @Test
-    void eachUrbanGeneratorBuildsExactlyOneLayoutRevision() {
-        assertEquals(UrbanRevision.LAYOUT_DATUM_PLACEHOLDER,
-                UrbanRevision.layoutRevisionOf(World.GEN_URBAN));
-        assertEquals(UrbanRevision.LAYOUT_STREET_NETWORK,
-                UrbanRevision.layoutRevisionOf(World.GEN_URBAN_STREETS));
-        assertEquals(UrbanRevision.LAYOUT_BUILDING_PLANS,
-                UrbanRevision.layoutRevisionOf(World.GEN_URBAN_PLANS));
-        assertEquals(UrbanRevision.LAYOUT_GENERATED_APARTMENTS,
-                UrbanRevision.layoutRevisionOf(World.GEN_URBAN_APARTMENTS));
-        assertEquals(UrbanRevision.LAYOUT_SHAPED_STAIRS,
-                UrbanRevision.layoutRevisionOf(World.GEN_URBAN_SHAPED_STAIRS));
-        assertEquals(UrbanRevision.LAYOUT_STARTER, UrbanRevision.layoutRevisionOf(World.GEN_URBAN_STARTER));
-        assertEquals(UrbanRevision.LAYOUT_ENCOUNTERS, UrbanRevision.layoutRevisionOf(World.GEN_URBAN_ENCOUNTERS));
-        assertEquals(UrbanRevision.LAYOUT_CIVIC, UrbanRevision.layoutRevisionOf(World.GEN_URBAN_CIVIC));
-        assertEquals(UrbanRevision.BUILDING_TEMPLATE_CIVIC, UrbanRevision.buildingTemplateRevisionOf(World.GEN_URBAN_CIVIC));
-        assertEquals(UrbanRevision.LAYOUT_DISTRICTS, UrbanRevision.layoutRevisionOf(World.GEN_URBAN_DISTRICTS));
-        assertEquals(UrbanRevision.BUILDING_TEMPLATE_DISTRICTS,
-                UrbanRevision.buildingTemplateRevisionOf(World.GEN_URBAN_DISTRICTS));
-        assertEquals(UrbanRevision.LAYOUT_UNDERGROUND, UrbanRevision.layoutRevisionOf(World.GEN_URBAN_UNDERGROUND));
-        assertEquals(UrbanRevision.BUILDING_TEMPLATE_ROUTES,
-                UrbanRevision.buildingTemplateRevisionOf(World.GEN_URBAN_UNDERGROUND));
-        assertEquals(UrbanRevision.LAYOUT_ECOLOGY, UrbanRevision.layoutRevisionOf(World.GEN_URBAN_ECOLOGY));
-        assertEquals(UrbanRevision.BUILDING_TEMPLATE_ROUTES,
-                UrbanRevision.buildingTemplateRevisionOf(World.GEN_URBAN_ECOLOGY), "layout eleven keeps template seven");
-        assertEquals(UrbanRevision.LAYOUT_SURVIVORS, UrbanRevision.layoutRevisionOf(World.GEN_URBAN_SURVIVORS));
-        assertEquals(UrbanRevision.BUILDING_TEMPLATE_ROUTES,
-                UrbanRevision.buildingTemplateRevisionOf(World.GEN_URBAN_SURVIVORS), "layout twelve keeps template seven");
-        assertEquals(UrbanRevision.LAYOUT_STRONGHOLDS, UrbanRevision.layoutRevisionOf(World.GEN_URBAN_STRONGHOLDS));
-        assertEquals(UrbanRevision.BUILDING_TEMPLATE_ROUTES,
-                UrbanRevision.buildingTemplateRevisionOf(World.GEN_URBAN_STRONGHOLDS), "layout thirteen keeps template seven");
-        assertEquals(UrbanRevision.LAYOUT_REFUGES, UrbanRevision.layoutRevisionOf(World.GEN_URBAN_REFUGES));
-        assertEquals(UrbanRevision.BUILDING_TEMPLATE_ROUTES,
-                UrbanRevision.buildingTemplateRevisionOf(World.GEN_URBAN_REFUGES), "layout fourteen keeps template seven");
-        assertEquals(UrbanRevision.LAYOUT_UTILITIES, UrbanRevision.layoutRevisionOf(World.GEN_URBAN_UTILITIES));
-        assertEquals(UrbanRevision.BUILDING_TEMPLATE_ROUTES,
-                UrbanRevision.buildingTemplateRevisionOf(World.GEN_URBAN_UTILITIES), "layout fifteen keeps template seven");
-        assertEquals(UrbanRevision.LAYOUT_MISSIONS, UrbanRevision.layoutRevisionOf(World.GEN_URBAN_MISSIONS));
-        assertEquals(UrbanRevision.BUILDING_TEMPLATE_ROUTES,
-                UrbanRevision.buildingTemplateRevisionOf(World.GEN_URBAN_MISSIONS), "layout sixteen keeps template seven");
-        assertEquals(UrbanRevision.LAYOUT_ECONOMY, UrbanRevision.layoutRevisionOf(World.GEN_URBAN_ECONOMY));
-        assertEquals(UrbanRevision.BUILDING_TEMPLATE_ROUTES,
-                UrbanRevision.buildingTemplateRevisionOf(World.GEN_URBAN_ECONOMY), "layout seventeen keeps template seven");
+    void theCityBuildsLayoutSeventeenAndNoOtherGeneratorBuildsACity() {
+        UrbanWorldState city = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
+        assertEquals(UrbanRevision.LAYOUT_ECONOMY, city.layoutRevision());
+        assertEquals(UrbanRevision.BUILDING_TEMPLATE_ROUTES, city.buildingTemplateRevision());
         assertEquals(World.GEN_URBAN_ECONOMY, UrbanRevision.DEVELOPMENT_GENERATOR,
-                "the development selector builds the newest layout (decision D-35)");
-        // 1 and 2 are the retired generators before the wilderness: no world at all.
-        for (int notUrban : new int[]{0, 1, 2,
-                World.GEN_CAVE_IDENTITIES, World.MAX_SUPPORTED_GENERATOR + 1}) {
-            assertThrows(IllegalArgumentException.class,
-                    () -> UrbanRevision.layoutRevisionOf(notUrban));
+                "the development selector builds the city (decision D-35)");
+        // 1 and 2 are the retired generators before the wilderness, 4-19 the retired urban
+        // development layouts (0.9.2): no city at all.
+        for (int version = -1; version <= World.MAX_SUPPORTED_GENERATOR + 1; version++) {
+            if (version == World.GEN_URBAN_ECONOMY) {
+                continue;
+            }
+            int notTheCity = version;
+            assertThrows(IllegalArgumentException.class, () -> new UrbanWorldState(1L, notTheCity),
+                    "generator " + version);
         }
         assertTrue(World.isUrbanGenerator(UrbanRevision.DEVELOPMENT_GENERATOR));
         assertTrue(World.isSupportedGenerator(UrbanRevision.DEVELOPMENT_GENERATOR));
@@ -85,8 +51,7 @@ class UrbanRevisionTest {
 
     @Test
     void aWorldsContentRevisionIsUnreadableUntilResolvedAndThenFixed() {
-        UrbanWorldState state = new UrbanWorldState(1L, World.GEN_URBAN);
-        assertEquals(UrbanRevision.LAYOUT_DATUM_PLACEHOLDER, state.layoutRevision());
+        UrbanWorldState state = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
         assertFalse(state.contentRevisionResolved());
         assertThrows(IllegalStateException.class, state::contentRevision,
                 "content must not be rolled against a revision a load is about to replace");
@@ -95,29 +60,19 @@ class UrbanRevisionTest {
                 () -> state.resolveContentRevision(UrbanRevision.CURRENT_CONTENT + 1));
         assertFalse(state.contentRevisionResolved(), "a refused revision leaves it unresolved");
 
-        state.resolveContentRevision(UrbanRevision.STARTER_CONTENT);
-        assertEquals(UrbanRevision.STARTER_CONTENT, state.contentRevision());
+        state.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
+        assertEquals(UrbanRevision.ECONOMY_CONTENT, state.contentRevision());
         assertThrows(IllegalStateException.class,
-                () -> state.resolveContentRevision(UrbanRevision.STARTER_CONTENT),
+                () -> state.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT),
                 "a world resolves its content revision once");
         assertThrows(IllegalArgumentException.class,
                 () -> new UrbanWorldState(1L, World.GEN_CAVE_IDENTITIES));
     }
 
     @Test
-    void theEconomysContentRevisionBelongsToItsLayoutAloneInBothDirections() {
+    void theCityRollsOnlyTheEconomysContentRevision() {
         assertEquals(UrbanRevision.ECONOMY_CONTENT, UrbanRevision.contentFor(World.GEN_URBAN_ECONOMY));
         assertEquals(UrbanRevision.CURRENT_CONTENT, UrbanRevision.ECONOMY_CONTENT, "the newest revision this build knows");
-        for (int earlier : new int[]{World.GEN_URBAN, World.GEN_URBAN_STARTER, World.GEN_URBAN_REFUGES,
-                World.GEN_URBAN_MISSIONS}) {
-            assertEquals(UrbanRevision.STARTER_CONTENT, UrbanRevision.contentFor(earlier),
-                    "a fresh world of generator " + earlier + " keeps rolling what it always rolled");
-            UrbanWorldState state = new UrbanWorldState(1L, earlier);
-            IllegalArgumentException refused = assertThrows(IllegalArgumentException.class,
-                    () -> state.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT));
-            assertTrue(refused.getMessage().contains("economy layout only"), refused.getMessage());
-            assertFalse(state.contentRevisionResolved());
-        }
         UrbanWorldState economy = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
         assertTrue(economy.hasEconomy() && economy.hasMissions() && economy.hasUtilities(),
                 "layout seventeen keeps every rule of the layouts before it");
@@ -128,7 +83,6 @@ class UrbanRevisionTest {
         }
         economy.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
         assertEquals(UrbanRevision.ECONOMY_CONTENT, economy.contentRevision());
-        assertFalse(new UrbanWorldState(1L, World.GEN_URBAN_MISSIONS).hasEconomy());
     }
 
     @Test
