@@ -29,7 +29,7 @@ class BuildingPlannerTest {
                         for (long seed : SEEDS) {
                             ParcelPlan parcel = parcel(size[0], size[1], side, 14, 14);
                             int floors = family == Family.SHOP ? 2 : 2 + (int) Math.floorMod(seed, 4);
-                            BuildingPlan p = BuildingTemplates.propose(parcel, 1, family, variant, floors,
+                            BuildingPlan p = BuildingTemplates.skeleton(parcel, family, variant, floors,
                                     family == Family.APARTMENT && (seed & 1) == 1, false);
                             AccessibilityValidator.Report report = AccessibilityValidator.inspect(p);
                             assertTrue(report.ok(), family + " " + size[0] + "x" + size[1] + " " + side
@@ -38,7 +38,7 @@ class BuildingPlannerTest {
                             assertTrue(report.transitions() <= AccessibilityValidator.MAX_TRANSITIONS);
                             assertTrue(report.forwardVisits() <= report.cellsExamined());
                             assertTrue(report.reverseVisits() <= report.cellsExamined());
-                            assertEquals(p, BuildingTemplates.propose(parcel, 1, family, variant, floors,
+                            assertEquals(p, BuildingTemplates.skeleton(parcel, family, variant, floors,
                                     family == Family.APARTMENT && (seed & 1) == 1, false));
                             for (BuildingPlan.Floor f : p.floors()) {
                                 for (BuildingPlan.Room r : f.rooms()) { functions.addAll(r.functions()); }
@@ -53,14 +53,16 @@ class BuildingPlannerTest {
     }
 
     @Test
-    void everyParcelInTheFrozenCitySeedRegionMatrixFitsItsNeighboursAndApproachRoutes() {
+    void everyParcelInTheCitySeedRegionMatrixFitsItsNeighboursAndApproachRoutes() {
         int checked = 0, repaired = 0;
         for (long seed : SEEDS) {
+            UrbanWorldState city = new UrbanWorldState(seed, World.GEN_URBAN_ECONOMY);
             for (int[] coordinate : new int[][]{{0, 0}, {-1, -1}, {1, -1}, {-1, 1}, {2, 3}, {-3, -2},
                     {4096, -4096}, {-4097, 4095}}) {
-                DistrictPlan district = CityPlanner.plan(seed, 2, coordinate[0], coordinate[1]);
+                DistrictPlan district = city.regionPlan(coordinate[0], coordinate[1]);
+                RouteCatalogue routes = city.routes(coordinate[0], coordinate[1]);
                 for (ParcelPlan parcel : district.parcels()) {
-                    BuildingPlanner.Result result = BuildingPlanner.plan(seed, 1, parcel);
+                    BuildingPlanner.Result result = BuildingPlanner.planRoutes(seed, parcel, district, routes);
                     assertTrue(result.attempts() <= BuildingPlanner.MAX_ATTEMPTS);
                     AccessibilityValidator.Report report = AccessibilityValidator.inspect(result.plan(), district);
                     assertTrue(report.ok(), "seed=" + seed + " region=" + district.rx + "," + district.rz
@@ -140,7 +142,7 @@ class BuildingPlannerTest {
     void abandonmentKeepsCommonRoomAndFixtureReservationIdsAndPositions() {
         BuildingPlan intact = example();
         for (Variant variant : Variant.values()) {
-            BuildingPlan p = BuildingTemplates.propose(intact.parcel(), 1, Family.APARTMENT, variant, 3, true, false);
+            BuildingPlan p = BuildingTemplates.skeleton(intact.parcel(), Family.APARTMENT, variant, 3, true, false);
             assertEquals(intact.floors(), p.floors());
             for (BuildingPlan.Fixture f : intact.fixtures()) {
                 BuildingPlan.Fixture other = p.fixtures().stream().filter(it -> it.id() == f.id()).findFirst().orElseThrow();
@@ -171,8 +173,8 @@ class BuildingPlannerTest {
     }
 
     static BuildingPlan example() {
-        return BuildingTemplates.propose(parcel(16, 20, ParcelPlan.Side.NORTH, 14, 14),
-                1, Family.APARTMENT, Variant.INTACT, 3, true, false);
+        ParcelPlan parcel = parcel(16, 20, ParcelPlan.Side.NORTH, 14, 14);
+        return BuildingTemplates.skeleton(parcel, Family.APARTMENT, Variant.INTACT, 3, true, false);
     }
 
     static ParcelPlan parcel(int width, int depth, ParcelPlan.Side side, int x0, int z0) {

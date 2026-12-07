@@ -90,7 +90,7 @@ public final class CivicTemplates {
         return plan.family().walkUp() ? BlockType.BRICK : facade(plan.family());
     }
 
-    /** Low-level proposal; callers validate it or use {@link BuildingPlanner#plan}. */
+    /** Low-level proposal; callers validate it or use {@link BuildingPlanner#planRoutes}. */
     static BuildingPlan propose(ParcelPlan parcel, Family family, Variant variant, int storeys,
                                 boolean basement, boolean minimal) {
         Envelope envelope = envelope(family);

@@ -110,9 +110,9 @@ public final class EcologySites {
                 && UrbanIds.parcelIndex(id) % ParcelPlan.SLOTS_PER_SUPERBLOCK == ID_SLOT;
     }
 
-    /** Plans a layout-eleven region; any other layout has no living sites. */
+    /** Plans a region's living sites; a plan without a district has none. */
     public static EcologySites of(long seed, DistrictPlan plan) {
-        if (plan.layoutRevision != UrbanRevision.LAYOUT_DISTRICTS || plan.district == null) {
+        if (plan.district == null) {
             return new EcologySites(List.of(), List.of());
         }
         List<GrowthSite> growth = plan.district == UrbanDistrict.QUARANTINE ? growth(seed, plan) : List.of();

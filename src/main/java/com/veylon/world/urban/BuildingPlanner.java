@@ -18,80 +18,54 @@ public final class BuildingPlanner {
     private BuildingPlanner() { }
 
     /**
-     * Recomputable without world state, content rolls, chunks or random streams. Revision five
-     * chooses families from the parcel's district, so it needs {@link #plan(long, int, ParcelPlan, DistrictPlan)}.
+     * A template-four walk-up: the family follows the parcel's use, the variant and basement hash
+     * with the furnished domain (2), and the starter block's neighbours stand intact over their
+     * basements. Recomputable without world state, content rolls, chunks or random streams.
      */
-    public static Result plan(long seed, int revision, ParcelPlan parcel) {
-        if (revision == UrbanRevision.BUILDING_TEMPLATE_CIVIC || revision == UrbanRevision.BUILDING_TEMPLATE_DISTRICTS
-                || revision == UrbanRevision.BUILDING_TEMPLATE_ROUTES) {
-            throw new IllegalArgumentException("template revision " + revision + " plans a parcel within its district");
-        }
+    private static Result planWalkUp(long seed, ParcelPlan parcel) {
         Family family = parcel.use() == ParcelPlan.Use.COMMERCIAL ? Family.SHOP : Family.APARTMENT;
         int storeys = family == Family.SHOP ? Math.min(2, parcel.maxStoreys()) : Math.min(5, parcel.maxStoreys());
-        // Revision three refines only treads; preserve revision-two occupation and basements.
-        int selectionRevision = revision == UrbanRevision.BUILDING_TEMPLATE_SHAPED_STAIRS
-                || revision == UrbanRevision.BUILDING_TEMPLATE_STARTER
-                ? UrbanRevision.BUILDING_TEMPLATE_FURNISHED : revision;
-        Variant variant = Variant.values()[UrbanHash.range(0, 3, seed, selectionRevision,
+        Variant variant = Variant.values()[UrbanHash.range(0, 3, seed, UrbanRevision.BUILDING_TEMPLATE_FURNISHED,
                 UrbanSalts.BUILDING_VARIANT, parcel.id(), 0, 0)];
-        boolean basement = family == Family.APARTMENT && UrbanHash.range(0, 1, seed, selectionRevision,
-                UrbanSalts.BUILDING_BASEMENT, parcel.id(), 0, 0) == 1;
-        if (revision == UrbanRevision.BUILDING_TEMPLATE_STARTER && UrbanStarterSite.isNeighbour(parcel)) {
+        boolean basement = family == Family.APARTMENT && UrbanHash.range(0, 1, seed,
+                UrbanRevision.BUILDING_TEMPLATE_FURNISHED, UrbanSalts.BUILDING_BASEMENT, parcel.id(), 0, 0) == 1;
+        if (UrbanStarterSite.isNeighbour(parcel)) {
             variant = Variant.INTACT;
             basement = family == Family.APARTMENT;
         }
-        BuildingPlan candidate = BuildingTemplates.propose(parcel, revision, family, variant, storeys, basement, false);
-        return repair(candidate);
+        return repair(BuildingTemplates.propose(parcel, family, variant, storeys, basement, false));
     }
 
     /**
-     * Any supported revision. Under revision five the catalogue picks the parcel's family; a
-     * walk-up there is exactly the revision-four plan, starter superblock included.
-     */
-    public static Result plan(long seed, int revision, ParcelPlan parcel, DistrictPlan district) {
-        if (revision == UrbanRevision.BUILDING_TEMPLATE_ROUTES) {
-            return planRoutes(seed, parcel, district, RouteCatalogue.of(seed, district));
-        }
-        if (revision == UrbanRevision.BUILDING_TEMPLATE_DISTRICTS) { return planDistrict(seed, parcel, district); }
-        if (revision != UrbanRevision.BUILDING_TEMPLATE_CIVIC) { return plan(seed, revision, parcel); }
-        Family family = CivicCatalogue.family(seed, district, parcel);
-        if (family.walkUp()) { return plan(seed, UrbanRevision.BUILDING_TEMPLATE_STARTER, parcel); }
-        int storeys = CivicTemplates.envelope(family).storeys(parcel);
-        BuildingPlan candidate = BuildingTemplates.propose(parcel, revision, family,
-                CivicCatalogue.variant(seed, parcel), storeys, CivicCatalogue.basement(seed, family, parcel), false);
-        return repair(candidate);
-    }
-
-    /**
-     * Revision six, the district catalogue: the family and variant follow the parcel's district
+     * Template six, the district catalogue: the family and variant follow the parcel's district
      * ({@link DistrictCatalogue}); the plan itself comes from template four (walk-ups) or five
      * (commercial and civic families). A walk-up whose district keeps template four's variant
-     * is exactly the revision-four plan.
+     * is exactly the template-four plan.
      */
     private static Result planDistrict(long seed, ParcelPlan parcel, DistrictPlan district) {
         Family family = DistrictCatalogue.family(seed, district, parcel);
         if (family.walkUp()) {
             Variant variant = DistrictCatalogue.walkUpVariant(seed, district, parcel);
-            if (variant == null) { return plan(seed, UrbanRevision.BUILDING_TEMPLATE_STARTER, parcel); }
+            if (variant == null) { return planWalkUp(seed, parcel); }
             // Template four's storeys and basement, with the district's abandonment variant.
             int storeys = family == Family.SHOP ? Math.min(2, parcel.maxStoreys()) : Math.min(5, parcel.maxStoreys());
             boolean basement = family == Family.APARTMENT && UrbanHash.range(0, 1, seed,
                     UrbanRevision.BUILDING_TEMPLATE_FURNISHED, UrbanSalts.BUILDING_BASEMENT, parcel.id(), 0, 0) == 1;
-            return repair(BuildingTemplates.propose(parcel, UrbanRevision.BUILDING_TEMPLATE_STARTER, family, variant,
-                    storeys, basement, false));
+            return repair(BuildingTemplates.propose(parcel, family, variant, storeys, basement, false));
         }
         int storeys = CivicTemplates.envelope(family).storeys(parcel);
-        BuildingPlan candidate = BuildingTemplates.propose(parcel, UrbanRevision.BUILDING_TEMPLATE_CIVIC, family,
+        BuildingPlan candidate = BuildingTemplates.propose(parcel, family,
                 DistrictCatalogue.variant(seed, district, parcel), storeys, CivicCatalogue.basement(seed, family, parcel),
                 false);
         return repair(candidate);
     }
 
     /**
-     * Revision seven, the route catalogue (milestone 14). The starter superblock and refuge are
-     * exactly their revision-six plans. Every other parcel keeps its district family, storeys
-     * and variant, an apartment always gets its first basement, and {@link RouteTemplates}
-     * overlays the parcel's routes on every attempt of the same finite repair sequence.
+     * Template seven, the route catalogue (milestone 14): the city's buildings. The starter
+     * superblock and refuge are exactly their template-six plans. Every other parcel keeps its
+     * district family, storeys and variant, an apartment always gets its first basement, and
+     * {@link RouteTemplates} overlays the parcel's routes on every attempt of the same finite
+     * repair sequence.
      *
      * <p>Only when all three attempts fail, the sequence runs once more without the parapet
      * openings that face the stair house (attempts four to six, package 25, D-248): such an opening
@@ -121,10 +95,9 @@ public final class BuildingPlanner {
     private static Result routeAttempts(ParcelPlan parcel, RouteCatalogue.Expect expect,
                                         RouteCatalogue.Features features, boolean flooded, List<String> repairs,
                                         int earlier) {
-        int base = expect.family().walkUp() ? UrbanRevision.BUILDING_TEMPLATE_STARTER : UrbanRevision.BUILDING_TEMPLATE_CIVIC;
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             Variant variant = attempt == 1 ? expect.variant() : Variant.INTACT;
-            BuildingPlan candidate = RouteTemplates.apply(BuildingTemplates.propose(parcel, base, expect.family(),
+            BuildingPlan candidate = RouteTemplates.apply(BuildingTemplates.propose(parcel, expect.family(),
                     variant, expect.storeys(), expect.basement(), attempt == 3), expect, features, flooded);
             AccessibilityValidator.Report report = AccessibilityValidator.inspect(candidate);
             if (report.ok()) { return new Result(candidate, earlier + attempt, repairs, report); }
@@ -141,8 +114,8 @@ public final class BuildingPlanner {
             if (report.ok()) { return new Result(candidate, attempt, repairs, report); }
             repairs.add("attempt=" + attempt + " " + identity(candidate) + " " + report.summary());
             if (attempt < MAX_ATTEMPTS) {
-                candidate = BuildingTemplates.propose(candidate.parcel(), candidate.templateRevision(),
-                        candidate.family(), Variant.INTACT, candidate.storeys(), candidate.basement(), attempt == 2);
+                candidate = BuildingTemplates.propose(candidate.parcel(), candidate.family(), Variant.INTACT,
+                        candidate.storeys(), candidate.basement(), attempt == 2);
             }
         }
         throw new IllegalStateException("no valid building in finite fallback: " + repairs);

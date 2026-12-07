@@ -230,6 +230,15 @@ public final class AccessibilityValidator {
                     && plan.stairs().stream().allMatch(s -> s.route().size() <= 32);
         }
 
+        /**
+         * A template revision a plan can record: the walk-up skeleton (1) and its layers
+         * (2 to 4), the commercial and civic families (5) and the route overlay (7).
+         */
+        static boolean knownTemplate(int revision) {
+            return revision >= BuildingTemplates.REVISION && revision <= UrbanRevision.BUILDING_TEMPLATE_CIVIC
+                    || revision == UrbanRevision.BUILDING_TEMPLATE_ROUTES;
+        }
+
         void metadata() {
             int revision = plan.templateRevision();
             boolean routes = revision == UrbanRevision.BUILDING_TEMPLATE_ROUTES;
@@ -237,7 +246,7 @@ public final class AccessibilityValidator {
             boolean familyFits = plan.family() != BuildingPlan.Family.TRANSIT
                     && (routes || plan.family().walkUp() != (revision == UrbanRevision.BUILDING_TEMPLATE_CIVIC));
             if (!UrbanIds.isValid(plan.id()) || plan.id() != UrbanIds.building(plan.parcel().id(), 0)
-                    || !BuildingTemplates.supportsRevision(revision) || !familyFits) {
+                    || !knownTemplate(revision) || !familyFits) {
                 fail("IDENTITY: unsupported building/template identity");
             }
             if (plan.storeys() < 1
@@ -331,10 +340,6 @@ public final class AccessibilityValidator {
                     }
                 }
             }
-            if (violations == 0 && (plan.templateRevision() == UrbanRevision.BUILDING_TEMPLATE_FURNISHED
-                    || plan.templateRevision() == UrbanRevision.BUILDING_TEMPLATE_SHAPED_STAIRS)) {
-                furnishingBounds();
-            }
             if (violations == 0 && !plan.family().walkUp() && (plan.templateRevision() == UrbanRevision.BUILDING_TEMPLATE_CIVIC
                     || plan.templateRevision() == UrbanRevision.BUILDING_TEMPLATE_ROUTES)) {
                 civicBounds();
@@ -349,32 +354,6 @@ public final class AccessibilityValidator {
                             }
                         }
                     }
-                }
-            }
-        }
-
-        void furnishingBounds() {
-            for (BuildingPlan.Floor floor : plan.floors()) {
-                int flatContainers = 0;
-                for (BuildingPlan.Room room : floor.rooms()) {
-                    int fixtures = 0, containers = 0;
-                    for (BuildingPlan.Fixture fixture : plan.fixtures()) {
-                        if (UrbanIds.parent(fixture.id()) == room.id()) {
-                            fixtures++;
-                            if (fixture.kind() == FixtureKind.CONTAINER) { containers++; }
-                        }
-                    }
-                    if (fixtures > BuildingFurnishing.MAX_ROOM_FIXTURES
-                            || containers > BuildingFurnishing.MAX_ROOM_CONTAINERS) {
-                        fail("FURNISHING: room fixture/container budget exceeded");
-                    }
-                    flatContainers += containers;
-                }
-                boolean domestic = floor.index() >= 0 && floor.index() < plan.storeys()
-                        && (plan.family() == BuildingPlan.Family.APARTMENT || floor.index() > 0);
-                if (domestic && (flatContainers < BuildingFurnishing.MIN_FLAT_CONTAINERS
-                        || flatContainers > BuildingFurnishing.MAX_FLAT_CONTAINERS)) {
-                    fail("FURNISHING: apartment searchable reservation budget exceeded");
                 }
             }
         }

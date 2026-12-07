@@ -146,22 +146,20 @@ class AccessibilityValidatorTest {
         ParcelPlan impossible = new ParcelPlan(good.index(), good.id(), good.superblock(), good.use(),
                 good.x0(), good.z0(), good.x1(), good.z1(), good.frontage(), good.entrances(),
                 new ParcelPlan.Rect(good.x0(), good.z0(), good.x0(), good.z0()), good.maxStoreys());
-        BuildingPlan proposal = BuildingTemplates.propose(impossible, 1, BuildingPlan.Family.APARTMENT,
+        BuildingPlan proposal = BuildingTemplates.skeleton(impossible, BuildingPlan.Family.APARTMENT,
                 BuildingPlan.Variant.INTACT, 2, false, false);
         IllegalStateException failed = assertThrows(IllegalStateException.class, () -> BuildingPlanner.repair(proposal));
         assertTrue(failed.getMessage().contains("attempt=3"));
         assertTrue(failed.getMessage().contains("reserved core"));
-        assertThrows(IllegalArgumentException.class, () -> BuildingTemplates.propose(good,
-                UrbanRevision.BUILDING_TEMPLATE_STARTER + 1,
-                BuildingPlan.Family.APARTMENT, BuildingPlan.Variant.INTACT, 2, false, false));
     }
 
     @Test
     void minimalFallbackStillHasAllRoomsAndRoofAccess() {
         for (FamilyAndBasement choice : List.of(new FamilyAndBasement(BuildingPlan.Family.APARTMENT, true),
                 new FamilyAndBasement(BuildingPlan.Family.SHOP, false))) {
-            BuildingPlan p = BuildingTemplates.propose(BuildingPlannerTest.parcel(12, 12, ParcelPlan.Side.EAST, -20, -20),
-                    1, choice.family(), BuildingPlan.Variant.INTACT, 2, choice.basement(), true);
+            ParcelPlan parcel = BuildingPlannerTest.parcel(12, 12, ParcelPlan.Side.EAST, -20, -20);
+            BuildingPlan p = BuildingTemplates.skeleton(parcel, choice.family(), BuildingPlan.Variant.INTACT, 2,
+                    choice.basement(), true);
             assertTrue(AccessibilityValidator.inspect(p).ok());
             assertTrue(p.fixtures().stream().anyMatch(f -> f.kind() == FixtureKind.QUEST));
         }
@@ -169,7 +167,7 @@ class AccessibilityValidatorTest {
 
     private record FamilyAndBasement(BuildingPlan.Family family, boolean basement) { }
     private static BuildingPlan occupied() {
-        return BuildingTemplates.propose(BuildingPlannerTest.example().parcel(), 1,
+        return BuildingTemplates.skeleton(BuildingPlannerTest.example().parcel(),
                 BuildingPlan.Family.APARTMENT, BuildingPlan.Variant.OCCUPIED, 3, true, false);
     }
     private static Fixture first(BuildingPlan p, FixtureKind kind) {

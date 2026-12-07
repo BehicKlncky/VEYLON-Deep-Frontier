@@ -41,13 +41,13 @@ class CivicCatalogueTest {
                     for (Variant variant : Variant.values()) {
                         for (boolean minimal : new boolean[]{false, true}) {
                             int storeys = envelope.storeys(parcel);
-                            BuildingPlan plan = BuildingTemplates.propose(parcel, CIVIC, family, variant, storeys,
+                            BuildingPlan plan = BuildingTemplates.propose(parcel, family, variant, storeys,
                                     envelope.basements(), minimal);
                             AccessibilityValidator.Report report = AccessibilityValidator.inspect(plan);
                             assertTrue(report.ok(), BuildingPlanner.identity(plan) + " " + report.summary());
                             assertTrue(report.cellsExamined() <= PlanVolume.MAX_CELLS);
                             assertTrue(report.transitions() <= AccessibilityValidator.MAX_TRANSITIONS);
-                            assertEquals(plan, BuildingTemplates.propose(parcel, CIVIC, family, variant, storeys,
+                            assertEquals(plan, BuildingTemplates.propose(parcel, family, variant, storeys,
                                     envelope.basements(), minimal), "proposals are pure");
                             assertEquals(CIVIC, plan.templateRevision());
                             assertEquals(storeys + (envelope.basements() ? 1 : 0), plan.stairs().size(),
@@ -84,7 +84,7 @@ class CivicCatalogueTest {
     void securedStockIsReachedOnlyByForcingItsOwnLock() {
         ParcelPlan parcel = BuildingPlanDiagnostics.testParcel(20, 16, ParcelPlan.Side.WEST, -4242, 8);
         for (Family family : List.of(Family.CLINIC, Family.SECURITY)) {
-            BuildingPlan plan = BuildingTemplates.propose(parcel, CIVIC, family, Variant.INTACT, 2, false, false);
+            BuildingPlan plan = BuildingTemplates.propose(parcel, family, Variant.INTACT, 2, false, false);
             Room secured = securedRoom(plan);
             Fixture door = plan.fixtures().stream().filter(f -> f.id() == UrbanIds.fixture(secured.id(), 0))
                     .findFirst().orElseThrow();
@@ -129,7 +129,7 @@ class CivicCatalogueTest {
             assertTrue(AccessibilityValidator.inspect(storeroom).messages().stream()
                     .anyMatch(m -> m.startsWith("ROOM: unreachable")), "only secured stock may rely on forcing");
 
-            BuildingPlan looted = BuildingTemplates.propose(parcel, CIVIC, family, Variant.PICKED_CLEAN, 2, false, false);
+            BuildingPlan looted = BuildingTemplates.propose(parcel, family, Variant.PICKED_CLEAN, 2, false, false);
             Room open = securedRoom(looted);
             assertTrue(looted.fixtures().stream().noneMatch(f -> UrbanIds.parent(f.id()) == open.id()
                     && f.kind() == FixtureKind.DOOR), "looters already forced the picked-clean door");
@@ -139,51 +139,13 @@ class CivicCatalogueTest {
     }
 
     @Test
-    void everyParcelOfTheFrozenSeedRegionMatrixGetsAValidatedFamilyAndWalkUpsStayTemplateFour() {
-        Map<Family, Integer> counts = new EnumMap<>(Family.class);
-        int checked = 0, repaired = 0;
-        for (long seed : BuildingPlannerTest.SEEDS) {
-            for (int[] r : new int[][]{{0, 0}, {-1, -1}, {1, -1}, {-1, 1}, {2, 3}, {-3, -2}, {4096, -4096}, {-4097, 4095}}) {
-                DistrictPlan district = CityPlanner.planStarter(seed, r[0], r[1]);
-                Map<Family, Integer> region = new EnumMap<>(Family.class);
-                for (ParcelPlan parcel : district.parcels()) {
-                    BuildingPlanner.Result result = BuildingPlanner.plan(seed, CIVIC, parcel, district);
-                    BuildingPlan plan = result.plan();
-                    assertTrue(result.attempts() <= BuildingPlanner.MAX_ATTEMPTS);
-                    AccessibilityValidator.Report report = AccessibilityValidator.inspect(plan, district);
-                    assertTrue(report.ok(), () -> BuildingPlanner.identity(plan) + " " + report.summary());
-                    if (plan.family().walkUp()) {
-                        assertEquals(BuildingPlanDiagnostics.fingerprint(BuildingPlanner.plan(seed,
-                                        UrbanRevision.BUILDING_TEMPLATE_STARTER, parcel).plan()),
-                                BuildingPlanDiagnostics.fingerprint(plan), "walk-ups keep template four");
-                    } else {
-                        assertFalse(UrbanStarterSite.isNeighbour(parcel), "the slice superblock is unchanged");
-                        assertNotNull(CivicCatalogue.signText(seed, plan));
-                    }
-                    region.merge(plan.family(), 1, Integer::sum);
-                    counts.merge(plan.family(), 1, Integer::sum);
-                    repaired += result.attempts() > 1 ? 1 : 0;
-                    checked++;
-                }
-                assertEquals(1, region.getOrDefault(Family.SCHOOL, 0), "one school per region");
-                assertEquals(1, region.getOrDefault(Family.SECURITY, 0), "one security post per region");
-                assertEquals(1, region.getOrDefault(Family.WAREHOUSE, 0), "the service parcel is a warehouse");
-            }
-        }
-        for (Family family : CivicCatalogue.FAMILIES) {
-            assertTrue(counts.getOrDefault(family, 0) > 0, family + " appears in the frozen matrix");
-        }
-        System.out.println("civic-city-matrix plans=" + checked + " repaired=" + repaired + " families=" + counts);
-    }
-
-    @Test
     void roomPurposeDecidesStockAndSpecialistSuppliesCostAccessOrTheft() {
         Map<Table, Set<Family>> openSources = new EnumMap<>(Table.class);
         for (long seed : new long[]{20260731L, -4242L, 7L}) {
             for (Family family : CivicCatalogue.FAMILIES) {
                 for (Variant variant : Variant.values()) {
                     BuildingPlan example = BuildingPlanDiagnostics.example(seed, family);
-                    BuildingPlan plan = BuildingTemplates.propose(example.parcel(), CIVIC, family, variant,
+                    BuildingPlan plan = BuildingTemplates.propose(example.parcel(), family, variant,
                             example.storeys(), example.basement(), false);
                     for (Fixture f : plan.fixtures()) {
                         if (f.kind() != FixtureKind.CONTAINER) { continue; }
@@ -230,7 +192,7 @@ class CivicCatalogueTest {
     @Test
     void partialOccupationHoldsTheStreetFloorAndLeavesUpperStoreysAbandoned() {
         ParcelPlan parcel = BuildingPlanDiagnostics.testParcel(24, 20, ParcelPlan.Side.SOUTH, 987654321L, 8);
-        BuildingPlan office = BuildingTemplates.propose(parcel, CIVIC, Family.OFFICE, Variant.OCCUPIED, 4, true, false);
+        BuildingPlan office = BuildingTemplates.propose(parcel, Family.OFFICE, Variant.OCCUPIED, 4, true, false);
         assertTrue(AccessibilityValidator.inspect(office).ok());
         boolean ground = false, upper = false;
         for (Fixture f : office.fixtures()) {
@@ -252,27 +214,19 @@ class CivicCatalogueTest {
                 "and keep the rear route open");
         assertTrue(office.fixtures().stream().anyMatch(f -> f.block() == BlockType.BEDROLL
                 && UrbanIds.floorIndex(f.id()) == 0), "bedrolls show who lives there");
-        BuildingPlan walkUp = BuildingTemplates.propose(BuildingPlannerTest.parcel(16, 20, ParcelPlan.Side.NORTH, 14, 14),
-                1, Family.APARTMENT, Variant.OCCUPIED, 3, true, false);
+        BuildingPlan walkUp = BuildingTemplates.skeleton(BuildingPlannerTest.parcel(16, 20, ParcelPlan.Side.NORTH, 14, 14),
+                Family.APARTMENT, Variant.OCCUPIED, 3, true, false);
         assertTrue(walkUp.fixtures().stream().filter(f -> f.kind() == FixtureKind.CONTAINER)
                 .allMatch(walkUp::survivorOwned), "occupied walk-ups stay owned throughout");
     }
 
     @Test
-    void revisionsKeepTheirOwnFamiliesAndFailuresNameTheirTemplate() {
+    void envelopesRefuseMisfitsAndFailuresNameTheirTemplate() {
         ParcelPlan parcel = BuildingPlanDiagnostics.testParcel(20, 16, ParcelPlan.Side.EAST, 0, 8);
-        for (int revision = 1; revision <= 4; revision++) {
-            int r = revision;
-            assertThrows(IllegalArgumentException.class,
-                    () -> BuildingTemplates.propose(parcel, r, Family.CLINIC, Variant.INTACT, 1, false, false));
-        }
-        assertThrows(IllegalArgumentException.class,
-                () -> BuildingTemplates.propose(parcel, CIVIC, Family.APARTMENT, Variant.INTACT, 2, false, false));
-        assertThrows(IllegalArgumentException.class, () -> BuildingPlanner.plan(0, CIVIC, parcel));
-        assertThrows(IllegalArgumentException.class, () -> BuildingTemplates.propose(parcel, CIVIC, Family.OFFICE,
+        assertThrows(IllegalArgumentException.class, () -> BuildingTemplates.propose(parcel, Family.OFFICE,
                 Variant.INTACT, 2, false, false), "offices start at three storeys");
 
-        BuildingPlan clinic = BuildingTemplates.propose(parcel, CIVIC, Family.CLINIC, Variant.DAMAGED, 2, false, false);
+        BuildingPlan clinic = BuildingTemplates.propose(parcel, Family.CLINIC, Variant.DAMAGED, 2, false, false);
         PlanVolume.Builder sealed = clinic.voxels().edit();
         for (Fixture f : clinic.fixtures()) {
             if (f.kind() == FixtureKind.DOOR && UrbanIds.slotIndex(f.id()) >= 8) {
@@ -289,32 +243,7 @@ class CivicCatalogueTest {
                 && failure.contains("variant=DAMAGED") && failure.contains("parcel=" + UrbanIds.format(parcel.id()))
                 && failure.contains("facing=EAST"), failure);
         String report = BuildingPlanDiagnostics.catalogue(20260731L, 0, 0);
-        assertTrue(report.contains("failed=0") && report.contains("SCHOOL/school=1"), report);
-    }
-
-    /** First building of each family near the origin, recorded 2026-10-14 when revision five was introduced. */
-    @Test
-    void templateFiveExamplesMatchTheirRecordedFingerprints() {
-        long[][] pins = {
-                {0x64c28f93045ef3e3L, 0x70586f74b59259a8L, 0x2ebcaeb36c72614fL,
-                        0xcd1135d5b8d3ad9eL, 0x0eff6acfda0bc3d7L, 0xc1d22d2d605d6b68L},
-                {0xdf5b0c50c902c0edL, 0x98d3d4af8f0b9696L, 0x23a3b316eb41f678L,
-                        0x36a3a447c59b1635L, 0xfaec2016c31fd368L, 0x4338743cea542ad5L},
-                {0xe50e93687b0e4496L, 0x4bde92a85b327dc1L, 0x40b7fb03c28999b5L,
-                        0xcbfe0ba9a6149202L, 0xcccaa3216e794e0fL, 0x19f3885c859ee1c0L}};
-        long[] seeds = {20260731L, -4242L, 7L};
-        List<String> moved = new ArrayList<>();
-        for (int s = 0; s < seeds.length; s++) {
-            for (int f = 0; f < CivicCatalogue.FAMILIES.size(); f++) {
-                long actual = BuildingPlanDiagnostics.fingerprint(BuildingPlanDiagnostics.example(seeds[s],
-                        CivicCatalogue.FAMILIES.get(f)));
-                if (actual != pins[s][f]) {
-                    moved.add(String.format("seed %d %s: 0x%016xL", seeds[s], CivicCatalogue.FAMILIES.get(f), actual));
-                }
-            }
-        }
-        assertTrue(moved.isEmpty(), () -> "template five is a saved-world contract; add a revision instead:\n  "
-                + String.join("\n  ", moved));
+        assertTrue(report.contains("failed=0"), report);
     }
 
     private static Room securedRoom(BuildingPlan plan) {

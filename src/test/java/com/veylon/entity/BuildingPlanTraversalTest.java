@@ -27,7 +27,7 @@ class BuildingPlanTraversalTest {
                 ParcelPlan parcel = world.urban.regionPlan(0, 0).parcels().stream()
                         .filter(p -> p.frontage() == side)
                         .max(Comparator.comparingInt(ParcelPlan::maxStoreys)).orElseThrow();
-                BuildingPlan plan = BuildingTemplates.propose(parcel, 1, BuildingPlan.Family.APARTMENT,
+                BuildingPlan plan = BuildingTemplates.skeleton(parcel, BuildingPlan.Family.APARTMENT,
                         BuildingPlan.Variant.INTACT, parcel.maxStoreys(), true, false);
                 stage(world, plan.voxels());
                 Player player = new Player(world);

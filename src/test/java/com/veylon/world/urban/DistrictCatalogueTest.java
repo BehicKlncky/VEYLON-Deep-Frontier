@@ -1,5 +1,6 @@
 package com.veylon.world.urban;
 
+import com.veylon.world.World;
 import com.veylon.world.urban.BuildingPlan.Family;
 import com.veylon.world.urban.BuildingPlan.Variant;
 import com.veylon.world.urban.LootTables.Table;
@@ -13,11 +14,10 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Building template revision 6 (milestone 13): the district catalogue chooses proven
- * template-four and template-five plans per district, and every district keeps its basics.
+ * The district catalogue (template revision 6, milestone 13) chooses proven template-four and
+ * template-five plans per district, and every district of the city keeps its basics.
  */
 class DistrictCatalogueTest {
-    private static final int DISTRICTS = UrbanRevision.BUILDING_TEMPLATE_DISTRICTS;
     private static final long[] SEEDS = {20_260_731L, -4_242L, 7L};
 
     /** Necessities and the unsecured tables that supply them (DESIGN §8, S3). */
@@ -31,24 +31,21 @@ class DistrictCatalogueTest {
     @Test
     void everyDistrictPlansValidBuildingsOfItsOwnMixAndKeepsItsBasics() {
         for (long seed : SEEDS) {
+            UrbanWorldState city = new UrbanWorldState(seed, World.GEN_URBAN_ECONOMY);
             for (UrbanDistrict district : UrbanDistrict.values()) {
                 DistrictPlan plan = region(seed, district);
+                RouteCatalogue routes = city.routes(plan.rx, plan.rz);
                 Map<Family, Integer> families = new EnumMap<>(Family.class);
                 Map<Variant, Integer> variants = new EnumMap<>(Variant.class);
                 Map<Table, Integer> open = new EnumMap<>(Table.class);
                 for (ParcelPlan parcel : plan.parcels()) {
-                    BuildingPlanner.Result result = BuildingPlanner.plan(seed, DISTRICTS, parcel, plan);
+                    BuildingPlanner.Result result = BuildingPlanner.planRoutes(seed, parcel, plan, routes);
                     BuildingPlan building = result.plan();
                     AccessibilityValidator.Report report = AccessibilityValidator.inspect(building, plan);
                     assertTrue(report.ok(), () -> BuildingPlanner.identity(building) + " " + report.summary());
                     assertEquals(DistrictCatalogue.family(seed, plan, parcel), building.family());
                     families.merge(building.family(), 1, Integer::sum);
                     variants.merge(building.variant(), 1, Integer::sum);
-                    if (building.family().walkUp() && DistrictCatalogue.walkUpVariant(seed, plan, parcel) == null) {
-                        assertEquals(BuildingPlanDiagnostics.fingerprint(
-                                        BuildingPlanner.plan(seed, UrbanRevision.BUILDING_TEMPLATE_STARTER, parcel).plan()),
-                                BuildingPlanDiagnostics.fingerprint(building), "a familiar walk-up keeps template four");
-                    }
                     if (building.variant() == Variant.PICKED_CLEAN) {
                         continue;
                     }
@@ -107,19 +104,22 @@ class DistrictCatalogueTest {
     }
 
     @Test
-    void theStarterSuperblockAndRefugeKeepTheirTemplateFourPlans() {
+    void theStarterSuperblockAndRefugeAreIntactTemplateFourWalkUps() {
         for (long seed : CityPlannerTest.SEEDS) {
-            DistrictPlan origin = CityPlanner.planDistricts(seed, 0, 0);
-            for (ParcelPlan parcel : origin.parcels()) {
+            UrbanWorldState city = new UrbanWorldState(seed, World.GEN_URBAN_ECONOMY);
+            for (ParcelPlan parcel : city.regionPlan(0, 0).parcels()) {
                 if (!UrbanStarterSite.isNeighbour(parcel)) {
                     continue;
                 }
-                assertEquals(BuildingPlanDiagnostics.fingerprint(
-                                BuildingPlanner.plan(seed, UrbanRevision.BUILDING_TEMPLATE_STARTER, parcel).plan()),
-                        BuildingPlanDiagnostics.fingerprint(BuildingPlanner.plan(seed, DISTRICTS, parcel, origin).plan()));
+                BuildingPlan building = city.buildingAt(parcel.x0(), parcel.z0());
+                String where = seed + " " + BuildingPlanner.identity(building);
+                assertEquals(UrbanRevision.BUILDING_TEMPLATE_STARTER, building.templateRevision(), where);
+                assertTrue(building.family().walkUp(), where);
+                assertEquals(Variant.INTACT, building.variant(), where);
             }
         }
     }
+
 
     @Test
     void theCatalogueIsPureAndNeedsItsDistrict() {
@@ -129,15 +129,13 @@ class DistrictCatalogueTest {
                     CityPlanner.planDistricts(SEEDS[0], plan.rx, plan.rz), parcel));
             assertEquals(DistrictCatalogue.variant(SEEDS[0], plan, parcel), DistrictCatalogue.variant(SEEDS[0], plan, parcel));
         }
-        assertThrows(IllegalArgumentException.class,
-                () -> BuildingPlanner.plan(SEEDS[0], DISTRICTS, plan.parcels().getFirst()));
         for (UrbanDistrict district : UrbanDistrict.values()) {
             int[] weights = DistrictCatalogue.weights(district);
             if (weights != null) {
                 assertEquals(100, java.util.Arrays.stream(weights).sum(), district.id);
             }
         }
-        String report = BuildingPlanDiagnostics.districts(SEEDS[0], plan.rx, plan.rz);
+        String report = BuildingPlanDiagnostics.catalogue(SEEDS[0], plan.rx, plan.rz);
         assertTrue(report.contains("district=CIVIC") && report.contains("failed=0"), report);
     }
 

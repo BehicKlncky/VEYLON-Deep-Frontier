@@ -10,7 +10,7 @@ import com.veylon.world.Chunk;
  * wilderness never carries urban state, and a new world or a load — each a new {@code World} —
  * can never inherit the previous world's.
  *
- * <p>The layout revision follows from the generator version at construction. The content revision
+ * <p>The layout revision is the city's, {@value UrbanRevision#LAYOUT_ECONOMY}. The content revision
  * is resolved separately: bootstrap records the current one for a fresh world before any chunk
  * generates, while a load leaves it unresolved until the {@code urban.meta} section has been read.
  * Reading it before then throws, so content can never be rolled against a revision a save is about
@@ -52,9 +52,7 @@ public final class UrbanWorldState {
     private static final int UNRESOLVED = 0;
 
     private final long seed;
-    private final int layoutRevision;
     private final BoundedPlanCache<Long, DistrictPlan> regionPlans;
-    private final int buildingTemplateRevision;
     private final BoundedPlanCache<Long, BuildingPlan> buildingPlans;
     /** Layout ten: each region's route catalogue, beside its plan. */
     private final BoundedPlanCache<Long, RouteCatalogue> routeCatalogues;
@@ -101,8 +99,6 @@ public final class UrbanWorldState {
             throw new IllegalArgumentException("generator " + generatorVersion + " is not the city");
         }
         this.seed = seed;
-        this.layoutRevision = UrbanRevision.layoutRevisionOf(generatorVersion);
-        this.buildingTemplateRevision = UrbanRevision.buildingTemplateRevisionOf(generatorVersion);
         this.regionPlans = new BoundedPlanCache<>(MAX_REGION_PLANS);
         this.buildingPlans = new BoundedPlanCache<>(MAX_BUILDING_PLANS);
         this.routeCatalogues = new BoundedPlanCache<>(MAX_REGION_PLANS);
@@ -113,8 +109,9 @@ public final class UrbanWorldState {
         this.threatBudgets = new BoundedPlanCache<>(MAX_REGION_PLANS);
     }
 
+    /** The layout the city builds, which a save records in {@code urban.meta}. */
     public int layoutRevision() {
-        return layoutRevision;
+        return UrbanRevision.LAYOUT_ECONOMY;
     }
 
     public boolean contentRevisionResolved() {
@@ -193,7 +190,8 @@ public final class UrbanWorldState {
         return regionPlans.get(key, ignored -> CityPlanner.planDistricts(seed, rx, rz));
     }
 
-    public int buildingTemplateRevision() { return buildingTemplateRevision; }
+    /** The building catalogue the city plans with: the route catalogue, template seven. */
+    public int buildingTemplateRevision() { return UrbanRevision.BUILDING_TEMPLATE_ROUTES; }
 
     public int cachedBuildingPlans() { return buildingPlans.size(); }
 

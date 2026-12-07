@@ -264,8 +264,7 @@ final class UrbanQaScenes {
         for (int rz = -1; rz <= 0; rz++) {
             for (int rx = -1; rx <= 0; rx++) {
                 System.out.println("[urban-qa] plan "
-                        + CityPlanDiagnostics.inspect(world.seed,
-                        world.urban.regionPlan(rx, rz).layoutRevision, rx, rz).summary());
+                        + CityPlanDiagnostics.inspect(world.seed, rx, rz).summary());
             }
         }
         int[] spawn = world.urban.spawnColumn();

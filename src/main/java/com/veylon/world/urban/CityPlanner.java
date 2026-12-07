@@ -11,9 +11,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Plans one planning region of layout revision 2: the street-network city.
+ * Plans one planning region of the city.
  *
- * <p>{@link #plan} is a pure function of (seed, layout revision, rx, rz). It
+ * <p>{@link #planDistricts} is a pure function of (seed, rx, rz). It
  * reads no world state and no other region's plan, so a region is the same
  * whichever chunk asks first and however often its plan is evicted and
  * rebuilt. Cost is fixed per region: one 256 × 256 raster and at most 96
@@ -22,9 +22,8 @@ import java.util.List;
  * <h2>What a region holds</h2>
  *
  * <ul>
- *   <li>A district identity: region (0, 0) is residential, every other region
- *       residential or commercial. Layout revision 9 ({@link #planDistricts})
- *       draws all six identities from {@link DistrictMap} on the same lattice.</li>
+ *   <li>A district identity from {@link DistrictMap}: region (0, 0) is
+ *       residential, every other region one of the six districts.</li>
  *   <li>The street lattice of {@link StreetNetwork}.</li>
  *   <li>Sixteen superblocks. Residential regions are courtyard housing, with at
  *       most one park and possibly one shop row; commercial regions are shop
@@ -48,8 +47,6 @@ import java.util.List;
  */
 public final class CityPlanner {
 
-    /** Share of non-starter regions planned as commercial downtown. */
-    static final double COMMERCIAL_SHARE = 0.35;
     static final double RESIDENTIAL_PARK_CHANCE = 0.6;
     static final double RESIDENTIAL_SHOP_ROW_CHANCE = 0.5;
     static final double COMMERCIAL_PLAZA_CHANCE = 0.6;
@@ -84,21 +81,12 @@ public final class CityPlanner {
     private CityPlanner() {
     }
 
-    /** Frozen layout-six constraints; all street/subdivision hash inputs remain layout two. */
-    public static DistrictPlan planStarter(long seed, int rx, int rz) {
-        if (!isPlannable(rx, rz)) { throw new IllegalArgumentException("unplannable starter region"); }
-        Builder builder = new Builder(seed, UrbanRevision.LAYOUT_STREET_NETWORK, rx, rz);
-        builder.starterRules = true;
-        return builder.build();
-    }
-
     /**
-     * Layout revision 9: the six districts of {@link DistrictMap} (milestone 13). The street
-     * lattice, subdivisions and starter constraints keep {@link #planStarter}'s layout-two
-     * inputs, so a residential or commercial region is planned by exactly the layout-two rules
-     * for its district; industrial, flooded, civic and quarantine regions choose their own
-     * superblocks, uses and storeys with layout-nine salts. Every region also gets its
-     * {@link UrbanOverlay} raster.
+     * Plans a region of the city: the six districts of {@link DistrictMap}. The street lattice,
+     * subdivisions and trees hash with the street-network domain (2), so a residential or
+     * commercial region is planned by the street-network rules for its district; industrial,
+     * flooded, civic and quarantine regions choose their own superblocks, uses and storeys with
+     * the district domain (9). Every region also gets its {@link UrbanOverlay} raster.
      *
      * @throws IllegalArgumentException for a region urban ids cannot name
      */
@@ -106,10 +94,7 @@ public final class CityPlanner {
         if (!isPlannable(rx, rz)) {
             throw new IllegalArgumentException("region " + rx + "," + rz + " is outside the planned city");
         }
-        Builder builder = new Builder(seed, UrbanRevision.LAYOUT_STREET_NETWORK, rx, rz,
-                DistrictMap.districtOf(seed, rx, rz), UrbanRevision.LAYOUT_DISTRICTS);
-        builder.starterRules = true;
-        return builder.build();
+        return new Builder(seed, rx, rz, DistrictMap.districtOf(seed, rx, rz)).build();
     }
 
     /**
@@ -120,36 +105,6 @@ public final class CityPlanner {
     public static boolean isPlannable(int rx, int rz) {
         return rx >= UrbanIds.MIN_REGION && rx <= UrbanIds.MAX_REGION
                 && rz >= UrbanIds.MIN_REGION && rz <= UrbanIds.MAX_REGION;
-    }
-
-    /** The district identity of a region. */
-    public static UrbanDistrict districtOf(long seed, int layoutRevision, int rx, int rz) {
-        if (rx == 0 && rz == 0) {
-            return UrbanDistrict.RESIDENTIAL;
-        }
-        return UrbanHash.unit(seed, layoutRevision, UrbanSalts.DISTRICT, rx, rz, 0) < COMMERCIAL_SHARE
-                ? UrbanDistrict.COMMERCIAL : UrbanDistrict.RESIDENTIAL;
-    }
-
-    /**
-     * Plans a region.
-     *
-     * @throws IllegalArgumentException for a layout revision without a street
-     *         network, or a region urban ids cannot name
-     */
-    public static DistrictPlan plan(long seed, int layoutRevision, int rx, int rz) {
-        if (layoutRevision == UrbanRevision.LAYOUT_DISTRICTS) {
-            return planDistricts(seed, rx, rz);
-        }
-        if (layoutRevision != UrbanRevision.LAYOUT_STREET_NETWORK) {
-            throw new IllegalArgumentException("layout revision " + layoutRevision
-                    + " has no city plan");
-        }
-        if (!isPlannable(rx, rz)) {
-            throw new IllegalArgumentException("region " + rx + "," + rz
-                    + " is outside the planned city");
-        }
-        return new Builder(seed, layoutRevision, rx, rz).build();
     }
 
     // ---- subdivision rules, shared by the planner and its tests -----------------
@@ -251,17 +206,16 @@ public final class CityPlanner {
 
     private static final class Builder {
         final long seed;
-        /** Hash revision of the street lattice and subdivisions: layout two in every layout. */
-        final int rev;
-        /** The layout revision the plan records: two, or nine for the six districts. */
-        final int layout;
+        /** Hash domain of the street lattice, subdivisions and trees: the street network, 2. */
+        final int rev = UrbanRevision.LAYOUT_STREET_NETWORK;
+        /** Hash domain of the district decisions, and the layout the plan records: 9. */
+        final int layout = UrbanRevision.LAYOUT_DISTRICTS;
         final int rx;
         final int rz;
         final int ox;
         final int oz;
         final UrbanDistrict district;
         final boolean starter;
-        boolean starterRules;
         final int[] northSouth = new int[3];
         final int[] eastWest = new int[3];
         /** Band parts of every column and row, kept for the district overlays. */
@@ -277,14 +231,8 @@ public final class CityPlanner {
         int conflicts;
         int fallbacks;
 
-        Builder(long seed, int rev, int rx, int rz) {
-            this(seed, rev, rx, rz, districtOf(seed, rev, rx, rz), rev);
-        }
-
-        Builder(long seed, int rev, int rx, int rz, UrbanDistrict district, int layout) {
+        Builder(long seed, int rx, int rz, UrbanDistrict district) {
             this.seed = seed;
-            this.rev = rev;
-            this.layout = layout;
             this.rx = rx;
             this.rz = rz;
             this.ox = StreetNetwork.regionOrigin(rx);
@@ -294,10 +242,9 @@ public final class CityPlanner {
             Arrays.fill(parcelIndex, (byte) DistrictPlan.NO_PARCEL);
         }
 
-        /** True for the four districts layout nine adds, which plan by their own rules. */
+        /** True for the four districts beyond residential and commercial, which plan by their own rules. */
         boolean newDistrict() {
-            return layout == UrbanRevision.LAYOUT_DISTRICTS && district != UrbanDistrict.RESIDENTIAL
-                    && district != UrbanDistrict.COMMERCIAL;
+            return district != UrbanDistrict.RESIDENTIAL && district != UrbanDistrict.COMMERCIAL;
         }
 
         DistrictPlan build() {
@@ -343,9 +290,8 @@ public final class CityPlanner {
                 Entrance door = refuge.entrances().get(1);
                 anchor = new int[]{door.outsideX(), door.outsideZ()};
             }
-            byte[] overlay = layout == UrbanRevision.LAYOUT_DISTRICTS
-                    ? new DistrictOverlays(seed, rx, rz, district, surface, parcelIndex, northSouthParts,
-                            eastWestParts, superblocks).plan() : null;
+            byte[] overlay = new DistrictOverlays(seed, rx, rz, district, surface, parcelIndex, northSouthParts,
+                    eastWestParts, superblocks).plan();
             return new DistrictPlan(seed, layout, rx, rz, district, northSouth, eastWest, superblocks,
                     parcels, trees, surface, parcelIndex, refuge, anchor, conflicts, fallbacks, overlay);
         }
@@ -736,7 +682,7 @@ public final class CityPlanner {
                         draft.use = Use.REFUGE;
                     } else if (draft.slot == SLOT_NORTH_EAST) {
                         draft.use = Use.COMMERCIAL;
-                    } else if (starterRules) {
+                    } else {
                         draft.use = Use.RESIDENTIAL;
                     }
                     continue;
@@ -795,7 +741,7 @@ public final class CityPlanner {
         }
 
         int storeys(Draft draft) {
-            if (starterRules && starter && draft.superblock == STARTER_BLOCK
+            if (starter && draft.superblock == STARTER_BLOCK
                     && draft.use == Use.RESIDENTIAL) { return 3; }
             long key = draft.index();
             if (newDistrict()) {

@@ -94,21 +94,13 @@ public final class BuildingPlanDiagnostics {
     }
 
     /**
-     * One region under template revision five: family and template counts, every repaired
-     * building with each attempt's identity and diagnostics, and every parcel whose finite
-     * fallback failed. Plans only; no world, chunk or save slot is touched.
+     * One region of the city: family and template counts, every repaired building with each
+     * attempt's identity and diagnostics, and every parcel whose finite fallback failed. Plans
+     * only; no world, chunk or save slot is touched.
      */
     public static String catalogue(long seed, int rx, int rz) {
-        return catalogue(seed, CityPlanner.planStarter(seed, rx, rz), UrbanRevision.BUILDING_TEMPLATE_CIVIC);
-    }
-
-    /** The same report for a layout-nine region under the district catalogue (revision six). */
-    public static String districts(long seed, int rx, int rz) {
-        return catalogue(seed, CityPlanner.planDistricts(seed, rx, rz), UrbanRevision.BUILDING_TEMPLATE_DISTRICTS);
-    }
-
-    private static String catalogue(long seed, DistrictPlan district, int revision) {
-        int rx = district.rx, rz = district.rz;
+        DistrictPlan district = CityPlanner.planDistricts(seed, rx, rz);
+        RouteCatalogue routes = RouteCatalogue.of(seed, district, CompoundClaims.of(seed, district));
         StringBuilder out = new StringBuilder();
         Map<String, Integer> templates = new TreeMap<>();
         int repaired = 0, failed = 0;
@@ -116,7 +108,7 @@ public final class BuildingPlanDiagnostics {
                 seed, rx, rz, district.district, district.parcels().size()));
         for (ParcelPlan parcel : district.parcels()) {
             try {
-                BuildingPlanner.Result result = BuildingPlanner.plan(seed, revision, parcel, district);
+                BuildingPlanner.Result result = BuildingPlanner.planRoutes(seed, parcel, district, routes);
                 templates.merge(result.plan().family() + "/" + result.plan().template(), 1, Integer::sum);
                 if (result.attempts() > 1) {
                     repaired++;
@@ -151,8 +143,8 @@ public final class BuildingPlanDiagnostics {
                         for (Variant variant : Variant.values()) {
                             for (int storeys = envelope.minStoreys(); storeys <= envelope.storeys(parcel); storeys++) {
                                 for (boolean basement : envelope.basements() ? new boolean[]{false, true} : new boolean[]{false}) {
-                                    BuildingPlan plan = BuildingTemplates.propose(parcel, UrbanRevision.BUILDING_TEMPLATE_CIVIC,
-                                            family, variant, storeys, basement, false);
+                                    BuildingPlan plan = BuildingTemplates.propose(parcel, family, variant, storeys,
+                                            basement, false);
                                     AccessibilityValidator.Report report = AccessibilityValidator.inspect(plan);
                                     if (!report.ok()) { failures.add(BuildingPlanner.identity(plan) + " " + report.summary()); }
                                 }
@@ -225,7 +217,7 @@ public final class BuildingPlanDiagnostics {
         if (args.length > 0 && args[0].equals("catalogue")) { civicCatalogue(); }
     }
 
-    /** Template revision five: region reports plus one ground and one upper diagram per family. */
+    /** Region reports plus one ground and one upper diagram per commercial and civic family. */
     private static void civicCatalogue() {
         long seed = 20260731;
         for (int[] region : new int[][]{{0, 0}, {1, -1}, {-1, -1}}) {
@@ -242,13 +234,14 @@ public final class BuildingPlanDiagnostics {
         }
     }
 
-    /** The first building of a family in the regions around the origin, in parcel order. */
+    /** The first building of a family in the city's regions around the origin, in parcel order. */
     public static BuildingPlan example(long seed, Family family) {
         for (int[] region : new int[][]{{0, 0}, {1, -1}, {-1, -1}, {-1, 1}, {1, 1}, {2, 3}, {-3, -2}}) {
-            DistrictPlan district = CityPlanner.planStarter(seed, region[0], region[1]);
+            DistrictPlan district = CityPlanner.planDistricts(seed, region[0], region[1]);
             for (ParcelPlan parcel : district.parcels()) {
-                if (CivicCatalogue.family(seed, district, parcel) == family) {
-                    return BuildingPlanner.plan(seed, UrbanRevision.BUILDING_TEMPLATE_CIVIC, parcel, district).plan();
+                if (DistrictCatalogue.family(seed, district, parcel) == family) {
+                    RouteCatalogue routes = RouteCatalogue.of(seed, district, CompoundClaims.of(seed, district));
+                    return BuildingPlanner.planRoutes(seed, parcel, district, routes).plan();
                 }
             }
         }

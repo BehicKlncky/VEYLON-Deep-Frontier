@@ -9,16 +9,16 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Bounded checks of a district plan against the rules of layout revisions 2
- * and 9, for tests, QA scenes and logs.
+ * Bounded checks of a district plan against the city's planning rules, for
+ * tests, QA scenes and logs.
  *
  * <p>Each report covers one region: its seed and district, cell counts per kind
  * of space, and five violation counters — overlaps (a cell two plan elements
  * wanted, or one left unassigned), parcel rules (sizes, counts, ids,
  * entrances, stair cores, storeys), routes (a parcel covering a reserved
  * route, open ground unreachable from the street around solid overlays),
- * seams (a border column that does not mirror its neighbour) and, in layout
- * 9, overlay rules (an overlay too near a parcel, on the wrong surface, or a
+ * seams (a border column that does not mirror its neighbour) and overlay
+ * rules (an overlay too near a parcel, on the wrong surface, or a
  * cordon side without a checkpoint). Work is fixed per region and the
  * message list keeps only the first {@value #MAX_MESSAGES}; the counters keep
  * the true totals.
@@ -57,15 +57,15 @@ public final class CityPlanDiagnostics {
     }
 
     /** Plans a region and its four neighbours afresh, without any cache, and checks it. */
-    public static Report inspect(long seed, int layoutRevision, int rx, int rz) {
-        DistrictPlan plan = CityPlanner.plan(seed, layoutRevision, rx, rz);
+    public static Report inspect(long seed, int rx, int rz) {
+        DistrictPlan plan = CityPlanner.planDistricts(seed, rx, rz);
         return inspect(plan,
-                neighbour(seed, layoutRevision, rx - 1, rz), neighbour(seed, layoutRevision, rx + 1, rz),
-                neighbour(seed, layoutRevision, rx, rz - 1), neighbour(seed, layoutRevision, rx, rz + 1));
+                neighbour(seed, rx - 1, rz), neighbour(seed, rx + 1, rz),
+                neighbour(seed, rx, rz - 1), neighbour(seed, rx, rz + 1));
     }
 
-    private static DistrictPlan neighbour(long seed, int layoutRevision, int rx, int rz) {
-        return CityPlanner.isPlannable(rx, rz) ? CityPlanner.plan(seed, layoutRevision, rx, rz) : null;
+    private static DistrictPlan neighbour(long seed, int rx, int rz) {
+        return CityPlanner.isPlannable(rx, rz) ? CityPlanner.planDistricts(seed, rx, rz) : null;
     }
 
     /**

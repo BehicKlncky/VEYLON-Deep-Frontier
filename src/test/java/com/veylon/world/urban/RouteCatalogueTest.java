@@ -61,10 +61,8 @@ class RouteCatalogueTest {
                     BuildingPlan plan = region.plans().get(parcel.index());
                     buildings++;
                     if (UrbanStarterSite.isNeighbour(parcel)) {
-                        BuildingPlan six = BuildingPlanner.plan(seed, UrbanRevision.BUILDING_TEMPLATE_DISTRICTS, parcel, district).plan();
-                        assertEquals(BuildingPlanDiagnostics.fingerprint(six), BuildingPlanDiagnostics.fingerprint(plan),
-                                "starter superblock keeps its template-six plan");
-                        assertEquals(six.voxels(), plan.voxels());
+                        assertEquals(UrbanRevision.BUILDING_TEMPLATE_STARTER, plan.templateRevision(),
+                                "the starter superblock keeps its template-four walk-ups");
                     } else {
                         assertEquals(RouteTemplates.REVISION, plan.templateRevision());
                     }

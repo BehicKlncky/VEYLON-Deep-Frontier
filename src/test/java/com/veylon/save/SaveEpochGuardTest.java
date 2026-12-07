@@ -37,6 +37,7 @@ import com.veylon.world.urban.UrbanMissions;
 import com.veylon.world.urban.UrbanRevision;
 import com.veylon.world.urban.UrbanSpecies;
 import com.veylon.world.urban.UrbanUtilities;
+import com.veylon.world.urban.UrbanWorldState;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -409,8 +410,9 @@ class SaveEpochGuardTest {
             }
             text.append(' ').append(generator);
             if (World.isUrbanGenerator(generator)) {
-                text.append('(').append(UrbanRevision.layoutRevisionOf(generator)).append('/')
-                        .append(UrbanRevision.buildingTemplateRevisionOf(generator)).append('/')
+                UrbanWorldState city = new UrbanWorldState(0L, generator);
+                text.append('(').append(city.layoutRevision()).append('/')
+                        .append(city.buildingTemplateRevision()).append('/')
                         .append(UrbanRevision.ECONOMY_CONTENT).append(')');
             }
         }

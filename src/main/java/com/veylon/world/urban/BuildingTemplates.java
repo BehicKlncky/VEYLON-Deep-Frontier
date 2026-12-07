@@ -24,15 +24,6 @@ public final class BuildingTemplates {
 
     private BuildingTemplates() { }
 
-    /** The original proposal and its furnished successor remain independently reproducible. */
-    public static boolean supportsRevision(int revision) {
-        return revision == REVISION || revision == UrbanRevision.BUILDING_TEMPLATE_FURNISHED
-                || revision == UrbanRevision.BUILDING_TEMPLATE_SHAPED_STAIRS
-                || revision == UrbanRevision.BUILDING_TEMPLATE_STARTER
-                || revision == UrbanRevision.BUILDING_TEMPLATE_CIVIC
-                || revision == UrbanRevision.BUILDING_TEMPLATE_ROUTES;
-    }
-
     /** Tallest building of a family, before the parcel's own storey envelope applies. */
     public static int maxStoreys(Family family) {
         return switch (family) {
@@ -43,33 +34,39 @@ public final class BuildingTemplates {
     }
 
     /**
-     * Low-level proposal; callers must validate it, or use {@link BuildingPlanner#plan}.
-     * Revision five proposes the commercial and civic families; its walk-ups are revision four's.
+     * Low-level proposal of one of the city's buildings; callers must validate it, or use
+     * {@link BuildingPlanner#planRoutes}. A walk-up is the {@link #skeleton} (template one) with
+     * its layers: furnishing (two), shaped stairs (three) and the starter's treatment (four).
+     * The commercial and civic families are template five's. Template seven is an overlay
+     * ({@link RouteTemplates}) on either.
      */
-    public static BuildingPlan propose(ParcelPlan parcel, int revision, Family family, Variant variant,
+    public static BuildingPlan propose(ParcelPlan parcel, Family family, Variant variant,
                                        int storeys, boolean basement, boolean minimal) {
-        if (!supportsRevision(revision) || revision == UrbanRevision.BUILDING_TEMPLATE_ROUTES) {
-            // Revision seven is an overlay (RouteTemplates) on a revision-four or -five proposal.
-            throw new IllegalArgumentException("unsupported building template revision " + revision);
-        }
-        if (family.walkUp() == (revision == UrbanRevision.BUILDING_TEMPLATE_CIVIC)) {
-            throw new IllegalArgumentException(family + " is not in building template revision " + revision);
-        }
         if (!family.walkUp()) {
             return CivicTemplates.propose(parcel, family, variant, storeys, basement, minimal);
+        }
+        BuildingPlan original = skeleton(parcel, family, variant, storeys, basement, minimal);
+        return UrbanStarterSite.furnish(BuildingStairShapes.apply(BuildingFurnishing.apply(original)));
+    }
+
+    /**
+     * Template one: the bare walk-up or shop the layers of {@link #propose} start from.
+     *
+     * @throws IllegalArgumentException for a family that is not a walk-up, or a building that does
+     *         not fit the parcel and storey envelope
+     */
+    public static BuildingPlan skeleton(ParcelPlan parcel, Family family, Variant variant,
+                                        int storeys, boolean basement, boolean minimal) {
+        if (!family.walkUp()) {
+            throw new IllegalArgumentException(family + " is not a walk-up");
         }
         if (parcel.width() < 12 || parcel.width() > 32 || parcel.depth() < 12 || parcel.depth() > 32
                 || storeys < 1 || storeys > Math.min(MAX_STOREYS, parcel.maxStoreys())
                 || family == Family.SHOP && storeys > 2) {
             throw new IllegalArgumentException("building does not fit parcel/storey envelope");
         }
-        BuildingPlan original = new Builder(parcel, family, variant, storeys, basement, minimal,
+        return new Builder(parcel, family, variant, storeys, basement, minimal,
                 f -> walkUp(family, f, minimal, parcel)).build();
-        if (revision == REVISION) { return original; }
-        BuildingPlan furnished = BuildingFurnishing.apply(original);
-        if (revision == UrbanRevision.BUILDING_TEMPLATE_FURNISHED) { return furnished; }
-        BuildingPlan shaped = BuildingStairShapes.apply(furnished);
-        return revision == UrbanRevision.BUILDING_TEMPLATE_STARTER ? UrbanStarterSite.furnish(shaped) : shaped;
     }
 
     /**

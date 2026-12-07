@@ -37,8 +37,7 @@ class CityPlannerTest {
     void everyMatrixRegionPassesThePlanRulesAgainstItsFourNeighbours() {
         for (long seed : SEEDS) {
             for (int[] region : REGIONS) {
-                CityPlanDiagnostics.Report report = CityPlanDiagnostics.inspect(seed, LAYOUT,
-                        region[0], region[1]);
+                CityPlanDiagnostics.Report report = CityPlanDiagnostics.inspect(seed, region[0], region[1]);
                 assertTrue(report.ok(), () -> report.summary() + "\n  " + String.join("\n  ",
                         report.messages()));
                 assertEquals(4, report.seamsChecked(), report.summary());
@@ -52,9 +51,9 @@ class CityPlannerTest {
     void roadsJoinAcrossEveryEdgeOfIndependentlyBuiltNeighbours() {
         for (long seed : SEEDS) {
             for (int[] region : REGIONS) {
-                DistrictPlan here = CityPlanner.plan(seed, LAYOUT, region[0], region[1]);
-                DistrictPlan east = CityPlanner.plan(seed, LAYOUT, region[0] + 1, region[1]);
-                DistrictPlan south = CityPlanner.plan(seed, LAYOUT, region[0], region[1] + 1);
+                DistrictPlan here = CityPlanner.planDistricts(seed, region[0], region[1]);
+                DistrictPlan east = CityPlanner.planDistricts(seed, region[0] + 1, region[1]);
+                DistrictPlan south = CityPlanner.planDistricts(seed, region[0], region[1] + 1);
                 assertEquals(0, CityPlanDiagnostics.seamMismatches(here, east), "east seam " + seed);
                 assertEquals(0, CityPlanDiagnostics.seamMismatches(here, south), "south seam " + seed);
                 // A roadway on the border always has roadway, crosswalk or median facing it.
@@ -74,7 +73,7 @@ class CityPlannerTest {
         // Chunks read the raster; seams were reasoned about with the pure
         // function. They must be the same thing.
         for (long seed : new long[]{SEEDS[0], SEEDS[5]}) {
-            DistrictPlan plan = CityPlanner.plan(seed, LAYOUT, -1, 1);
+            DistrictPlan plan = CityPlanner.planDistricts(seed, -1, 1);
             for (int z = plan.originZ(); z < plan.originZ() + StreetNetwork.REGION_SIZE; z++) {
                 for (int x = plan.originX(); x < plan.originX() + StreetNetwork.REGION_SIZE; x++) {
                     UrbanSurface street = StreetNetwork.streetSurfaceAt(seed, LAYOUT, x, z);
@@ -95,9 +94,9 @@ class CityPlannerTest {
             for (int[] region : REGIONS) {
                 int rx = region[0];
                 int rz = region[1];
-                DistrictPlan here = CityPlanner.plan(seed, LAYOUT, rx, rz);
-                DistrictPlan south = CityPlanner.plan(seed, LAYOUT, rx, rz + 1);
-                DistrictPlan east = CityPlanner.plan(seed, LAYOUT, rx + 1, rz);
+                DistrictPlan here = CityPlanner.planDistricts(seed, rx, rz);
+                DistrictPlan south = CityPlanner.planDistricts(seed, rx, rz + 1);
+                DistrictPlan east = CityPlanner.planDistricts(seed, rx + 1, rz);
                 for (int k = 1; k <= 3; k++) {
                     assertEquals(here.northSouthLine(k), south.northSouthLine(k),
                             "a north-south street keeps its x across the avenue");
@@ -113,7 +112,7 @@ class CityPlannerTest {
     @Test
     void theStarterRegionIsResidentialWithARefugeAndACornerShop() {
         for (long seed : SEEDS) {
-            DistrictPlan origin = CityPlanner.plan(seed, LAYOUT, 0, 0);
+            DistrictPlan origin = CityPlanner.planDistricts(seed, 0, 0);
             assertEquals(UrbanDistrict.RESIDENTIAL, origin.district);
             ParcelPlan refuge = origin.refuge();
             assertNotNull(refuge, "seed " + seed);
@@ -131,7 +130,7 @@ class CityPlannerTest {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
                     if (dx != 0 || dz != 0) {
-                        UrbanDistrict neighbour = CityPlanner.districtOf(seed, LAYOUT, dx, dz);
+                        UrbanDistrict neighbour = DistrictMap.districtOf(seed, dx, dz);
                         assertTrue(neighbour == UrbanDistrict.RESIDENTIAL
                                 || neighbour == UrbanDistrict.COMMERCIAL, "starter neighbour " + neighbour);
                     }
@@ -139,14 +138,14 @@ class CityPlannerTest {
             }
             for (int[] region : REGIONS) {
                 if (region[0] != 0 || region[1] != 0) {
-                    assertNull(CityPlanner.plan(seed, LAYOUT, region[0], region[1]).refuge());
+                    assertNull(CityPlanner.planDistricts(seed, region[0], region[1]).refuge());
                 }
             }
         }
     }
 
     @Test
-    void districtsHaveStableCodesAndOnlyResidentialAndCommercialArePlannedYet() {
+    void districtsHaveStableCodes() {
         Set<Integer> codes = new HashSet<>();
         Set<String> ids = new HashSet<>();
         for (UrbanDistrict district : UrbanDistrict.values()) {
@@ -158,17 +157,6 @@ class CityPlannerTest {
         assertEquals(Set.of(1, 2, 3, 4, 5, 6), codes, "six identities with codes 1..6 (D-07)");
         assertThrows(IllegalArgumentException.class, () -> UrbanDistrict.fromCode(7));
         assertThrows(IllegalArgumentException.class, () -> UrbanDistrict.fromId("downtown"));
-
-        Set<UrbanDistrict> planned = EnumSet.noneOf(UrbanDistrict.class);
-        for (int rx = -10; rx <= 10; rx++) {
-            for (int rz = -10; rz <= 10; rz++) {
-                planned.add(CityPlanner.districtOf(SEEDS[0], LAYOUT, rx, rz));
-            }
-        }
-        assertEquals(EnumSet.of(UrbanDistrict.RESIDENTIAL, UrbanDistrict.COMMERCIAL), planned);
-        for (UrbanDistrict district : planned) {
-            assertTrue(district.plannedInStreetLayout);
-        }
     }
 
     @Test
@@ -195,7 +183,7 @@ class CityPlannerTest {
         Set<SuperblockPlan.Kind> kinds = EnumSet.noneOf(SuperblockPlan.Kind.class);
         for (int rx = -12; rx < 12; rx++) {
             for (int rz = -6; rz < 6; rz++) {
-                DistrictPlan plan = CityPlanner.plan(SEEDS[rx & 3], LAYOUT, rx, rz);
+                DistrictPlan plan = CityPlanner.planDistricts(SEEDS[rx & 3], rx, rz);
                 assertEquals(0, plan.fallbackSuperblocks(), "region " + rx + "," + rz);
                 assertEquals(0, plan.overlapConflicts(), "region " + rx + "," + rz);
                 for (SuperblockPlan block : plan.superblocks()) {
@@ -214,9 +202,9 @@ class CityPlannerTest {
                 }
             }
         }
-        // Canals and yards belong to layout nine's districts (DistrictPlannerTest).
-        assertEquals(EnumSet.of(SuperblockPlan.Kind.COURTYARD_HOUSING, SuperblockPlan.Kind.SHOP_ROW,
-                SuperblockPlan.Kind.PARK, SuperblockPlan.Kind.PLAZA), kinds, "every layout-two kind appears");
+        // Canals and yards belong to the four other districts (DistrictPlannerTest).
+        assertTrue(kinds.containsAll(EnumSet.of(SuperblockPlan.Kind.COURTYARD_HOUSING, SuperblockPlan.Kind.SHOP_ROW,
+                SuperblockPlan.Kind.PARK, SuperblockPlan.Kind.PLAZA)), "every street-network kind appears " + kinds);
     }
 
     @Test
@@ -257,16 +245,16 @@ class CityPlannerTest {
 
     @Test
     void diagnosticsCatchAMismatchedSeamAndRefuseAWrongNeighbour() {
-        DistrictPlan here = CityPlanner.plan(SEEDS[0], LAYOUT, 0, 0);
+        DistrictPlan here = CityPlanner.planDistricts(SEEDS[0], 0, 0);
         // The east neighbour of another seed has its own avenue profile and street lines.
-        DistrictPlan alien = CityPlanner.plan(SEEDS[2], LAYOUT, 1, 0);
+        DistrictPlan alien = CityPlanner.planDistricts(SEEDS[2], 1, 0);
         CityPlanDiagnostics.Report report = CityPlanDiagnostics.inspect(here, null, alien, null, null);
         assertFalse(report.ok());
         assertTrue(report.seamViolations() > 0);
         assertEquals(1, report.seamsChecked());
         assertTrue(report.messages().size() <= CityPlanDiagnostics.MAX_MESSAGES);
         assertTrue(report.summary().contains("ok=false"));
-        DistrictPlan notAdjacent = CityPlanner.plan(SEEDS[0], LAYOUT, 2, 0);
+        DistrictPlan notAdjacent = CityPlanner.planDistricts(SEEDS[0], 2, 0);
         assertThrows(IllegalArgumentException.class,
                 () -> CityPlanDiagnostics.inspect(here, null, notAdjacent, null, null));
         assertThrows(IllegalArgumentException.class,
@@ -275,7 +263,7 @@ class CityPlannerTest {
 
     @Test
     void diagnosticsCatchBrokenReservationsRoutesAndGapsAndCapTheirMessages() {
-        DistrictPlan plan = CityPlanner.plan(SEEDS[0], LAYOUT, 0, 0);
+        DistrictPlan plan = CityPlanner.planDistricts(SEEDS[0], 0, 0);
         assertTrue(CityPlanDiagnostics.inspect(plan, null, null, null, null).ok());
 
         // An entrance painted over: the parcel loses its reserved door.
@@ -360,11 +348,9 @@ class CityPlannerTest {
     }
 
     @Test
-    void plansRefuseLayoutsAndRegionsTheyCannotPlan() {
+    void plansRefuseRegionsTheyCannotPlan() {
         assertThrows(IllegalArgumentException.class,
-                () -> CityPlanner.plan(1L, UrbanRevision.LAYOUT_DATUM_PLACEHOLDER, 0, 0));
-        assertThrows(IllegalArgumentException.class,
-                () -> CityPlanner.plan(1L, LAYOUT, UrbanIds.MAX_REGION + 1, 0));
+                () -> CityPlanner.planDistricts(1L, UrbanIds.MAX_REGION + 1, 0));
         assertFalse(CityPlanner.isPlannable(UrbanIds.MIN_REGION - 1, 0));
         assertTrue(CityPlanner.isPlannable(UrbanIds.MIN_REGION, UrbanIds.MAX_REGION));
     }
