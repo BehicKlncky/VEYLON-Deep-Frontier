@@ -48,22 +48,6 @@ public final class EncounterAnchors {
         return 6;
     }
 
-    /** Catalogues four to six keep a region's station slots; earlier ones have no stations. */
-    public static boolean hasStations(World world) {
-        int catalogue = catalogue(world);
-        return catalogue == 4 || catalogue == 5 || catalogue == 6;
-    }
-
-    /**
-     * Catalogues five and six plan creatures beside the infected: the quarantine's Veilmaws, the
-     * Breachers and city wildlife (milestone 15). Catalogue six is catalogue five with the starter
-     * block's pressure eased (milestone 23).
-     */
-    public static boolean hasCreatures(World world) {
-        int catalogue = catalogue(world);
-        return catalogue == 5 || catalogue == 6;
-    }
-
     public static boolean selected(World world, ParcelPlan parcel) {
         return parcel.use() == ParcelPlan.Use.RESIDENTIAL
                 && (UrbanStarterSite.isNeighbour(parcel)
@@ -71,18 +55,10 @@ public final class EncounterAnchors {
     }
 
     public static List<Anchor> forParcel(World world, ParcelPlan parcel) {
-        int catalogue = catalogue(world);
-        if (catalogue >= 3 && !UrbanStarterSite.isNeighbour(parcel)) {
+        if (!UrbanStarterSite.isNeighbour(parcel)) {
             return budgeted(world, parcel);
         }
-        if (catalogue == 2) {
-            BuildingPlan plan = world.urban.buildingAt(parcel.x0(), parcel.z0());
-            if (!plan.family().walkUp()) { return civic(world, plan); }
-        }
-        if (!selected(world, parcel)) { return List.of(); }
-        if (catalogue == 6 && UrbanStarterSite.isNeighbour(parcel) && parcel.index() != starterThreat(world)) {
-            return List.of();
-        }
+        if (!selected(world, parcel) || parcel.index() != starterThreat(world)) { return List.of(); }
         return walkUp(world.urban.buildingAt(parcel.x0(), parcel.z0()));
     }
 
@@ -127,20 +103,6 @@ public final class EncounterAnchors {
         return List.of();
     }
 
-    /**
-     * Catalogue two's specialist reservations: the street approach plus the lobby of a clinic
-     * or security post, or the first back room of a selected grocer, school, office or
-     * warehouse. Held (occupied) buildings have none, as in catalogue one.
-     */
-    private static List<Anchor> civic(World world, BuildingPlan plan) {
-        if (plan.variant() == BuildingPlan.Variant.OCCUPIED) { return List.of(); }
-        boolean guarded = guarded(plan.family());
-        if (!guarded && UrbanHash.range(0, 3, world.seed, 2, UrbanSalts.CIVIC_ENCOUNTERS, plan.parcel().id(), 0, 0) != 0) {
-            return List.of();
-        }
-        return specialist(plan);
-    }
-
     private static boolean guarded(Family family) {
         return family == Family.CLINIC || family == Family.SECURITY;
     }
@@ -168,11 +130,10 @@ public final class EncounterAnchors {
         // the region's choice is planned once and cached beside its plan (milestone 24).
         List<Integer> chosen = world.urban.threatBudget(district.rx, district.rz, () -> chosen(world, district));
         if (!chosen.contains(parcel.index())) { return List.of(); }
-        boolean ecology = hasCreatures(world);
         BuildingPlan plan = world.urban.buildingAt(parcel.x0(), parcel.z0());
         if (plan.variant() == BuildingPlan.Variant.OCCUPIED) { return List.of(); }
         List<Anchor> anchors = plan.family().walkUp() ? walkUp(plan) : specialist(plan);
-        if (ecology && breacher(world.seed, district, plan)) {
+        if (breacher(world.seed, district, plan)) {
             List<Anchor> out = new ArrayList<>();
             for (Anchor a : anchors) {
                 out.add(a.indoor() ? a : a.as(UrbanSpecies.BREACHER));
@@ -186,11 +147,11 @@ public final class EncounterAnchors {
     private static List<Integer> chosen(World world, DistrictPlan district) {
         // A compound's claimed parcels are planned held (or a back way unheld).
         List<Integer> chosen = budget(world.seed, district, world.urban.routes(district.rx, district.rz).claims());
-        if (hasStations(world) && !forStation(world, district.rx, district.rz).isEmpty() && !chosen.isEmpty()) {
+        if (!forStation(world, district.rx, district.rz).isEmpty() && !chosen.isEmpty()) {
             // The station spends one building's share of the district budget first.
             chosen = chosen.subList(0, chosen.size() - 1);
         }
-        if (hasCreatures(world) && district.district == UrbanDistrict.QUARANTINE && !chosen.isEmpty()) {
+        if (district.district == UrbanDistrict.QUARANTINE && !chosen.isEmpty()) {
             // Catalogue five: the quarantine's Veilmaws are part of its threat budget, one building's
             // share (two anchors) for every two growth sites, rounded up, keeping one building.
             int sites = world.urban.ecology(district.rx, district.rz).growthSites().size();
@@ -244,7 +205,7 @@ public final class EncounterAnchors {
      * part of the district's threat budget, which spends one building's share on them first.
      */
     public static List<Anchor> forStation(World world, int rx, int rz) {
-        if (!hasStations(world) || rx == 0 && rz == 0) { return List.of(); }
+        if (rx == 0 && rz == 0) { return List.of(); }
         TransitStation station = ownedStation(world, rx, rz);
         if (station == null) { return List.of(); }
         BuildingPlan plan = station.plan();
@@ -273,7 +234,7 @@ public final class EncounterAnchors {
      * catalogue.
      */
     public static List<Anchor> forEcology(World world, int rx, int rz, int superblock) {
-        if (!hasCreatures(world) || !CityPlanner.isPlannable(rx, rz)) { return List.of(); }
+        if (!CityPlanner.isPlannable(rx, rz)) { return List.of(); }
         DistrictPlan district = world.urban.regionPlan(rx, rz);
         long site = UrbanIds.building(UrbanIds.parcel(district.districtId,
                 superblock * ParcelPlan.SLOTS_PER_SUPERBLOCK + EcologySites.ID_SLOT), 0);

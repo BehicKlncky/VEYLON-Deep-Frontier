@@ -6,7 +6,6 @@ import com.veylon.entity.Creature;
 import com.veylon.entity.Npc;
 import com.veylon.entity.UrbanEncounterDirector;
 import com.veylon.entity.UrbanEncounterDirector.Resident;
-import com.veylon.world.World;
 import com.veylon.world.urban.EncounterAnchors;
 import com.veylon.world.urban.UrbanSpecies;
 import java.io.*;
@@ -18,21 +17,15 @@ import java.util.Set;
 /**
  * urban.population: stable species/anchor identity, injury snapshots and permanent deaths.
  *
- * <ul>
- *   <li><b>Version 1</b> (encounter catalogues one to four): Veilbound only, fixed 47-byte rows,
- *       each bound to a core NPC index or -1. Unchanged since milestone 09.</li>
- *   <li><b>Version 2</b> (catalogues five and six, urban milestones 15 and 23): the same row with the species'
- *       stable id ({@link UrbanSpecies}) in place of the fixed string, so rows vary in length,
- *       and a binding into the core NPC list for a humanoid species or the core creature list for
- *       a creature species. A creature's yaw lives only here; the frozen creature record has
- *       none.</li>
- * </ul>
- * Each generator freezes one catalogue and so one version; any other is rejected, never
- * reinterpreted (D-83). A row's species must be its planned anchor's.
+ * <p>The section is version 2 of its codec (urban milestones 15 and 23), written beside encounter
+ * catalogue six: each row carries the species' stable id ({@link UrbanSpecies}), so rows vary in
+ * length, and a binding into the core NPC list for a humanoid species or the core creature list for
+ * a creature species. A creature's yaw lives only here; the frozen creature record has none. Any
+ * other version or catalogue is rejected, never reinterpreted (D-83). A row's species must be its
+ * planned anchor's.
  */
 final class UrbanPopulationSection {
     static final String ID = "urban.population";
-    private static final String SPECIES = "veilbound";
     private static final float HORIZONTAL = 33_000_000;
     /** A living body stays below the lethal torso wound count; the killing torso hit adds at most one hit more. */
     static final int MAX_LIVING_WOUNDS = ProjectileLethality.LETHAL_TORSO_WOUNDS - 1;
@@ -40,59 +33,52 @@ final class UrbanPopulationSection {
             + Math.max(ProjectileLethality.BULLET_TORSO_WOUNDS, ProjectileLethality.ARROW_TORSO_WOUNDS);
     private UrbanPopulationSection() { }
 
-    /** The codec version a world's frozen catalogue writes: 2 for catalogues five and six, 1 before them. */
-    static int codecFor(World world) {
-        return EncounterAnchors.hasCreatures(world) ? 2 : 1;
-    }
+    /** The codec version the section writes and the only one it reads. */
+    static final int CODEC = 2;
 
     static byte[] write(Game g) throws IOException {
         var director = g.entities.encounters;
         director.sync(g);
         if (director.size() > UrbanEncounterDirector.MAX_RECORDS) { throw new IOException("too many encounters"); }
-        int codec = codecFor(g.world);
         var bytes = new ByteArrayOutputStream();
         Set<Integer> npcIndices = new HashSet<>(), creatureIndices = new HashSet<>();
         try (var out = new DataOutputStream(bytes)) {
-            out.writeInt(codec); out.writeInt(EncounterAnchors.catalogue(g.world)); // codec and frozen catalogue
+            out.writeInt(CODEC); out.writeInt(EncounterAnchors.catalogue(g.world)); // codec and frozen catalogue
             out.writeInt(director.size());
             var ordered = director.residents().stream().sorted(java.util.Comparator.comparingLong(r -> r.id)).toList();
             for (Resident r : ordered) {
                 int index = r.live != null ? g.entities.npcs.indexOf(r.live)
                         : r.creature != null ? g.entities.creatures.indexOf(r.creature) : -1;
-                validate(g, codec, r, index, npcIndices, creatureIndices);
-                out.writeLong(r.id); out.writeUTF(codec == 1 ? SPECIES : r.species.id);
+                validate(g, r, index, npcIndices, creatureIndices);
+                out.writeLong(r.id); out.writeUTF(r.species.id);
                 out.writeFloat(r.health); out.writeFloat(r.x); out.writeFloat(r.y); out.writeFloat(r.z);
                 out.writeFloat(r.yaw); out.writeInt(r.torsoWounds); out.writeInt(index);
             }
         }
-        validateBindings(g, codec, npcIndices, creatureIndices);
+        validateBindings(g, npcIndices, creatureIndices);
         return bytes.toByteArray();
     }
 
     static void read(byte[] bytes, Game g) throws IOException {
         if (!UrbanEncounterDirector.manages(g.world)) { throw new IOException("unexpected " + ID); }
-        int codec = codecFor(g.world);
         List<Resident> rows = new ArrayList<>();
         Set<Long> ids = new HashSet<>();
         Set<Integer> npcIndices = new HashSet<>(), creatureIndices = new HashSet<>();
         try (var in = new DataInputStream(new ByteArrayInputStream(bytes))) {
-            // Each generator freezes one catalogue; any other is rejected, never reinterpreted (D-83).
-            if (in.readInt() != codec || in.readInt() != EncounterAnchors.catalogue(g.world)) {
+            // The city freezes one codec and one catalogue; any other is rejected, never reinterpreted (D-83).
+            if (in.readInt() != CODEC || in.readInt() != EncounterAnchors.catalogue(g.world)) {
                 throw new IOException("unsupported population version/catalogue");
             }
             int count = SaveSystem.readCount(in, "urban encounters", UrbanEncounterDirector.MAX_RECORDS);
-            // Every v1 row has exactly 47 bytes, including the stable species string.
-            if (codec == 1 && in.available() != count * 47) { throw new IOException("invalid population payload length"); }
             for (int i = 0; i < count; i++) {
                 long id = in.readLong();
                 String speciesId = in.readUTF();
-                UrbanSpecies species = codec == 1 ? (SPECIES.equals(speciesId) ? UrbanSpecies.VEILBOUND : null)
-                        : UrbanSpecies.byId(speciesId);
+                UrbanSpecies species = UrbanSpecies.byId(speciesId);
                 if (!ids.add(id) || species == null) { throw new IOException("duplicate encounter or unknown species"); }
                 Resident r = new Resident(id, species, in.readFloat(), in.readFloat(), in.readFloat(), in.readFloat(),
                         in.readFloat(), in.readInt());
                 int index = in.readInt();
-                validate(g, codec, r, index, npcIndices, creatureIndices);
+                validate(g, r, index, npcIndices, creatureIndices);
                 if (index >= 0) {
                     if (species.body == UrbanSpecies.Body.HUMANOID) { r.live = g.entities.npcs.get(index); }
                     else { r.creature = g.entities.creatures.get(index); }
@@ -101,7 +87,7 @@ final class UrbanPopulationSection {
             }
             if (in.available() != 0) { throw new IOException("trailing population bytes"); }
         }
-        validateBindings(g, codec, npcIndices, creatureIndices);
+        validateBindings(g, npcIndices, creatureIndices);
         g.entities.encounters.restore(rows);
         for (Resident r : rows) {
             if (r.live != null) {
@@ -118,12 +104,12 @@ final class UrbanPopulationSection {
         }
     }
 
-    private static void validate(Game g, int codec, Resident r, int index, Set<Integer> npcIndices,
+    private static void validate(Game g, Resident r, int index, Set<Integer> npcIndices,
                                  Set<Integer> creatureIndices) throws IOException {
         EncounterAnchors.Anchor anchor;
         try { anchor = EncounterAnchors.resolve(g.world, r.id); }
         catch (IllegalArgumentException bad) { throw new IOException("invalid encounter identity", bad); }
-        if (anchor.species() != r.species || codec == 1 && r.species != UrbanSpecies.VEILBOUND) {
+        if (anchor.species() != r.species) {
             throw new IOException("encounter species does not match its planned anchor");
         }
         boolean humanoid = r.species.body == UrbanSpecies.Body.HUMANOID;
@@ -159,7 +145,7 @@ final class UrbanPopulationSection {
         }
     }
 
-    private static void validateBindings(Game g, int codec, Set<Integer> npcIndices, Set<Integer> creatureIndices)
+    private static void validateBindings(Game g, Set<Integer> npcIndices, Set<Integer> creatureIndices)
             throws IOException {
         int infected = 0;
         for (int i = 0; i < g.entities.npcs.size(); i++) {
@@ -169,9 +155,6 @@ final class UrbanPopulationSection {
             }
         }
         if (infected > UrbanEncounterDirector.MAX_ACTIVE) { throw new IOException("too many active infected"); }
-        if (codec == 1) {
-            return;
-        }
         int aliens = 0, wildlife = 0;
         for (int i = 0; i < g.entities.creatures.size(); i++) {
             Creature c = g.entities.creatures.get(i);

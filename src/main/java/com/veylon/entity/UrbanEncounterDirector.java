@@ -172,20 +172,16 @@ public final class UrbanEncounterDirector {
         }
         int rx = StreetNetwork.regionOf(cell(g.player.pos.x)), rz = StreetNetwork.regionOf(cell(g.player.pos.z));
         if (rx != scanX || rz != scanZ) { scanX = rx; scanZ = rz; regionCursor = parcelCursor = 0; }
-        boolean stations = EncounterAnchors.hasStations(g.world);
-        boolean ecology = EncounterAnchors.hasCreatures(g.world);
         while (lastParcels < MAX_PARCELS_PER_TICK && lastSpawns < MAX_SPAWNS_PER_TICK && !capped(g)) {
             int ax = rx + REGIONS[regionCursor][0], az = rz + REGIONS[regionCursor][1];
             if (!CityPlanner.isPlannable(ax, az)) { advanceRegion(); lastParcels++; continue; }
             var parcels = g.world.urban.regionPlan(ax, az).parcels();
-            // Parcels, then (catalogues four and five) the region's station, then (catalogue five)
-            // its sixteen superblocks' living slots. Earlier catalogues keep their schedule.
-            int ecologyStart = parcels.size() + (stations ? 1 : 0);
-            int end = ecologyStart + (ecology ? SUPERBLOCKS : 0);
+            // Parcels, then the region's station, then its sixteen superblocks' living slots.
+            int ecologyStart = parcels.size() + 1;
+            int end = ecologyStart + SUPERBLOCKS;
             if (parcelCursor >= end) { advanceRegion(); lastParcels++; continue; }
-            if (stations && parcelCursor == parcels.size()) {
-                // After its parcels, a region's transit station (encounter catalogue four only, so the
-                // scan of every earlier catalogue keeps its schedule).
+            if (parcelCursor == parcels.size()) {
+                // After its parcels, a region's transit station.
                 parcelCursor++; lastParcels++;
                 for (var anchor : EncounterAnchors.forStation(g.world, ax, az)) {
                     if (lastSpawns >= MAX_SPAWNS_PER_TICK) { break; }
@@ -220,12 +216,8 @@ public final class UrbanEncounterDirector {
                 && activate(g, anchor) != null;
     }
 
-    /**
-     * Whether no more bodies may be admitted this tick. Catalogues one to four stop at the
-     * infected cap, as they always did; catalogue five stops only when every kind is at its cap.
-     */
+    /** Whether no more bodies may be admitted this tick: only when every kind is at its cap. */
     private boolean capped(Game g) {
-        if (!EncounterAnchors.hasCreatures(g.world)) { return activeCount(g) >= MAX_ACTIVE; }
         return activeCount(g) >= MAX_ACTIVE && activeAliens(g) >= MAX_ACTIVE_ALIENS
                 && activeWildlife(g) >= MAX_ACTIVE_WILDLIFE;
     }
