@@ -44,8 +44,8 @@ record UrbanUtilityTourPlan(BuildingPlan refuge, Fixture bench, Fixture tap, Vec
     static final int THREAT_STEPS = 4;
 
     static UrbanUtilityTourPlan of(World world) {
-        if (world.urban == null || !world.urban.hasUtilities()) {
-            throw new IllegalStateException("urban_utilities needs generator 18 (VEYLON_GENERATOR=urban-dev)");
+        if (world.urban == null) {
+            throw new IllegalStateException("urban_utilities needs the city, not the wilderness");
         }
         BuildingPlan refuge = UrbanStarterSite.of(world.urban).refuge();
         Fixture bench = groundFloor(refuge).stream().filter(f -> f.block() == BlockType.WORKBENCH).findFirst()

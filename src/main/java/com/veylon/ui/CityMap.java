@@ -55,7 +55,7 @@ public final class CityMap {
 
     /** True in a world that draws the city map: a layout-sixteen city. */
     public static boolean applies(World w) {
-        return w != null && w.urban != null && w.urban.hasMissions();
+        return w != null && w.urban != null;
     }
 
     // ------------------------------------------------------------------

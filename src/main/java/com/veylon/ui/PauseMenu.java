@@ -49,7 +49,7 @@ public class PauseMenu {
         }
         oy += 12;
 
-        for (String line : controls(city, g.world.urban != null && g.world.urban.hasMissions())) {
+        for (String line : controls(city, g.world.urban != null)) {
             ui.textShadow(x0 + 36, oy, 1.3f, line, 0.85f, 0.88f, 0.92f, 1f);
             oy += 22;
         }

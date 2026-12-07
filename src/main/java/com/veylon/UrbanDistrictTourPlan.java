@@ -42,8 +42,8 @@ record UrbanDistrictTourPlan(UrbanDistrict from, UrbanDistrict to, Vec3i transit
     private static final int REACH = 3;
 
     static UrbanDistrictTourPlan of(World world) {
-        if (world.urban == null || !world.urban.hasDistricts()) {
-            throw new IllegalStateException("the district tour needs the six-district generator");
+        if (world.urban == null) {
+            throw new IllegalStateException("the district tour needs the city, not the wilderness");
         }
         Map<UrbanDistrict, Stop> stops = new EnumMap<>(UrbanDistrict.class);
         Vec3i wade = null;

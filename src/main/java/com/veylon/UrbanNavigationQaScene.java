@@ -20,7 +20,7 @@ final class UrbanNavigationQaScene {
     UrbanNavigationQaScene(Game game) { this.game = game; }
 
     void stage() {
-        if (game.world.urban == null || !game.world.urban.hasEncounters()
+        if (game.world.urban == null
                 || game.gameMode() != GameMode.SURVIVAL) {
             throw new IllegalStateException("navigation QA requires urban-dev Survival");
         }

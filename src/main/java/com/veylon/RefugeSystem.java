@@ -77,7 +77,7 @@ final class RefugeSystem {
     }
 
     static boolean applies(World w) {
-        return w.urban != null && w.urban.hasRefuges();
+        return w.urban != null;
     }
 
     static boolean isBed(BlockType t) {

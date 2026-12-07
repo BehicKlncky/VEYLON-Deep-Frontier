@@ -77,7 +77,7 @@ public final class UrbanContainers {
                 && survivorOwned(world,plan) ? plan.building.id() : UrbanIds.NONE;
     }
     public static boolean manages(World world) {
-        return world.urban != null && world.urban.hasGeneratedBuildings();
+        return world.urban != null;
     }
 
     /**
@@ -93,9 +93,8 @@ public final class UrbanContainers {
             building = station == null ? null : station.plan();
         }
         if (building == null) { return null; }
-        // The economy's content belongs to its layout alone (UrbanWorldState.resolveContentRevision), so
-        // the layout names the content here even while a load has yet to restore it.
-        int content = world.urban.hasEconomy() ? UrbanRevision.ECONOMY_CONTENT : UrbanRevision.STARTER_CONTENT;
+        // The city's content is the economy's, even while a load has yet to restore it.
+        int content = UrbanRevision.ECONOMY_CONTENT;
         for (var fixture : building.fixtures()) {
             if (fixture.kind() == BuildingPlan.FixtureKind.CONTAINER && fixture.position().equals(position)) {
                 return new Planned(building,fixture,LootTables.table(building,fixture,
@@ -135,8 +134,7 @@ public final class UrbanContainers {
      */
     public static Inventory firstRoll(World world, Planned plan) {
         int content = world.urban.contentRevision();
-        Inventory rolled = !world.urban.hasStarter() ? null
-                : content == UrbanRevision.STARTER_CONTENT ? UrbanStarterSite.supplies(plan.building, plan.fixture)
+        Inventory rolled = content == UrbanRevision.STARTER_CONTENT ? UrbanStarterSite.supplies(plan.building, plan.fixture)
                 // Layout seventeen: the economy's lean starter reservations (milestone 23).
                 : content == UrbanRevision.ECONOMY_CONTENT ? UrbanStarterSite.economySupplies(world.seed, plan.building, plan.fixture)
                 : null;
@@ -181,7 +179,7 @@ public final class UrbanContainers {
      */
     public static boolean survivorOwned(World world, Planned plan) {
         if (plan.building.survivorOwned(plan.fixture)) { return true; }
-        if (world.urban == null || !world.urban.hasSurvivors()) { return false; }
+        if (world.urban == null) { return false; }
         SurvivorSites.Site site = SurvivorSites.owner(world.urban, plan.building.id());
         if (site != null && site.kind().compound()) { return true; }
         return site != null && site.kind() == SurvivorSites.Kind.REFUGE

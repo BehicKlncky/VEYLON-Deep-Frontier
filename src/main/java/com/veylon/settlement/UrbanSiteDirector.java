@@ -61,7 +61,7 @@ public final class UrbanSiteDirector {
     private int noises;
 
     public static boolean manages(World w) {
-        return w != null && w.urban != null && w.urban.hasSurvivors();
+        return w != null && w.urban != null;
     }
 
     /** The survivor site a settled person belongs to, or null for anyone else. */
@@ -217,7 +217,7 @@ public final class UrbanSiteDirector {
      * responses and hunts run their course (milestone 17).
      */
     public void fastTick(Game g, float dt) {
-        if (!manages(g.world) || !g.world.urban.hasStrongholds()) { return; }
+        if (!manages(g.world)) { return; }
         for (Settlement settlement : g.world.settlements.values()) {
             if (!(settlement instanceof UrbanSite s) || !s.compound()) { continue; }
             if (s.gateTimer <= 0f && !anyLive(s)) {
@@ -415,7 +415,7 @@ public final class UrbanSiteDirector {
 
     /** The player stepped into a compound's yard or one of its buildings ({@code UrbanPlaces}): it is known. */
     public void onCompoundEntered(Game g, int x, int y, int z) {
-        if (!manages(g.world) || !g.world.urban.contentRevisionResolved() || !g.world.urban.hasStrongholds()) { return; }
+        if (!manages(g.world) || !g.world.urban.contentRevisionResolved()) { return; }
         int rx = com.veylon.world.urban.StreetNetwork.regionOf(x), rz = com.veylon.world.urban.StreetNetwork.regionOf(z);
         if (!CityPlanner.isPlannable(rx, rz)) { return; }
         for (com.veylon.world.urban.CompoundSites.Compound c : g.world.urban.sites(rx, rz).compounds()) {

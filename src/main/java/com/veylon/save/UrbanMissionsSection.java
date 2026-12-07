@@ -52,7 +52,7 @@ final class UrbanMissionsSection {
     }
 
     static boolean manages(Game g) {
-        return g.world.urban != null && g.world.urban.hasMissions();
+        return g.world.urban != null;
     }
 
     static byte[] write(Game g) throws IOException {

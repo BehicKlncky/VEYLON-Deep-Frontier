@@ -123,7 +123,7 @@ public final class UrbanIndoorQueries {
      * under the pavement, so a body on the avenue above it is never inside.
      */
     public static Location location(World world, int x, int y, int z) {
-        if (world.urban == null || !world.urban.hasGeneratedBuildings() || loaded(world, x, z) == null) {
+        if (world.urban == null || loaded(world, x, z) == null) {
             return null;
         }
         BuildingPlan building = world.urban.buildingAt(x, z);

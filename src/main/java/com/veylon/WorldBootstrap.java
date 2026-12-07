@@ -356,7 +356,7 @@ final class WorldBootstrap {
     }
 
     private void grantStartingKit() {
-        if (game.world.urban != null && game.world.urban.hasStarter()) {
+        if (game.world.urban != null) {
             grantUrbanKit();
             return;
         }
@@ -379,8 +379,7 @@ final class WorldBootstrap {
             game.log("You crash-landed on Veylon. Survive.");
             game.log("Gather wood and berries; craft tools with [C]. Watch your wounds.");
         }
-        game.log(game.world.isUrban() ? UrbanBootstrap.developmentNotice(game.world)
-                : "An NPC camp lies somewhere nearby - and stranger things besides...");
+        game.log("An NPC camp lies somewhere nearby - and stranger things besides...");
         // Populate the world with wildlife before the player sees the first frame.
         for (int i = 0; i < INITIAL_WILDLIFE_TICKS; i++) {
             game.entities.slowTick(game);
@@ -393,20 +392,7 @@ final class WorldBootstrap {
         game.player.inventory.add(ItemType.WATERSKIN_EMPTY, 1);
         game.player.inventory.add(ItemType.BANDAGE, 1);
         game.player.inventory.add(ItemType.TORCH, 1);
-        if (game.world.urban.hasMissions()) {
-            cityHints();
-            return;
-        }
-        if (game.gameMode() == GameMode.CREATIVE) {
-            game.log("City refuge - Creative mode. Press [E] for the catalog; Esc then [T] for world controls.");
-            game.log("Double-tap Space to fly; Space rises and Ctrl descends. Nothing here can hurt you.");
-        } else {
-            game.log("City refuge. Close the doors; the bedroom is a sheltered place to rest.");
-            game.log("Search [F] kitchen cabinets and the bathroom for food, water and treatment.");
-            game.log("Cross the courtyard to the apartments and corner shop; return here with salvage.");
-            game.log("The courtyard collector refills in rain. Burn recovered planks there to cook or boil.");
-            game.log("Use [C] by the kitchen workbench: scrap, planks and textiles make a reinforced spear.");
-        }
+        cityHints();
     }
 
     /**

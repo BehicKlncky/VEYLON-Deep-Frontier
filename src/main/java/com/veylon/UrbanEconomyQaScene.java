@@ -67,8 +67,8 @@ final class UrbanEconomyQaScene extends UrbanPeopleScene {
 
     /** Plans the tour on the fresh generated world; no block is changed and nothing is staged but one pose. */
     void stage() {
-        if (game.world.urban == null || !game.world.urban.hasEconomy()) {
-            throw new IllegalStateException("urban_economy needs a generator-20 world (VEYLON_GENERATOR=urban-dev)");
+        if (game.world.urban == null) {
+            throw new IllegalStateException("urban_economy needs the city, not the wilderness");
         }
         plan = plan(game.world);
         System.out.println("[urban-economy] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion

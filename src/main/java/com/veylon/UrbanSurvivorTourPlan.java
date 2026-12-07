@@ -33,8 +33,8 @@ record UrbanSurvivorTourPlan(Camp camp, Refuge refuge, Vec3i away) {
     record Refuge(SurvivorSites.Site site, Vec3i street, Vec3i hall, Vec3i panel, Vec3i inside) { }
 
     static UrbanSurvivorTourPlan of(World world) {
-        if (world.urban == null || !world.urban.hasSurvivors()) {
-            throw new IllegalStateException("urban_survivors needs generator 15 (VEYLON_GENERATOR=urban-dev)");
+        if (world.urban == null) {
+            throw new IllegalStateException("urban_survivors needs the city, not the wilderness");
         }
         int[] spawn = world.urban.spawnColumn();
         SurvivorSites.Site camp = nearest(world, spawn, SurvivorSites.Kind.CAMP);

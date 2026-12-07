@@ -41,8 +41,8 @@ record UrbanUndergroundTourPlan(Passage passage, Cellar cellar, Roof roof, Escap
                    Vec3i along, long id) { }
 
     static UrbanUndergroundTourPlan of(World world) {
-        if (world.urban == null || !world.urban.hasUnderground()) {
-            throw new IllegalStateException("urban_underground needs generator 13 (VEYLON_GENERATOR=urban-dev)");
+        if (world.urban == null) {
+            throw new IllegalStateException("urban_underground needs the city, not the wilderness");
         }
         RouteCatalogue routes = world.urban.routes(0, 0);
         return new UrbanUndergroundTourPlan(passage(world, routes), cellar(world, routes), roof(world, routes),

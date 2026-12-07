@@ -128,7 +128,7 @@ final class PlayerLifeCycle {
             player.restoreCreativeBody();
             return;
         }
-        if (game.world.urban != null && game.world.urban.hasStarter()) {
+        if (game.world.urban != null) {
             if (!UrbanBootstrap.restoreRespawn(game)) { return; }
             game.log("You return to the city refuge. Your carried supplies remain with you.");
         } else {

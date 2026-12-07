@@ -56,7 +56,7 @@ public final class UrbanTraces {
      * the region plans.
      */
     public static void collect(UrbanWorldState urban, int rx, int rz, int x0, int z0, int x1, int z1, List<Trace> out) {
-        if (urban == null || !urban.hasSurvivors() || !CityPlanner.isPlannable(rx, rz)) { return; }
+        if (urban == null || !CityPlanner.isPlannable(rx, rz)) { return; }
         for (SurvivorSites.Site site : urban.sites(rx, rz).sites()) {
             Trace t = of(urban, site);
             if (t != null && t.x() >= x0 && t.x() <= x1 && t.z() >= z0 && t.z() <= z1) { out.add(t); }
@@ -65,7 +65,7 @@ public final class UrbanTraces {
 
     /** The trace on one face of a cell, or null; reads the cell's region plans and allocates nothing else. */
     public static Trace at(UrbanWorldState urban, int x, int y, int z, int face) {
-        if (y != EYE_Y || face < 2 || urban == null || !urban.hasSurvivors()) { return null; }
+        if (y != EYE_Y || face < 2 || urban == null) { return null; }
         int rx = StreetNetwork.regionOf(x), rz = StreetNetwork.regionOf(z);
         if (!CityPlanner.isPlannable(rx, rz)) { return null; }
         for (SurvivorSites.Site site : urban.sites(rx, rz).sites()) {

@@ -13,16 +13,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * urban.refuges: the starter refuge's identity and ground-floor respawn anchor (version 1, milestone
- * 08), and from generator 17 the claimed refuges as well (version 2, milestone 18).
+ * urban.refuges: the starter refuge's identity and ground-floor respawn anchor, and the claimed
+ * refuges (version 2; urban milestones 08 and 18).
  *
- * <p>Version 1, for generators 9 to 16: int version, a presence byte and, when present, the
- * starter refuge's building id and its integer ground-floor anchor. Version 2, required from
- * generator 17 on and accepted in no earlier world: the same, then an int count of claims (at most
- * {@value UrbanRefuges#MAX_CLAIMS}), each a long floor id, a presence byte with, when present, its
- * sleeping cell, and the double game minute it was claimed; then the long floor id of home,
- * {@link UrbanIds#NONE} only when there is no claim. A world's generator decides the one version
- * it accepts.
+ * <p>An int version, which must be {@value #CLAIMS_VERSION}, a presence byte and, when present, the
+ * starter refuge's building id and its integer ground-floor anchor; then an int count of claims (at
+ * most {@value UrbanRefuges#MAX_CLAIMS}), each a long floor id, a presence byte with, when present,
+ * its sleeping cell, and the double game minute it was claimed; then the long floor id of home,
+ * {@link UrbanIds#NONE} only when there is no claim. Every city writes and requires the section.
  *
  * <p>A claim must name a planned storey of a planned building by its stable id, never a roof or a
  * station, with no claim twice; its sleeping cell must stand on that storey inside the building's
@@ -31,37 +29,30 @@ import java.util.List;
  */
 final class UrbanRefugesSection {
     static final String ID = "urban.refuges";
-    static final int STARTER_VERSION = 1;
     static final int CLAIMS_VERSION = 2;
 
     private UrbanRefugesSection() { }
-
-    private static int version(UrbanWorldState urban) {
-        return urban.hasRefuges() ? CLAIMS_VERSION : STARTER_VERSION;
-    }
 
     static byte[] write(Game game) throws IOException {
         var urban = game.world.urban;
         validate(game, urban.refugeBuilding, urban.refugeAnchor);
         var bytes = new ByteArrayOutputStream();
         try (var out = new DataOutputStream(bytes)) {
-            out.writeInt(version(urban));
+            out.writeInt(CLAIMS_VERSION);
             out.writeBoolean(urban.refugeAnchor != null);
             if (urban.refugeAnchor != null) {
                 out.writeLong(urban.refugeBuilding);
                 SaveSystem.writeVec(out, urban.refugeAnchor);
             }
-            if (urban.hasRefuges()) {
-                List<UrbanRefuges.Claim> claims = urban.refuges.claims();
-                out.writeInt(claims.size());
-                for (UrbanRefuges.Claim c : claims) {
-                    out.writeLong(c.floor);
-                    out.writeBoolean(c.sleep != null);
-                    if (c.sleep != null) { SaveSystem.writeVec(out, c.sleep); }
-                    out.writeDouble(c.claimedMinute);
-                }
-                out.writeLong(urban.refuges.homeFloor());
+            List<UrbanRefuges.Claim> claims = urban.refuges.claims();
+            out.writeInt(claims.size());
+            for (UrbanRefuges.Claim c : claims) {
+                out.writeLong(c.floor);
+                out.writeBoolean(c.sleep != null);
+                if (c.sleep != null) { SaveSystem.writeVec(out, c.sleep); }
+                out.writeDouble(c.claimedMinute);
             }
+            out.writeLong(urban.refuges.homeFloor());
         }
         parse(bytes.toByteArray(), game, false);
         return bytes.toByteArray();
@@ -69,7 +60,7 @@ final class UrbanRefugesSection {
 
     static void read(byte[] bytes, Game game) throws IOException {
         var urban = game.world.urban;
-        if (urban == null || !urban.hasStarter()) { throw new IOException("unexpected " + ID); }
+        if (urban == null) { throw new IOException("unexpected " + ID); }
         parse(bytes, game, true);
     }
 
@@ -77,7 +68,7 @@ final class UrbanRefugesSection {
         var urban = game.world.urban;
         try (var in = new DataInputStream(new ByteArrayInputStream(bytes))) {
             int version = in.readInt();
-            if (version != version(urban)) { throw new IOException("unsupported " + ID + " version " + version); }
+            if (version != CLAIMS_VERSION) { throw new IOException("unsupported " + ID + " version " + version); }
             int present = in.readUnsignedByte();
             if (present > 1) { throw new IOException("invalid refuge presence"); }
             long building = present == 1 ? in.readLong() : 0;
@@ -85,28 +76,26 @@ final class UrbanRefugesSection {
             validate(game, building, anchor);
             List<UrbanRefuges.Claim> claims = new ArrayList<>();
             long home = UrbanIds.NONE;
-            if (version == CLAIMS_VERSION) {
-                int count = SaveSystem.readCount(in, "claimed refuges", UrbanRefuges.MAX_CLAIMS);
-                for (int i = 0; i < count; i++) {
-                    long floor = in.readLong();
-                    int sleeps = in.readUnsignedByte();
-                    if (sleeps > 1) { throw new IOException("invalid refuge bed presence"); }
-                    Vec3i sleep = sleeps == 1 ? SaveSystem.readVec(in) : null;
-                    double minute = in.readDouble();
-                    claims.add(claim(game, claims, floor, sleep, minute));
-                }
-                home = in.readLong();
-                boolean homeIsClaim = false;
-                for (UrbanRefuges.Claim c : claims) { homeIsClaim |= c.floor == home; }
-                if (claims.isEmpty() ? home != UrbanIds.NONE : !homeIsClaim) {
-                    throw new IOException("refuge home is not one of the claims");
-                }
+            int count = SaveSystem.readCount(in, "claimed refuges", UrbanRefuges.MAX_CLAIMS);
+            for (int i = 0; i < count; i++) {
+                long floor = in.readLong();
+                int sleeps = in.readUnsignedByte();
+                if (sleeps > 1) { throw new IOException("invalid refuge bed presence"); }
+                Vec3i sleep = sleeps == 1 ? SaveSystem.readVec(in) : null;
+                double minute = in.readDouble();
+                claims.add(claim(game, claims, floor, sleep, minute));
+            }
+            home = in.readLong();
+            boolean homeIsClaim = false;
+            for (UrbanRefuges.Claim c : claims) { homeIsClaim |= c.floor == home; }
+            if (claims.isEmpty() ? home != UrbanIds.NONE : !homeIsClaim) {
+                throw new IOException("refuge home is not one of the claims");
             }
             if (in.available() != 0) { throw new IOException("trailing " + ID + " bytes"); }
             if (!apply) { return; }
             urban.refugeBuilding = building; urban.refugeAnchor = anchor;
             urban.refugeSectionRestored = true;
-            if (version == CLAIMS_VERSION) { urban.refuges.restore(claims, home); }
+            urban.refuges.restore(claims, home);
         }
     }
 
@@ -151,7 +140,7 @@ final class UrbanRefugesSection {
     }
 
     static void finishLoad(Game game) throws IOException {
-        if (game.world.urban != null && game.world.urban.hasStarter()
+        if (game.world.urban != null
                 && !game.world.urban.refugeSectionRestored) { throw new IOException("missing required " + ID); }
     }
 }

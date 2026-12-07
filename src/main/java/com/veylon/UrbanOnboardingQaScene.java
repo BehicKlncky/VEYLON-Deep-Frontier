@@ -56,7 +56,7 @@ final class UrbanOnboardingQaScene extends UrbanPeopleScene {
     /** Plans the tour on the fresh generated world and stages the spear; no block is changed. */
     void stage() {
         if (!CityMap.applies(game.world)) {
-            throw new IllegalStateException("urban_onboarding needs a generator-19 world (VEYLON_GENERATOR=urban-dev)");
+            throw new IllegalStateException("urban_onboarding needs the city, not the wilderness");
         }
         neighbour = neighbour();
         cupboard = container(neighbour, 0);

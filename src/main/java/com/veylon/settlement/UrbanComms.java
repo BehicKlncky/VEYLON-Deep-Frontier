@@ -42,7 +42,7 @@ public final class UrbanComms {
 
     /** True in a world whose rules include the communications objective: layout sixteen. */
     public static boolean applies(World w) {
-        return w != null && w.urban != null && w.urban.hasMissions();
+        return w != null && w.urban != null;
     }
 
     private static UrbanMissions.Comms comms(Game g) {

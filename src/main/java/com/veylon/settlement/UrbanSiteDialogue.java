@@ -237,7 +237,7 @@ public final class UrbanSiteDialogue {
      * back of anything else, nor in an earlier city.
      */
     static int keepsBack(Game g, UrbanSite s, ItemType item) {
-        if (g.world.urban == null || !g.world.urban.hasEconomy()
+        if (g.world.urban == null
                 || !(UrbanSiteNeeds.ration(item) || item == ItemType.WATERSKIN_CLEAN)) {
             return 0;
         }

@@ -93,7 +93,7 @@ public class MapScreen {
         }
 
         // Layout fourteen: the player's claimed refuges, home ringed in white (urban milestone 18).
-        if (world.urban != null && world.urban.hasRefuges()) {
+        if (world.urban != null) {
             for (var claim : world.urban.refuges.claims()) {
                 if (claim.sleep == null) {
                     continue;
@@ -198,7 +198,7 @@ public class MapScreen {
         ui.rectOutline(x0 + half * cell - 4, y0 + half * cell - 4, 9, 9, 1, 0f, 0f, 0f, 1f);
 
         ui.textCentered(w / 2f, y0 + size + 8, 1.2f,
-                (world.urban != null && world.urban.hasRefuges() ? "Teal = your refuges (white ring: home)   " : "")
+                (world.urban != null ? "Teal = your refuges (white ring: home)   " : "")
                 + "White = you   Orange = camp   Cyan = beacon   ? = settlement rumor   Gold ! = objective   "
                         + "Green/yellow/red = discovered settlement (C/V/F/K/X; $/+/Z services)   POIs: " + discovered
                         + "/" + world.pois.size(), 0.75f, 0.75f, 0.75f, 1f);

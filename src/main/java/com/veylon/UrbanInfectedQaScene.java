@@ -21,7 +21,7 @@ final class UrbanInfectedQaScene {
     UrbanInfectedQaScene(Game game) { this.game = game; }
 
     void stage(boolean indoor) {
-        if (game.world.urban == null || !game.world.urban.hasEncounters() || game.gameMode() != GameMode.SURVIVAL) {
+        if (game.world.urban == null || game.gameMode() != GameMode.SURVIVAL) {
             throw new IllegalStateException("infected QA requires urban-dev Survival");
         }
         for (var parcel : game.world.urban.regionPlan(0, 0).parcels()) {

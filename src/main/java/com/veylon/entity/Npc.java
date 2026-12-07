@@ -261,7 +261,7 @@ public class Npc extends Entity {
             if (painGuard <= 0f) {
                 painTimer = Math.max(painTimer, 0.35f);
                 strikeWindup = -1f;
-                if (world != null && world.urban != null && world.urban.hasEconomy()) { painGuard = PAIN_GUARD_SECONDS; }
+                if (world != null && world.urban != null) { painGuard = PAIN_GUARD_SECONDS; }
             }
         }
     }

@@ -27,7 +27,7 @@ public final class SurvivorStash {
 
     /** The planned contents of a site's stash container, or null when the container is no site's stash. */
     public static Inventory supplies(World world, BuildingPlan building, BuildingPlan.Fixture fixture) {
-        if (world.urban == null || !world.urban.hasSurvivors()) { return null; }
+        if (world.urban == null) { return null; }
         SurvivorSites.Site site = SurvivorSites.owner(world.urban, building.id());
         if (site == null) { return null; }
         int index = site.stash().indexOf(fixture.position());
@@ -85,7 +85,7 @@ public final class SurvivorStash {
 
     /** Whether a cell is one of a layout-twelve site's stash containers. */
     public static boolean isStash(World world, Vec3i position) {
-        if (world.urban == null || !world.urban.hasSurvivors()) { return false; }
+        if (world.urban == null) { return false; }
         BuildingPlan building = world.urban.buildingAt(position.x(), position.z());
         SurvivorSites.Site site = building == null ? null : SurvivorSites.owner(world.urban, building.id());
         return site != null && site.stash().contains(position);

@@ -26,8 +26,8 @@ record UrbanCataloguePlan(BuildingPlan grocery, BuildingPlan clinic, BuildingPla
                           BuildingPlan security, BuildingPlan warehouse) {
 
     static UrbanCataloguePlan of(World world) {
-        if (world.urban == null || !world.urban.hasCivicCatalogue()) {
-            throw new IllegalStateException("the catalogue walk needs the civic catalogue generator");
+        if (world.urban == null) {
+            throw new IllegalStateException("the catalogue walk needs the city, not the wilderness");
         }
         Predicate<BuildingPlan> unheld = b -> b.variant() != Variant.OCCUPIED;
         Predicate<BuildingPlan> locked = b -> b.variant() == Variant.INTACT || b.variant() == Variant.DAMAGED;

@@ -76,7 +76,7 @@ final class PlayerEnvironmentSystem {
                 player.pos.x, player.pos.y, player.pos.z);
         if (!player.abilities.invulnerable() && player.shelter.indoor()
                 && player.nearFireHeat(game) > INDOOR_FIRE_HEAT_THRESHOLD
-                && (game.world.urban == null || !game.world.urban.hasStarter() || roofedFireNearby())) {
+                && (game.world.urban == null || roofedFireNearby())) {
             player.smokeExposure += INDOOR_SMOKE_PER_SECOND * dt;
             if (player.smokeExposure > VISIBLE_SMOKE_EXPOSURE) {
                 game.particles.smoke(player.pos.x, player.pos.y + 1.9f, player.pos.z, 0.4f);

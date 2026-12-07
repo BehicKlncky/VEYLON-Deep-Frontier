@@ -65,7 +65,7 @@ final class CitySoundscape {
 
     /** One pass, {@code dt} seconds after the last, for a listener in {@code zone}; inert outside a generated city. */
     void update(Game game, float dt, AudioEnvironment.Zone zone, float wind) {
-        if (game.world.urban == null || !game.world.urban.hasGeneratedBuildings() || game.player.dead) { return; }
+        if (game.world.urban == null || game.player.dead) { return; }
         budget = MAX_PER_PASS;
         float x = game.player.pos.x, y = game.player.pos.y, z = game.player.pos.z;
         presence(game, dt, x, y, z);

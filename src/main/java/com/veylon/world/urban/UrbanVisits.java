@@ -130,7 +130,7 @@ public final class UrbanVisits {
      * a layout-sixteen city.
      */
     public static void observe(World world, int x, int y, int z) {
-        if (world.urban == null || !world.urban.hasMissions() || !world.isColumnLoaded(x, z)) { return; }
+        if (world.urban == null || !world.isColumnLoaded(x, z)) { return; }
         UrbanVisits visits = world.urban.visits;
         int rx = StreetNetwork.regionOf(x), rz = StreetNetwork.regionOf(z);
         if (CityPlanner.isPlannable(rx, rz)) { visits.walk(UrbanIds.district(rx, rz)); }

@@ -74,7 +74,7 @@ public final class UrbanEncounterDirector {
     public int lastParcels, lastSpawns, lastSnapshots;
     public boolean restored;
 
-    public static boolean manages(World w) { return w != null && w.urban != null && w.urban.hasEncounters(); }
+    public static boolean manages(World w) { return w != null && w.urban != null; }
     public int size() { return residents.size(); }
     public Resident resident(long id) { return residents.get(id); }
     public Collection<Resident> residents() { return Collections.unmodifiableCollection(residents.values()); }
@@ -357,7 +357,7 @@ public final class UrbanEncounterDirector {
         var location = g.world.urbanLocation(cell(x), cell(y), cell(z));
         if (location != null && location.building().variant() == BuildingPlan.Variant.OCCUPIED) { return false; }
         // Layout fourteen: like rooms survivors hold, a storey the player claimed lets nothing new appear inside.
-        if (location != null && g.world.urban.hasRefuges() && g.world.urban.refuges.claim(location.floor().id()) != null) {
+        if (location != null && g.world.urban.refuges.claim(location.floor().id()) != null) {
             return false;
         }
         for (Npc n : g.entities.npcs) {

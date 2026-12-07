@@ -74,8 +74,6 @@ class UrbanRevisionTest {
         assertEquals(UrbanRevision.ECONOMY_CONTENT, UrbanRevision.contentFor(World.GEN_URBAN_ECONOMY));
         assertEquals(UrbanRevision.CURRENT_CONTENT, UrbanRevision.ECONOMY_CONTENT, "the newest revision this build knows");
         UrbanWorldState economy = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
-        assertTrue(economy.hasEconomy() && economy.hasMissions() && economy.hasUtilities(),
-                "layout seventeen keeps every rule of the layouts before it");
         for (int other : new int[]{1, 2, UrbanRevision.STARTER_CONTENT}) {
             IllegalArgumentException refused = assertThrows(IllegalArgumentException.class,
                     () -> economy.resolveContentRevision(other));

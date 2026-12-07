@@ -276,7 +276,7 @@ final class CrateTransactionSystem {
                 ? game.settlementManager.urbanSites.storageLabel(game, openEntry.ownerId) : null;
         // Layout fourteen: nobody else's storage inside a claimed storey is the refuge's (milestone 18).
         Vec3i p = openEntry.position;
-        if (site == null && openEntry.owner != UrbanContainers.Owner.SURVIVOR && game.world.urban.hasRefuges()
+        if (site == null && openEntry.owner != UrbanContainers.Owner.SURVIVOR
                 && game.world.urban.refuges.at(game.world, p.x(), p.y(), p.z()) != null) {
             site = "Your refuge's storage";
         }

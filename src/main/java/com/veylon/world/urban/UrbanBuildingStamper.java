@@ -13,9 +13,6 @@ public final class UrbanBuildingStamper {
 
     /** Bounded by one region's parcels and at most 256 columns of owned geometry. */
     public static void stamp(Chunk chunk, DistrictPlan district, UrbanWorldState urban) {
-        if (!urban.hasGeneratedBuildings()) {
-            throw new IllegalArgumentException("building stamping requires the furnished layout");
-        }
         int x0 = chunk.cx * Chunk.SX, z0 = chunk.cz * Chunk.SZ;
         for (int x = x0; x < x0 + Chunk.SX; x++) {
             for (int z = z0; z < z0 + Chunk.SZ; z++) {

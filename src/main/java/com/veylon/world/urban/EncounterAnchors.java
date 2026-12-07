@@ -45,8 +45,7 @@ public final class EncounterAnchors {
         if (world.urban == null) {
             return 1;
         }
-        return world.urban.hasEconomy() ? 6 : world.urban.hasEcology() ? 5 : world.urban.hasUnderground() ? 4
-                : world.urban.hasDistricts() ? 3 : world.urban.hasCivicCatalogue() ? 2 : 1;
+        return 6;
     }
 
     /** Catalogues four to six keep a region's station slots; earlier ones have no stations. */
@@ -185,9 +184,8 @@ public final class EncounterAnchors {
 
     /** The parcel indices a region's budget keeps for its buildings, after its station and growth sites. Pure. */
     private static List<Integer> chosen(World world, DistrictPlan district) {
-        // Layout thirteen: a compound's claimed parcels are planned held (or a back way unheld).
-        List<Integer> chosen = budget(world.seed, district, world.urban.hasStrongholds()
-                ? world.urban.routes(district.rx, district.rz).claims() : CompoundClaims.NONE);
+        // A compound's claimed parcels are planned held (or a back way unheld).
+        List<Integer> chosen = budget(world.seed, district, world.urban.routes(district.rx, district.rz).claims());
         if (hasStations(world) && !forStation(world, district.rx, district.rz).isEmpty() && !chosen.isEmpty()) {
             // The station spends one building's share of the district budget first.
             chosen = chosen.subList(0, chosen.size() - 1);

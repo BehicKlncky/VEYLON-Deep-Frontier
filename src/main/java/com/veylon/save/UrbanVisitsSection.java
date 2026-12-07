@@ -32,7 +32,7 @@ final class UrbanVisitsSection {
     private UrbanVisitsSection() { }
 
     static boolean present(Game g) {
-        return g.world.urban != null && g.world.urban.hasMissions();
+        return g.world.urban != null;
     }
 
     static byte[] write(Game g) throws IOException {

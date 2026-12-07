@@ -56,7 +56,6 @@ class UrbanUndergroundSaveTest {
         World l = loaded.world;
         assertEquals(World.GEN_URBAN_ECONOMY, l.generatorVersion);
         assertEquals(UrbanRevision.LAYOUT_ECONOMY, l.urban.layoutRevision());
-        assertTrue(l.urban.hasDistricts() && l.urban.hasUnderground());
         l.ensureChunks(platform.x(), platform.z(), 2, 1_000);
         l.ensureChunks(passage.x(), passage.z(), 1, 1_000);
         assertSame(BlockType.METAL_DOOR_OPEN, l.getBlock(door.x(), door.y(), door.z()), "the opened door stays open");

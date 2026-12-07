@@ -53,7 +53,7 @@ final class UrbanApartmentQaScene {
 
     void stage(String scene) {
         World world = game.world;
-        if (world.urban == null || !world.urban.hasGeneratedBuildings()) {
+        if (world.urban == null) {
             System.out.println("[urban-qa] apartments require the generated-apartment urban-dev revision; inactive");
             return;
         }

@@ -45,13 +45,13 @@ public final class UrbanPlaces {
 
     /** The place holding a feet cell. */
     public static Observation at(World world, int x, int y, int z) {
-        if (world.urban == null || !world.urban.hasUnderground() || !world.isColumnLoaded(x, z)) {
+        if (world.urban == null || !world.isColumnLoaded(x, z)) {
             return Observation.NONE;
         }
         UrbanIndoorQueries.Location location = UrbanIndoorQueries.location(world, x, y, z);
         if (location != null) {
             BuildingPlan building = location.building();
-            if (world.urban.hasRefuges() && world.urban.refuges.claim(location.floor().id()) != null) {
+            if (world.urban.refuges.claim(location.floor().id()) != null) {
                 return new Observation(Place.REFUGE, UrbanIds.NONE);
             }
             if (building.family() == BuildingPlan.Family.TRANSIT) {
@@ -62,11 +62,9 @@ public final class UrbanPlaces {
             }
             if (location.floor().index() < 0) { return new Observation(Place.BASEMENT, UrbanIds.NONE); }
             if (location.floor().index() == building.storeys()) { return new Observation(Place.ROOF, UrbanIds.NONE); }
-            if (world.urban.hasSurvivors()) {
-                SurvivorSites.Site camp = world.urban.sites(StreetNetwork.regionOf(x), StreetNetwork.regionOf(z)).camp();
-                if (camp != null && camp.id() == building.id() && camp.holds(x, y, z)) {
-                    return new Observation(Place.CAMP, UrbanIds.NONE);
-                }
+            SurvivorSites.Site camp = world.urban.sites(StreetNetwork.regionOf(x), StreetNetwork.regionOf(z)).camp();
+            if (camp != null && camp.id() == building.id() && camp.holds(x, y, z)) {
+                return new Observation(Place.CAMP, UrbanIds.NONE);
             }
             return compound(world, x, y, z);
         }
@@ -83,7 +81,7 @@ public final class UrbanPlaces {
                 if (b != null && !b.solid) { return new Observation(Place.TUNNEL, UrbanIds.NONE); }
             }
         }
-        if (world.urban.hasEcology() && y > UrbanDatum.STREET_Y && y <= UrbanDatum.STREET_Y + 4
+        if (y > UrbanDatum.STREET_Y && y <= UrbanDatum.STREET_Y + 4
                 && growthAt(world, rx, rz, x, z) != null) {
             return new Observation(Place.GROWTH, UrbanIds.NONE);
         }
@@ -99,7 +97,6 @@ public final class UrbanPlaces {
 
     /** Layout thirteen: inside a compound's gate, its yard or one of its buildings' storeys. */
     private static Observation compound(World world, int x, int y, int z) {
-        if (!world.urban.hasStrongholds()) { return Observation.NONE; }
         int rx = StreetNetwork.regionOf(x), rz = StreetNetwork.regionOf(z);
         if (!CityPlanner.isPlannable(rx, rz)) { return Observation.NONE; }
         for (CompoundSites.Compound c : world.urban.sites(rx, rz).compounds()) {
@@ -125,7 +122,7 @@ public final class UrbanPlaces {
      * planned door of a building's {@link BuildingPlan.Function#HIDDEN_REFUGE} room.
      */
     public static long cellarBehind(World world, int x, int y, int z) {
-        if (world.urban == null || !world.urban.hasUnderground()) { return UrbanIds.NONE; }
+        if (world.urban == null) { return UrbanIds.NONE; }
         BuildingPlan building = world.urban.buildingAt(x, z);
         if (building == null) { return UrbanIds.NONE; }
         for (BuildingPlan.Fixture f : building.fixtures()) {

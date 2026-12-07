@@ -42,7 +42,7 @@ final class UrbanCompoundsSection {
     }
 
     static boolean manages(Game g) {
-        return g.world.urban != null && g.world.urban.hasStrongholds();
+        return g.world.urban != null;
     }
 
     static byte[] write(Game g) throws IOException {

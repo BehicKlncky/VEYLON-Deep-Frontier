@@ -184,7 +184,7 @@ public final class SaveSession {
             String district = CityMap.districtName(world, x, z);
             return (district == null ? "Beyond the city plan" : district) + " · " + CityMap.hereLine(game);
         }
-        if (world.urban != null && world.urban.hasDistricts()) {
+        if (world.urban != null) {
             UrbanDistrict district = world.urban.districtAt(x, z);
             if (district != null) {
                 return DistrictRules.of(district).displayName();

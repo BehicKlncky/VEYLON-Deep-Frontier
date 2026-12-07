@@ -41,7 +41,7 @@ public final class ShelterSystem {
         int x = (int) Math.floor(fx);
         int y = (int) Math.floor(fy);
         int z = (int) Math.floor(fz);
-        boolean generatedUrban = world.urban != null && world.urban.hasGeneratedBuildings();
+        boolean generatedUrban = world.urban != null;
         if (generatedUrban && !world.isColumnLoaded(x, z)) { return OPEN; }
 
         // Generated rooms use the live whole-column roof/closed-glass bound.

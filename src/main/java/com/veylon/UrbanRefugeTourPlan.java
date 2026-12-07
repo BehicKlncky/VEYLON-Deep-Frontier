@@ -54,8 +54,8 @@ record UrbanRefugeTourPlan(BuildingPlan flat, Fixture bed, Fixture store, List<F
     }
 
     static UrbanRefugeTourPlan of(World world) {
-        if (world.urban == null || !world.urban.hasRefuges()) {
-            throw new IllegalStateException("urban_refuge needs generator 17 (VEYLON_GENERATOR=urban-dev)");
+        if (world.urban == null) {
+            throw new IllegalStateException("urban_refuge needs the city, not the wilderness");
         }
         BuildingPlan flat = flat(world);
         Fixture bed = flat.fixtures().stream()

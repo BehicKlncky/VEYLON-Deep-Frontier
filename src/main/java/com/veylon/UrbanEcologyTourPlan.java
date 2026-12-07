@@ -54,8 +54,8 @@ record UrbanEcologyTourPlan(Site first, Site second, Park park, List<EncounterAn
     record Park(List<EncounterAnchors.Anchor> animals, Vec3i stand, Vec3i toward) { }
 
     static UrbanEcologyTourPlan of(World world) {
-        if (world.urban == null || !world.urban.hasEcology()) {
-            throw new IllegalStateException("urban_ecology needs generator 14 (VEYLON_GENERATOR=urban-dev)");
+        if (world.urban == null) {
+            throw new IllegalStateException("urban_ecology needs the city, not the wilderness");
         }
         List<EncounterAnchors.Anchor> veilmaws = new ArrayList<>(), hares = new ArrayList<>(), flocks = new ArrayList<>(),
                 breachers = new ArrayList<>();

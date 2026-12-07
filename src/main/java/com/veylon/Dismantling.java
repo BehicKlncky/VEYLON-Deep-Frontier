@@ -96,8 +96,7 @@ final class Dismantling {
     private boolean breaksAlone(Vec3i pos, BlockType t) {
         if (Fixtures.isClosed(t)) { return true; }
         boolean carried = FixtureActions.isUrbanBlock(t) ? FixtureActions.salvageOf(game.world, pos, t) != null : t.drop != null;
-        return carried && !(game.world.urban.hasEconomy()
-                && SalvageTable.condition(game.world, pos, t) != SalvageTable.Condition.SOUND);
+        return carried && SalvageTable.condition(game.world, pos, t) == SalvageTable.Condition.SOUND;
     }
 
     /** One frame of holding the attack button on a piece being taken apart. */

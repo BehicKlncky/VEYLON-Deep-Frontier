@@ -216,7 +216,7 @@ public final class SurvivorSites {
 
     /** The compound that holds a building in a layout-thirteen world, or null. */
     public static CompoundSites.Compound compoundOf(UrbanWorldState state, long building) {
-        if (state == null || !state.hasStrongholds() || !UrbanIds.isValid(building)
+        if (state == null || !UrbanIds.isValid(building)
                 || UrbanIds.kind(building) != UrbanIds.Kind.BUILDING) {
             return null;
         }
@@ -230,7 +230,7 @@ public final class SurvivorSites {
 
     /** The site a building id names in a layout-twelve world, or null when it names none. */
     public static Site resolve(UrbanWorldState state, long id) {
-        if (state == null || !state.hasSurvivors() || !UrbanIds.isValid(id)
+        if (state == null || !UrbanIds.isValid(id)
                 || UrbanIds.kind(id) != UrbanIds.Kind.BUILDING) {
             return null;
         }
@@ -244,7 +244,7 @@ public final class SurvivorSites {
 
     /** Plans one region. Any district plan outside layout twelve's six districts has no sites. */
     public static SurvivorSites of(long seed, DistrictPlan plan, UrbanWorldState state) {
-        if (!state.hasSurvivors() || plan.district == null) {
+        if (plan.district == null) {
             return new SurvivorSites(null, null, null, null);
         }
         RouteCatalogue routes = state.routes(plan.rx, plan.rz);

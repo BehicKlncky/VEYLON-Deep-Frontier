@@ -63,7 +63,7 @@ public final class SalvageTable {
 
     /** True in a world whose rules include dismantling: layout fourteen. */
     public static boolean applies(World w) {
-        return w != null && w.urban != null && w.urban.hasRefuges();
+        return w != null && w.urban != null;
     }
 
     /**
@@ -94,15 +94,15 @@ public final class SalvageTable {
                     stacks(ItemType.SHEET_METAL, 1, ItemType.SCRAP, 1));
             // Layout fifteen's devices (milestone 19) come apart for most of what they cost; nothing
             // carries one away whole, so its fuel and wear never ride along on an item.
-            case GENERATOR -> w.urban.hasUtilities() ? metal("generator", 6f, ItemType.SPARE_PARTS, 2,
-                    ItemType.SCRAP, 2, ItemType.SHEET_METAL, 1) : null;
-            case ELECTRIC_LAMP -> w.urban.hasUtilities() ? new Entry("work lamp", 1.5f, ToolKind.PICKAXE, false, true,
-                    stacks(ItemType.SPARE_PARTS, 1)) : null;
-            case WATER_PURIFIER -> w.urban.hasUtilities() ? metal("water purifier", 4f, ItemType.SHEET_METAL, 1,
-                    ItemType.SPARE_PARTS, 1, ItemType.SCRAP, 1) : null;
+            case GENERATOR -> metal("generator", 6f, ItemType.SPARE_PARTS, 2,
+                    ItemType.SCRAP, 2, ItemType.SHEET_METAL, 1);
+            case ELECTRIC_LAMP -> new Entry("work lamp", 1.5f, ToolKind.PICKAXE, false, true,
+                    stacks(ItemType.SPARE_PARTS, 1));
+            case WATER_PURIFIER -> metal("water purifier", 4f, ItemType.SHEET_METAL, 1,
+                    ItemType.SPARE_PARTS, 1, ItemType.SCRAP, 1);
             // Layout sixteen's radio (milestone 20) gives its transmitter module back, first so wear never takes it.
-            case RADIO -> w.urban.hasMissions() ? metal("radio workstation", 4f, ItemType.TRANSMITTER_MODULE, 1,
-                    ItemType.SCRAP, 1) : null;
+            case RADIO -> metal("radio workstation", 4f, ItemType.TRANSMITTER_MODULE, 1,
+                    ItemType.SCRAP, 1);
             default -> null;
         };
     }
@@ -119,7 +119,7 @@ public final class SalvageTable {
                     : metal("wrecked car cabin", 4f, ItemType.FIBER, 3, ItemType.SCRAP, 1);
             // Layout fifteen (milestone 19): a car that did not burn still has a little fuel in its
             // tank, the city's one source of it; the can comes first, so wear never takes it.
-            case BODY -> !wreck.burnt() && w.urban.hasUtilities() && wreck.isTank(p.x(), p.y(), p.z())
+            case BODY -> !wreck.burnt() && wreck.isTank(p.x(), p.y(), p.z())
                     ? metal("car's fuel tank", 5f, ItemType.FUEL_CAN, 1, ItemType.SCRAP, 2)
                     : metal("wrecked car body", 5f, ItemType.SCRAP, 3);
         };
@@ -208,7 +208,7 @@ public final class SalvageTable {
         // Layout seventeen (milestone 23): a piece the player set down never gives back anything the
         // recipe that makes it does not spend, nor more of it, so building and taking apart can never
         // mint a part. A rebuilt workbench comes apart for planks and scrap, never the workshop's spare part.
-        Recipe recipe = w.urban.hasEconomy() && w.changedBlocks.containsKey(p) ? recipeFor(w, t) : null;
+        Recipe recipe = w.changedBlocks.containsKey(p) ? recipeFor(w, t) : null;
         if (recipe != null) { out = withinRecipe(out, recipe); }
         // A generator taken apart gives back the whole cans left in its tank; the one it was burning is lost.
         UrbanUtilities.Device device = t == BlockType.GENERATOR ? w.urban.utilities.device(p) : null;

@@ -161,19 +161,7 @@ public final class CraftingSystem {
     }
 
     public static List<Recipe> recipesFor(com.veylon.world.World world) {
-        if (world.urban != null && world.urban.hasMissions()) {
-            return UrbanCrafting.MISSION_RECIPES;
-        }
-        if (world.urban != null && world.urban.hasUtilities()) {
-            return UrbanCrafting.UTILITY_RECIPES;
-        }
-        if (world.urban != null && world.urban.hasRefuges()) {
-            return UrbanCrafting.REFUGE_RECIPES;
-        }
-        if (world.urban != null && world.urban.hasEcology()) {
-            return UrbanCrafting.ECOLOGY_RECIPES;
-        }
-        return world.urban != null && world.urban.hasStarter() ? UrbanCrafting.RECIPES : RECIPES;
+        return world.urban != null ? UrbanCrafting.MISSION_RECIPES : RECIPES;
     }
 
     public static boolean hasIngredients(Inventory inv, Recipe recipe) {

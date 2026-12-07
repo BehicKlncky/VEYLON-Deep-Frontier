@@ -100,9 +100,7 @@ final class V3ExtensionSections {
             }
             // Every city has its revisions; a wilderness world has none to write.
             sections.add(new V3Section(UrbanMetaSection.ID, UrbanMetaSection.write(g)));
-            if (g.world.urban.hasStarter()) {
-                sections.add(new V3Section(UrbanRefugesSection.ID, UrbanRefugesSection.write(g)));
-            }
+            sections.add(new V3Section(UrbanRefugesSection.ID, UrbanRefugesSection.write(g)));
             if (com.veylon.world.urban.UrbanContainers.manages(g.world)) {
                 sections.add(new V3Section(UrbanContainersSection.ID, UrbanContainersSection.write(g)));
             }

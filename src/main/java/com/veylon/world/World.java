@@ -238,13 +238,13 @@ public class World implements VoxelAccess {
     public int fixtureLockAt(int x, int y, int z) {
         int saved = fixtures.stateAt(x, y, z);
         if (saved >= 0) { return FixtureStates.lock(saved); }
-        if (urban != null && urban.hasGeneratedBuildings() && isColumnLoaded(x, z)
+        if (urban != null && isColumnLoaded(x, z)
                 && Fixtures.isClosedDoor(getBlock(x, y, z))
                 && !changedBlocks.containsKey(new Vec3i(x, y, z))) {
             BuildingPlan plan = urban.buildingAt(x, z);
             if (plan != null) { return FixtureStates.lock(plan.fixtureStateAt(fixtures, x, y, z)); }
-            // Layout thirteen: a compound's gate stands in a passage or alley, outside every parcel.
-            if (urban.hasStrongholds()) { return urban.compoundLockAt(x, y, z); }
+            // A compound's gate stands in a passage or alley, outside every parcel.
+            return urban.compoundLockAt(x, y, z);
         }
         return FixtureStates.LOCK_NONE;
     }
@@ -354,7 +354,7 @@ public class World implements VoxelAccess {
                     }
                 }
             }
-            if (urban != null && urban.hasGeneratedBuildings()) {
+            if (urban != null) {
                 // Structure first, irreversible deltas second, reversible state last.
                 blockEdits.applyTo(c);
             }
@@ -523,7 +523,7 @@ public class World implements VoxelAccess {
         c.recomputeHeight(lx, lz);
         c.dirty = true;
         boolean lightChanged = old.light > 0 || t.light > 0
-                || urban != null && urban.hasGeneratedBuildings()
+                || urban != null
                 && (old.opaque != t.opaque || old == BlockType.WINDOW || t == BlockType.WINDOW);
         if (lightChanged) {
             c.updateLightAt(this, x, y, z);
@@ -555,7 +555,7 @@ public class World implements VoxelAccess {
     }
 
     private void markUrbanCornersDirty(int cx, int cz) {
-        if (urban == null || !urban.hasGeneratedBuildings()) { return; }
+        if (urban == null) { return; }
         // Mesh vertex smoothing samples the diagonally adjacent column too.
         markDirty(cx - 1, cz - 1);
         markDirty(cx - 1, cz + 1);
@@ -771,7 +771,7 @@ public class World implements VoxelAccess {
      * not replay edits, so those worlds keep every chunk they generate.
      */
     public boolean evictsChunks() {
-        return urban != null && urban.hasGeneratedBuildings();
+        return urban != null;
     }
 
     /**
@@ -836,7 +836,7 @@ public class World implements VoxelAccess {
 
     /** Urban depth is below the street datum, rather than below a roof. */
     public float environmentDepth(int x, float y, int z) {
-        if (urban != null && urban.hasGeneratedBuildings()) {
+        if (urban != null) {
             return isColumnLoaded(x, z) ? urban.groundY(x, z) - y : 0f;
         }
         return surfaceHeight(x, z) - y;
@@ -844,7 +844,7 @@ public class World implements VoxelAccess {
 
     /** Weather exposure; generated urban windows also stop overhead rain. */
     public boolean isSkyExposed(int x, int y, int z) {
-        if (urban != null && urban.hasGeneratedBuildings()) {
+        if (urban != null) {
             return UrbanIndoorQueries.isSkyExposed(this, x, y, z);
         }
         Chunk chunk = getChunk(Math.floorDiv(x, Chunk.SX), Math.floorDiv(z, Chunk.SZ));
@@ -858,7 +858,7 @@ public class World implements VoxelAccess {
 
     /** Sky light 0..1; urban openings admit bounded daylight below roofs. */
     public float skyLight(int x, int y, int z) {
-        if (urban != null && urban.hasGeneratedBuildings()) {
+        if (urban != null) {
             return UrbanIndoorQueries.skyLight(this, x, y, z);
         }
         Chunk c = getChunk(Math.floorDiv(x, 16), Math.floorDiv(z, 16));
@@ -881,7 +881,7 @@ public class World implements VoxelAccess {
      * renderer and every AI that reads light see the same answer. Other worlds keep the open falloff.
      */
     public float blockLight(int x, int y, int z) {
-        boolean walled = urban != null && urban.hasGeneratedBuildings();
+        boolean walled = urban != null;
         int ccx = Math.floorDiv(x, 16), ccz = Math.floorDiv(z, 16);
         float best = 0f;
         for (int dx = -1; dx <= 1; dx++) {
@@ -908,15 +908,12 @@ public class World implements VoxelAccess {
     }
 
     public Biome biomeAt(int x, int z) {
-        if (urban != null && urban.hasDistricts()) {
+        if (urban != null) {
             // Six-district cities: each district maps to one climate biome (D-08).
             var district = urban.districtAt(x, z);
             return district == null ? Biome.MEADOW
                     : com.veylon.world.urban.DistrictRules.of(district).climate();
         }
-        // Starter climate of generators 9-11; historical cities keep their noise climate.
-        if (urban != null && urban.hasStarter() && urban.districtAt(x, z)
-                == com.veylon.world.urban.UrbanDistrict.RESIDENTIAL) { return Biome.MEADOW; }
         return generator.biomeAt(x, z);
     }
 

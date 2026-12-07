@@ -27,8 +27,8 @@ record UrbanMissionTourPlan(SurvivorSites.Site camp, CompoundSites.Compound stro
                             Vec3i generator, Vec3i generatorFrom, Vec3i radio, Vec3i radioFrom) {
 
     static UrbanMissionTourPlan of(World world) {
-        if (world.urban == null || !world.urban.hasMissions()) {
-            throw new IllegalStateException("urban_missions needs a generator-19 world (VEYLON_GENERATOR=urban-dev)");
+        if (world.urban == null) {
+            throw new IllegalStateException("urban_missions needs the city, not the wilderness");
         }
         int[] spawn = world.urban.spawnColumn();
         SurvivorSites.Site camp = null;

@@ -38,8 +38,8 @@ record UrbanSlicePlan(BuildingPlan refuge, BuildingPlan apartment, BuildingPlan 
     static final int ROUTE_RADIUS = 128, ROUTE_NODES = 60_000;
 
     static UrbanSlicePlan of(World world) {
-        if (world.urban == null || !world.urban.hasEncounters()) {
-            throw new IllegalStateException("the playable slice needs the urban encounter generator");
+        if (world.urban == null) {
+            throw new IllegalStateException("the playable slice needs the city, not the wilderness");
         }
         var site = UrbanStarterSite.of(world.urban);
         BuildingPlan refuge = site.refuge(), shop = null;

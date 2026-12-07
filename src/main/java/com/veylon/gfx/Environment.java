@@ -214,7 +214,7 @@ public class Environment {
             foliageTint.mul(0.9f, 1.0f, 0.85f);
         }
 
-        city = g.world.urban != null && g.world.urban.hasGeneratedBuildings() ? 1f : 0f;
+        city = g.world.urban != null ? 1f : 0f;
         // A generated city's water stands in flooded streets, canals and basins: murky and
         // still, not a mountain lake's clear blue (urban milestone 22).
         if (city > 0) {

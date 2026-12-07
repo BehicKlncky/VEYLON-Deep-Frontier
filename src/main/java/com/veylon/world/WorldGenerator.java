@@ -176,11 +176,8 @@ public class WorldGenerator {
         if (World.isUrbanGenerator(world.generatorVersion)) {
             // Exact dispatch: the urban branch shares no terrain, cave, ore,
             // decoration, POI or settlement step with the wilderness (D-02).
-            // Its layout revision picks the datum or the city plan; soil
-            // moisture still follows the climate biome (D-08): the district's own climate in
-            // six-district cities, the frozen noise climate in earlier urban layouts.
-            Biome climate = world.urban.hasDistricts() ? world.biomeAt(baseX + 8, baseZ + 8)
-                    : biomeAt(baseX + 8, baseZ + 8);
+            // Soil moisture still follows the climate biome (D-08): the district's own climate.
+            Biome climate = world.biomeAt(baseX + 8, baseZ + 8);
             world.urban.stamp(c, climate.moisture);
             return;
         }

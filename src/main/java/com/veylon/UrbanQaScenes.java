@@ -155,8 +155,8 @@ final class UrbanQaScenes {
     void stage(String scene) {
         World world = game.world;
         if (scene.equals("urban_starter_manual")) {
-            if (world.urban == null || !world.urban.hasStarter()) {
-                throw new IllegalStateException("starter QA requires the urban starter generator");
+            if (world.urban == null) {
+                throw new IllegalStateException("starter QA needs the city, not the wilderness");
             }
             starterManual = true;
             System.out.println("[urban-starter] evidence=normal-controls-only seed=" + world.seed
@@ -227,7 +227,7 @@ final class UrbanQaScenes {
             saveAudit.stage(); // any world: the slot's save replaces it, as F9 does; only the controls are scripted
             return;
         }
-        if (!world.isUrban() || !world.urban.hasCityPlan()) {
+        if (!world.isUrban()) {
             System.out.println("[urban-qa] " + scene
                     + " needs VEYLON_GENERATOR=urban-dev (the street network); scene inactive");
             return;

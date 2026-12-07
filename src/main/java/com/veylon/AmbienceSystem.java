@@ -317,7 +317,7 @@ final class AmbienceSystem {
             }
         }
 
-        boolean generatedUrban = game.world.urban != null && game.world.urban.hasGeneratedBuildings();
+        boolean generatedUrban = game.world.urban != null;
         int px = generatedUrban ? (int) Math.floor(game.player.pos.x) : (int) game.player.pos.x;
         int pz = generatedUrban ? (int) Math.floor(game.player.pos.z) : (int) game.player.pos.z;
         float depth = game.world.environmentDepth(px, game.player.pos.y, pz);

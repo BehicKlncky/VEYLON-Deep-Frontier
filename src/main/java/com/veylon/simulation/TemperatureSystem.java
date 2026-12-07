@@ -83,7 +83,7 @@ public class TemperatureSystem implements MediumTickSystem {
         int y = (int) Math.floor(fy);
         int z = (int) Math.floor(fz);
         Biome biome = g.world.biomeAt(x, z);
-        boolean generatedUrban = g.world.urban != null && g.world.urban.hasGeneratedBuildings();
+        boolean generatedUrban = g.world.urban != null;
         boolean covered = generatedUrban && g.world.isColumnLoaded(x, z)
                 && !g.world.isSkyExposed(x, y + 1, z);
         float t = biome.baseTemp;

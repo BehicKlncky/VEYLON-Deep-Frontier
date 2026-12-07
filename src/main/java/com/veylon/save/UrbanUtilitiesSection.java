@@ -50,7 +50,7 @@ final class UrbanUtilitiesSection {
     }
 
     static boolean manages(Game g) {
-        return g.world.urban != null && g.world.urban.hasUtilities();
+        return g.world.urban != null;
     }
 
     static byte[] write(Game g) throws IOException {
@@ -146,7 +146,7 @@ final class UrbanUtilitiesSection {
                     }
                     // Layout sixteen: a radio keeps only its switch; its broadcast is the objective's.
                     case RADIO -> {
-                        if (!g.world.urban.hasMissions() || condition != UrbanUtilities.SOUND || a != 0f || b != 0f) {
+                        if (condition != UrbanUtilities.SOUND || a != 0f || b != 0f) {
                             throw new IOException("invalid " + ID + " radio row");
                         }
                     }

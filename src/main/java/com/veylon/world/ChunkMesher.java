@@ -137,7 +137,7 @@ public class ChunkMesher {
         java.util.Arrays.fill(solidCache, (byte) 0);
         java.util.Arrays.fill(lightSet, (byte) 0);
         lightsNear = lightsAround(world, c.cx, c.cz);
-        dressing = world.urban != null && world.urban.hasGeneratedBuildings();
+        dressing = world.urban != null;
         decals = 0;
         java.util.Arrays.fill(districtKnown, false);
         traces.clear();

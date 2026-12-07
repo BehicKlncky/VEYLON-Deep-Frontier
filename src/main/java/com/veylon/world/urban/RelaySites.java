@@ -95,7 +95,6 @@ public final class RelaySites {
      * for it (no tested seed lacks one).
      */
     public static Site plan(long seed, UrbanWorldState state) {
-        if (!state.hasMissions()) { return null; }
         for (int[] region : civicRegions(seed)) {
             Site site = inRegion(seed, state, region[0], region[1]);
             if (site != null) { return site; }

@@ -25,7 +25,7 @@ final class UrbanDiscoverySection {
     private UrbanDiscoverySection() { }
 
     static boolean present(Game g) {
-        return g.world.urban != null && g.world.urban.hasUnderground();
+        return g.world.urban != null;
     }
 
     static byte[] write(Game g) throws IOException {

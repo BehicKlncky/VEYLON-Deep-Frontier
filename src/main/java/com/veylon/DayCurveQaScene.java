@@ -41,7 +41,7 @@ final class DayCurveQaScene {
     }
 
     void stage() {
-        if (game.world.urban != null && game.world.urban.hasDistricts()) {
+        if (game.world.urban != null) {
             UrbanDistrictTourPlan.Stop stop =
                     UrbanDistrictTourPlan.of(game.world).stops().get(UrbanDistrict.INDUSTRIAL);
             Vec3i at = stop.stand(), subject = stop.subject();

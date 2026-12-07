@@ -544,7 +544,7 @@ public class Player extends Entity {
      * changes the HUD but logs nothing.
      */
     private void trackDistrict(Game g, int bx, int bz) {
-        UrbanDistrict here = world.urban != null && world.urban.hasDistricts() ? world.urban.districtAt(bx, bz) : null;
+        UrbanDistrict here = world.urban != null ? world.urban.districtAt(bx, bz) : null;
         district = here;
         if (here == null || announcedDistrict == null) {
             announcedDistrict = here;

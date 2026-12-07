@@ -91,7 +91,7 @@ final class UtilitySystem {
 
     /** True in a world whose rules include refuge utilities: layout fifteen. */
     static boolean applies(World w) {
-        return w != null && w.urban != null && w.urban.hasUtilities();
+        return w != null && w.urban != null;
     }
 
     private UrbanUtilities ledger() {

@@ -63,8 +63,8 @@ final class UrbanPerformanceQaScene extends UrbanRouteScene {
 
     /** Plans the tour on the current generated world; no block is changed until the fire leg. */
     void stage() {
-        if (game.world.urban == null || !game.world.urban.hasMissions()) {
-            throw new IllegalStateException("urban_performance needs a generator-19 or -20 world (VEYLON_GENERATOR=urban-dev)");
+        if (game.world.urban == null) {
+            throw new IllegalStateException("urban_performance needs the city, not the wilderness");
         }
         UrbanAtmosphereTourPlan atmosphere = UrbanAtmosphereTourPlan.of(game.world);
         UrbanUndergroundTourPlan underground = UrbanUndergroundTourPlan.of(game.world);

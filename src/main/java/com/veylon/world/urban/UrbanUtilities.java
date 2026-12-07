@@ -219,7 +219,7 @@ public final class UrbanUtilities {
      * loaded block only.
      */
     public static BuildingPlan tapBuilding(World w, int x, int y, int z) {
-        if (w == null || w.urban == null || !w.urban.hasUtilities()
+        if (w == null || w.urban == null
                 || w.getBlock(x, y, z) != BlockType.RAIN_COLLECTOR) {
             return null;
         }
@@ -347,7 +347,7 @@ public final class UrbanUtilities {
         if (kind == Kind.GENERATOR && generatorOf(building) != null) {
             return "This building's wiring already has a generator";
         }
-        if (kind == Kind.RADIO && (w.urban == null || !w.urban.hasMissions())) {
+        if (kind == Kind.RADIO && (w.urban == null)) {
             return "Nothing on the air in this city answers a radio";
         }
         return null;

@@ -152,7 +152,7 @@ public final class InfectedAI {
      * answer only the player. The body never picks a fight with the living on its own.
      */
     static Npc assailant(Game g, Npc n) {
-        if (g.world.urban == null || !g.world.urban.hasStrongholds()) { return null; }
+        if (g.world.urban == null) { return null; }
         Npc best = null;
         double bestD = ENGAGE * ENGAGE;
         for (Npc o : g.entities.npcs) {

@@ -38,8 +38,8 @@ record UrbanStrongholdTourPlan(Stronghold stronghold, Raiders raiders, Vec3i awa
     record Raiders(CompoundSites.Compound compound, Vec3i street, Vec3i streetDoor, Vec3i rearDoor, Vec3i rearInside) { }
 
     static UrbanStrongholdTourPlan of(World world) {
-        if (world.urban == null || !world.urban.hasStrongholds()) {
-            throw new IllegalStateException("urban_strongholds needs generator 16 (VEYLON_GENERATOR=urban-dev)");
+        if (world.urban == null) {
+            throw new IllegalStateException("urban_strongholds needs the city, not the wilderness");
         }
         int[] spawn = world.urban.spawnColumn();
         CompoundSites.Compound stronghold = nearest(world, spawn, SurvivorSites.Kind.STRONGHOLD);

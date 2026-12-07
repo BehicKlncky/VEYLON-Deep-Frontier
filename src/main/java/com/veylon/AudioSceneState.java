@@ -66,7 +66,7 @@ final class AudioSceneState {
 
     static MusicMood music(Game game, float depth) {
         var player = game.player;
-        if (game.world.urban != null && game.world.urban.hasGeneratedBuildings()) {
+        if (game.world.urban != null) {
             depth = game.world.environmentDepth((int) Math.floor(player.pos.x), player.pos.y,
                     (int) Math.floor(player.pos.z));
         }
@@ -92,7 +92,7 @@ final class AudioSceneState {
 
     static AudioEnvironment.Zone environment(Game game, float depth) {
         int x = (int) Math.floor(game.player.pos.x), z = (int) Math.floor(game.player.pos.z);
-        if (game.world.urban != null && game.world.urban.hasGeneratedBuildings()) {
+        if (game.world.urban != null) {
             return urbanZone(game, x, z, game.world.environmentDepth(x, game.player.pos.y, z));
         }
         Settlement settlement = game.world.settlements.get(Settlement.packId(

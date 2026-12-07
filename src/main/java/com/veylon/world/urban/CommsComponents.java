@@ -68,7 +68,7 @@ public final class CommsComponents {
      * @param f one of its container reservations
      */
     public static Kind sourceOf(UrbanWorldState state, BuildingPlan b, Fixture f) {
-        if (state == null || !state.hasMissions() || f.kind() != BuildingPlan.FixtureKind.CONTAINER) { return null; }
+        if (state == null || f.kind() != BuildingPlan.FixtureKind.CONTAINER) { return null; }
         if (f.id() == strongholdModule(state, b.id())) { return Kind.TRANSMITTER; }
         if (b.family() == Family.TRANSIT) { return null; }
         ContainerUse use = BuildingFurnishing.containerUse(b, f);
@@ -101,7 +101,7 @@ public final class CommsComponents {
      * so in a building only friends may walk into. {@link UrbanIds#NONE} for any other building.
      */
     public static long strongholdModule(UrbanWorldState state, long building) {
-        if (state == null || !state.hasMissions()) { return UrbanIds.NONE; }
+        if (state == null) { return UrbanIds.NONE; }
         CompoundSites.Compound c = SurvivorSites.compoundOf(state, building);
         if (c == null || !c.stronghold()) { return UrbanIds.NONE; }
         for (Vec3i p : c.site().stash()) {

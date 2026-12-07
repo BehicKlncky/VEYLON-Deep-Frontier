@@ -59,8 +59,8 @@ final class UrbanAtmosphereQaScene extends UrbanRouteScene {
 
     /** Plans the tour on the current generated world; no block is changed. */
     void stage() {
-        if (game.world.urban == null || !game.world.urban.hasMissions()) {
-            throw new IllegalStateException("urban_atmosphere needs a generator-19 world (VEYLON_GENERATOR=urban-dev)");
+        if (game.world.urban == null) {
+            throw new IllegalStateException("urban_atmosphere needs the city, not the wilderness");
         }
         plan = UrbanAtmosphereTourPlan.of(game.world);
         System.out.println("[urban-atmosphere] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion
