@@ -81,7 +81,7 @@ public record UrbanStarterSite(BuildingPlan refuge, Vec3i fire, Vec3i collector)
         boolean refuge = building.parcel().use() == ParcelPlan.Use.REFUGE;
         boolean ground = fixture.position().y() == UrbanDatum.STREET_Y + 1;
         if (!refuge && !ground) {
-            return UrbanHash.range(0, 1, seed, UrbanRevision.ECONOMY_CONTENT, UrbanSalts.STARTER_PICKED_OVER,
+            return UrbanHash.range(0, 1, seed, UrbanDomains.LOOT, UrbanSalts.STARTER_PICKED_OVER,
                     fixture.id(), 0, 0) == 0 ? new Inventory(UrbanContainers.SLOTS) : null;
         }
         BuildingFurnishing.ContainerUse use = BuildingFurnishing.containerUse(building, fixture);

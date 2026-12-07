@@ -1,7 +1,7 @@
 package com.veylon.world.urban;
 
 /**
- * The street lattice of layout revision 2, as pure functions of the seed and
+ * The city's street lattice, as pure functions of the seed and
  * world coordinates.
  *
  * <h2>Shape</h2>
@@ -31,9 +31,9 @@ package com.veylon.world.urban;
  * </ul>
  *
  * <p>Every street surface sits at the street datum ({@link UrbanDatum#STREET_Y});
- * the city of this revision is flat, so elevations agree by construction. The
- * avenue profile is the single place a later revision adds a canal or a level
- * change, so both sides of a seam keep agreeing.
+ * the city is flat, so elevations agree by construction. A canal or a level
+ * change would go in the avenue profile alone, so both sides of a seam would
+ * keep agreeing.
  */
 public final class StreetNetwork {
 
@@ -96,12 +96,12 @@ public final class StreetNetwork {
      *        in region row {@code region})
      * @throws IllegalArgumentException unless {@code k} is 1, 2 or 3
      */
-    public static int localLine(long seed, int layoutRevision, boolean northSouth, int region, int k) {
+    public static int localLine(long seed, int domain, boolean northSouth, int region, int k) {
         if (k < 1 || k >= SUPERBLOCKS_PER_SIDE) {
             throw new IllegalArgumentException("local street index " + k + " is outside 1..3");
         }
         long salt = northSouth ? UrbanSalts.LINE_JITTER_X : UrbanSalts.LINE_JITTER_Z;
-        int jitter = UrbanHash.range(-LINE_JITTER, LINE_JITTER, seed, layoutRevision, salt,
+        int jitter = UrbanHash.range(-LINE_JITTER, LINE_JITTER, seed, domain, salt,
                 region, k, 0);
         return regionOrigin(region) + SUPERBLOCK_PITCH * k + jitter;
     }
@@ -115,9 +115,9 @@ public final class StreetNetwork {
      * @param segment the region row (north-south) or column (east-west) the
      *        segment runs along
      */
-    public static AvenueProfile avenueProfile(long seed, int layoutRevision, boolean northSouth,
+    public static AvenueProfile avenueProfile(long seed, int domain, boolean northSouth,
                                               int line, int segment) {
-        double roll = UrbanHash.unit(seed, layoutRevision, UrbanSalts.AVENUE_PROFILE,
+        double roll = UrbanHash.unit(seed, domain, UrbanSalts.AVENUE_PROFILE,
                 northSouth ? 1 : 2, line, segment);
         return roll < 0.3 ? AvenueProfile.BOULEVARD : AvenueProfile.PLAIN;
     }
@@ -145,18 +145,18 @@ public final class StreetNetwork {
      * @param crossRegion the region index along the other axis, which selects
      *        the avenue segment
      */
-    static int bandPart(long seed, int layoutRevision, boolean northSouth, int coord, int crossRegion) {
+    static int bandPart(long seed, int domain, boolean northSouth, int coord, int crossRegion) {
         int region = regionOf(coord);
         int local = coord - regionOrigin(region);
         if (local < AVENUE_HALF_WIDTH) {
-            return avenuePart(local, avenueProfile(seed, layoutRevision, northSouth, region, crossRegion));
+            return avenuePart(local, avenueProfile(seed, domain, northSouth, region, crossRegion));
         }
         if (local >= REGION_SIZE - AVENUE_HALF_WIDTH) {
             return avenuePart(REGION_SIZE - 1 - local,
-                    avenueProfile(seed, layoutRevision, northSouth, region + 1, crossRegion));
+                    avenueProfile(seed, domain, northSouth, region + 1, crossRegion));
         }
         for (int k = 1; k < SUPERBLOCKS_PER_SIDE; k++) {
-            int line = localLine(seed, layoutRevision, northSouth, region, k);
+            int line = localLine(seed, domain, northSouth, region, k);
             if (coord >= line - LOCAL_HALF_WIDTH && coord < line + LOCAL_HALF_WIDTH) {
                 int m = coord >= line ? coord - line : line - 1 - coord;
                 return ((m < LOCAL_ROADWAY_HALF ? ROAD : WALK) << 8) | m;
@@ -227,9 +227,9 @@ public final class StreetNetwork {
      * plan-free: the same answer every region plan rasterises, which is what
      * the seam diagnostics and tests compare against.
      */
-    public static UrbanSurface streetSurfaceAt(long seed, int layoutRevision, int x, int z) {
-        int northSouth = bandPart(seed, layoutRevision, true, x, regionOf(z));
-        int eastWest = bandPart(seed, layoutRevision, false, z, regionOf(x));
+    public static UrbanSurface streetSurfaceAt(long seed, int domain, int x, int z) {
+        int northSouth = bandPart(seed, domain, true, x, regionOf(z));
+        int eastWest = bandPart(seed, domain, false, z, regionOf(x));
         return combine(northSouth, eastWest, x, z);
     }
 }

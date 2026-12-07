@@ -25,10 +25,10 @@ public final class BuildingPlanner {
     private static Result planWalkUp(long seed, ParcelPlan parcel) {
         Family family = parcel.use() == ParcelPlan.Use.COMMERCIAL ? Family.SHOP : Family.APARTMENT;
         int storeys = family == Family.SHOP ? Math.min(2, parcel.maxStoreys()) : Math.min(5, parcel.maxStoreys());
-        Variant variant = Variant.values()[UrbanHash.range(0, 3, seed, UrbanRevision.BUILDING_TEMPLATE_FURNISHED,
+        Variant variant = Variant.values()[UrbanHash.range(0, 3, seed, UrbanDomains.BUILDING_SELECTION,
                 UrbanSalts.BUILDING_VARIANT, parcel.id(), 0, 0)];
         boolean basement = family == Family.APARTMENT && UrbanHash.range(0, 1, seed,
-                UrbanRevision.BUILDING_TEMPLATE_FURNISHED, UrbanSalts.BUILDING_BASEMENT, parcel.id(), 0, 0) == 1;
+                UrbanDomains.BUILDING_SELECTION, UrbanSalts.BUILDING_BASEMENT, parcel.id(), 0, 0) == 1;
         if (UrbanStarterSite.isNeighbour(parcel)) {
             variant = Variant.INTACT;
             basement = family == Family.APARTMENT;
@@ -50,7 +50,7 @@ public final class BuildingPlanner {
             // Template four's storeys and basement, with the district's abandonment variant.
             int storeys = family == Family.SHOP ? Math.min(2, parcel.maxStoreys()) : Math.min(5, parcel.maxStoreys());
             boolean basement = family == Family.APARTMENT && UrbanHash.range(0, 1, seed,
-                    UrbanRevision.BUILDING_TEMPLATE_FURNISHED, UrbanSalts.BUILDING_BASEMENT, parcel.id(), 0, 0) == 1;
+                    UrbanDomains.BUILDING_SELECTION, UrbanSalts.BUILDING_BASEMENT, parcel.id(), 0, 0) == 1;
             return repair(BuildingTemplates.propose(parcel, family, variant, storeys, basement, false));
         }
         int storeys = CivicTemplates.envelope(family).storeys(parcel);

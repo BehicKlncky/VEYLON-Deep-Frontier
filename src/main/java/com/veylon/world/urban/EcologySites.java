@@ -52,7 +52,7 @@ public final class EcologySites {
     /** Habitat rooms of an ecology id. */
     public static final int ROOM_GROWTH = 0, ROOM_HARE = 1, ROOM_DEER = 2, ROOM_ROOF = 3, ROOM_FLOCK = 4;
     private static final int GROUND = UrbanDatum.STREET_Y;
-    private static final int LAYOUT = UrbanRevision.LAYOUT_ECOLOGY;
+    private static final int DOMAIN = UrbanDomains.ECOLOGY;
 
     /** A growth node, its carpet and the cell its Veilmaw folds in. */
     public record GrowthSite(int superblock, long encounterId, Vec3i node, Vec3i rest, List<Vec3i> membrane) {
@@ -130,7 +130,7 @@ public final class EcologySites {
                     case CANAL -> flock(plan, sb, sb.bounds(), GROUND + 5, GROUND + 3, GROUND + 12, slots);
                     case COURTYARD_HOUSING -> {
                         if (plan.district == UrbanDistrict.RESIDENTIAL && sb.open() != null
-                                && UrbanHash.unit(seed, LAYOUT, UrbanSalts.WILDLIFE_COURTYARD, plan.rx, plan.rz, sb.index()) < 1.0 / 3) {
+                                && UrbanHash.unit(seed, DOMAIN, UrbanSalts.WILDLIFE_COURTYARD, plan.rx, plan.rz, sb.index()) < 1.0 / 3) {
                             courtyardHare(plan, sb, slots);
                         }
                     }
@@ -154,7 +154,7 @@ public final class EcologySites {
             }
         }
         candidates.sort(Comparator.comparing((SuperblockPlan sb) ->
-                UrbanHash.mix(seed, LAYOUT, UrbanSalts.GROWTH_SITE, plan.rx, plan.rz, sb.index()), Long::compareUnsigned));
+                UrbanHash.mix(seed, DOMAIN, UrbanSalts.GROWTH_SITE, plan.rx, plan.rz, sb.index()), Long::compareUnsigned));
         List<GrowthSite> sites = new ArrayList<>();
         for (SuperblockPlan sb : candidates) {
             if (sites.size() >= GROWTH_SITES_PER_REGION) {
@@ -232,7 +232,7 @@ public final class EcologySites {
             }
         }
         cells.sort(Comparator.comparing((Vec3i c) ->
-                UrbanHash.mix(plan.seed, LAYOUT, UrbanSalts.WILDLIFE_PARK, c.x(), c.z(), 0), Long::compareUnsigned));
+                UrbanHash.mix(plan.seed, DOMAIN, UrbanSalts.WILDLIFE_PARK, c.x(), c.z(), 0), Long::compareUnsigned));
         Habitat ground = Habitat.area(in.x0(), in.z0(), in.x1(), in.z1(), GROUND + 1, GROUND + 4);
         List<Vec3i> taken = new ArrayList<>();
         int deer = width(b) * depth(b) >= LARGE_PARK_AREA ? 1 : 0;

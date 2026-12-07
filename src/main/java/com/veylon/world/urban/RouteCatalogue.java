@@ -356,13 +356,13 @@ public final class RouteCatalogue {
             if (e.family() != Family.APARTMENT || e.variant() == Variant.OCCUPIED || e.depth() < RouteTemplates.CELLAR_MIN_DEPTH) {
                 continue;
             }
-            long h = UrbanHash.mix(seed, UrbanRevision.LAYOUT_UNDERGROUND, UrbanSalts.ROUTE_REFUGE, e.parcel().id(), 0, 0);
+            long h = UrbanHash.mix(seed, UrbanDomains.TRANSIT, UrbanSalts.ROUTE_REFUGE, e.parcel().id(), 0, 0);
             if (chosen < 0 || Long.compareUnsigned(h, best) < 0) { chosen = e.parcel().index(); best = h; }
         }
         return chosen;
     }
 
     private static double roll(long seed, long salt, long a, long b) {
-        return UrbanHash.unit(seed, UrbanRevision.LAYOUT_UNDERGROUND, salt, a, b, 0);
+        return UrbanHash.unit(seed, UrbanDomains.TRANSIT, salt, a, b, 0);
     }
 }

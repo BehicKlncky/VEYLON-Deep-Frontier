@@ -46,7 +46,7 @@ public final class UrbanOverlayStamper {
                     case CONTAMINATED -> chunk.set(lx, GROUND, lz, BlockType.CONTAMINATED_GROUND);
                     case OVERGROWN -> chunk.set(lx, GROUND, lz, BlockType.GRASS);
                     case PLANTS -> chunk.set(lx, GROUND + 1, lz,
-                            UrbanHash.unit(district.seed, UrbanRevision.LAYOUT_DISTRICTS, UrbanSalts.OVERLAY_PLANT,
+                            UrbanHash.unit(district.seed, UrbanDomains.DISTRICTS, UrbanSalts.OVERLAY_PLANT,
                                     x, z, 1) < 0.7 ? BlockType.TALL_GRASS : BlockType.BUSH);
                     case KEG -> chunk.set(lx, GROUND + 1, lz, BlockType.POWDER_KEG);
                 }

@@ -251,7 +251,8 @@ public final class UrbanEncounterDirector {
         n.maxHealth = n.archetype.maxHealth; n.campIndex = NpcAppearance.NEUTRAL_CAMP_INDEX;
         if (r == null) {
             r = new Resident(anchor.id(), anchor.species(), n.maxHealth, x, y, z,
-                    UrbanHash.range(0, 359, g.world.seed, 1, UrbanSalts.ENCOUNTERS, anchor.id(), 1, 0), 0);
+                    UrbanHash.range(0, 359, g.world.seed, UrbanDomains.ENCOUNTERS, UrbanSalts.ENCOUNTERS,
+                            anchor.id(), 1, 0), 0);
             residents.put(r.id, r);
             snapshots.add(r);
         }
@@ -305,7 +306,8 @@ public final class UrbanEncounterDirector {
         c.home = home;
         if (r == null) {
             r = new Resident(anchor.id(), species, type.maxHealth, x, y, z,
-                    UrbanHash.range(0, 359, g.world.seed, 1, UrbanSalts.ENCOUNTERS, anchor.id(), 1, 0), 0);
+                    UrbanHash.range(0, 359, g.world.seed, UrbanDomains.ENCOUNTERS, UrbanSalts.ENCOUNTERS,
+                            anchor.id(), 1, 0), 0);
             residents.put(r.id, r);
             snapshots.add(r);
         }

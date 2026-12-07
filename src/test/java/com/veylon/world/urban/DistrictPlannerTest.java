@@ -18,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * overlays, as pure plans across the urban design seeds.
  */
 class DistrictPlannerTest {
-    private static final int LAYOUT = UrbanRevision.LAYOUT_DISTRICTS;
     private static final int SIZE = StreetNetwork.REGION_SIZE;
 
     @Test
@@ -90,7 +89,6 @@ class DistrictPlannerTest {
         CityPlanDiagnostics.Report report = CityPlanDiagnostics.inspect(seed, rx, rz);
         assertTrue(report.ok(), () -> report.summary() + "\n  " + String.join("\n  ", report.messages()));
         assertEquals(4, report.seamsChecked());
-        assertEquals(LAYOUT, report.layoutRevision());
         assertTrue(report.parcels() > 0, report.summary());
         inspected.merge(report.district(), 1, Integer::sum);
     }
@@ -320,7 +318,7 @@ class DistrictPlannerTest {
         overlays[(z - plan.originZ()) * SIZE + (x - plan.originX())] = overlay.code;
         int[] northSouth = {plan.northSouthLine(1), plan.northSouthLine(2), plan.northSouthLine(3)};
         int[] eastWest = {plan.eastWestLine(1), plan.eastWestLine(2), plan.eastWestLine(3)};
-        return new DistrictPlan(plan.seed, plan.layoutRevision, plan.rx, plan.rz, plan.district, northSouth, eastWest,
+        return new DistrictPlan(plan.seed, plan.rx, plan.rz, plan.district, northSouth, eastWest,
                 plan.superblocks(), plan.parcels(), plan.trees(), surfaces, parcels, plan.refuge(), plan.spawnAnchor(),
                 plan.overlapConflicts(), plan.fallbackSuperblocks(), overlays);
     }

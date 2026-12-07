@@ -57,7 +57,7 @@ public final class SalvageTable {
         }
     }
 
-    private static final int LAYOUT = UrbanRevision.LAYOUT_REFUGES;
+    private static final int DOMAIN = UrbanDomains.SALVAGE;
 
     private SalvageTable() { }
 
@@ -180,7 +180,7 @@ public final class SalvageTable {
         }
         BuildingPlan building = w.urban.buildingAt(p.x(), p.z());
         if (building == null) { return Condition.WORN; }
-        int roll = UrbanHash.range(0, 3, w.seed, LAYOUT, UrbanSalts.SALVAGE_CONDITION, p.x(), p.y(), p.z());
+        int roll = UrbanHash.range(0, 3, w.seed, DOMAIN, UrbanSalts.SALVAGE_CONDITION, p.x(), p.y(), p.z());
         return switch (building.variant()) {
             case OCCUPIED -> Condition.SOUND;
             case INTACT -> roll == 0 ? Condition.WORN : Condition.SOUND;

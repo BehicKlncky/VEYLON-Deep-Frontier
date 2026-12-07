@@ -27,7 +27,6 @@ public final class DistrictPlan {
     }
 
     public final long seed;
-    public final int layoutRevision;
     public final int rx;
     public final int rz;
     public final UrbanDistrict district;
@@ -45,24 +44,23 @@ public final class DistrictPlan {
     private final int[] spawnAnchor;
     private final int overlapConflicts;
     private final int fallbackSuperblocks;
-    /** District overlays of layout revision 9; null for earlier layouts, which have none. */
+    /** The district overlays; null only for a plan a test builds without them. */
     private final byte[] overlay;
 
-    DistrictPlan(long seed, int layoutRevision, int rx, int rz, UrbanDistrict district,
+    DistrictPlan(long seed, int rx, int rz, UrbanDistrict district,
                  int[] northSouthLines, int[] eastWestLines, List<SuperblockPlan> superblocks,
                  List<ParcelPlan> parcels, List<Tree> trees, byte[] surface, byte[] parcelIndex,
                  ParcelPlan refuge, int[] spawnAnchor, int overlapConflicts, int fallbackSuperblocks) {
-        this(seed, layoutRevision, rx, rz, district, northSouthLines, eastWestLines, superblocks, parcels,
+        this(seed, rx, rz, district, northSouthLines, eastWestLines, superblocks, parcels,
                 trees, surface, parcelIndex, refuge, spawnAnchor, overlapConflicts, fallbackSuperblocks, null);
     }
 
-    DistrictPlan(long seed, int layoutRevision, int rx, int rz, UrbanDistrict district,
+    DistrictPlan(long seed, int rx, int rz, UrbanDistrict district,
                  int[] northSouthLines, int[] eastWestLines, List<SuperblockPlan> superblocks,
                  List<ParcelPlan> parcels, List<Tree> trees, byte[] surface, byte[] parcelIndex,
                  ParcelPlan refuge, int[] spawnAnchor, int overlapConflicts, int fallbackSuperblocks,
                  byte[] overlay) {
         this.seed = seed;
-        this.layoutRevision = layoutRevision;
         this.rx = rx;
         this.rz = rz;
         this.district = district;
@@ -85,7 +83,7 @@ public final class DistrictPlan {
         this.overlay = overlay;
     }
 
-    /** True for a layout-9 plan, whose district overlays are planned with it. */
+    /** True when the plan carries its district overlays, as every plan the city makes does. */
     public boolean hasOverlays() {
         return overlay != null;
     }

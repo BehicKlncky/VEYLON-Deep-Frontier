@@ -34,7 +34,7 @@ import java.util.List;
  * along template five's chain, ending at the walk-up, which fits every parcel.
  */
 public final class DistrictCatalogue {
-    private static final int REVISION = UrbanRevision.BUILDING_TEMPLATE_DISTRICTS;
+    private static final int DOMAIN = UrbanDomains.DISTRICT_CATALOGUE;
 
     private DistrictCatalogue() { }
 
@@ -60,7 +60,7 @@ public final class DistrictCatalogue {
     }
 
     private static Family commercial(long seed, UrbanDistrict district, ParcelPlan parcel) {
-        int roll = UrbanHash.range(0, 99, seed, REVISION, UrbanSalts.DISTRICT_FAMILY, parcel.id(), 0, 0);
+        int roll = UrbanHash.range(0, 99, seed, DOMAIN, UrbanSalts.DISTRICT_FAMILY, parcel.id(), 0, 0);
         return switch (district) {
             case RESIDENTIAL -> roll < 60 ? Family.GROCERY : roll < 80 ? Family.CLINIC : Family.OFFICE;
             case COMMERCIAL -> roll < 45 ? Family.OFFICE : roll < 80 ? Family.GROCERY : Family.CLINIC;
@@ -112,7 +112,7 @@ public final class DistrictCatalogue {
                     || !CivicTemplates.envelope(family).fits(p)) {
                 continue;
             }
-            long key = UrbanHash.mix(seed, REVISION, UrbanSalts.DISTRICT_SITE, p.id(), order, 0);
+            long key = UrbanHash.mix(seed, DOMAIN, UrbanSalts.DISTRICT_SITE, p.id(), order, 0);
             if (best == null || Long.compareUnsigned(key, bestKey) < 0) {
                 best = p;
                 bestKey = key;
@@ -158,7 +158,7 @@ public final class DistrictCatalogue {
         }
         // Template four's own rule (BuildingPlanner): the starter superblock is intact.
         return UrbanStarterSite.isNeighbour(parcel) ? Variant.INTACT
-                : Variant.values()[UrbanHash.range(0, 3, seed, UrbanRevision.BUILDING_TEMPLATE_FURNISHED,
+                : Variant.values()[UrbanHash.range(0, 3, seed, UrbanDomains.BUILDING_SELECTION,
                         UrbanSalts.BUILDING_VARIANT, parcel.id(), 0, 0)];
     }
 
@@ -174,7 +174,7 @@ public final class DistrictCatalogue {
     }
 
     private static Variant roll(long seed, ParcelPlan parcel, int[] weights) {
-        int roll = UrbanHash.range(0, 99, seed, REVISION, UrbanSalts.DISTRICT_VARIANT, parcel.id(), 0, 0);
+        int roll = UrbanHash.range(0, 99, seed, DOMAIN, UrbanSalts.DISTRICT_VARIANT, parcel.id(), 0, 0);
         Variant[] variants = Variant.values();
         for (int i = 0; i < weights.length; i++) {
             if (roll < weights[i]) {

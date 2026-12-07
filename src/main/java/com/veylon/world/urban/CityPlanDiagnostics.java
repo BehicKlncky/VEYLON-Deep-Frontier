@@ -31,7 +31,7 @@ public final class CityPlanDiagnostics {
     }
 
     /** One region's result. {@link #ok()} is true when every violation counter is zero. */
-    public record Report(long seed, int layoutRevision, int rx, int rz, UrbanDistrict district,
+    public record Report(long seed, int rx, int rz, UrbanDistrict district,
                          int streetCells, int routeCells, int parcelCells, int openCells,
                          int parcels, int courtyards, int shopRows, int parks, int plazas, int canals, int yards,
                          int trees, int overlayCells, int overlapViolations, int parcelViolations,
@@ -45,11 +45,11 @@ public final class CityPlanDiagnostics {
 
         /** One log line. */
         public String summary() {
-            return String.format(Locale.ROOT, "region=%d,%d seed=%d layout=%d district=%s"
+            return String.format(Locale.ROOT, "region=%d,%d seed=%d district=%s"
                             + " streets=%d routes=%d parcelCells=%d open=%d parcels=%d courtyards=%d"
                             + " shopRows=%d parks=%d plazas=%d canals=%d yards=%d trees=%d overlays=%d"
                             + " overlaps=%d parcelRules=%d routeRules=%d seams=%d/%d overlayRules=%d ok=%s",
-                    rx, rz, seed, layoutRevision, district.id, streetCells, routeCells, parcelCells,
+                    rx, rz, seed, district.id, streetCells, routeCells, parcelCells,
                     openCells, parcels, courtyards, shopRows, parks, plazas, canals, yards, trees, overlayCells,
                     overlapViolations, parcelViolations, routeViolations, seamViolations, seamsChecked,
                     overlayViolations, ok());
@@ -471,7 +471,7 @@ public final class CityPlanDiagnostics {
                 parcelRules++;
                 note("%d open superblocks; this layout allows %d", open, limit);
             }
-            return new Report(plan.seed, plan.layoutRevision, plan.rx, plan.rz, plan.district,
+            return new Report(plan.seed, plan.rx, plan.rz, plan.district,
                     streetCells, routeCells, parcelCells, openCells, parcels, courtyards, shopRows, parks,
                     plazas, canals, yards, plan.trees().size(), overlayCells, overlaps, parcelRules, routeRules,
                     seams, overlayRules, seamsChecked, List.copyOf(messages), dropped);

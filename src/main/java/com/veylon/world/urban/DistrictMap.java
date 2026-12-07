@@ -26,7 +26,7 @@ public final class DistrictMap {
     static final double RING_ONE_COMMERCIAL = 0.35;
     /** Open-draw weights, in percent, in {@link UrbanDistrict} order. */
     static final int[] WEIGHTS = {36, 22, 14, 10, 10, 8};
-    private static final int LAYOUT = UrbanRevision.LAYOUT_DISTRICTS;
+    private static final int DOMAIN = UrbanDomains.DISTRICTS;
     private static final UrbanDistrict[] RESERVED = {
         UrbanDistrict.INDUSTRIAL, UrbanDistrict.FLOODED, UrbanDistrict.CIVIC};
 
@@ -45,9 +45,9 @@ public final class DistrictMap {
             return UrbanDistrict.RESIDENTIAL;
         }
         if (ring == 1) {
-            boolean anchor = ringIndex(rx, rz) == UrbanHash.range(0, 7, seed, LAYOUT, UrbanSalts.DISTRICT_ANCHORS,
+            boolean anchor = ringIndex(rx, rz) == UrbanHash.range(0, 7, seed, DOMAIN, UrbanSalts.DISTRICT_ANCHORS,
                     1, 0, 0);
-            return anchor || UrbanHash.unit(seed, LAYOUT, UrbanSalts.DISTRICT_MAP, rx, rz, 1) < RING_ONE_COMMERCIAL
+            return anchor || UrbanHash.unit(seed, DOMAIN, UrbanSalts.DISTRICT_MAP, rx, rz, 1) < RING_ONE_COMMERCIAL
                     ? UrbanDistrict.COMMERCIAL : UrbanDistrict.RESIDENTIAL;
         }
         if (ring <= ALL_DISTRICTS_RING) {
@@ -63,7 +63,7 @@ public final class DistrictMap {
 
     /** The weighted draw of a region without a guarantee. */
     static UrbanDistrict open(long seed, int rx, int rz) {
-        int roll = UrbanHash.range(0, 99, seed, LAYOUT, UrbanSalts.DISTRICT_MAP, rx, rz, 0);
+        int roll = UrbanHash.range(0, 99, seed, DOMAIN, UrbanSalts.DISTRICT_MAP, rx, rz, 0);
         UrbanDistrict[] districts = UrbanDistrict.values();
         for (int i = 0; i < WEIGHTS.length; i++) {
             if (roll < WEIGHTS[i]) {
@@ -111,7 +111,7 @@ public final class DistrictMap {
                 if (ring < fromRing || isTaken(packed, taken, count)) {
                     continue;
                 }
-                long key = UrbanHash.mix(seed, LAYOUT, UrbanSalts.DISTRICT_ANCHORS, rx, rz, district.code);
+                long key = UrbanHash.mix(seed, DOMAIN, UrbanSalts.DISTRICT_ANCHORS, rx, rz, district.code);
                 if (!found || Long.compareUnsigned(key, bestKey) < 0) {
                     best = packed;
                     bestKey = key;

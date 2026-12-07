@@ -30,7 +30,7 @@ public final class CompoundClaims {
     public static final CompoundClaims NONE = new CompoundClaims(null, null);
     /** Share of industrial regions beyond the third ring that keep a raider yard. */
     static final double RAIDER_SHARE = 0.25;
-    private static final int LAYOUT = UrbanRevision.LAYOUT_STRONGHOLDS;
+    private static final int DOMAIN = UrbanDomains.STRONGHOLDS;
 
     /**
      * One compound's claim.
@@ -109,7 +109,7 @@ public final class CompoundClaims {
         if (ring <= DistrictMap.ALL_DISTRICTS_RING) {
             return DistrictMap.reserved(seed, district.rx, district.rz) == UrbanDistrict.INDUSTRIAL;
         }
-        return UrbanHash.unit(seed, LAYOUT, UrbanSalts.COMPOUND_RAIDERS, district.rx, district.rz, 0) < RAIDER_SHARE;
+        return UrbanHash.unit(seed, DOMAIN, UrbanSalts.COMPOUND_RAIDERS, district.rx, district.rz, 0) < RAIDER_SHARE;
     }
 
     // ---- the stronghold -----------------------------------------------------------------------
@@ -136,12 +136,12 @@ public final class CompoundClaims {
                 if (f == Family.SECURITY) { score |= 1; }
             }
             if (!ordinary || clinics == 0 || apartments == 0) { continue; }
-            long key = UrbanHash.mix(seed, LAYOUT, UrbanSalts.COMPOUND_STRONGHOLD, district.rx, district.rz, block.index());
+            long key = UrbanHash.mix(seed, DOMAIN, UrbanSalts.COMPOUND_STRONGHOLD, district.rx, district.rz, block.index());
             if (best == null || score > bestScore || score == bestScore && Long.compareUnsigned(key, bestKey) < 0) {
                 List<Integer> members = new ArrayList<>();
                 for (ParcelPlan p : ring) { members.add(p.index()); }
                 members.sort(null);
-                int gate = UrbanHash.range(0, 1, seed, LAYOUT, UrbanSalts.COMPOUND_GATE, district.rx, district.rz, block.index());
+                int gate = UrbanHash.range(0, 1, seed, DOMAIN, UrbanSalts.COMPOUND_GATE, district.rx, district.rz, block.index());
                 best = new Claim(SurvivorSites.Kind.STRONGHOLD, block.index(), members, -1, gate);
                 bestScore = score;
                 bestKey = key;
@@ -187,7 +187,7 @@ public final class CompoundClaims {
             }
             List<ParcelPlan> row = parcelsOf(district, block.index());
             if (row.size() < 3) { continue; }
-            int gate = UrbanHash.range(0, 1, seed, LAYOUT, UrbanSalts.COMPOUND_GATE, district.rx, district.rz, block.index());
+            int gate = UrbanHash.range(0, 1, seed, DOMAIN, UrbanSalts.COMPOUND_GATE, district.rx, district.rz, block.index());
             int gateX = gate == 0 ? alley.x0() : alley.x1();
             ParcelPlan back = null;
             int backDistance = -1;
@@ -210,7 +210,7 @@ public final class CompoundClaims {
                 }
             }
             if (!fits || back == null) { continue; }
-            long key = UrbanHash.mix(seed, LAYOUT, UrbanSalts.COMPOUND_RAIDERS, district.rx, district.rz, block.index() + 1L);
+            long key = UrbanHash.mix(seed, DOMAIN, UrbanSalts.COMPOUND_RAIDERS, district.rx, district.rz, block.index() + 1L);
             if (best == null || Long.compareUnsigned(key, bestKey) < 0) {
                 List<Integer> members = new ArrayList<>();
                 for (ParcelPlan p : row) {

@@ -40,7 +40,7 @@ final class DistrictOverlays {
     /** Width of a gateway or checkpoint in a fenced square or yard. */
     static final int GATE_WIDTH = 4;
     static final int MAX_KEGS_PER_YARD = 6;
-    private static final int LAYOUT = UrbanRevision.LAYOUT_DISTRICTS;
+    private static final int DOMAIN = UrbanDomains.DISTRICTS;
 
     private final long seed;
     private final int rx;
@@ -150,13 +150,13 @@ final class DistrictOverlays {
     }
 
     private UrbanOverlay plant(int x, int z, double chance) {
-        return UrbanHash.unit(seed, LAYOUT, UrbanSalts.OVERLAY_PLANT, x, z, 0) < chance
+        return UrbanHash.unit(seed, DOMAIN, UrbanSalts.OVERLAY_PLANT, x, z, 0) < chance
                 ? UrbanOverlay.PLANTS : UrbanOverlay.NONE;
     }
 
     /** Two-by-two patches, so spills and overgrowth read as shapes rather than noise. */
     private boolean patch(int x, int z, int kind, double chance) {
-        return UrbanHash.unit(seed, LAYOUT, UrbanSalts.OVERLAY_PATCH, x >> 1, z >> 1, kind) < chance;
+        return UrbanHash.unit(seed, DOMAIN, UrbanSalts.OVERLAY_PATCH, x >> 1, z >> 1, kind) < chance;
     }
 
     /** True inside one of the region's four avenue half-bands. */
@@ -208,7 +208,7 @@ final class DistrictOverlays {
         int placed = 0;
         for (int z = b.z0() + 3; z <= b.z1() - 3 && placed < MAX_KEGS_PER_YARD; z += 6) {
             for (int x = b.x0() + 3; x <= b.x1() - 3 && placed < MAX_KEGS_PER_YARD; x += 6) {
-                if (UrbanHash.unit(seed, LAYOUT, UrbanSalts.OVERLAY_KEG, x, z, 0) < 0.3) {
+                if (UrbanHash.unit(seed, DOMAIN, UrbanSalts.OVERLAY_KEG, x, z, 0) < 0.3) {
                     set(x, z, UrbanOverlay.KEG);
                     placed++;
                 }

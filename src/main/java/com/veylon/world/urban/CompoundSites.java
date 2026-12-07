@@ -52,7 +52,7 @@ public final class CompoundSites {
     public static final int MAX_STASH = 12;
     /** Feet height on the street datum. */
     static final int FEET = UrbanDatum.STREET_Y + 1;
-    private static final int LAYOUT = UrbanRevision.LAYOUT_STRONGHOLDS;
+    private static final int DOMAIN = UrbanDomains.STRONGHOLDS;
 
     /** Where a cell lies with respect to a compound: what a stronghold's guards allow depends on it. */
     public enum Zone {
@@ -250,7 +250,7 @@ public final class CompoundSites {
         Vec3i safe = safeCell(rooms, gateCell);
         if (safe == null) { return null; }
         List<Vec3i> beds = beds(rooms, gateCell, safe, MAX_STRONGHOLD);
-        int people = Math.min(UrbanHash.range(MIN_STRONGHOLD, MAX_STRONGHOLD, seed, LAYOUT, UrbanSalts.COMPOUND_PEOPLE, id, 0, 0),
+        int people = Math.min(UrbanHash.range(MIN_STRONGHOLD, MAX_STRONGHOLD, seed, DOMAIN, UrbanSalts.COMPOUND_PEOPLE, id, 0, 0),
                 beds.size());
         if (people < MIN_STRONGHOLD) { return null; }
         beds = new ArrayList<>(beds.subList(0, people));
@@ -356,7 +356,7 @@ public final class CompoundSites {
         Vec3i safe = safeCell(rooms, gateCell);
         if (safe == null) { return null; }
         List<Vec3i> beds = beds(rooms, gateCell, safe, MAX_RAIDERS);
-        int people = Math.min(UrbanHash.range(MIN_RAIDERS, MAX_RAIDERS, seed, LAYOUT, UrbanSalts.COMPOUND_PEOPLE, id, 1, 0),
+        int people = Math.min(UrbanHash.range(MIN_RAIDERS, MAX_RAIDERS, seed, DOMAIN, UrbanSalts.COMPOUND_PEOPLE, id, 1, 0),
                 beds.size());
         if (people < MIN_RAIDERS) { return null; }
         beds = new ArrayList<>(beds.subList(0, people));

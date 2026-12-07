@@ -206,10 +206,10 @@ public final class CityPlanner {
 
     private static final class Builder {
         final long seed;
-        /** Hash domain of the street lattice, subdivisions and trees: the street network, 2. */
-        final int rev = UrbanRevision.LAYOUT_STREET_NETWORK;
-        /** Hash domain of the district decisions, and the layout the plan records: 9. */
-        final int layout = UrbanRevision.LAYOUT_DISTRICTS;
+        /** Hash domain of the street lattice, subdivisions and trees. */
+        final int streetDomain = UrbanDomains.STREETS;
+        /** Hash domain of the district decisions. */
+        final int districtDomain = UrbanDomains.DISTRICTS;
         final int rx;
         final int rz;
         final int ox;
@@ -249,8 +249,8 @@ public final class CityPlanner {
 
         DistrictPlan build() {
             for (int k = 1; k <= 3; k++) {
-                northSouth[k - 1] = StreetNetwork.localLine(seed, rev, true, rx, k);
-                eastWest[k - 1] = StreetNetwork.localLine(seed, rev, false, rz, k);
+                northSouth[k - 1] = StreetNetwork.localLine(seed, streetDomain, true, rx, k);
+                eastWest[k - 1] = StreetNetwork.localLine(seed, streetDomain, false, rz, k);
             }
             stampStreets();
             Kind[] kinds = chooseKinds();
@@ -292,7 +292,7 @@ public final class CityPlanner {
             }
             byte[] overlay = new DistrictOverlays(seed, rx, rz, district, surface, parcelIndex, northSouthParts,
                     eastWestParts, superblocks).plan();
-            return new DistrictPlan(seed, layout, rx, rz, district, northSouth, eastWest, superblocks,
+            return new DistrictPlan(seed, rx, rz, district, northSouth, eastWest, superblocks,
                     parcels, trees, surface, parcelIndex, refuge, anchor, conflicts, fallbacks, overlay);
         }
 
@@ -301,8 +301,8 @@ public final class CityPlanner {
         void stampStreets() {
             int size = StreetNetwork.REGION_SIZE;
             for (int l = 0; l < size; l++) {
-                northSouthParts[l] = StreetNetwork.bandPart(seed, rev, true, ox + l, rz);
-                eastWestParts[l] = StreetNetwork.bandPart(seed, rev, false, oz + l, rx);
+                northSouthParts[l] = StreetNetwork.bandPart(seed, streetDomain, true, ox + l, rz);
+                eastWestParts[l] = StreetNetwork.bandPart(seed, streetDomain, false, oz + l, rx);
             }
             for (int lz = 0; lz < size; lz++) {
                 for (int lx = 0; lx < size; lx++) {
@@ -353,7 +353,7 @@ public final class CityPlanner {
         }
 
         /**
-         * Superblocks of the four districts layout nine adds (never the starter region):
+         * Superblocks of the four districts beyond residential and commercial (never the starter region):
          * <ul>
          *   <li>industrial: depot rows (two rows of deep lots back to back along a service road),
          *       two or three blocks of workers' housing and one or two fenced yards;</li>
@@ -408,34 +408,35 @@ public final class CityPlanner {
                         kinds[districtTake(free, 10)] = Kind.PLAZA;
                     }
                 }
-                case RESIDENTIAL, COMMERCIAL -> throw new IllegalStateException(district + " keeps layout two");
+                case RESIDENTIAL, COMMERCIAL -> throw new IllegalStateException(
+                        district + " keeps the street-network rules");
             }
             return kinds;
         }
 
-        /** A layout-nine draw for this region's district decisions. */
+        /** A draw in the district domain for this region's district decisions. */
         double districtRoll(long key) {
-            return UrbanHash.unit(seed, layout, UrbanSalts.DISTRICT_KINDS, rx, rz, key);
+            return UrbanHash.unit(seed, districtDomain, UrbanSalts.DISTRICT_KINDS, rx, rz, key);
         }
 
         int districtTake(List<Integer> free, int attempt) {
-            int pick = UrbanHash.range(0, free.size() - 1, seed, layout, UrbanSalts.DISTRICT_KINDS, rx, rz,
+            int pick = UrbanHash.range(0, free.size() - 1, seed, districtDomain, UrbanSalts.DISTRICT_KINDS, rx, rz,
                     100 + attempt);
             return free.remove(pick);
         }
 
         /** Removes and returns one deterministic pick from the remaining superblocks. */
         int take(List<Integer> free, long salt, int attempt) {
-            int pick = UrbanHash.range(0, free.size() - 1, seed, rev, salt, rx, rz, attempt);
+            int pick = UrbanHash.range(0, free.size() - 1, seed, streetDomain, salt, rx, rz, attempt);
             return free.remove(pick);
         }
 
         double roll(long salt, long key) {
-            return UrbanHash.unit(seed, rev, salt, rx, rz, key);
+            return UrbanHash.unit(seed, streetDomain, salt, rx, rz, key);
         }
 
         int pick(int lo, int hi, long salt, long key) {
-            return UrbanHash.range(lo, hi, seed, rev, salt, rx, rz, key);
+            return UrbanHash.range(lo, hi, seed, streetDomain, salt, rx, rz, key);
         }
 
         // ---- superblock layouts --------------------------------------------
@@ -621,22 +622,22 @@ public final class CityPlanner {
         }
 
         double treeRoll(int x, int z) {
-            return UrbanHash.unit(seed, rev, UrbanSalts.TREE, x, z, 0);
+            return UrbanHash.unit(seed, streetDomain, UrbanSalts.TREE, x, z, 0);
         }
 
         DistrictPlan.Tree tree(int x, int z) {
             return new DistrictPlan.Tree(x, z,
-                    UrbanHash.range(5, 6, seed, rev, UrbanSalts.TREE_HEIGHT, x, z, 0));
+                    UrbanHash.range(5, 6, seed, streetDomain, UrbanSalts.TREE_HEIGHT, x, z, 0));
         }
 
         // ---- uses, storeys and entrances -------------------------------------
 
         /**
-         * Uses of the four layout-nine districts. Shop and depot rows hold the specialist lots:
+         * Uses of the four other districts. Shop and depot rows hold the specialist lots:
          * industrial depot lots are service reservations (warehouses) apart from one in four
          * commercial lots; elsewhere shop rows are commercial. Courtyard corners become shops
          * at a district's own rate, and outside the industrial district one more parcel is the
-         * region's service reservation, as in layout two.
+         * region's service reservation, as in the residential and commercial districts.
          */
         void districtUses() {
             double cornerShare = switch (district) {
@@ -646,7 +647,7 @@ public final class CityPlanner {
             };
             List<Draft> candidates = new ArrayList<>();
             for (Draft draft : drafts) {
-                double roll = UrbanHash.unit(seed, layout, UrbanSalts.DISTRICT_USES, rx, rz, draft.index());
+                double roll = UrbanHash.unit(seed, districtDomain, UrbanSalts.DISTRICT_USES, rx, rz, draft.index());
                 if (superblockKind(draft.superblock) == Kind.SHOP_ROW) {
                     draft.use = district == UrbanDistrict.INDUSTRIAL && roll >= 0.25 ? Use.SERVICE : Use.COMMERCIAL;
                 } else if (draft.slot <= SLOT_SOUTH_EAST && roll < cornerShare) {
@@ -655,7 +656,7 @@ public final class CityPlanner {
                 candidates.add(draft);
             }
             if (district != UrbanDistrict.INDUSTRIAL && !candidates.isEmpty()) {
-                candidates.get(UrbanHash.range(0, candidates.size() - 1, seed, layout, UrbanSalts.DISTRICT_USES,
+                candidates.get(UrbanHash.range(0, candidates.size() - 1, seed, districtDomain, UrbanSalts.DISTRICT_USES,
                         rx, rz, 1000)).use = Use.SERVICE;
             }
         }
@@ -756,7 +757,8 @@ public final class CityPlanner {
                     };
                     case SERVICE, REFUGE -> new int[]{1, 2};
                 };
-                return UrbanHash.range(range[0], range[1], seed, layout, UrbanSalts.DISTRICT_STOREYS, rx, rz, key);
+                return UrbanHash.range(range[0], range[1], seed, districtDomain, UrbanSalts.DISTRICT_STOREYS,
+                        rx, rz, key);
             }
             boolean downtown = district == UrbanDistrict.COMMERCIAL;
             return switch (draft.use) {

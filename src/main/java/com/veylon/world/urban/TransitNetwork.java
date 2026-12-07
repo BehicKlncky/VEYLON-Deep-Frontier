@@ -132,7 +132,7 @@ public final class TransitNetwork {
         }
         int axis = northSouth ? 1 : 2;
         boolean forced = northSouth && line == 0 && index == 0;
-        if (!forced && UrbanHash.unit(seed, UrbanRevision.LAYOUT_UNDERGROUND, UrbanSalts.TRANSIT_SEGMENT,
+        if (!forced && UrbanHash.unit(seed, UrbanDomains.TRANSIT, UrbanSalts.TRANSIT_SEGMENT,
                 axis, line, index) >= PRESENT) {
             return absent(northSouth, line, index);
         }
@@ -145,16 +145,16 @@ public final class TransitNetwork {
         if (station == null) {
             return absent(northSouth, line, index);
         }
-        boolean plugLow = UrbanHash.unit(seed, UrbanRevision.LAYOUT_UNDERGROUND, UrbanSalts.TRANSIT_PLUG,
+        boolean plugLow = UrbanHash.unit(seed, UrbanDomains.TRANSIT, UrbanSalts.TRANSIT_PLUG,
                 axis, line, index * 2L) < PLUGGED;
-        boolean plugHigh = UrbanHash.unit(seed, UrbanRevision.LAYOUT_UNDERGROUND, UrbanSalts.TRANSIT_PLUG,
+        boolean plugHigh = UrbanHash.unit(seed, UrbanDomains.TRANSIT, UrbanSalts.TRANSIT_PLUG,
                 axis, line, index * 2L + 1) < PLUGGED;
-        int count = UrbanHash.range(0, MAX_MOUNDS, seed, UrbanRevision.LAYOUT_UNDERGROUND,
+        int count = UrbanHash.range(0, MAX_MOUNDS, seed, UrbanDomains.TRANSIT,
                 UrbanSalts.TRANSIT_MOUND, axis, line, index * 8L);
         int[] mounds = new int[count];
         int placed = 0;
         for (int k = 0; placed < count && k < 8; k++) {
-            int a = UrbanHash.range(PLUG_LOW + 20, PLUG_HIGH - 20, seed, UrbanRevision.LAYOUT_UNDERGROUND,
+            int a = UrbanHash.range(PLUG_LOW + 20, PLUG_HIGH - 20, seed, UrbanDomains.TRANSIT,
                     UrbanSalts.TRANSIT_MOUND, axis, line, index * 8L + 1 + k);
             if (a >= station.low() - 4 && a <= station.high() + 4) { continue; }
             mounds[placed++] = a;

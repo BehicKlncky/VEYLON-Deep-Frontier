@@ -38,7 +38,7 @@ public final class RelaySites {
     public static final int MAST = 3;
     /** Families that may carry the relay, most wanted first. */
     static final List<Family> FAMILIES = List.of(Family.OFFICE, Family.SCHOOL, Family.SECURITY, Family.CLINIC);
-    private static final int LAYOUT = UrbanRevision.LAYOUT_MISSIONS;
+    private static final int DOMAIN = UrbanDomains.RELAY;
 
     /**
      * The relay.
@@ -119,7 +119,7 @@ public final class RelaySites {
             }
             // Most wanted family first, then the tallest, then the lowest salted hash.
             candidates.add(new Candidate(b, FAMILIES.indexOf(b.family()) * 100 - b.storeys(),
-                    UrbanHash.mix(seed, LAYOUT, UrbanSalts.RELAY_SITE, b.id(), 0, 0)));
+                    UrbanHash.mix(seed, DOMAIN, UrbanSalts.RELAY_SITE, b.id(), 0, 0)));
         }
         candidates.sort((a, b) -> a.rank() != b.rank() ? Integer.compare(a.rank(), b.rank())
                 : Long.compareUnsigned(a.key(), b.key()));

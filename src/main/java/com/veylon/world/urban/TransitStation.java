@@ -103,12 +103,12 @@ public final class TransitStation {
         }
         int axis = frame.northSouth() ? 1 : 2;
         int count = LAST_START - FIRST_START + 1;
-        int offset = UrbanHash.range(0, count - 1, seed, UrbanRevision.LAYOUT_UNDERGROUND,
+        int offset = UrbanHash.range(0, count - 1, seed, UrbanDomains.TRANSIT,
                 UrbanSalts.TRANSIT_STATION, axis, frame.line(), frame.index());
         for (int k = 0; k < count; k++) {
             int start = FIRST_START + (offset + k) % count;
             if (!fits(frame, start, owner, approaches)) { continue; }
-            double roll = UrbanHash.unit(seed, UrbanRevision.LAYOUT_UNDERGROUND, UrbanSalts.TRANSIT_STATION,
+            double roll = UrbanHash.unit(seed, UrbanDomains.TRANSIT, UrbanSalts.TRANSIT_STATION,
                     axis, frame.line(), frame.index() * 2L + 1);
             Variant variant = roll < 0.5 ? Variant.INTACT : roll < 0.8 ? Variant.DAMAGED : Variant.PICKED_CLEAN;
             TransitStation station = new TransitStation(frame, start, flooded, variant, owner.districtId);

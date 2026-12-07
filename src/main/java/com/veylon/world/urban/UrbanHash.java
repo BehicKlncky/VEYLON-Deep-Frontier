@@ -3,11 +3,12 @@ package com.veylon.world.urban;
 /**
  * The pure derivation behind every urban plan decision.
  *
- * <p>A value depends on the world seed, the layout revision, one salt from
- * {@link UrbanSalts} and up to three stable coordinates — never on a shared
- * {@code Random}, a visit order or anything cached. Asking twice, in any
- * order, from any chunk, gives the same answer; that is what lets a chunk build
- * its slice of a plan without its neighbours existing.
+ * <p>A value depends on the world seed, a fixed hash domain from
+ * {@link UrbanDomains}, one salt from {@link UrbanSalts} and up to three stable
+ * coordinates — never on a shared {@code Random}, a visit order or anything
+ * cached. Asking twice, in any order, from any chunk, gives the same answer;
+ * that is what lets a chunk build its slice of a plan without its neighbours
+ * existing.
  *
  * <p>The mixing is SplitMix64's finaliser applied to each input in turn, which
  * is cheap and spreads a one-bit change across the whole word.
@@ -18,9 +19,9 @@ public final class UrbanHash {
     }
 
     /** A well-mixed 64-bit value for one decision. */
-    public static long mix(long seed, int layoutRevision, long salt, long a, long b, long c) {
+    public static long mix(long seed, int domain, long salt, long a, long b, long c) {
         long h = scramble(seed ^ 0x9e37_79b9_7f4a_7c15L);
-        h = scramble(h ^ layoutRevision);
+        h = scramble(h ^ domain);
         h = scramble(h ^ salt);
         h = scramble(h ^ a);
         h = scramble(h ^ b);
@@ -28,8 +29,8 @@ public final class UrbanHash {
     }
 
     /** A value in [0, 1) for one decision. */
-    public static double unit(long seed, int layoutRevision, long salt, long a, long b, long c) {
-        return (mix(seed, layoutRevision, salt, a, b, c) >>> 11) * 0x1.0p-53;
+    public static double unit(long seed, int domain, long salt, long a, long b, long c) {
+        return (mix(seed, domain, salt, a, b, c) >>> 11) * 0x1.0p-53;
     }
 
     /**
@@ -37,13 +38,13 @@ public final class UrbanHash {
      *
      * @throws IllegalArgumentException if {@code hi < lo}
      */
-    public static int range(int lo, int hi, long seed, int layoutRevision, long salt,
+    public static int range(int lo, int hi, long seed, int domain, long salt,
                             long a, long b, long c) {
         if (hi < lo) {
             throw new IllegalArgumentException("empty range " + lo + ".." + hi);
         }
         long span = (long) hi - lo + 1;
-        return (int) (lo + Math.floorMod(mix(seed, layoutRevision, salt, a, b, c), span));
+        return (int) (lo + Math.floorMod(mix(seed, domain, salt, a, b, c), span));
     }
 
     private static long scramble(long z) {

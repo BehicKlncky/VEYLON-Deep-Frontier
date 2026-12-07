@@ -46,7 +46,7 @@ public final class SurvivorSites {
     public static final int GUEST_BEDS = MAX_REFUGE;
     /** Held apartments a region tries, in hash order, before it keeps no camp. */
     static final int CAMP_ATTEMPTS = 6;
-    private static final int LAYOUT = UrbanRevision.LAYOUT_SURVIVORS;
+    private static final int DOMAIN = UrbanDomains.SURVIVORS;
 
     /** What a site is; the code is what saves store. */
     public enum Kind {
@@ -268,7 +268,7 @@ public final class SurvivorSites {
             }
             candidates.add(p);
         }
-        candidates.sort(Comparator.comparing((ParcelPlan p) -> UrbanHash.mix(seed, LAYOUT, UrbanSalts.SITE_CAMP,
+        candidates.sort(Comparator.comparing((ParcelPlan p) -> UrbanHash.mix(seed, DOMAIN, UrbanSalts.SITE_CAMP,
                 p.id(), 0, 0), Long::compareUnsigned));
         for (int i = 0; i < candidates.size() && i < CAMP_ATTEMPTS; i++) {
             ParcelPlan p = candidates.get(i);
@@ -331,7 +331,7 @@ public final class SurvivorSites {
         spare.sort(fromDoor);
         List<Vec3i> ordered = new ArrayList<>(sleeping);
         ordered.addAll(spare);
-        int people = Math.min(UrbanHash.range(MIN_CAMP, MAX_CAMP, seed, LAYOUT, UrbanSalts.SITE_PEOPLE, b.id(), 0, 0),
+        int people = Math.min(UrbanHash.range(MIN_CAMP, MAX_CAMP, seed, DOMAIN, UrbanSalts.SITE_PEOPLE, b.id(), 0, 0),
                 ordered.size());
         List<Vec3i> bedCells = ordered.subList(0, people);
         List<Vec3i> dayCells = new ArrayList<>(ordered.subList(people, ordered.size()));
@@ -453,7 +453,7 @@ public final class SurvivorSites {
         rest.sort(Comparator.comparingInt((Vec3i c) -> -manhattan(c, entry)).thenComparingInt(Vec3i::x)
                 .thenComparingInt(Vec3i::z));
         if (rest.size() < MIN_REFUGE + 1) { return null; }
-        int people = Math.min(UrbanHash.range(MIN_REFUGE, MAX_REFUGE, seed, LAYOUT, UrbanSalts.SITE_PEOPLE, b.id(), 1, 0),
+        int people = Math.min(UrbanHash.range(MIN_REFUGE, MAX_REFUGE, seed, DOMAIN, UrbanSalts.SITE_PEOPLE, b.id(), 1, 0),
                 rest.size() - 1);
         Vec3i safe = rest.getFirst();
         List<Resident> residents = new ArrayList<>();
@@ -578,7 +578,7 @@ public final class SurvivorSites {
 
     /** A resident's name: a pure pick from an original list, kept unique inside the site. */
     static String name(long seed, long id, Set<String> taken) {
-        int start = UrbanHash.range(0, NAMES.length - 1, seed, LAYOUT, UrbanSalts.SITE_NAME, id, 0, 0);
+        int start = UrbanHash.range(0, NAMES.length - 1, seed, DOMAIN, UrbanSalts.SITE_NAME, id, 0, 0);
         for (int i = 0; i < NAMES.length; i++) {
             String n = NAMES[(start + i) % NAMES.length];
             if (taken.add(n)) { return n; }

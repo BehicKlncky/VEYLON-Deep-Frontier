@@ -31,7 +31,7 @@ class CityPlannerTest {
     static final int[][] REGIONS = {{0, 0}, {-1, -1}, {1, -1}, {-1, 1}, {2, 3}, {-3, -2},
             {4_096, -4_096}, {-4_097, 4_095}};
 
-    private static final int LAYOUT = UrbanRevision.LAYOUT_STREET_NETWORK;
+    private static final int STREETS = UrbanDomains.STREETS;
 
     @Test
     void everyMatrixRegionPassesThePlanRulesAgainstItsFourNeighbours() {
@@ -76,7 +76,7 @@ class CityPlannerTest {
             DistrictPlan plan = CityPlanner.planDistricts(seed, -1, 1);
             for (int z = plan.originZ(); z < plan.originZ() + StreetNetwork.REGION_SIZE; z++) {
                 for (int x = plan.originX(); x < plan.originX() + StreetNetwork.REGION_SIZE; x++) {
-                    UrbanSurface street = StreetNetwork.streetSurfaceAt(seed, LAYOUT, x, z);
+                    UrbanSurface street = StreetNetwork.streetSurfaceAt(seed, STREETS, x, z);
                     UrbanSurface planned = plan.surfaceAt(x, z);
                     if (street != null) {
                         assertEquals(street, planned, "street cell " + x + "," + z);
@@ -331,7 +331,7 @@ class CityPlannerTest {
         }
         int[] northSouth = {plan.northSouthLine(1), plan.northSouthLine(2), plan.northSouthLine(3)};
         int[] eastWest = {plan.eastWestLine(1), plan.eastWestLine(2), plan.eastWestLine(3)};
-        return new DistrictPlan(plan.seed, plan.layoutRevision, plan.rx, plan.rz, plan.district,
+        return new DistrictPlan(plan.seed, plan.rx, plan.rz, plan.district,
                 northSouth, eastWest, plan.superblocks(), plan.parcels(), plan.trees(), surfaces, parcels,
                 plan.refuge(), plan.spawnAnchor(), plan.overlapConflicts(), plan.fallbackSuperblocks());
     }
@@ -341,7 +341,7 @@ class CityPlannerTest {
         Set<StreetNetwork.AvenueProfile> seen = EnumSet.noneOf(StreetNetwork.AvenueProfile.class);
         for (int line = -8; line < 8; line++) {
             for (int segment = -8; segment < 8; segment++) {
-                seen.add(StreetNetwork.avenueProfile(SEEDS[0], LAYOUT, line % 2 == 0, line, segment));
+                seen.add(StreetNetwork.avenueProfile(SEEDS[0], STREETS, line % 2 == 0, line, segment));
             }
         }
         assertEquals(EnumSet.allOf(StreetNetwork.AvenueProfile.class), seen);

@@ -168,9 +168,9 @@ public final class UrbanSiteDialogue {
             return java.util.List.of();
         }
         int first = com.veylon.world.urban.UrbanHash.range(0, OFFERS.length - 1, g.world.seed,
-                com.veylon.world.urban.UrbanRevision.LAYOUT_SURVIVORS, com.veylon.world.urban.UrbanSalts.SITE_TRADE, s.id, 0, 0);
+                com.veylon.world.urban.UrbanDomains.SURVIVORS, com.veylon.world.urban.UrbanSalts.SITE_TRADE, s.id, 0, 0);
         int second = (first + 1 + com.veylon.world.urban.UrbanHash.range(0, OFFERS.length - 2, g.world.seed,
-                com.veylon.world.urban.UrbanRevision.LAYOUT_SURVIVORS, com.veylon.world.urban.UrbanSalts.SITE_TRADE, s.id, 1, 0))
+                com.veylon.world.urban.UrbanDomains.SURVIVORS, com.veylon.world.urban.UrbanSalts.SITE_TRADE, s.id, 1, 0))
                 % OFFERS.length;
         java.util.List<Offer> out = new java.util.ArrayList<>(2);
         for (int index : new int[]{first, second}) {

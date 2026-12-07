@@ -46,7 +46,7 @@ public final class VehicleSites {
     /** One street segment in this many is offered a wreck. */
     static final int SEGMENT_ODDS = 5;
 
-    private static final int LAYOUT = UrbanRevision.LAYOUT_REFUGES;
+    private static final int DOMAIN = UrbanDomains.SALVAGE;
     private static final int SEGMENTS = StreetNetwork.SUPERBLOCKS_PER_SIDE;
 
     /** What part of a wreck a cell is; it decides what dismantling it yields. */
@@ -156,18 +156,18 @@ public final class VehicleSites {
                 int line = northSouth ? plan.northSouthLine(k) : plan.eastWestLine(k);
                 for (int s = 0; s < SEGMENTS && out.size() < MAX_PER_REGION; s++) {
                     long key = (long) axis << 8 | (long) k << 4 | s;
-                    if (UrbanHash.range(0, SEGMENT_ODDS - 1, seed, LAYOUT, UrbanSalts.VEHICLE_SEGMENT, rx, rz, key) != 0) {
+                    if (UrbanHash.range(0, SEGMENT_ODDS - 1, seed, DOMAIN, UrbanSalts.VEHICLE_SEGMENT, rx, rz, key) != 0) {
                         continue;
                     }
                     int[] span = segment(plan, northSouth, s);
                     int start = span[0] + CROSSING_CLEARANCE, end = span[1] - CROSSING_CLEARANCE - LENGTH + 1;
                     if (end < start) { continue; }
-                    int offset = UrbanHash.range(start, end, seed, LAYOUT, UrbanSalts.VEHICLE_OFFSET, rx, rz, key);
-                    boolean high = UrbanHash.range(0, 1, seed, LAYOUT, UrbanSalts.VEHICLE_SIDE, rx, rz, key) == 1;
+                    int offset = UrbanHash.range(start, end, seed, DOMAIN, UrbanSalts.VEHICLE_OFFSET, rx, rz, key);
+                    boolean high = UrbanHash.range(0, 1, seed, DOMAIN, UrbanSalts.VEHICLE_SIDE, rx, rz, key) == 1;
                     // The roadway's two cells beside the centre line on the chosen side (StreetNetwork.bandPart).
                     int across = high ? line : line - WIDTH;
-                    boolean frontLow = UrbanHash.range(0, 1, seed, LAYOUT, UrbanSalts.VEHICLE_FRONT, rx, rz, key) == 0;
-                    boolean burnt = UrbanHash.range(0, BURNT_ONE_IN - 1, seed, LAYOUT, UrbanSalts.VEHICLE_BURNT, rx, rz, key) == 0;
+                    boolean frontLow = UrbanHash.range(0, 1, seed, DOMAIN, UrbanSalts.VEHICLE_FRONT, rx, rz, key) == 0;
+                    boolean burnt = UrbanHash.range(0, BURNT_ONE_IN - 1, seed, DOMAIN, UrbanSalts.VEHICLE_BURNT, rx, rz, key) == 0;
                     Wreck w = northSouth
                             ? new Wreck(out.size(), across, offset, true, frontLow, burnt)
                             : new Wreck(out.size(), offset, across, false, frontLow, burnt);

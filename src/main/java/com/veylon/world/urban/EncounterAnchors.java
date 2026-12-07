@@ -51,7 +51,8 @@ public final class EncounterAnchors {
     public static boolean selected(World world, ParcelPlan parcel) {
         return parcel.use() == ParcelPlan.Use.RESIDENTIAL
                 && (UrbanStarterSite.isNeighbour(parcel)
-                || UrbanHash.range(0, 15, world.seed, 1, UrbanSalts.ENCOUNTERS, parcel.id(), 0, 0) == 0);
+                || UrbanHash.range(0, 15, world.seed, UrbanDomains.ENCOUNTERS, UrbanSalts.ENCOUNTERS,
+                        parcel.id(), 0, 0) == 0);
     }
 
     public static List<Anchor> forParcel(World world, ParcelPlan parcel) {
@@ -175,7 +176,7 @@ public final class EncounterAnchors {
      */
     public static List<Integer> budget(long seed, DistrictPlan district, CompoundClaims claims) {
         DistrictRules.Profile rules = DistrictRules.of(district.district);
-        int anchors = UrbanHash.range(rules.threatMin(), rules.threatMax(), seed, UrbanRevision.LAYOUT_DISTRICTS,
+        int anchors = UrbanHash.range(rules.threatMin(), rules.threatMax(), seed, UrbanDomains.DISTRICTS,
                 UrbanSalts.DISTRICT_THREATS, district.rx, district.rz, 0);
         int buildings = Math.max(1, anchors / 2);
         List<ParcelPlan> candidates = new ArrayList<>();
@@ -190,7 +191,7 @@ public final class EncounterAnchors {
             }
         }
         candidates.sort(Comparator.comparing((ParcelPlan p) -> !guarded(DistrictCatalogue.family(seed, district, p)))
-                .thenComparing(p -> UrbanHash.mix(seed, UrbanRevision.LAYOUT_DISTRICTS, UrbanSalts.DISTRICT_THREATS,
+                .thenComparing(p -> UrbanHash.mix(seed, UrbanDomains.DISTRICTS, UrbanSalts.DISTRICT_THREATS,
                         p.id(), 1, 0), Long::compareUnsigned));
         List<Integer> chosen = new ArrayList<>();
         for (int i = 0; i < candidates.size() && i < buildings; i++) {
@@ -223,7 +224,7 @@ public final class EncounterAnchors {
     static boolean breacher(long seed, DistrictPlan district, BuildingPlan plan) {
         return (district.district == UrbanDistrict.INDUSTRIAL || district.district == UrbanDistrict.CIVIC
                 || district.district == UrbanDistrict.QUARANTINE)
-                && UrbanHash.range(0, 2, seed, UrbanRevision.LAYOUT_ECOLOGY, UrbanSalts.BREACHER, plan.id(), 0, 0) == 0;
+                && UrbanHash.range(0, 2, seed, UrbanDomains.ECOLOGY, UrbanSalts.BREACHER, plan.id(), 0, 0) == 0;
     }
 
     /**
@@ -250,7 +251,7 @@ public final class EncounterAnchors {
         SuperblockPlan sb = district.superblock(superblock);
         if (sb.kind() != SuperblockPlan.Kind.COURTYARD_HOUSING || district.district == UrbanDistrict.QUARANTINE
                 || district.rx == 0 && district.rz == 0 && superblock == CityPlanner.STARTER_BLOCK
-                || UrbanHash.unit(world.seed, UrbanRevision.LAYOUT_ECOLOGY, UrbanSalts.WILDLIFE_ROOF,
+                || UrbanHash.unit(world.seed, UrbanDomains.ECOLOGY, UrbanSalts.WILDLIFE_ROOF,
                 district.rx, district.rz, superblock) >= 1.0 / 3) {
             return;
         }

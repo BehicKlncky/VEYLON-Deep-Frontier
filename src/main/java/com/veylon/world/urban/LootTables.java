@@ -92,7 +92,7 @@ public final class LootTables {
      * times in a hundred, not gone (milestone 23).
      */
     public static Inventory roll(long seed, long id, Table table, UrbanDistrict district, BuildingPlan.Variant variant) {
-        int content = UrbanRevision.ECONOMY_CONTENT;
+        int domain = UrbanDomains.LOOT;
         if (variant == BuildingPlan.Variant.PICKED_CLEAN) { return null; }
         Inventory result = null;
         Supply[] supplies = ECONOMY_TABLES[table.ordinal()];
@@ -107,11 +107,11 @@ public final class LootTables {
                 case QUARANTINE -> table == Table.SECURED ? 10 : -10;
             };
             int chance = Math.round(supply.chance * (100 + bias) / 100f);
-            if (UrbanHash.range(0,99,seed,content,UrbanSalts.LOOT_PRESENCE,id,table.ordinal(),i)
+            if (UrbanHash.range(0,99,seed,domain,UrbanSalts.LOOT_PRESENCE,id,table.ordinal(),i)
                     >= Math.min(100, chance)) { continue; }
-            int count = UrbanHash.range(supply.min,supply.max,seed,content,UrbanSalts.LOOT_COUNT,id,table.ordinal(),i);
+            int count = UrbanHash.range(supply.min,supply.max,seed,domain,UrbanSalts.LOOT_COUNT,id,table.ordinal(),i);
             ItemStack stack = new ItemStack(supply.type,count);
-            double condition = UrbanHash.unit(seed,content,UrbanSalts.LOOT_CONDITION,id,table.ordinal(),i);
+            double condition = UrbanHash.unit(seed,domain,UrbanSalts.LOOT_CONDITION,id,table.ordinal(),i);
             if (stack.type.hasDurability()) { stack.durability *= (float) (.35 + .5 * condition); }
             if (stack.type.spoils()) { stack.freshness *= (float) (.4 + .45 * condition); }
             if (result == null) { result = new Inventory(UrbanContainers.SLOTS); }

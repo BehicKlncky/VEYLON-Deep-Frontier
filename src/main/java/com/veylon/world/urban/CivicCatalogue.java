@@ -24,7 +24,7 @@ public final class CivicCatalogue {
     private static final String[] NAMES = {"Halvard", "Meridian", "Corvane", "Tessaly", "Brightwater",
         "Lumen", "Kestrel", "Ashgrove", "Northlight", "Varrow", "Selden", "Orrin", "Calder", "Wrenfield",
         "Quillon", "Dunmore"};
-    private static final int REVISION = UrbanRevision.BUILDING_TEMPLATE_CIVIC;
+    private static final int DOMAIN = UrbanDomains.CIVIC_CATALOGUE;
 
     private CivicCatalogue() { }
 
@@ -47,7 +47,7 @@ public final class CivicCatalogue {
 
     /** Intact 35 %, damaged 25 %, picked clean 25 %, partially occupied 15 % (initial values). */
     public static Variant variant(long seed, ParcelPlan parcel) {
-        int roll = UrbanHash.range(0, 99, seed, REVISION, UrbanSalts.CIVIC_VARIANT, parcel.id(), 0, 0);
+        int roll = UrbanHash.range(0, 99, seed, DOMAIN, UrbanSalts.CIVIC_VARIANT, parcel.id(), 0, 0);
         return roll < 35 ? Variant.INTACT : roll < 60 ? Variant.DAMAGED
                 : roll < 85 ? Variant.PICKED_CLEAN : Variant.OCCUPIED;
     }
@@ -55,19 +55,19 @@ public final class CivicCatalogue {
     /** Schools and office blocks may keep a first basement for plant rooms and archives. */
     public static boolean basement(long seed, Family family, ParcelPlan parcel) {
         return CivicTemplates.envelope(family).basements()
-                && UrbanHash.range(0, 1, seed, REVISION, UrbanSalts.CIVIC_BASEMENT, parcel.id(), 0, 0) == 1;
+                && UrbanHash.range(0, 1, seed, DOMAIN, UrbanSalts.CIVIC_BASEMENT, parcel.id(), 0, 0) == 1;
     }
 
     /** An original colony name for a compound's gate sign (milestone 17); presentation only. */
     static String colonyName(long seed, long id) {
-        return NAMES[UrbanHash.range(0, NAMES.length - 1, seed, UrbanRevision.LAYOUT_STRONGHOLDS, UrbanSalts.COMPOUND_GATE,
+        return NAMES[UrbanHash.range(0, NAMES.length - 1, seed, UrbanDomains.STRONGHOLDS, UrbanSalts.COMPOUND_GATE,
                 id, 1, 0)];
     }
 
     /** The words on a building's frontage sign, or null for a walk-up, which has none. */
     public static String signText(long seed, BuildingPlan plan) {
         if (plan.family().walkUp()) { return null; }
-        String name = NAMES[UrbanHash.range(0, NAMES.length - 1, seed, REVISION, UrbanSalts.CIVIC_NAME, plan.id(), 0, 0)];
+        String name = NAMES[UrbanHash.range(0, NAMES.length - 1, seed, DOMAIN, UrbanSalts.CIVIC_NAME, plan.id(), 0, 0)];
         return switch (plan.family()) {
             case GROCERY -> name + (plan.template().startsWith("convenience") ? " Corner Market" : " Grocers");
             case CLINIC -> name + " Clinic & Pharmacy";

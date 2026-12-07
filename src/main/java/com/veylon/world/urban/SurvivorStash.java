@@ -20,7 +20,7 @@ import com.veylon.world.World;
  * </ul>
  */
 public final class SurvivorStash {
-    private static final int LAYOUT = UrbanRevision.LAYOUT_SURVIVORS;
+    private static final int DOMAIN = UrbanDomains.SURVIVORS;
 
     private SurvivorStash() {
     }
@@ -96,6 +96,6 @@ public final class SurvivorStash {
     }
 
     private static int roll(long seed, long id, int what, int lo, int hi) {
-        return UrbanHash.range(lo, hi, seed, LAYOUT, UrbanSalts.SITE_STASH, id, what, 0);
+        return UrbanHash.range(lo, hi, seed, DOMAIN, UrbanSalts.SITE_STASH, id, what, 0);
     }
 }
