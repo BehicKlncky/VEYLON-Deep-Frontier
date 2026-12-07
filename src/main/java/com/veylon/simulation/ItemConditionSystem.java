@@ -43,7 +43,7 @@ public class ItemConditionSystem implements SlowTickSystem {
                 if (entry != null && entry.state.revealed()) {
                     entry.state = com.veylon.world.urban.UrbanContainers.State.EMPTY;
                 }
-                if (g.world.urban.contentRevision() != 1) { iterator.remove(); }
+                iterator.remove();
             }
         }
 

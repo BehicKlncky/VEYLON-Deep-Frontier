@@ -32,7 +32,7 @@ class RoofOpeningFallbackTest {
         int generator = World.GEN_URBAN_ECONOMY;
         for (Case c : CASES) {
             World w = new World(c.seed(), generator);
-            w.urban.resolveContentRevision(UrbanRevision.contentFor(generator));
+            w.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
             DistrictPlan district = w.urban.regionPlan(c.rx(), c.rz());
             RouteCatalogue routes = w.urban.routes(c.rx(), c.rz());
             ParcelPlan parcel = parcel(district, c.parcel());
@@ -63,7 +63,7 @@ class RoofOpeningFallbackTest {
     void theRoofNextDoorKeepsItsOpeningAndLooksOntoAWholeParapet() {
         for (Case c : CASES) {
             World w = new World(c.seed(), World.GEN_URBAN_ECONOMY);
-            w.urban.resolveContentRevision(UrbanRevision.contentFor(w.generatorVersion));
+            w.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
             RouteCatalogue routes = w.urban.routes(c.rx(), c.rz());
             RouteCatalogue.Connector joint = routes.connectors().stream()
                     .filter(k -> k.b().parcel() == c.parcel() || k.a().parcel() == c.parcel()).findFirst().orElseThrow();
@@ -103,7 +103,7 @@ class RoofOpeningFallbackTest {
         int openings = 0;
         for (long seed : seeds) {
             World w = new World(seed, World.GEN_URBAN_ECONOMY);
-            w.urban.resolveContentRevision(UrbanRevision.contentFor(w.generatorVersion));
+            w.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
             for (int rz = -3; rz <= 3; rz++) {
                 for (int rx = -3; rx <= 3; rx++) {
                     RouteCatalogue routes = w.urban.routes(rx, rz);

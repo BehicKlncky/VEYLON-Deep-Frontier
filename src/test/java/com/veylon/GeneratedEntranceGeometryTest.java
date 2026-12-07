@@ -22,7 +22,7 @@ class GeneratedEntranceGeometryTest {
         for (GameMode mode : GameMode.values()) {
             Game game = new Game();
             game.world = new World(20260731, World.GEN_URBAN_ECONOMY);
-            game.world.urban.resolveContentRevision(UrbanRevision.CURRENT_CONTENT);
+            game.world.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
             game.player = new Player(game.world);
             game.restoreGameMode(mode, mode == GameMode.CREATIVE, false);
             for (ParcelPlan.Side frontage : ParcelPlan.Side.values()) {

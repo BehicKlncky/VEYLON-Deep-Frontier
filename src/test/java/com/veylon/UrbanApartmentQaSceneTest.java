@@ -214,7 +214,7 @@ class UrbanApartmentQaSceneTest {
     private static Game game(long seed) {
         Game game = new Game();
         game.world = new World(seed, World.GEN_URBAN_ECONOMY);
-        game.world.urban.resolveContentRevision(UrbanRevision.CURRENT_CONTENT);
+        game.world.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
         game.player = new Player(game.world);
         return game;
     }

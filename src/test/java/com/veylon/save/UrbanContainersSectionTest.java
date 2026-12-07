@@ -100,7 +100,7 @@ class UrbanContainersSectionTest {
         byte[] reordered=CreativeSaveSections.append(CreativeSaveSections.replace(good,UrbanMetaSection.ID,null),
                 UrbanMetaSection.ID,metadata);
         Files.write(save,reordered); assertTrue(SaveSystem.load(g,save));
-        assertEquals(com.veylon.world.urban.UrbanRevision.contentFor(g.world.generatorVersion),g.world.urban.contentRevision());
+        assertEquals(com.veylon.world.urban.UrbanRevision.ECONOMY_CONTENT,g.world.urban.contentRevision());
         assertEquals(1,g.world.urban.containers.size());
     }
 
@@ -155,10 +155,10 @@ class UrbanContainersSectionTest {
         assertEquals(0,g.world.urban.containers.size()); assertTrue(g.world.crateContents.isEmpty());
         var plan=UrbanContainers.planned(g.world,f.position());
         assertEquals(LootTables.Table.KITCHEN,plan.table());
-        Inventory first=LootTables.roll(g.world.seed,1,f.fixture().id(),plan.table(),
+        Inventory first=LootTables.roll(g.world.seed,f.fixture().id(),plan.table(),
                 g.world.urban.districtAt(f.position().x(),f.position().z()),f.building().variant());
-        LootTables.roll(9,1,1,LootTables.Table.WAREHOUSE,com.veylon.world.urban.UrbanDistrict.INDUSTRIAL,BuildingPlan.Variant.INTACT);
-        Inventory again=LootTables.roll(g.world.seed,1,f.fixture().id(),plan.table(),
+        LootTables.roll(9,1,LootTables.Table.WAREHOUSE,com.veylon.world.urban.UrbanDistrict.INDUSTRIAL,BuildingPlan.Variant.INTACT);
+        Inventory again=LootTables.roll(g.world.seed,f.fixture().id(),plan.table(),
                 g.world.urban.districtAt(f.position().x(),f.position().z()),f.building().variant());
         assertEquals(first.count(ItemType.WATERSKIN_CLEAN),again.count(ItemType.WATERSKIN_CLEAN));
         assertEquals(first.get(0).freshness,again.get(0).freshness);

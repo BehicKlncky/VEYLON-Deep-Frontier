@@ -104,7 +104,7 @@ class UrbanDevelopmentSelectorTest {
 
         assertEquals(World.GEN_URBAN_ECONOMY, game.world.generatorVersion);
         assertEquals(GameMode.SURVIVAL, game.gameMode());
-        assertEquals(UrbanRevision.CURRENT_CONTENT, game.world.urban.contentRevision());
+        assertEquals(UrbanRevision.ECONOMY_CONTENT, game.world.urban.contentRevision());
         assertEquals(UrbanDatum.STREET_Y + 1.05f, game.player.pos.y, 1e-4f,
                 "the spawn stands on the planned ground, not a roof, a crown or the fill");
         int x = (int) Math.floor(game.player.pos.x);
@@ -150,7 +150,7 @@ class UrbanDevelopmentSelectorTest {
         city.saves.useSlots(new SaveSlots(temporary.resolve("slots")));
         startNewFrontier(city);
         assertEquals(World.GEN_URBAN_ECONOMY, city.world.generatorVersion, "the default is the economy city");
-        assertEquals(UrbanRevision.CURRENT_CONTENT, city.world.urban.contentRevision());
+        assertEquals(UrbanRevision.ECONOMY_CONTENT, city.world.urban.contentRevision());
         assertEquals(com.veylon.world.urban.ParcelPlan.Use.REFUGE, city.world.urban.parcelAt((int) Math.floor(city.player.pos.x),
                 (int) Math.floor(city.player.pos.z)).use(), "the survivor wakes in the starter refuge");
 

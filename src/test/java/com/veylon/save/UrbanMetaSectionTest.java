@@ -148,7 +148,7 @@ class UrbanMetaSectionTest {
         damaged.put("newer section version", withPayload(urban, meta(2, LAYOUT, CONTENT)));
         damaged.put("layout of another generator", withPayload(urban, meta(1, LAYOUT - 1, CONTENT)));
         damaged.put("layout zero", withPayload(urban, meta(1, 0, CONTENT)));
-        damaged.put("newer content revision", withPayload(urban, meta(1, LAYOUT, UrbanRevision.CURRENT_CONTENT + 1)));
+        damaged.put("newer content revision", withPayload(urban, meta(1, LAYOUT, UrbanRevision.ECONOMY_CONTENT + 1)));
         damaged.put("an earlier content revision", withPayload(urban, meta(1, LAYOUT, CONTENT - 1)));
         damaged.put("content revision zero", withPayload(urban, meta(1, LAYOUT, 0)));
         damaged.put("negative content revision", withPayload(urban, meta(1, LAYOUT, -1)));
@@ -173,7 +173,7 @@ class UrbanMetaSectionTest {
         // The same damage refused on the title screen, where there is no rehearsal.
         Game title = new Game();
         assertFalse(SaveSystem.load(title, write("newer.sav",
-                withPayload(urban, meta(1, LAYOUT, UrbanRevision.CURRENT_CONTENT + 1)))));
+                withPayload(urban, meta(1, LAYOUT, UrbanRevision.ECONOMY_CONTENT + 1)))));
     }
 
     /**
@@ -192,7 +192,7 @@ class UrbanMetaSectionTest {
         assertEquals(CONTENT, loaded.world.urban.contentRevision());
 
         World live = loaded.world;
-        for (int other : new int[]{1, 2, UrbanRevision.STARTER_CONTENT}) {
+        for (int other : new int[]{1, 2, 3}) {
             assertFalse(SaveSystem.load(loaded, write("economy-" + other + ".sav", withPayload(bytes,
                     meta(1, LAYOUT, other)))), "content " + other + " in the city");
             assertSame(live, loaded.world, "a refused revision leaves the live world alone");

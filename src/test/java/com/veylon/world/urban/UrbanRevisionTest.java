@@ -34,22 +34,6 @@ class UrbanRevisionTest {
     }
 
     @Test
-    void contentRevisionsOutsideTheSupportedRangeAreRefusedWithAReason() {
-        UrbanRevision.requireSupportedContent(UrbanRevision.CURRENT_CONTENT);
-        UrbanRevision.requireSupportedContent(UrbanRevision.MIN_SUPPORTED_CONTENT);
-
-        IllegalArgumentException newer = assertThrows(IllegalArgumentException.class,
-                () -> UrbanRevision.requireSupportedContent(UrbanRevision.CURRENT_CONTENT + 1));
-        assertTrue(newer.getMessage().contains("newer than this build"), newer.getMessage());
-        for (int retired : new int[]{UrbanRevision.MIN_SUPPORTED_CONTENT - 1, -1,
-                Integer.MIN_VALUE}) {
-            IllegalArgumentException old = assertThrows(IllegalArgumentException.class,
-                    () -> UrbanRevision.requireSupportedContent(retired));
-            assertTrue(old.getMessage().contains("not supported"), old.getMessage());
-        }
-    }
-
-    @Test
     void aWorldsContentRevisionIsUnreadableUntilResolvedAndThenFixed() {
         UrbanWorldState state = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
         assertFalse(state.contentRevisionResolved());
@@ -57,7 +41,7 @@ class UrbanRevisionTest {
                 "content must not be rolled against a revision a load is about to replace");
 
         assertThrows(IllegalArgumentException.class,
-                () -> state.resolveContentRevision(UrbanRevision.CURRENT_CONTENT + 1));
+                () -> state.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT + 1));
         assertFalse(state.contentRevisionResolved(), "a refused revision leaves it unresolved");
 
         state.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
@@ -71,10 +55,9 @@ class UrbanRevisionTest {
 
     @Test
     void theCityRollsOnlyTheEconomysContentRevision() {
-        assertEquals(UrbanRevision.ECONOMY_CONTENT, UrbanRevision.contentFor(World.GEN_URBAN_ECONOMY));
-        assertEquals(UrbanRevision.CURRENT_CONTENT, UrbanRevision.ECONOMY_CONTENT, "the newest revision this build knows");
+        assertEquals(4, UrbanRevision.ECONOMY_CONTENT, "a save records it and the loot rolls hash it");
         UrbanWorldState economy = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
-        for (int other : new int[]{1, 2, UrbanRevision.STARTER_CONTENT}) {
+        for (int other : new int[]{1, 2, 3}) {
             IllegalArgumentException refused = assertThrows(IllegalArgumentException.class,
                     () -> economy.resolveContentRevision(other));
             assertTrue(refused.getMessage().contains("requires urban content revision"), refused.getMessage());
@@ -82,6 +65,7 @@ class UrbanRevisionTest {
         economy.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
         assertEquals(UrbanRevision.ECONOMY_CONTENT, economy.contentRevision());
     }
+
 
     @Test
     void theDatumMatchesTheRecordedBandsAndFitsTheChunk() {

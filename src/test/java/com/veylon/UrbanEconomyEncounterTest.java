@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class UrbanEconomyEncounterTest {
     private static World city(long seed, int generator) {
         World w = new World(seed, generator);
-        w.urban.resolveContentRevision(UrbanRevision.contentFor(generator));
+        w.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
         return w;
     }
 

@@ -20,18 +20,14 @@ import com.veylon.world.World;
  * is retired.
  *
  * <p>The <b>content revision</b> covers what is rolled rather than stamped:
- * loot, encounter and trade tables. It never shapes geometry. A new world
- * records its generator's revision ({@link #contentFor}), saves keep it in the
- * {@code urban.meta} section, and tables are append-only within a revision;
- * changing an existing entry means a new content revision.
+ * loot, encounter and trade tables. It never shapes geometry. The city's is
+ * {@value #ECONOMY_CONTENT}: a new world records it before any chunk generates,
+ * saves keep it in the {@code urban.meta} section, and a load restores it from
+ * there once it has checked it.
  *
- * <h2>Retirement</h2>
- *
- * <p>A revision is retired only by explicit load-time rejection with a clear
- * message and a recorded decision, never by silently regenerating or resetting
- * the world. A retired layout leaves the supported generator set
- * ({@link World#isSupportedGenerator}); a retired content revision raises
- * {@link #MIN_SUPPORTED_CONTENT}.
+ * <p>Under the current-version save policy (0.9.2) a retired layout leaves the
+ * supported generator set ({@link World#isSupportedGenerator}), and a save
+ * naming it is refused.
  */
 public final class UrbanRevision {
 
@@ -136,37 +132,16 @@ public final class UrbanRevision {
     public static final int LAYOUT_ECONOMY = 17;
 
     /**
-     * The content revision of the starter catalogue and of every urban world up to generator 19
-     * (milestone 08): the frozen tables of {@link LootTables} with the starter superblock's
-     * reservations.
-     */
-    public static final int STARTER_CONTENT = 3;
-    /**
-     * The economy's content revision (milestone 23): scarcer, purpose-led tables and lean starter
-     * reservations. It belongs to layout {@value #LAYOUT_ECONOMY} alone: that layout requires it and no
-     * other layout accepts it, so an earlier city never rolls the economy's tables.
+     * The city's content revision (milestone 23): scarcer, purpose-led tables and lean starter
+     * reservations. A save records it in {@code urban.meta} and {@code urban.containers}, and the loot
+     * rolls hash it.
      */
     public static final int ECONOMY_CONTENT = 4;
-    /** The newest content revision this build knows. */
-    public static final int CURRENT_CONTENT = ECONOMY_CONTENT;
-    /** Oldest content revision this build still loads. */
-    public static final int MIN_SUPPORTED_CONTENT = 1;
 
     /** The urban generator the development selector creates: the newest layout. */
     public static final int DEVELOPMENT_GENERATOR = World.GEN_URBAN_ECONOMY;
 
     private UrbanRevision() {
-    }
-
-    /**
-     * The content revision a fresh world of an urban generator records: the economy's for generator
-     * 20, the starter catalogue's for every earlier urban generator, whose new worlds (QA scenes and
-     * regression routes among them) keep rolling exactly what they always rolled.
-     *
-     * @throws IllegalArgumentException for a generator that is not urban
-     */
-    public static int contentFor(int generatorVersion) {
-        return layoutRevisionOf(generatorVersion) == LAYOUT_ECONOMY ? ECONOMY_CONTENT : STARTER_CONTENT;
     }
 
     /**
@@ -216,21 +191,4 @@ public final class UrbanRevision {
         };
     }
 
-    /**
-     * Rejects a content revision this build cannot honour.
-     *
-     * @throws IllegalArgumentException naming the revision and the supported range
-     */
-    public static void requireSupportedContent(int contentRevision) {
-        if (contentRevision > CURRENT_CONTENT) {
-            throw new IllegalArgumentException("urban content revision " + contentRevision
-                    + " is newer than this build supports (" + MIN_SUPPORTED_CONTENT + ".."
-                    + CURRENT_CONTENT + ")");
-        }
-        if (contentRevision < MIN_SUPPORTED_CONTENT) {
-            throw new IllegalArgumentException("urban content revision " + contentRevision
-                    + " is not supported by this build (" + MIN_SUPPORTED_CONTENT + ".."
-                    + CURRENT_CONTENT + ")");
-        }
-    }
 }

@@ -21,7 +21,7 @@ import java.io.IOException;
  * one the save's generator builds — the generator, read from the header before
  * any chunk generates, is what actually selected the geometry — and the
  * content revision must be the one a new world of that generator records
- * ({@link UrbanRevision#contentFor}), the only one this build writes for it.
+ * ({@link UrbanRevision#ECONOMY_CONTENT}), the only one this build writes for it.
  * Any mismatch, a section in a non-urban world, another section version or
  * trailing bytes fails the whole load.
  */
@@ -67,7 +67,7 @@ final class UrbanMetaSection {
                         + " does not match generator " + game.world.generatorVersion
                         + ", which builds layout revision " + urban.layoutRevision());
             }
-            int written = UrbanRevision.contentFor(game.world.generatorVersion);
+            int written = UrbanRevision.ECONOMY_CONTENT;
             if (contentRevision != written) {
                 throw new IOException("urban content revision " + contentRevision + " under generator "
                         + game.world.generatorVersion + ", whose worlds this build writes with "

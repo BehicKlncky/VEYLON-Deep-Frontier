@@ -93,12 +93,10 @@ public final class UrbanContainers {
             building = station == null ? null : station.plan();
         }
         if (building == null) { return null; }
-        // The city's content is the economy's, even while a load has yet to restore it.
-        int content = UrbanRevision.ECONOMY_CONTENT;
         for (var fixture : building.fixtures()) {
             if (fixture.kind() == BuildingPlan.FixtureKind.CONTAINER && fixture.position().equals(position)) {
-                return new Planned(building,fixture,LootTables.table(building,fixture,
-                        world.urban.districtAt(position.x(),position.z()),content));
+                return new Planned(building,fixture,LootTables.rolledTable(building,fixture,
+                        world.urban.districtAt(position.x(),position.z())));
             }
         }
         return null;
@@ -127,22 +125,19 @@ public final class UrbanContainers {
     }
 
     /**
-     * What a generated container holds on its first touch: its content revision's starter reservation,
+     * What a generated container holds on its first touch: the starter block's reservation,
      * a survivor site's stash, or its table's roll, with the relay's part added to the first roll of a
      * part's source. Null is a rolled empty container. Pure: it reads the plans and allocates only its
      * result, so a census can read the city's contents without touching the ledger.
      */
     public static Inventory firstRoll(World world, Planned plan) {
-        int content = world.urban.contentRevision();
-        Inventory rolled = content == UrbanRevision.STARTER_CONTENT ? UrbanStarterSite.supplies(plan.building, plan.fixture)
-                // Layout seventeen: the economy's lean starter reservations (milestone 23).
-                : content == UrbanRevision.ECONOMY_CONTENT ? UrbanStarterSite.economySupplies(world.seed, plan.building, plan.fixture)
-                : null;
+        // The economy's lean starter reservations (milestone 23).
+        Inventory rolled = UrbanStarterSite.economySupplies(world.seed, plan.building, plan.fixture);
         // Layout twelve: a survivor site's stash holds what its people live on.
         if (rolled == null) { rolled = SurvivorStash.supplies(world, plan.building, plan.fixture); }
         if (rolled == null) {
             Vec3i position = plan.fixture.position();
-            rolled = LootTables.roll(world.seed,content,plan.fixture.id(),plan.table,
+            rolled = LootTables.roll(world.seed,plan.fixture.id(),plan.table,
                     world.urban.districtAt(position.x(),position.z()),plan.building.variant());
         }
         // Layout sixteen: the relay's parts are in the first roll of their source containers.
@@ -205,13 +200,8 @@ public final class UrbanContainers {
         boolean empty=inventory==null || inventory.isEmpty();
         if (entry.state.revealed()) {
             entry.state=empty ? State.EMPTY : State.SEARCHED;
-            // Old content-one saves have optional sections. Keep a core empty marker
-            // for touched empties so dropping/ignoring the new section cannot refill them.
-            if (empty && world.urban.contentRevision()==1 && inventory==null) {
-                inventory=new Inventory(SLOTS); world.crateContents.put(entry.position,inventory);
-            }
         }
-        if (inventory!=null && empty && world.urban.contentRevision()!=1) { world.crateContents.remove(entry.position); }
+        if (inventory!=null && empty) { world.crateContents.remove(entry.position); }
     }
     public void prepareSave(World world) {
         for (Vec3i position : world.crateContents.keySet()) {

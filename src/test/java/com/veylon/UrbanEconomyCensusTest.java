@@ -103,7 +103,7 @@ class UrbanEconomyCensusTest {
 
     private static World economyCity(long seed) {
         World w = new World(seed, World.GEN_URBAN_ECONOMY);
-        w.urban.resolveContentRevision(UrbanRevision.contentFor(w.generatorVersion));
+        w.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
         return w;
     }
 

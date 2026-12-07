@@ -29,8 +29,8 @@ class ContextualLootGenerationTest {
                 for (var fixture : building.fixtures()) {
                     if (fixture.kind()!=BuildingPlan.FixtureKind.CONTAINER) { continue; }
                     var use=BuildingFurnishing.containerUse(building,fixture);
-                    var table=LootTables.table(building,fixture,world.urban.districtAt(parcel.x0(),parcel.z0()));
-                    var inventory=LootTables.roll(seed,2,fixture.id(),table,world.urban.districtAt(parcel.x0(),parcel.z0()),building.variant());
+                    var table=LootTables.rolledTable(building,fixture,world.urban.districtAt(parcel.x0(),parcel.z0()));
+                    var inventory=LootTables.roll(seed,fixture.id(),table,world.urban.districtAt(parcel.x0(),parcel.z0()),building.variant());
                     if (inventory==null) { continue; }
                     for (int i=0;i<inventory.size();i++) {
                         var stack=inventory.get(i); if (stack==null) { continue; }

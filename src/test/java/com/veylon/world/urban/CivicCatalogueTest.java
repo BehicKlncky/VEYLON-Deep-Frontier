@@ -222,7 +222,7 @@ class CivicCatalogueTest {
         assertTrue(union(openSources, Table.UTILITY, Table.WAREHOUSE).size() >= 3, "pry tools and light");
         assertFalse(openSources.containsKey(Table.SECURED));
         assertFalse(openSources.containsKey(Table.CLINIC));
-        assertNull(LootTables.roll(7, 3, UrbanIds.fixture(UrbanIds.room(UrbanIds.floor(
+        assertNull(LootTables.roll(7, UrbanIds.fixture(UrbanIds.room(UrbanIds.floor(
                         UrbanIds.building(UrbanIds.parcel(UrbanIds.district(0, 0), 3), 0), 0), 4), 2),
                 Table.CLINIC, UrbanDistrict.RESIDENTIAL, Variant.PICKED_CLEAN), "picked-clean stock stays empty");
     }

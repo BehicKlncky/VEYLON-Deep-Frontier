@@ -62,43 +62,6 @@ public record UrbanStarterSite(BuildingPlan refuge, Vec3i fire, Vec3i collector)
         }
     }
 
-    /** Ground-floor reservations only. Ordinary search/depletion ledger owns these finite supplies. */
-    public static Inventory supplies(BuildingPlan building, BuildingPlan.Fixture fixture) {
-        if (!isNeighbour(building.parcel()) || fixture.position().y() != 41) { return null; }
-        Inventory supplies = new Inventory(UrbanContainers.SLOTS);
-        switch (BuildingFurnishing.containerUse(building, fixture)) {
-            case KITCHEN_CABINET, FRIDGE, PANTRY_SHELF -> {
-                supplies.add(ItemType.DRIED_BERRY, 3); supplies.add(ItemType.WATERSKIN_CLEAN, 1);
-                supplies.add(ItemType.PLANK, 2); supplies.add(ItemType.SCRAP, 2);
-            }
-            case BATHROOM_CABINET -> {
-                supplies.add(ItemType.BANDAGE, 2); supplies.add(ItemType.ANTISEPTIC, 1);
-                supplies.add(ItemType.WATERSKIN_CLEAN, 1); supplies.add(ItemType.FIBER, 4);
-            }
-            case WARDROBE -> {
-                supplies.add(ItemType.FIBER, 8); supplies.add(ItemType.RAIN_CLOAK, 1);
-                supplies.add(ItemType.BANDAGE, 2);
-            }
-            case UTILITY_LOCKER -> {
-                supplies.add(ItemType.IRON_PICKAXE, 1); supplies.add(ItemType.SCRAP, 4);
-                supplies.add(ItemType.PLANK, 4); supplies.add(ItemType.TORCH, 2);
-            }
-            case SHOP_SHELF -> {
-                supplies.add(ItemType.DRIED_MEAT, 3); supplies.add(ItemType.WATERSKIN_CLEAN, 1);
-                supplies.add(ItemType.FIBER, 4); supplies.add(ItemType.PLANK, 4);
-            }
-            case STOCKROOM_CRATE -> {
-                supplies.add(ItemType.SCRAP, 4); supplies.add(ItemType.PLANK, 4);
-                supplies.add(ItemType.FIBER, 4); supplies.add(ItemType.WATERSKIN_CLEAN, 1);
-            }
-            case DRESSER_DESK -> {
-                supplies.add(ItemType.DRIED_BERRY, 2); supplies.add(ItemType.IRON_PICKAXE, 1);
-                supplies.add(ItemType.TORCH, 2); supplies.add(ItemType.SCRAP, 2);
-            }
-        }
-        return supplies;
-    }
-
     /**
      * Content revision four's starter reservations (milestone 23): the DESIGN §4.4 guarantees with a
      * modest margin, placed so that the first upgrade takes a trip out of the refuge. Every container of

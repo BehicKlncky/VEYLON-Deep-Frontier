@@ -134,14 +134,10 @@ public final class UrbanWorldState {
     /**
      * Fixes this world's content revision. A world resolves it exactly once.
      *
-     * @throws IllegalArgumentException for a revision this build cannot honour
+     * @throws IllegalArgumentException for any revision but the economy's, the only one the city rolls
      * @throws IllegalStateException if the revision was already resolved
      */
     public void resolveContentRevision(int revision) {
-        UrbanRevision.requireSupportedContent(revision);
-        if (revision < 3) {
-            throw new IllegalArgumentException("starter layout requires urban content revision 3 or later");
-        }
         // The city rolls the economy's supplies alone (milestone 23).
         if (revision != UrbanRevision.ECONOMY_CONTENT) {
             throw new IllegalArgumentException("economy layout requires urban content revision "
