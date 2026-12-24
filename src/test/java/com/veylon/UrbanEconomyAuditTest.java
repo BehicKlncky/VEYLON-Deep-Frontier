@@ -1,6 +1,5 @@
 package com.veylon;
 
-import com.veylon.engine.AudioManager;
 import com.veylon.entity.GameMode;
 import com.veylon.item.CraftingSystem;
 import com.veylon.item.Inventory;
@@ -80,7 +79,7 @@ class UrbanEconomyAuditTest {
     @Test
     void everyCityRecipeIsReachableFromUrbanSourcesAlone() {
         long seed = 20_260_731L;
-        Game g = SurvivorWorldArena.session(seed, GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY, new AudioManager());
+        Game g = SurvivorWorldArena.session(seed, GameMode.SURVIVAL);
         World w = g.world;
         Map<ItemType, String> sources = new EnumMap<>(ItemType.class);
         Inventory kit = g.player.inventory;

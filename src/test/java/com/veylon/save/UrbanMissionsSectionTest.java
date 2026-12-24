@@ -43,8 +43,7 @@ class UrbanMissionsSectionTest {
      * mission.
      */
     private static History history() {
-        Game g = SurvivorWorldArena.session(SurvivorWorldArena.SEED, GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY,
-                new AudioManager());
+        Game g = SurvivorWorldArena.session(SurvivorWorldArena.SEED, GameMode.SURVIVAL);
         SurvivorSites.Site campPlan = SurvivorWorldArena.nearest(g, SurvivorSites.Kind.CAMP);
         SurvivorWorldArena.standAt(g, campPlan.entry());
         SurvivorWorldArena.slowTick(g);

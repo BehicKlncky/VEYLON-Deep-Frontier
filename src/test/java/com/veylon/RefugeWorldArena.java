@@ -1,11 +1,9 @@
 package com.veylon;
 
-import com.veylon.engine.AudioManager;
 import com.veylon.entity.GameMode;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Raycaster;
-import com.veylon.world.World;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.DistrictPlan;
 import com.veylon.world.urban.ParcelPlan;
@@ -31,7 +29,7 @@ public final class RefugeWorldArena {
     }
 
     public static Game session(long seed, GameMode mode) {
-        return SurvivorWorldArena.session(seed, mode, World.GEN_URBAN_ECONOMY, new AudioManager());
+        return SurvivorWorldArena.session(seed, mode);
     }
 
     /** The first three-storey apartment beside the starter refuge, abandoned and furnished. */

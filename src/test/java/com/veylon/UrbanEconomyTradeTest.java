@@ -1,6 +1,5 @@
 package com.veylon;
 
-import com.veylon.engine.AudioManager;
 import com.veylon.entity.GameMode;
 import com.veylon.entity.Npc;
 import com.veylon.item.Inventory;
@@ -10,7 +9,6 @@ import com.veylon.settlement.Settlement;
 import com.veylon.settlement.UrbanSite;
 import com.veylon.settlement.UrbanSiteDialogue;
 import com.veylon.util.Vec3i;
-import com.veylon.world.World;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.SurvivorSites;
 import com.veylon.world.urban.UrbanIds;
@@ -83,7 +81,7 @@ class UrbanEconomyTradeTest {
 
     @Test
     void aTraderKeepsBackWhatItsPeopleLiveOn() {
-        Game g = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY, new AudioManager());
+        Game g = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL);
         Market m = market(g);
         ItemType give = m.terms().give(), get = m.terms().get();
         g.player.inventory.set(20, new ItemStack(give, Math.min(give.maxStack, 64)));
@@ -126,7 +124,7 @@ class UrbanEconomyTradeTest {
 
     @Test
     void whatATraderKeptBackFeedsItsPeopleThroughTheNextDay() {
-        Game g = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY, new AudioManager());
+        Game g = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL);
         Market m = market(g);
         g.player.inventory.set(20, new ItemStack(m.terms().give(), Math.min(m.terms().give().maxStack, 64)));
         for (int i = 0; i < 40 && "A fair trade.".equals(UrbanSiteDialogue.trade(g, m.trader(), m.offer())); i++) { }

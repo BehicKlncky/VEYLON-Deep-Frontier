@@ -1,6 +1,5 @@
 package com.veylon;
 
-import com.veylon.engine.AudioManager;
 import com.veylon.entity.Creature;
 import com.veylon.entity.GameMode;
 import com.veylon.entity.Npc;
@@ -72,7 +71,7 @@ public final class IntegratedCityFixture {
 
     /** A fresh Survival session of a city of any seed. */
     public static Game sessionOf(long seed) {
-        return SurvivorWorldArena.session(seed, GameMode.SURVIVAL, GENERATOR, new AudioManager());
+        return SurvivorWorldArena.session(seed, GameMode.SURVIVAL);
     }
 
     /** Builds the fixture: about a game day of history, ending with the survivor at home. */

@@ -1,6 +1,5 @@
 package com.veylon;
 
-import com.veylon.engine.AudioManager;
 import com.veylon.entity.GameMode;
 import com.veylon.entity.Npc;
 import com.veylon.settlement.NpcArchetype;
@@ -10,7 +9,6 @@ import com.veylon.settlement.UrbanSiteDirector;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.VoxelClearance;
-import com.veylon.world.World;
 import com.veylon.world.urban.CompoundSites;
 import com.veylon.world.urban.SurvivorSites;
 
@@ -31,7 +29,7 @@ public final class CompoundWorldArena {
     }
 
     public static Game session(long seed, GameMode mode) {
-        return SurvivorWorldArena.session(seed, mode, World.GEN_URBAN_ECONOMY, new AudioManager());
+        return SurvivorWorldArena.session(seed, mode);
     }
 
     /** The planned compound of a kind whose anchor lies nearest the spawn, within three regions. */

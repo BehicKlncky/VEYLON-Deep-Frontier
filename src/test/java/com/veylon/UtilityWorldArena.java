@@ -1,9 +1,7 @@
 package com.veylon;
 
-import com.veylon.engine.AudioManager;
 import com.veylon.entity.GameMode;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
 import com.veylon.world.urban.BuildingPlan;
 
 import java.util.ArrayList;
@@ -25,7 +23,7 @@ public final class UtilityWorldArena {
     }
 
     public static Game session(long seed, GameMode mode) {
-        return SurvivorWorldArena.session(seed, mode, World.GEN_URBAN_ECONOMY, new AudioManager());
+        return SurvivorWorldArena.session(seed, mode);
     }
 
     /** Every planned basin of a building: the taps on its pipes. */

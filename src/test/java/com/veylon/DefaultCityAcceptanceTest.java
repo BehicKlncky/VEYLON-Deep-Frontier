@@ -1,6 +1,5 @@
 package com.veylon;
 
-import com.veylon.engine.AudioManager;
 import com.veylon.entity.GameMode;
 import com.veylon.entity.PlayerMovementSystem;
 import com.veylon.item.ItemStack;
@@ -47,7 +46,7 @@ class DefaultCityAcceptanceTest {
     @Test
     void newFrontiersDefaultsBuildTheWorldEveryCityRouteTestPlays() {
         Game front = newFrontier(SEED, directory.resolve("slots"));
-        Game direct = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY, new AudioManager());
+        Game direct = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL);
         assertEquals(World.GEN_URBAN_ECONOMY, front.world.generatorVersion, "the default is the city");
         assertEquals(GameMode.SURVIVAL, front.gameMode(), "Survival is the default mode");
         assertEquals(direct.world.urban.contentRevision(), front.world.urban.contentRevision());

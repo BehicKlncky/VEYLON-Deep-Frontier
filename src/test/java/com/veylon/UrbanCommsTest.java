@@ -1,6 +1,5 @@
 package com.veylon;
 
-import com.veylon.engine.AudioManager;
 import com.veylon.entity.GameMode;
 import com.veylon.entity.Npc;
 import com.veylon.item.Inventory;
@@ -10,7 +9,6 @@ import com.veylon.settlement.UrbanComms;
 import com.veylon.settlement.UrbanMissionBoard;
 import com.veylon.settlement.UrbanSite;
 import com.veylon.util.Vec3i;
-import com.veylon.world.World;
 import com.veylon.world.urban.BuildingFurnishing;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.CommsComponents;
@@ -41,7 +39,7 @@ class UrbanCommsTest {
     static final long SEED = SurvivorWorldArena.SEED;
 
     static Game session(GameMode mode) {
-        return SurvivorWorldArena.session(SEED, mode, World.GEN_URBAN_ECONOMY, new AudioManager());
+        return SurvivorWorldArena.session(SEED, mode);
     }
 
     @ParameterizedTest

@@ -2,7 +2,6 @@ package com.veylon.ui;
 
 import com.veylon.Game;
 import com.veylon.SurvivorWorldArena;
-import com.veylon.engine.AudioManager;
 import com.veylon.entity.GameMode;
 import com.veylon.save.SaveSystem;
 import com.veylon.settlement.UrbanMissionBoard;
@@ -41,7 +40,7 @@ class CityMapTest {
     @TempDir Path directory;
 
     static Game city(GameMode mode) {
-        Game g = SurvivorWorldArena.session(SEED, mode, World.GEN_URBAN_ECONOMY, new AudioManager());
+        Game g = SurvivorWorldArena.session(SEED, mode);
         SurvivorWorldArena.run(g, .2f);
         return g;
     }

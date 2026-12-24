@@ -1,6 +1,5 @@
 package com.veylon;
 
-import com.veylon.engine.AudioManager;
 import com.veylon.entity.GameMode;
 import com.veylon.gfx.ResourceManager;
 import com.veylon.item.ItemNames;
@@ -38,8 +37,7 @@ class UrbanInteractionPromptsTest {
     private static final Pattern INTERNAL = Pattern.compile("\\b[A-Z]{3,}(_[A-Z]+)*\\b|\\b[a-z]+_[a-z_]+\\b");
 
     private static Game city() {
-        Game g = SurvivorWorldArena.session(SurvivorWorldArena.SEED, GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY,
-                new AudioManager());
+        Game g = SurvivorWorldArena.session(SurvivorWorldArena.SEED, GameMode.SURVIVAL);
         SurvivorWorldArena.run(g, .2f);
         return g;
     }

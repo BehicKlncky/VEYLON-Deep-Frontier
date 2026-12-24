@@ -546,8 +546,7 @@ class RuntimeBoundsTest {
     @Test
     void theMissionJournalHoldsFourInHandAndTheRecordsStopAtTheirCap() {
         com.veylon.Game game = com.veylon.SurvivorWorldArena.session(com.veylon.SurvivorWorldArena.SEED,
-                com.veylon.entity.GameMode.SURVIVAL, com.veylon.world.World.GEN_URBAN_ECONOMY,
-                new com.veylon.engine.AudioManager());
+                com.veylon.entity.GameMode.SURVIVAL);
         var ledger = game.world.urban.missions;
         var kind = com.veylon.world.urban.UrbanMissions.Kind.CLINIC_SUPPLIES;
         for (int i = 0; i < com.veylon.world.urban.UrbanMissions.MAX_ACTIVE; i++) {

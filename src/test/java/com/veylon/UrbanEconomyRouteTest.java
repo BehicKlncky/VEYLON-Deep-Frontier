@@ -1,6 +1,5 @@
 package com.veylon;
 
-import com.veylon.engine.AudioManager;
 import com.veylon.entity.GameMode;
 import com.veylon.entity.Npc;
 import com.veylon.item.Inventory;
@@ -75,7 +74,7 @@ class UrbanEconomyRouteTest {
 
     @Test
     void afterACampTurnsAwayTheCityStillAnswersAndTheSurvivorLivesOnForDays() {
-        Game g = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY, new AudioManager());
+        Game g = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL);
         UrbanMissions ledger = g.world.urban.missions;
         BuildingPlan refuge = g.world.urban.buildingById(g.world.urban.refugeBuilding);
         BuildingPlan.Fixture bench = refuge.fixtures().stream().filter(f -> f.block() == BlockType.WORKBENCH)
