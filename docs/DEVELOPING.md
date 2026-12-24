@@ -928,7 +928,8 @@ $env:VEYLON_JOURNAL='on'
 .\gradlew.bat playtestReport --args="build/qa/journal/playtest"
 ```
 
-Every file starts with `# VEYLON playtest journal, format 1`. Then each event is one line,
+Every file starts with `# VEYLON playtest journal, format 1`; if that line was lost, it
+stands again further down. Then each event is one line,
 `<event> day=2 time=06:00 play=912 key=value ...`, where `play` is whole real seconds of play
 in this world over all its sessions:
 
@@ -1025,7 +1026,7 @@ caller.
    allocates nothing, so build the line inside `write`'s supplier.
 4. Pin the line's exact text in `PlaytestJournalTest`. Add the event to `ScriptedPlay`:
    `PlaytestSessionTest` plays it with the journal on and off, which must give the same
-   saves, and checks that every event was written.
+   saves, random streams, chunks and settlements, and checks that every event was written.
 5. Say in `PlaytestReportInput.NEEDED` which keys the report cannot do without (it does
    not compile until you do), give the event a place in `PlaytestReport`, and add it to
    [PLAYTESTING.md](PLAYTESTING.md) if the file now holds something its table does not

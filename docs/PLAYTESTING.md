@@ -95,7 +95,10 @@ could not write in its folder. Close it. On Windows, move the whole `Veylon` fol
 Documents or the Desktop. Check that the disk is not full, then start the game and switch the
 journal on again.
 
-To switch the journal off, set the same row to **Off** and press APPLY. You may delete the
+To switch the journal off, set the same row to **Off** and press APPLY. It stops at once. If
+the options then say **The journal's choice could not be stored. It holds until you close the
+game.**, the game could not change its settings file, and the journal will be on again the
+next time you start it. Move the folder as above, or press APPLY again later. You may delete the
 `playtest` folder whenever the game is closed.
 
 ## Play
