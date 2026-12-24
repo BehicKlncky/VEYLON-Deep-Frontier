@@ -24,10 +24,6 @@ final class UrbanDiscoverySection {
 
     private UrbanDiscoverySection() { }
 
-    static boolean present(Game g) {
-        return g.world.urban != null;
-    }
-
     static byte[] write(Game g) throws IOException {
         List<Long> sites = g.world.urban.discovery.sites();
         if (sites.size() > UrbanDiscovery.MAX_SITES) { throw new IOException("too many discovered sites"); }
@@ -41,7 +37,7 @@ final class UrbanDiscoverySection {
     }
 
     static void read(byte[] payload, Game g) throws IOException {
-        if (!present(g)) { throw new IOException("unexpected " + ID + " in a world without a city"); }
+        if (g.world.urban == null) { throw new IOException("unexpected " + ID + " in a world without a city"); }
         try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {
             if (in.available() < 8 || in.readInt() != VERSION) { throw new IOException("unsupported or truncated " + ID); }
             int count = SaveSystem.readCount(in, "discovered sites", UrbanDiscovery.MAX_SITES);

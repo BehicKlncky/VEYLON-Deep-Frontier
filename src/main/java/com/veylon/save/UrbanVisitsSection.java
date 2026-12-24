@@ -29,10 +29,6 @@ final class UrbanVisitsSection {
 
     private UrbanVisitsSection() { }
 
-    static boolean present(Game g) {
-        return g.world.urban != null;
-    }
-
     static byte[] write(Game g) throws IOException {
         UrbanVisits visits = g.world.urban.visits;
         List<Long> districts = visits.districts(), buildings = visits.buildings();
@@ -51,7 +47,7 @@ final class UrbanVisitsSection {
     }
 
     static void read(byte[] payload, Game g) throws IOException {
-        if (!present(g)) { throw new IOException("unexpected " + ID + " in a world without a city"); }
+        if (g.world.urban == null) { throw new IOException("unexpected " + ID + " in a world without a city"); }
         try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {
             if (in.available() < 8 || in.readInt() != VERSION) { throw new IOException("unsupported or truncated " + ID); }
             List<Long> districts = ids(in, "walked districts", UrbanVisits.MAX_DISTRICTS, UrbanVisits::isDistrict);

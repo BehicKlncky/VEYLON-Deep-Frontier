@@ -104,12 +104,8 @@ final class V3ExtensionSections {
             sections.add(new V3Section(UrbanFortificationsSection.ID, UrbanFortificationsSection.write(g)));
             sections.add(new V3Section(UrbanUtilitiesSection.ID, UrbanUtilitiesSection.write(g)));
             sections.add(new V3Section(UrbanMissionsSection.ID, UrbanMissionsSection.write(g)));
-            if (UrbanDiscoverySection.present(g)) {
-                sections.add(new V3Section(UrbanDiscoverySection.ID, UrbanDiscoverySection.write(g)));
-            }
-            if (UrbanVisitsSection.present(g)) {
-                sections.add(new V3Section(UrbanVisitsSection.ID, UrbanVisitsSection.write(g)));
-            }
+            sections.add(new V3Section(UrbanDiscoverySection.ID, UrbanDiscoverySection.write(g)));
+            sections.add(new V3Section(UrbanVisitsSection.ID, UrbanVisitsSection.write(g)));
         }
         out.writeInt(V3_SECTION_ENVELOPE_MAGIC);
         out.writeInt(sections.size());
