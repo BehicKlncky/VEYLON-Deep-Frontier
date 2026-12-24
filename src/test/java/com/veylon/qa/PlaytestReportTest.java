@@ -212,6 +212,12 @@ class PlaytestReportTest {
         assertEquals(expected, tail(report));
         assertSays(report, "left out: 5 lines cut off or altered, 0 lines outside a session");
 
+        // A moment no calendar holds, and one that is none: the start is lost, and so is its session.
+        for (String utc : List.of("+1000000000-12-31T23:59:59Z", "2026-13-24T10:15:30Z", "2026-12-24T10:15:30.5Z")) {
+            Path odd = Files.writeString(dir.resolve("odd.txt"), text.replaceFirst("2026-12-24T10:15:30Z", utc));
+            assertSays(report(odd), "left out: 1 line cut off or altered, 10 lines outside a session");
+        }
+
         // A last line without its line break may be short of a digit; only an end loses nothing by it.
         assertEquals(expected, tail(report(Files.writeString(dir.resolve("end.txt"), text.stripTrailing()))));
         Path last = Files.writeString(dir.resolve("last.txt"),

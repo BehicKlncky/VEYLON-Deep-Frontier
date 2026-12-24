@@ -57,6 +57,8 @@ final class PlaytestReportInput {
     private static final int DEPTH = 4;
     private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9_-]{0,40}");
     private static final Pattern NUMBER = Pattern.compile("-?\\d{1,15}(\\.\\d{1,9})?");
+    /** As the game writes it. {@link Instant} reads more, up to years no calendar date can hold. */
+    private static final Pattern UTC = Pattern.compile("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z");
     private static final Pattern CELL = Pattern.compile("-?\\d{1,9},-?\\d{1,9},-?\\d{1,9}");
     private static final Map<String, Event> EVENTS = new HashMap<>();
     private static final Map<String, Key> KEYS = new HashMap<>();
@@ -567,8 +569,7 @@ final class PlaytestReportInput {
             case SEED -> value.matches("-?\\d{1,19}") && new java.math.BigInteger(value).bitLength() < Long.SIZE;
             case UTC -> {
                 try {
-                    Instant.parse(value);
-                    yield true;
+                    yield UTC.matcher(value).matches() && Instant.parse(value) != null;
                 } catch (DateTimeParseException e) {
                     yield false;
                 }
