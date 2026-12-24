@@ -51,12 +51,9 @@ final class UrbanApartmentQaScene {
                 || normalized.equals("urban_apartments_manual_night");
     }
 
+    /** Stages one of the scenes; {@link UrbanQaScenes#stage} has already turned the wilderness away. */
     void stage(String scene) {
         World world = game.world;
-        if (world.urban == null) {
-            System.out.println("[urban-qa] " + scene + " needs the city, not the wilderness; scene inactive");
-            return;
-        }
         manual = manualNavigation(scene);
         night = scene.endsWith("_night");
         supplementalLighting = scene.equals("urban_apartments_lit_night");
