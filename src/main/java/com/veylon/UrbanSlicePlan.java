@@ -1,6 +1,5 @@
 package com.veylon;
 
-import com.veylon.entity.UrbanEncounterDirector;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.FixtureStates;
@@ -26,8 +25,8 @@ import java.util.function.Predicate;
 import static com.veylon.world.urban.BuildingFurnishing.containerUse;
 
 /**
- * The milestone-11 playable slice of a generated starter neighbourhood: the refuge, one
- * multi-floor apartment that hosts an encounter, the corner shop and the places the route
+ * The milestone-11 playable slice of a generated starter neighbourhood: the refuge, the nearest
+ * multi-floor apartment that hosts no encounter, the corner shop and the places the route
  * uses in them. It is derived from the city's pure plans only; nothing here touches the world.
  */
 record UrbanSlicePlan(BuildingPlan refuge, BuildingPlan apartment, BuildingPlan shop, Vec3i home,
@@ -56,7 +55,7 @@ record UrbanSlicePlan(BuildingPlan refuge, BuildingPlan apartment, BuildingPlan 
         // admitted while the survivor stands inside it: the route searches the nearest other apartment and
         // meets the threat that comes from across the block, as DESIGN §3.1's first session does.
         BuildingPlan apartment = apartments.stream().min(Comparator
-                .comparingInt((BuildingPlan b) -> -threatRank(world, b, refuge))
+                .comparing((BuildingPlan b) -> !EncounterAnchors.forParcel(world, b.parcel()).isEmpty())
                 .thenComparingInt(b -> distSq(b.approaches().getLast(), court))
                 .thenComparingLong(BuildingPlan::id)).orElseThrow();
         Fixture locker = container(apartment, 0, ContainerUse.UTILITY_LOCKER);
@@ -151,25 +150,6 @@ record UrbanSlicePlan(BuildingPlan refuge, BuildingPlan apartment, BuildingPlan 
             if (Math.abs(door.target().x() - a.x()) + Math.abs(door.target().z() - a.z()) <= 1) { return true; }
         }
         return false;
-    }
-
-    /** 0: the ground-floor room anchor can admit a body; 1: only the street anchor; 2: neither. */
-    private static int threatRank(World world, BuildingPlan b, BuildingPlan refuge) {
-        int rank = 2;
-        for (var anchor : EncounterAnchors.forParcel(world, b.parcel())) {
-            if (admissible(world, anchor.cell(), refuge)) { rank = Math.min(rank, anchor.indoor() ? 0 : 1); }
-        }
-        return rank;
-    }
-
-    /** The static sanctuary half of {@link UrbanEncounterDirector#safeSpawn}. */
-    private static boolean admissible(World world, Vec3i cell, BuildingPlan refuge) {
-        Vec3i door = refuge.approaches().getLast();
-        float dx = cell.x() - door.x(), dz = cell.z() - door.z();
-        float sanctuary = UrbanEncounterDirector.SANCTUARY;
-        return dx * dx + dz * dz >= sanctuary * sanctuary && !refuge.parcel().contains(cell.x(), cell.z())
-                && (world.urban.refugeAnchor == null
-                || world.urban.refugeAnchor.distSq(cell.x() + .5, cell.y(), cell.z() + .5) >= sanctuary * sanctuary);
     }
 
     private static int groundY(BuildingPlan b) { return b.floors().stream().filter(f -> f.index() == 0).findFirst().orElseThrow().slabY() + 1; }
