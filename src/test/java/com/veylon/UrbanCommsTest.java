@@ -5,6 +5,7 @@ import com.veylon.entity.Npc;
 import com.veylon.item.Inventory;
 import com.veylon.item.ItemStack;
 import com.veylon.item.ItemType;
+import com.veylon.save.SaveSystem;
 import com.veylon.settlement.UrbanComms;
 import com.veylon.settlement.UrbanMissionBoard;
 import com.veylon.settlement.UrbanSite;
@@ -14,13 +15,17 @@ import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.CommsComponents;
 import com.veylon.world.urban.CompoundSites;
 import com.veylon.world.urban.ParcelPlan;
+import com.veylon.world.urban.PlanCounts;
 import com.veylon.world.urban.RelaySites;
 import com.veylon.world.urban.SurvivorSites;
 import com.veylon.world.urban.UrbanIds;
 import com.veylon.world.urban.UrbanMissions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -71,6 +76,20 @@ class UrbanCommsTest {
         assertTrue(g.npcScreen.performSiteChoice(g, lookout, 9));
         assertTrue(g.npcScreen.lastResponse().contains("transmitter"), g.npcScreen.lastResponse());
         assertEquals(camp.id, c.rumourFrom);
+    }
+
+    @Test
+    void theFirstFrameOfANewOrLoadedCityPlansNoRelay(@TempDir Path dir) {
+        Game made = session(GameMode.SURVIVAL), loaded = new Game();
+        assertTrue(SaveSystem.save(made, dir.resolve("city.sav")));
+        assertTrue(SaveSystem.load(loaded, dir.resolve("city.sav")));
+        for (Game g : new Game[]{made, loaded}) {
+            assertEquals(1, g.world.urban.planned().relays(), "the relay is planned as the city is made or loaded");
+            PlanCounts before = g.world.urban.planned();
+            UrbanComms.hudLine(g);
+            UrbanComms.mediumTick(g, 0.5f);
+            assertEquals(before, g.world.urban.planned(), "and what asks first finds it there");
+        }
     }
 
     @Test

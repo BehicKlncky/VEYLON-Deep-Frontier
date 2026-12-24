@@ -102,30 +102,32 @@ public final class RelaySites {
         return null;
     }
 
-    private static Site inRegion(long seed, UrbanWorldState state, int rx, int rz) {
+    /**
+     * The relay of one region, or null. Its buildings are ranked by what the route catalogue knows
+     * of each before it is planned, which no plan changes (a repair alters rooms and the variant,
+     * never family or storeys), and planned best first until one fits: one or two instead of all
+     * thirty.
+     */
+    static Site inRegion(long seed, UrbanWorldState state, int rx, int rz) {
         if (!CityPlanner.isPlannable(rx, rz)) { return null; }
-        DistrictPlan district = state.regionPlan(rx, rz);
-        CompoundClaims claims = state.routes(rx, rz).claims();
-        record Candidate(BuildingPlan plan, int rank, long key) { }
+        RouteCatalogue routes = state.routes(rx, rz);
+        record Candidate(ParcelPlan parcel, int rank, long key) { }
         List<Candidate> candidates = new ArrayList<>();
-        for (ParcelPlan parcel : district.parcels()) {
-            if (claims.claims(parcel.index())) { continue; }
-            Family wanted = DistrictCatalogue.family(seed, district, parcel);
-            if (!FAMILIES.contains(wanted)) { continue; }
-            BuildingPlan b = state.buildingAt(parcel.x0(), parcel.z0());
-            if (b == null || !FAMILIES.contains(b.family()) || b.variant() == BuildingPlan.Variant.OCCUPIED
-                    || b.storeys() < 1 || roofDoor(b) == null) {
-                continue;
-            }
+        for (ParcelPlan parcel : state.regionPlan(rx, rz).parcels()) {
+            if (routes.claims().claims(parcel.index())) { continue; }
+            RouteCatalogue.Expect e = routes.expected(parcel.index());
+            if (e == null || !FAMILIES.contains(e.family()) || e.storeys() < 1) { continue; }
             // Most wanted family first, then the tallest, then the lowest salted hash.
-            candidates.add(new Candidate(b, FAMILIES.indexOf(b.family()) * 100 - b.storeys(),
-                    UrbanHash.mix(seed, DOMAIN, UrbanSalts.RELAY_SITE, b.id(), 0, 0)));
+            candidates.add(new Candidate(parcel, FAMILIES.indexOf(e.family()) * 100 - e.storeys(),
+                    UrbanHash.mix(seed, DOMAIN, UrbanSalts.RELAY_SITE, UrbanIds.building(parcel.id(), 0), 0, 0)));
         }
         candidates.sort((a, b) -> a.rank() != b.rank() ? Integer.compare(a.rank(), b.rank())
                 : Long.compareUnsigned(a.key(), b.key()));
-        // The best building whose roof leaves room for a mast.
+        // The best building nobody holds whose roof leaves room for a mast.
         for (Candidate c : candidates) {
-            Site site = siteOn(c.plan(), rx, rz);
+            BuildingPlan b = state.buildingAt(c.parcel().x0(), c.parcel().z0());
+            if (b.variant() == BuildingPlan.Variant.OCCUPIED || roofDoor(b) == null) { continue; }
+            Site site = siteOn(b, rx, rz);
             if (site != null) { return site; }
         }
         return null;

@@ -38,6 +38,8 @@ final class UrbanBootstrap {
         game.spawnPos.set(anchor.x() + .5f, anchor.y() + .05f, anchor.z() + .5f);
         game.player.pos.set(game.spawnPos);
         game.camera.yaw = 90; game.camera.pitch = 4;
+        // The HUD's first frame and the first medium tick ask where the relay stands.
+        urban.relay();
         if (fresh) {
             urban.refugeBuilding = site.refuge().id(); urban.refugeAnchor = anchor;
             world.campfireFuel.put(site.fire(), 240f);

@@ -74,6 +74,76 @@ class RelaySitesTest {
         }
     }
 
+    /**
+     * The relay ranks its buildings before it plans them. Over forty seeds, and every civic region
+     * out to the sixth ring of three, that must choose what planning them all and ranking the plans
+     * chose, a region without a fitting roof included.
+     */
+    @Test
+    void rankingBeforePlanningChoosesTheSameRoofAndPlansAFewBuildings() {
+        long plannedFirst = 0, plannedAll = 0, mostFirst = 0;
+        int regions = 0;
+        for (long seed = 100; seed < 140; seed++) {
+            UrbanWorldState city = new World(seed, WorldKind.CITY).urban;
+            RelaySites.Site r = city.relay();
+            long few = city.planned().buildings();
+            ByPlans all = ByPlans.of(seed, new World(seed, WorldKind.CITY).urban);
+            assertEquals(all.site, r, "seed " + seed);
+            plannedFirst += few;
+            plannedAll += all.planned;
+            mostFirst = Math.max(mostFirst, few);
+        }
+        for (long seed : new long[]{SEEDS[0], SEEDS[1], SEEDS[2]}) {
+            UrbanWorldState city = new World(seed, WorldKind.CITY).urban;
+            for (int rz = -6; rz <= 6; rz++) {
+                for (int rx = -6; rx <= 6; rx++) {
+                    if (DistrictMap.districtOf(seed, rx, rz) != UrbanDistrict.CIVIC) { continue; }
+                    regions++;
+                    assertEquals(planningAll(seed, city, rx, rz), RelaySites.inRegion(seed, city, rx, rz),
+                            "seed " + seed + " region " + rx + "," + rz);
+                }
+            }
+        }
+        System.out.println("[relay] buildings planned over 40 seeds: ranked first " + plannedFirst + " (at most "
+                + mostFirst + "), all " + plannedAll + "; civic regions compared: " + regions);
+        assertTrue(plannedAll > 40 * 20, "the old rule planned a whole precinct: " + plannedAll);
+        assertTrue(plannedFirst <= 40 * 3, "the new one stops at the first that fits: " + plannedFirst);
+    }
+
+    /** The relay as it was planned before, and the buildings that took. */
+    private record ByPlans(RelaySites.Site site, long planned) {
+        static ByPlans of(long seed, UrbanWorldState city) {
+            for (int[] region : RelaySites.civicRegions(seed)) {
+                RelaySites.Site site = planningAll(seed, city, region[0], region[1]);
+                if (site != null) { return new ByPlans(site, city.planned().buildings()); }
+            }
+            return new ByPlans(null, city.planned().buildings());
+        }
+    }
+
+    /** The rule as it was: every unclaimed building of a wanted family planned, then ranked by its plan. */
+    private static RelaySites.Site planningAll(long seed, UrbanWorldState city, int rx, int rz) {
+        DistrictPlan district = city.regionPlan(rx, rz);
+        CompoundClaims claims = city.routes(rx, rz).claims();
+        List<BuildingPlan> fitting = new ArrayList<>();
+        for (ParcelPlan parcel : district.parcels()) {
+            if (claims.claims(parcel.index())
+                    || !RelaySites.FAMILIES.contains(DistrictCatalogue.family(seed, district, parcel))) { continue; }
+            BuildingPlan b = city.buildingAt(parcel.x0(), parcel.z0());
+            if (RelaySites.FAMILIES.contains(b.family()) && b.variant() != BuildingPlan.Variant.OCCUPIED
+                    && b.storeys() >= 1 && RelaySites.roofDoor(b) != null) { fitting.add(b); }
+        }
+        fitting.sort(java.util.Comparator
+                .comparingInt((BuildingPlan b) -> RelaySites.FAMILIES.indexOf(b.family()) * 100 - b.storeys())
+                .thenComparing(b -> UrbanHash.mix(seed, UrbanDomains.RELAY, UrbanSalts.RELAY_SITE, b.id(), 0, 0),
+                        Long::compareUnsigned));
+        for (BuildingPlan b : fitting) {
+            RelaySites.Site site = RelaySites.siteOn(b, rx, rz);
+            if (site != null) { return site; }
+        }
+        return null;
+    }
+
     @Test
     void forgottenPlansComeBackTheSameAndAreCountedAgain() {
         UrbanWorldState city = new World(SEEDS[0], WorldKind.CITY).urban;

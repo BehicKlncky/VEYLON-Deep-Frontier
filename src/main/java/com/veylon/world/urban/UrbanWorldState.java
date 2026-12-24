@@ -284,9 +284,9 @@ public final class UrbanWorldState {
     }
 
     /**
-     * The city's relay mast, planned on first need and kept: one record, pure and rebuilt
-     * identically in any session; null only on a seed no test has found, where no civic roof leaves
-     * room for it.
+     * The city's relay mast, planned on first need, which bootstrap has as the world is made or
+     * loaded, and kept: one record, pure and rebuilt identically in any session; null only on a seed
+     * no test has found, where no civic roof leaves room for it.
      */
     public RelaySites.Site relay() {
         if (!relayPlanned) {
