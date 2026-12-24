@@ -146,7 +146,10 @@ The tour writes 14 labelled captures into the QA directory's `screenshots/` and
 closes itself (see `docs/DEVELOPING.md`). The other runs change the mode,
 resolution and scale; the new-world and pause screens use `VEYLON_FRONTEND`
 (`newworld-save`, `pause`, `pause-creative`) with `VEYLON_SHOT=3`, with and
-without `VEYLON_GENERATOR=urban-dev`. Every QA directory was new.
+without `VEYLON_GENERATOR=urban-dev`. Every QA directory was new. `newworld-save`
+went with the single save slot in 0.9.1 milestone 04; use `newworld` today. A run
+without a selector now shows the city, and the wilderness needs
+`VEYLON_GENERATOR=wilderness`.
 
 ### Validation record
 

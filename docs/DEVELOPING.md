@@ -61,15 +61,16 @@ On Windows use `.\gradlew.bat`. Tests need no display or GPU — they construct
 ### QA and capture runs
 
 The game reads `VEYLON_*` environment variables for reproducible, unattended
-runs. All are inert when unset. Everything below is handled by `QaHarness`;
-`VEYLON_AO` (renderer ambient-occlusion toggle) and `VEYLON_GL_DIAGNOSTICS`
-(GL debug output) are read by `Renderer` and `Window` instead.
+runs. All are inert when unset. `AutomatedRunDriver` and `QaHarness` read those
+below, except `VEYLON_NO_EFX`, which `AudioManager` reads. `VEYLON_AO` (renderer
+ambient-occlusion toggle) and `VEYLON_GL_DIAGNOSTICS` (GL debug output) are read
+by `Renderer` and `Window`.
 
 | Variable | Effect |
 |---|---|
 | `VEYLON_SEED` | Fixed seed of this session's scenes and staged screens, and the seed NEW FRONTIER offers at every opening, its rerolls (`R`) drawn from a generator seeded by it; a seed typed on NEW FRONTIER still makes that world. Read as NEW FRONTIER reads a typed seed (`world.WorldSeed`): trimmed, a whole number in the range of a `long` is the seed itself and any other text is hashed with `String.hashCode`. Without it NEW FRONTIER offers a new seed every time and scenes build a random one |
 | `VEYLON_GAME_MODE=survival\|creative` | Initial mode for automated world runs only; absent means Survival. Invalid values fail explicitly. Ignored for normal title sessions and frontend-only captures. |
-| `VEYLON_GENERATOR=wilderness\|urban-dev` | This session's new world, which NEW FRONTIER opens on, staged `VEYLON_FRONTEND` worlds use and automated worlds build. Absent is the ordinary default, the abandoned city (`World.DEFAULT_NEW_WORLD_GENERATOR`, generator 20: layout 17 / template 7 / content 4, encounter catalogue 6). `wilderness` is the legacy world NEW FRONTIER also offers (`World.WILDERNESS_NEW_WORLD_GENERATOR`, generator 3). `urban-dev` is the newest urban layout (`UrbanRevision.DEVELOPMENT_GENERATOR`, today the default city itself) and needs an isolated data directory (see below). Any other value fails. Every tour's headless test keeps the generator it was written for. |
+| `VEYLON_GENERATOR=wilderness\|urban-dev` | This session's new world, which NEW FRONTIER opens on, staged `VEYLON_FRONTEND` worlds use and automated worlds build. Absent is the ordinary default, the abandoned city (`World.DEFAULT_NEW_WORLD_GENERATOR`, stored generator 20). `wilderness` is the legacy world NEW FRONTIER also offers (`World.WILDERNESS_NEW_WORLD_GENERATOR`, stored generator 3). `urban-dev` is an alias of the city, kept because recorded QA commands name it, and needs an isolated data directory (see below). A scene made for the wilderness keeps it without a selector, so a new command needs `urban-dev` only to play such a scene in the city, as `day_curve` can. Any other value fails. The city tours' headless tests play the city. |
 | `VEYLON_SMOKE=<seconds>` | Release smoke gate on this session's world (the city unless `VEYLON_GENERATOR=wilderness`): a world edit and an equip, an isolated save and load, fire and storm, then a pass/fail report; in the wilderness also a generated-fortress approach. Throws on failure |
 | `VEYLON_SCENE=<name>` | Stage a deterministic benchmark scene (`day`, `pinefog`, `nightfire`, `ruin`, `toxic`, `ao_shadow`, `phase4`, `ashwolf`, `silhouette30`, `vfx_blood`, `vfx_mining`, `vfx_beacon`, `death_ragdoll_showcase`, `death_ragdoll_sequence`, `dismember_showcase`, `dismember_wall`, `dismember_bomb` (a real scrap bomb thrown into a group of six, one outside the lethal radius; it goes off at 2.4 s), `dismember_player` (the Survival player's own scrap bomb goes off at their feet at 1 s, then the game's own death card over their remains; see "Defect sweep QA" below), `fort_captive` (with `VEYLON_GAME_MODE=creative`: a generated fort's caged captive seen through a window of broken bars and set alight at 2 s; the same section), `day_curve` (the air the debug overlay reads at noon and at 03:00 of the next day, on the `day` scene's meadow site or, with `VEYLON_GENERATOR=urban-dev`, at the city's industrial yards; see "Day temperature QA" below), `dismember_species`, `dismember_species_wall` and `dismember_species_close` (every species, a guard and the player's remains blown apart at 1 s; open meadow, a step and a wall, and a close view of the small bodies), `molotov_ground`, `molotov_tree` and `molotov_rain` (a real fire bomb thrown at 0.5 s onto a dry clearing at dusk, beside a round tree that catches, or with rain from 3 s that puts the pool out; shots `0.7,1.2,3,7,11`, `1,4,10,20` and `2,3.5,5`), the burning-body scenes `body_fire_row`, `body_fire_row_night`, `body_fire_close`, `body_fire_out`, `body_fire_blast`, `body_fire_panic`, `body_fire_bird`, `body_fire_rain`, `body_fire_ragdoll` and `body_fire_player` (see "Burning bodies QA" below), `movement`, `inventory`, `ui_cycle`, `held_*`, `creative_flight` with `VEYLON_GAME_MODE=creative`, which flies east at Shift speed and prints a `[flight]` streaming report at 29 s, and the urban scenes `urban_streets`, `urban_intersection`, `urban_seam_walk`, `urban_fixtures`, `urban_fixtures_night`, `urban_apartments`, `urban_apartments_night`, `urban_apartments_lit_night`, `urban_apartments_manual`, `urban_apartments_manual_night`, `urban_loot`, the playable-slice route `urban_slice`, the catalogue walk `urban_catalogue`, the district tour `urban_districts`, the route tour `urban_underground`, the ecology tour `urban_ecology`, the survivor tour `urban_survivors`, the stronghold tour `urban_strongholds`, the refuge tour `urban_refuge`, the utility tour `urban_utilities`, the mission tour `urban_missions`, the onboarding tour `urban_onboarding`, the atmosphere tour `urban_atmosphere`, the performance tour `urban_performance` and the autosave tour `urban_autosave` (which also needs `VEYLON_AUTOSAVE=on`; see "Autosave QA" below) on the default city (see "Urban planning QA" below), and the save audit `save_audit` on any save placed in an isolated slot (see the same table)). A city scene (`urban_*`) and `save_audit` play this session's world and refuse to start without an isolated data directory; every other scene was made for the wilderness and builds it unless `VEYLON_GENERATOR` names a world |
 | `VEYLON_SHOT="5,10"` | Capture screenshots at those elapsed seconds |
@@ -339,13 +340,14 @@ VEYLON_SEED=20261127 VEYLON_FRONTEND=route-release-restore \
 
 #### Urban planning QA
 
-The urban scenes play the default city (`VEYLON_GENERATOR=urban-dev` is the same
-world today and the commands below that set it still work) and need an isolated
-data directory; on a world without the planning they need, they print a notice and
-do nothing.
-Each prints `[urban-qa] plan ...` diagnostics for the four regions that meet at
-the origin (overlaps, parcel rules, routes and seams, all expected to be 0) and
-the spawn column.
+The urban scenes play the default city without a selector and need an isolated
+data directory; recorded commands that set `VEYLON_GENERATOR=urban-dev` play the
+same city. With `VEYLON_GENERATOR=wilderness` the tours and `urban_starter_manual`
+fail at once, and the street, fixture, apartment, loot, infected and navigation
+scenes print a notice and stay inactive.
+In the city each of those scenes prints `[urban-qa] plan ...` diagnostics for the
+four regions that meet at the origin (overlaps, parcel rules, routes and seams,
+all expected to be 0) and the spawn column.
 
 | Scene | What it shows |
 |---|---|
@@ -358,49 +360,42 @@ the spawn column.
 | `urban_apartments_lit_night` | Supplemental 23:00 appearance sequence with the same seven scripted views. Adds exactly four QA portable torches through ordinary recorded block edits in previously empty cells, preserving structure and fixtures. Logs and default filenames identify the portable-light instrumentation; this is readability evidence, not generated utilities or human navigation. |
 | `urban_apartments_manual`, `urban_apartments_manual_night` | Start-only positioning outside the same generated apartment, forced Survival, normal mouse look/movement/F interactions afterward. Without `VEYLON_SHOT`, stays open for a human walk. Record the seed, building id, mode, actual route, clipping/stair findings and exit. The scene itself never records a manual success. |
 | `urban_loot` | Survival on real generated cupboards: abandoned kitchen search/take at 0–4 s, survivor cupboard search/take at 5–9 s, simulation/noise/ownership gate at 10 s. No structure or loot injection; the normal scheduler must advance searches. Capture `1,4,6,10,14`. Throws if the gate fails or searches have not completed by 13 s. Scripted positioning/commands, not a human walk. |
-| `urban_starter_manual` | Fresh starter-compatible Survival, normal controls and read-only five-second position/inventory evidence. No pose, weather, clock or supply injection. Walk from the bedroom through the courtyard to an apartment/shop, search with F, take supplies and return. Use a fresh isolated directory, capture the spawn, save with F5 and capture the return. |
-| `urban_slice` | The package-11 slice gate in either mode on a fresh generator-10 world, with its own clock, weather and events. The route forces an interior door and searches a multi-floor apartment that hosts an encounter. It handles an infected, searches the shop, bars the refuge's street door, eats, drinks, crafts the reinforced spear, quick-saves with F5 and quick-loads with F9 over the live world. It then revisits in reverse order. Prints `[urban-slice] pass=true`, three `memory` checkpoints and a timeline, writes 16 labelled captures and closes itself. |
-| `urban_districts` | The package-13 district tour in either mode on a generator-12 world: a walked district transition, then a stop in each of the six districts by day and four of them again at night and in fog, wading into a flooded street. Poses between stops, the clock, the weather and a spear are staged and printed as staged. Prints `[urban-districts] pass=true`, writes 16 labelled captures and closes itself; it refuses to stage on an older generator. |
-| `urban_underground` | The package-14 route tour in either mode on a generator-13 world: street → basement → service passage → the neighbour's basement → street; a loose panel slid aside with F into the hidden cellar; stairs → bulkhead → roof → bridge or connector; a fire escape climbed and the stairs back down; the spawn station at night, lit with two placed torches, and its tunnel; a flooded tunnel waded. Poses between legs, the clock, the weather and a kit of a spear and torches are staged and printed as staged. Prints `[urban-underground] pass=true`, writes 16 labelled captures and closes itself; it refuses to stage on an older generator. |
-| `urban_ecology` | The package-15 ecology tour in either mode on a generator-14 world: by day the nearest growth site, crouched onto its membrane without waking the Veilmaw, then (Survival) one step back that wakes it, its telegraph and the lunge the backing player escapes, or (Creative) the unseen player beside it; a torch beside the node that burns it, the withered Veilmaw's membrane sacs cut with F, and F5/F9 keeping it dead; at night the second site's glow and a torch set inside its ground that the Veilmaw creeps to and smothers; a park's animals bolting inside the park and a roof flock; a Breacher blind to a crouched observer. Bodies are admitted through the production gate from a staged observer pose; that admission, poses between legs, the clock, the weather, the fire seed and a kit of a spear and torches are staged and printed as staged. Prints `[urban-ecology] pass=true`, writes 16 labelled captures and closes itself; it refuses to stage on an older generator. |
-| `urban_survivors` | The package-16 survivor tour in either mode on a generator-15 world: by day the camp nearest the spawn, entered by its rear door, a trade with its trader, food and water until the camp counts the player a friend, and its shared storage; the hidden refuge nearest the spawn, from its street door to the basement hall where its people are heard before anything is found, the loose panel slid aside with F, supplies until the civilians trust the player, and word of the camp, which they agree to move to; F5 and F9 with every person, need, debt and plan compared; a street far from both until both go dormant; the camp at night with everyone at their beds and the post, one sleeper seen by a torch placed with a right click; the next morning the civilians in the spare beds upstairs; and the empty refuge, whose shelf is left to the player. Every frame every survivor on screen must stand clear of solid blocks and inside its home. Conversation choices use the conversation screen's command and the shelf item the storage screen's transfer command; poses between legs, the forward-only clock, the weather and a kit of a spear, food, water, trade goods and torches are staged and printed as staged. Prints `[urban-survivors] pass=true`, writes 16 labelled captures and closes itself; it refuses to stage on an older generator. |
-| `urban_strongholds` | The package-17 stronghold tour in either mode on a generator-16 world: by day the guarded stronghold nearest the spawn, its sign and gate, the gatekeeper's rules, leave to come in as a visitor, the gate opened and shut and locked behind the player, the yard, a trade with its trader and the clinic's medic; a barracks door off the yard where a guard warns the visitor out (in Creative nobody perceives the player), and back to the yard with the pass kept; one staged infected met and put down at the gate by the gatekeeper while the player only watches; the raider yard nearest the spawn, entered through its back way's street door and crept down crouched to the unlocked rear door, unnoticed; F5 and F9 with every compound's memories, people and stores compared; a street far from both until both go dormant; and the stronghold at night, its people back once each with the watch at the gate and a stranger's knock answered through the shut gate (unheard in Creative). Every frame every compound person on screen must stand clear of solid blocks and inside their compound or its porch, or a guard within its leash. Conversation choices use the conversation screen's command; poses between legs, the forward-only clock, the weather, the infected and a kit of a spear, trade goods, food and water are staged and printed as staged. Prints `[urban-strongholds] pass=true`, writes 16 labelled captures and closes itself; it refuses to stage on an older generator. |
-| `urban_refuge` | The package-18 refuge tour in either mode on a generator-17 world: by day into the abandoned apartment beside the starter refuge and up to its first-floor flat, claimed at its bed with crouch and F as the second of three refuges and home; food and water put into its searched cupboard, now the refuge's storage; the flat's furniture taken apart crouched until salvage has given the planks and scrap for a door brace and three plank barricades, made by hand through the crafting screen's command (Creative salvage takes nothing, so there the materials are staged); the street door braced on one leaf and barred on the other and the rear door barred, the bed reading shut tight; one staged Breacher hammering the braced leaf until the brace splinters and the door breaks, put down at the breach (unheard in Creative), and the broken doorway boarded up; a barricade put up in the hall and taken down with no tool; one staged Veilbound kept out; at night a shut-tight sleep with the Veilbound outside and a quiet waking; F5 and F9 with the refuge compared, the staged bodies still about taken out first; and by day the nearest camp's bed refused. Poses between legs, the forward-only clock, the weather, the two infected and a kit of a spear, food and water are staged and printed as staged. Prints `[urban-refuge] pass=true`, writes 17 labelled captures and closes itself; it refuses to stage on an older generator. |
-| `urban_utilities` | The package-19 utility tour in either mode on a generator-18 world, in the starter refuge: by day a generator rebuilt at the kitchen bench through the crafting screen's command and put down in the kitchen's far corner, two work lamps and a water purifier built and put down with the use button and the lamps switched on with F, all dark; the nearest wreck that did not burn, its tank taken apart crouched with the pry tool for a fuel can (staged in Creative, where salvage takes nothing); two waterskins of stale water from the kitchen tap; at night the can poured in and the generator started, the lamps lit; the purifier found with its filter spent, packed with fibre, the stale water poured in and treated while its pump draws more of the building's, and a clean waterskin filled; one staged Veilbound in the courtyard hearing the generator through the wall (heard by nobody in Creative) and taken away; the generator switched off; started again and run until its tank is dry; its wear rebuilt with a spare part; F5 and F9 with every device, the pipes and the skins compared. Poses between legs, the forward-only clock, the weather, the infected and a kit are staged and printed as staged. Prints `[urban-utilities] pass=true`, writes 13 labelled captures and closes itself; it refuses to stage on an older generator. |
-| `urban_missions` | The package-20 mission tour in either mode on a generator-19 world: by day the camp nearest the spawn, its lookout asked about the old radio relay (the rumour: a district and a compass direction) and for help three times (medicine from a named clinic, the people hiding below the street and the relay mast); the hidden refuge that mission names, its loose panel slid aside with F and its people given food through the conversation's command, which readies the mission; the stronghold nearest the spawn, its gatekeeper given food until the ward counts the player a friend, then asked for the relay's codes and its transmitter module; the module taken through the storage screen from the Wardens' restricted stores ("Stronghold stores: shared with you as a friend") and reported at the gate; power cells and antenna cable from the nearest warehouse tool chest and office utility locker; the relay's roof, its cabinet reading "Relay mast: needs antenna cable and power cells" until both are fitted with the use button; a generator and a radio workstation built at the starter refuge's bench through the crafting screen's command and put down where the utility tour put its generator and kitchen lamp, the generator fuelled and started with F, the radio switched on and the call carried on the Wardens' codes for 60 seconds of generator time until the ending card ("THE CITY ANSWERS"), from which Escape carries on; the camp's two reports, each rewarded once; F5 and F9 with the objective and every mission compared. Captures `01-the-rumour`, `02-three-missions`, `03-the-loose-panel`, `04-the-people-below`, `05-the-wardens-codes`, `06-the-wardens-module`, `07-power-cells`, `08-antenna-cable`, `09-the-dead-relay`, `10-relay-repaired`, `11-on-the-air`, `12-the-city-answers`, `13-carrying-on`, `14-missions-reported` and `15-after-reload`. Poses between legs (into the Wardens' stores too, where a friend may walk), the forward-only clock, the weather and a kit of food to share, a pry tool, salvage for the bench and a fuel can are staged and printed as staged; `UrbanMissionRouteTest` gathers all of it in the city instead. Prints `[urban-missions] pass=true` with `before-save` equal to the final `state` line, writes 15 labelled captures and closes itself; it refuses to stage on an older generator, and `UrbanMissionQaSceneTest` plays it headlessly in both modes. |
-| `urban_onboarding` | The package-21 onboarding tour in either mode on a fresh generator-19 world: the HUD as the session begins in the starter refuge (the field panel's "Flats · ground floor · your refuge" and the five first-session lines); M and the city map with home, the first steps and the storey sketch; the neighbour flats' cupboard, its line ("[F] Search the … (noisy, about N s)"), its search in progress on the storage screen and its contents; the HUD's "Flats · floor 1" upstairs and the map's floor sketch there; a pose before the starter district's nearest locked wooden door and its line ("Locked. Hold [LMB] to force it (loud), or go around"); a pose at the camp nearest the spawn, its lookout asked about the old radio relay (a wrapped answer) and for two missions; the map with the camp, the clinic and the two rumours; the HUD and the map at 23:00; the HUD in staged fog; F5 and F9 with the journal and the visits ledger compared. Captures `01-wake-in-the-refuge`, `02-city-map-home`, `03-search-prompt`, `04-search-progress`, `05-searched-contents`, `06-floor-hud`, `07-floor-sketch`, `08-locked-door-prompt`, `09-a-wrapped-answer`, `10-map-journal-rumours`, `11-night-hud`, `12-night-map`, `13-fog-hud` and `14-after-load-map`. A spear in Survival, the two poses, the forward-only clock and the fog are staged and printed as staged. Prints `[urban-onboarding] pass=true` with `before-save` equal to the final `state` line, writes 14 labelled captures and closes itself; run it with `VEYLON_RESOLUTION` and `VEYLON_UI_SCALE` for the HUD matrix. It refuses to stage on an older generator, and `UrbanOnboardingQaSceneTest` plays it headlessly in both modes. |
-| `urban_atmosphere` | The package-22 atmosphere tour in either mode on a generator-19 world, held still so captures taken at any revision frame the same views: by day a street in each of the six districts (`01` to `06`), a walk-up's entrance, kitchen, upper floor, stairs and basement (`07` to `11`), the hidden cellar of the refuge nearest the spawn with its people (`12`), the nearest stronghold's gate (`13`) and the first alien growth (`14`); at 23:00 the residential street, the kitchen, the cellar, the gate, the growth and the flooded street (`15` to `20`); in fog the quarantine and residential streets (`21`, `22`); in rain the upper floor and the commercial street (`23`, `24`); and at 15:00 the chalk mark beside that refuge's street door (`25`). Each view prints the acoustic zone, shelter, depth below the street, the light at the eye, the ambient mix, the weather's reach, the city's sounds so far and the interaction line. Poses, the clock and the weather are staged and printed as staged; no block, item or person is (standing in the cellar finds it, as walking in would). Prints `[urban-atmosphere] pass=true`, writes 25 labelled captures and closes itself; it refuses to stage on an older generator, and `UrbanAtmosphereQaSceneTest` plays it headlessly in both modes. Run it again with `VEYLON_NO_EFX=1` for the dry audio route, whose log reads `EFX unavailable; dry playback enabled`. |
-| `urban_economy` | The package-23 extended-play tour in either mode on a generator-20 world, in real time: the refuge's ground-floor stores searched with F, the first trip to the starter block's quiet apartment (its inner door forced by holding the left button, its utility locker, kitchen and bathroom searched), the reinforced spear at the refuge's bench through the crafting screen's command, a meal and a drink with the use button, the corner shop's shelf, a skin filled at the rain collector and another at the refuge's tap, the courtyard fire fuelled with planks and the tap water boiled, the day out indoors, the night slept in the refuge's bed with F; on day two the morning meal, a quiet flat in the next block searched floor by floor (a container behind a locked door is passed by), home, water and a second night; on day three F5 and F9, with the container ledger and the food and water in hand compared before and after. Captures `01-day1-refuge-morning`, `02-forced-door`, `03-first-trip`, `04-first-upgrade`, `05-corner-shop`, `06-water`, `07-afternoon`, `08-day2-morning`, `09-next-block`, `10-day3-morning` and `11-after-load`. The clock is never staged: days pass in real time (about 18 minutes in all) and nights by sleeping; the only staged pose is the next block's street door, printed as staged; infected that come near are fought by the route with the held weapon. Each morning and evening prints a `ledger` line (day, time, health, hunger, thirst, food, clean water, searches, meals, drinks, nights, threats). Prints `[urban-economy] pass=true` and closes itself; it refuses to stage on an older generator, and `UrbanEconomyQaSceneTest` plays it headlessly in both modes. |
-| `urban_performance` | The package-24 performance tour in either mode on a generator-19 or -20 world: measured legs, each after a 2 s settle, through a local street walked at walking pace across the region seam (28 s), the kitchen, upper floor and basement of the atmosphere tour's walk-up and the nearest transit platform and tunnel, each looked around for 10 s, the nearest stronghold's yard and the first quarantine growth site (15 s each, their people and threats about), a storm over the kitchen with 40 cells of the building set alight (15 s), five minutes of fast travel east above the roofs at 21.6 blocks a second, reported minute by minute and then with the heap collected, and F5 then F9 on the street. Each leg prints `[urban-performance] leg=…` with frames, average FPS, frame-time mean and p50/p95/p99/max, the CPU milliseconds of the control and simulation step, chunk generation, mesh rebuilds and world rendering, chunks generated and meshed, draw calls, triangles, chunks drawn, retained chunks, resident chunk meshes, heap and populations; the last prints the F5 and F9 frames. Poses, the pace along a leg (the player is carried, never falling), full health during a leg and the fire are staged and printed as staged. Prints `[urban-performance] pass=true` and closes itself; it refuses to stage on an older generator, and `UrbanPerformanceQaSceneTest` plays it headlessly with a short journey. Run it with `VEYLON_VSYNC=0` and no concurrent build. |
-| `save_audit` | The package-25 save audit on any world, legacy or urban, Survival or Creative: it needs no `VEYLON_GENERATOR`, but it reads and writes the save slot, so it refuses to run without an isolated data directory or without a save already in its slot (`<data directory>/saves/slot-1.sav`, the slot automated sessions start on). The automated world is replaced by that save exactly as F9 loads one, and a `[save-audit] loaded …` digest prints what a save must hold (blocks, containers and their contents, mode and Creative controls, and the city's or the wilderness's records). Then, with ordinary controls: a walk with W and mouse look to the nearest stored container at least two blocks off (F at doors on the way), its screen opened with the use button (F would serve a carcass or a person within reach first), or with no container within 24 blocks a short walk with W that must travel a block; the pack (or in Creative the catalog) with E and the map with M, each closed with its own key; then F5 and F9, after which the digest must be exactly what F5 wrote. Captures `01-loaded`, `02-container`, `03-pack`, `04-map` and `05-after-f9`; prints `[save-audit] pass=true` and closes itself. `SaveAuditQaSceneTest` plays it headlessly on the integrated city and on wilderness saves in both modes. To run it, put a save of this build into slot 1 first, for example one F5 wrote in another isolated session; a save of another version is refused as F9 refuses it, and the tour does not start. |
-| `urban_catalogue` | The package-12 catalogue walk in either mode on a generator-11 or generator-12 world. It visits the nearest building of each commercial and civic family: a damaged grocer, a clinic and a security post that keep their locks, a school and an office block with upper floors, and a warehouse. Moving between buildings is a staged pose at each street door, and the run starts with a staged spear and pry tool; both are printed as staged. Inside it plays through the production input seam: the sign, a shop floor, the clinic's locked staff door, the street door, the dispensary forced by holding the left button and its stock searched with F, a treatment room, ground and upper classrooms and offices, the armoury lock, the squad room, a rack aisle and the workbench. Prints `[urban-catalogue] pass=true`, writes 16 labelled captures and closes itself. |
+| `urban_starter_manual` | Fresh Survival city, normal controls and read-only five-second position/inventory evidence. No pose, weather, clock or supply injection. Walk from the bedroom through the courtyard to an apartment/shop, search with F, take supplies and return. Use a fresh isolated directory, capture the spawn, save with F5 and capture the return. |
+| `urban_slice` | The package-11 slice gate in either mode on a fresh city, with its own clock, weather and events. The route forces an interior door and searches a multi-floor apartment that hosts an encounter. It handles an infected, searches the shop, bars the refuge's street door, eats, drinks, crafts the reinforced spear, quick-saves with F5 and quick-loads with F9 over the live world. It then revisits in reverse order. Prints `[urban-slice] pass=true`, three `memory` checkpoints and a timeline, writes 16 labelled captures and closes itself. |
+| `urban_districts` | The package-13 district tour in either mode: a walked district transition, then a stop in each of the six districts by day and four of them again at night and in fog, wading into a flooded street. Poses between stops, the clock, the weather and a spear are staged and printed as staged. Prints `[urban-districts] pass=true`, writes 16 labelled captures and closes itself; it refuses the wilderness. |
+| `urban_underground` | The package-14 route tour in either mode: street → basement → service passage → the neighbour's basement → street; a loose panel slid aside with F into the hidden cellar; stairs → bulkhead → roof → bridge or connector; a fire escape climbed and the stairs back down; the spawn station at night, lit with two placed torches, and its tunnel; a flooded tunnel waded. Poses between legs, the clock, the weather and a kit of a spear and torches are staged and printed as staged. Prints `[urban-underground] pass=true`, writes 16 labelled captures and closes itself; it refuses the wilderness. |
+| `urban_ecology` | The package-15 ecology tour in either mode: by day the nearest growth site, crouched onto its membrane without waking the Veilmaw, then (Survival) one step back that wakes it, its telegraph and the lunge the backing player escapes, or (Creative) the unseen player beside it; a torch beside the node that burns it, the withered Veilmaw's membrane sacs cut with F, and F5/F9 keeping it dead; at night the second site's glow and a torch set inside its ground that the Veilmaw creeps to and smothers; a park's animals bolting inside the park and a roof flock; a Breacher blind to a crouched observer. Bodies are admitted through the production gate from a staged observer pose; that admission, poses between legs, the clock, the weather, the fire seed and a kit of a spear and torches are staged and printed as staged. Prints `[urban-ecology] pass=true`, writes 16 labelled captures and closes itself; it refuses the wilderness. |
+| `urban_survivors` | The package-16 survivor tour in either mode: by day the camp nearest the spawn, entered by its rear door, a trade with its trader, food and water until the camp counts the player a friend, and its shared storage; the hidden refuge nearest the spawn, from its street door to the basement hall where its people are heard before anything is found, the loose panel slid aside with F, supplies until the civilians trust the player, and word of the camp, which they agree to move to; F5 and F9 with every person, need, debt and plan compared; a street far from both until both go dormant; the camp at night with everyone at their beds and the post, one sleeper seen by a torch placed with a right click; the next morning the civilians in the spare beds upstairs; and the empty refuge, whose shelf is left to the player. Every frame every survivor on screen must stand clear of solid blocks and inside its home. Conversation choices use the conversation screen's command and the shelf item the storage screen's transfer command; poses between legs, the forward-only clock, the weather and a kit of a spear, food, water, trade goods and torches are staged and printed as staged. Prints `[urban-survivors] pass=true`, writes 16 labelled captures and closes itself; it refuses the wilderness. |
+| `urban_strongholds` | The package-17 stronghold tour in either mode: by day the guarded stronghold nearest the spawn, its sign and gate, the gatekeeper's rules, leave to come in as a visitor, the gate opened and shut and locked behind the player, the yard, a trade with its trader and the clinic's medic; a barracks door off the yard where a guard warns the visitor out (in Creative nobody perceives the player), and back to the yard with the pass kept; one staged infected met and put down at the gate by the gatekeeper while the player only watches; the raider yard nearest the spawn, entered through its back way's street door and crept down crouched to the unlocked rear door, unnoticed; F5 and F9 with every compound's memories, people and stores compared; a street far from both until both go dormant; and the stronghold at night, its people back once each with the watch at the gate and a stranger's knock answered through the shut gate (unheard in Creative). Every frame every compound person on screen must stand clear of solid blocks and inside their compound or its porch, or a guard within its leash. Conversation choices use the conversation screen's command; poses between legs, the forward-only clock, the weather, the infected and a kit of a spear, trade goods, food and water are staged and printed as staged. Prints `[urban-strongholds] pass=true`, writes 16 labelled captures and closes itself; it refuses the wilderness. |
+| `urban_refuge` | The package-18 refuge tour in either mode: by day into the abandoned apartment beside the starter refuge and up to its first-floor flat, claimed at its bed with crouch and F as the second of three refuges and home; food and water put into its searched cupboard, now the refuge's storage; the flat's furniture taken apart crouched until salvage has given the planks and scrap for a door brace and three plank barricades, made by hand through the crafting screen's command (Creative salvage takes nothing, so there the materials are staged); the street door braced on one leaf and barred on the other and the rear door barred, the bed reading shut tight; one staged Breacher hammering the braced leaf until the brace splinters and the door breaks, put down at the breach (unheard in Creative), and the broken doorway boarded up; a barricade put up in the hall and taken down with no tool; one staged Veilbound kept out; at night a shut-tight sleep with the Veilbound outside and a quiet waking; F5 and F9 with the refuge compared, the staged bodies still about taken out first; and by day the nearest camp's bed refused. Poses between legs, the forward-only clock, the weather, the two infected and a kit of a spear, food and water are staged and printed as staged. Prints `[urban-refuge] pass=true`, writes 17 labelled captures and closes itself; it refuses the wilderness. |
+| `urban_utilities` | The package-19 utility tour in either mode, in the starter refuge: by day a generator rebuilt at the kitchen bench through the crafting screen's command and put down in the kitchen's far corner, two work lamps and a water purifier built and put down with the use button and the lamps switched on with F, all dark; the nearest wreck that did not burn, its tank taken apart crouched with the pry tool for a fuel can (staged in Creative, where salvage takes nothing); two waterskins of stale water from the kitchen tap; at night the can poured in and the generator started, the lamps lit; the purifier found with its filter spent, packed with fibre, the stale water poured in and treated while its pump draws more of the building's, and a clean waterskin filled; one staged Veilbound in the courtyard hearing the generator through the wall (heard by nobody in Creative) and taken away; the generator switched off; started again and run until its tank is dry; its wear rebuilt with a spare part; F5 and F9 with every device, the pipes and the skins compared. Poses between legs, the forward-only clock, the weather, the infected and a kit are staged and printed as staged. Prints `[urban-utilities] pass=true`, writes 13 labelled captures and closes itself; it refuses the wilderness. |
+| `urban_missions` | The package-20 mission tour in either mode: by day the camp nearest the spawn, its lookout asked about the old radio relay (the rumour: a district and a compass direction) and for help three times (medicine from a named clinic, the people hiding below the street and the relay mast); the hidden refuge that mission names, its loose panel slid aside with F and its people given food through the conversation's command, which readies the mission; the stronghold nearest the spawn, its gatekeeper given food until the ward counts the player a friend, then asked for the relay's codes and its transmitter module; the module taken through the storage screen from the Wardens' restricted stores ("Stronghold stores: shared with you as a friend") and reported at the gate; power cells and antenna cable from the nearest warehouse tool chest and office utility locker; the relay's roof, its cabinet reading "Relay mast: needs antenna cable and power cells" until both are fitted with the use button; a generator and a radio workstation built at the starter refuge's bench through the crafting screen's command and put down where the utility tour put its generator and kitchen lamp, the generator fuelled and started with F, the radio switched on and the call carried on the Wardens' codes for 60 seconds of generator time until the ending card ("THE CITY ANSWERS"), from which Escape carries on; the camp's two reports, each rewarded once; F5 and F9 with the objective and every mission compared. Captures `01-the-rumour`, `02-three-missions`, `03-the-loose-panel`, `04-the-people-below`, `05-the-wardens-codes`, `06-the-wardens-module`, `07-power-cells`, `08-antenna-cable`, `09-the-dead-relay`, `10-relay-repaired`, `11-on-the-air`, `12-the-city-answers`, `13-carrying-on`, `14-missions-reported` and `15-after-reload`. Poses between legs (into the Wardens' stores too, where a friend may walk), the forward-only clock, the weather and a kit of food to share, a pry tool, salvage for the bench and a fuel can are staged and printed as staged; `UrbanMissionRouteTest` gathers all of it in the city instead. Prints `[urban-missions] pass=true` with `before-save` equal to the final `state` line, writes 15 labelled captures and closes itself; it refuses the wilderness, and `UrbanMissionQaSceneTest` plays it headlessly in both modes. |
+| `urban_onboarding` | The package-21 onboarding tour in either mode on a fresh city: the HUD as the session begins in the starter refuge (the field panel's "Flats · ground floor · your refuge" and the five first-session lines); M and the city map with home, the first steps and the storey sketch; the neighbour flats' cupboard, its line ("[F] Search the … (noisy, about N s)"), its search in progress on the storage screen and its contents; the HUD's "Flats · floor 1" upstairs and the map's floor sketch there; a pose before the starter district's nearest locked wooden door and its line ("Locked. Hold [LMB] to force it (loud), or go around"); a pose at the camp nearest the spawn, its lookout asked about the old radio relay (a wrapped answer) and for two missions; the map with the camp, the clinic and the two rumours; the HUD and the map at 23:00; the HUD in staged fog; F5 and F9 with the journal and the visits ledger compared. Captures `01-wake-in-the-refuge`, `02-city-map-home`, `03-search-prompt`, `04-search-progress`, `05-searched-contents`, `06-floor-hud`, `07-floor-sketch`, `08-locked-door-prompt`, `09-a-wrapped-answer`, `10-map-journal-rumours`, `11-night-hud`, `12-night-map`, `13-fog-hud` and `14-after-load-map`. A spear in Survival, the two poses, the forward-only clock and the fog are staged and printed as staged. Prints `[urban-onboarding] pass=true` with `before-save` equal to the final `state` line, writes 14 labelled captures and closes itself; run it with `VEYLON_RESOLUTION` and `VEYLON_UI_SCALE` for the HUD matrix. It refuses the wilderness, and `UrbanOnboardingQaSceneTest` plays it headlessly in both modes. |
+| `urban_atmosphere` | The package-22 atmosphere tour in either mode, held still so captures taken at any revision frame the same views: by day a street in each of the six districts (`01` to `06`), a walk-up's entrance, kitchen, upper floor, stairs and basement (`07` to `11`), the hidden cellar of the refuge nearest the spawn with its people (`12`), the nearest stronghold's gate (`13`) and the first alien growth (`14`); at 23:00 the residential street, the kitchen, the cellar, the gate, the growth and the flooded street (`15` to `20`); in fog the quarantine and residential streets (`21`, `22`); in rain the upper floor and the commercial street (`23`, `24`); and at 15:00 the chalk mark beside that refuge's street door (`25`). Each view prints the acoustic zone, shelter, depth below the street, the light at the eye, the ambient mix, the weather's reach, the city's sounds so far and the interaction line. Poses, the clock and the weather are staged and printed as staged; no block, item or person is (standing in the cellar finds it, as walking in would). Prints `[urban-atmosphere] pass=true`, writes 25 labelled captures and closes itself; it refuses the wilderness, and `UrbanAtmosphereQaSceneTest` plays it headlessly in both modes. Run it again with `VEYLON_NO_EFX=1` for the dry audio route, whose log reads `EFX unavailable; dry playback enabled`. |
+| `urban_economy` | The package-23 extended-play tour in either mode, in real time: the refuge's ground-floor stores searched with F, the first trip to the starter block's quiet apartment (its inner door forced by holding the left button, its utility locker, kitchen and bathroom searched), the reinforced spear at the refuge's bench through the crafting screen's command, a meal and a drink with the use button, the corner shop's shelf, a skin filled at the rain collector and another at the refuge's tap, the courtyard fire fuelled with planks and the tap water boiled, the day out indoors, the night slept in the refuge's bed with F; on day two the morning meal, a quiet flat in the next block searched floor by floor (a container behind a locked door is passed by), home, water and a second night; on day three F5 and F9, with the container ledger and the food and water in hand compared before and after. Captures `01-day1-refuge-morning`, `02-forced-door`, `03-first-trip`, `04-first-upgrade`, `05-corner-shop`, `06-water`, `07-afternoon`, `08-day2-morning`, `09-next-block`, `10-day3-morning` and `11-after-load`. The clock is never staged: days pass in real time (about 18 minutes in all) and nights by sleeping; the only staged pose is the next block's street door, printed as staged; infected that come near are fought by the route with the held weapon. Each morning and evening prints a `ledger` line (day, time, health, hunger, thirst, food, clean water, searches, meals, drinks, nights, threats). Prints `[urban-economy] pass=true` and closes itself; it refuses the wilderness, and `UrbanEconomyQaSceneTest` plays it headlessly in both modes. |
+| `urban_performance` | The package-24 performance tour in either mode: measured legs, each after a 2 s settle, through a local street walked at walking pace across the region seam (28 s), the kitchen, upper floor and basement of the atmosphere tour's walk-up and the nearest transit platform and tunnel, each looked around for 10 s, the nearest stronghold's yard and the first quarantine growth site (15 s each, their people and threats about), a storm over the kitchen with 40 cells of the building set alight (15 s), five minutes of fast travel east above the roofs at 21.6 blocks a second, reported minute by minute and then with the heap collected, and F5 then F9 on the street. Each leg prints `[urban-performance] leg=…` with frames, average FPS, frame-time mean and p50/p95/p99/max, the CPU milliseconds of the control and simulation step, chunk generation, mesh rebuilds and world rendering, chunks generated and meshed, draw calls, triangles, chunks drawn, retained chunks, resident chunk meshes, heap and populations; the last prints the F5 and F9 frames. Poses, the pace along a leg (the player is carried, never falling), full health during a leg and the fire are staged and printed as staged. Prints `[urban-performance] pass=true` and closes itself; it refuses the wilderness, and `UrbanPerformanceQaSceneTest` plays it headlessly with a short journey. Run it with `VEYLON_VSYNC=0` and no concurrent build. |
+| `save_audit` | The package-25 save audit on a save of either world, the city or the wilderness, Survival or Creative: it needs no `VEYLON_GENERATOR`, but it reads and writes the save slot, so it refuses to run without an isolated data directory or without a save already in its slot (`<data directory>/saves/slot-1.sav`, the slot automated sessions start on). The automated world is replaced by that save exactly as F9 loads one, and a `[save-audit] loaded …` digest prints what a save must hold (blocks, containers and their contents, mode and Creative controls, and the city's or the wilderness's records). Then, with ordinary controls: a walk with W and mouse look to the nearest stored container at least two blocks off (F at doors on the way), its screen opened with the use button (F would serve a carcass or a person within reach first), or with no container within 24 blocks a short walk with W that must travel a block; the pack (or in Creative the catalog) with E and the map with M, each closed with its own key; then F5 and F9, after which the digest must be exactly what F5 wrote. Captures `01-loaded`, `02-container`, `03-pack`, `04-map` and `05-after-f9`; prints `[save-audit] pass=true` and closes itself. `SaveAuditQaSceneTest` plays it headlessly on the integrated city and on wilderness saves in both modes. To run it, put a save of this build into slot 1 first, for example one F5 wrote in another isolated session; a save of another version is refused as F9 refuses it, and the tour does not start. |
+| `urban_catalogue` | The package-12 catalogue walk in either mode. It visits the nearest building of each commercial and civic family: a damaged grocer, a clinic and a security post that keep their locks, a school and an office block with upper floors, and a warehouse. Moving between buildings is a staged pose at each street door, and the run starts with a staged spear and pry tool; both are printed as staged. Inside it plays through the production input seam: the sign, a shop floor, the clinic's locked staff door, the street door, the dispensary forced by holding the left button and its stock searched with F, a treatment room, ground and upper classrooms and offices, the armoury lock, the squad room, a rack aisle and the workbench. Prints `[urban-catalogue] pass=true`, writes 16 labelled captures and closes itself. |
 
 ```powershell
-$env:VEYLON_GENERATOR='urban-dev'; $env:VEYLON_SEED='20260731'
+$env:VEYLON_SEED='20260731'
 $env:VEYLON_SCENE='urban_seam_walk'; $env:VEYLON_SHOT='3,9,14,25'
 .\gradlew.bat run -PveylonDataDir=build/qa/seam-walk
 ```
 
 Keep a shot at or after 25 s for the walk, because the run closes after its last
-shot (33 s for `urban_fixtures`). Generators 4–5 keep their unbuilt parcels;
-6 has structural interiors, 7 furnished interiors with cube stairs, and 8
-directional half-height treads. Generator 9 adds the ground-floor
-refuge and finite starter supplies. Its HUD identifies the refuge. Generator 10
-keeps that geometry/loot and adds catalogue-1 Veilbound encounters. Generator 11
-keeps generator 10's walk-ups and starter superblock and adds the
-commercial and civic catalogue with encounter catalogue 2; its frontage signs read
-through the interaction prompt. Generator 12 plans the six districts
-(layout 9) with their overlays, district climates and encounter catalogue 3; its HUD
-names the district underfoot. Generator 13 (`urban-dev`) keeps those districts and
-adds basements, service passages, a hidden cellar per residential region, transit
+shot (33 s for `urban_fixtures`). There is one city, and every urban scene plays it:
+furnished buildings with directional half-height stair treads, the starter refuge
+and its finite supplies, commercial and civic buildings whose frontage signs read
+through the interaction prompt, six districts with their overlays and climates,
+and basements, service passages, a hidden cellar per residential region, transit
 tunnels and stations under boundary avenues, and rooftop rails, bulkheads, fire
-escapes and connectors (layout 10, template 7, encounter catalogue 4); its HUD also
-names the route underfoot. Map presentation of districts and finds remains package 21.
+escapes and connectors. The HUD names the district, building, floor or route
+underfoot and the player's refuge.
 
 For infected acceptance, run `urban_infected_street` and
-`urban_infected_apartment` separately with generator `urban-dev`, seed `20260731`,
-Survival, shots `0.7,3,4.1,8,14,17`, distinct capture tags and fresh isolated data
-directories. The scenes use production anchor admission and unchanged generated
+`urban_infected_apartment` separately with seed `20260731`, Survival, shots
+`0.7,3,4.1,8,14,17`, distinct capture tags and fresh isolated data directories. The scenes use production anchor admission and unchanged generated
 geometry. Scripted observer poses expose normal-scheduler pursuit/strike, an
 unarmed player pain hit at 4 s, instrumented direct ignition at 6 s and a
 head-height projectile at 10 s. These inputs supply no scavenging or ammunition
@@ -410,8 +405,8 @@ before 16 s. Wall-clock updates without simulation must fail. Inspect the tilted
 head/braced shoulder, readable windup/pain/fire poses and settled body, plus
 GL/KHR/native-audio diagnostics. Human playtesting/listening is deferred until after 22 (D-80).
 
-For indoor navigation QA, run `VEYLON_SCENE=urban_navigation` with generator
-`urban-dev`, seed `20260731`, Survival, resolution `1280x720`, shots
+For indoor navigation QA, run `VEYLON_SCENE=urban_navigation` with seed
+`20260731`, Survival, resolution `1280x720`, shots
 `2,12,20,21,24,54,84` and an isolated directory such as
 `-PveylonDataDir=build/qa/m10-navigation-verified`. A fixture Veilbound starts at a
 generated apartment entrance; scripted player poses and positioned gunshot
@@ -424,7 +419,7 @@ No structure edits, path injection, supplied loot or save publication are used.
 The runtime snapshot reports path queries/expansions/deferred/failures and
 unsupported entries; the hard per-tick allowance is four queries / 2,800 nodes.
 
-For contextual scavenging QA, use seed `20260731`, generator `urban-dev` and
+For contextual scavenging QA, use seed `20260731` and
 `VEYLON_GAME_MODE=survival`. Set `VEYLON_SCENE=urban_loot`,
 `VEYLON_SHOT=1,4,6,10,14`, a distinct `VEYLON_CAPTURE_TAG`, and run
 `.\gradlew.bat run -PveylonDataDir=build/qa/urban-loot --console=plain`.
@@ -441,7 +436,7 @@ production transaction/save tests rather than inferred from screenshots.
 For a fresh starter route through normal controls:
 
 ```powershell
-$env:VEYLON_GENERATOR='urban-dev'; $env:VEYLON_SEED='20260731'
+$env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_starter_manual'
 $env:VEYLON_SHOT='5,1200'; $env:VEYLON_CAPTURE_TAG='urban-starter-normal-controls'
 .\gradlew.bat run -PveylonDataDir=build/qa/urban-starter-fresh --console=plain
@@ -457,7 +452,7 @@ Treat OS-scripted normal controls and human playtests as distinct evidence.
 For the playable-slice gate (package 11), run each mode in a fresh directory:
 
 ```powershell
-$env:VEYLON_GENERATOR='urban-dev'; $env:VEYLON_SEED='20260731'
+$env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_slice'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m11-slice-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
@@ -482,16 +477,14 @@ observations (engaged and defeated ids, damage, harm events, minimum body
 temperature, events, walked blocks and game minutes). The memory lines give
 retained chunks and a post-GC best-effort heap sample; they are host
 measurements, not budgets. `UrbanSliceRouteTest` plays the same scene headlessly
-in `Game.run` order on the frozen slice seeds. This scripted route is not the
-human playtest deferred by D-80. `urban-dev` now creates generator 15, whose starter
-superblock is generator 10's; the frozen headless gate still names generator 10, and
-the same test also plays the loop on generators 11 to 15 for every frozen seed.
+in `Game.run` order on the frozen slice seeds, in both modes. This scripted route
+is not the human playtest deferred by D-80.
 
 For the commercial and civic catalogue (package 12), run each mode in a fresh
 directory:
 
 ```powershell
-$env:VEYLON_GENERATOR='urban-dev'; $env:VEYLON_SEED='20260731'
+$env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_catalogue'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m12-catalogue-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
@@ -519,7 +512,7 @@ storeys) instead of requiring a walk through the city.
 For the six districts (package 13), run each mode in a fresh directory:
 
 ```powershell
-$env:VEYLON_GENERATOR='urban-dev'; $env:VEYLON_SEED='20260731'
+$env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_districts'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m13-districts-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
@@ -550,14 +543,14 @@ Require `[urban-districts] pass=true` and zero GL, KHR and native-audio errors.
 The `views` line pairs each capture with the HUD's district line and its climate
 biome. `UrbanDistrictQaSceneTest` plays the same tour headlessly in both modes. For
 a failing region, `CityPlanDiagnostics` reports overlay placement, cordon
-checkpoints and routes around solid overlays, and `BuildingPlanDiagnostics.districts`
+checkpoints and routes around solid overlays, and `BuildingPlanDiagnostics.catalogue`
 reports its buildings.
 
 For basements, transit and rooftop routes (package 14), run each mode in a fresh
 directory:
 
 ```powershell
-$env:VEYLON_GENERATOR='urban-dev'; $env:VEYLON_SEED='20260731'
+$env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_underground'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m14-underground-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
@@ -593,7 +586,7 @@ For alien ecology and city wildlife (package 15), run each mode in a fresh
 directory:
 
 ```powershell
-$env:VEYLON_GENERATOR='urban-dev'; $env:VEYLON_SEED='20260731'
+$env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_ecology'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m15-ecology-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
@@ -634,7 +627,7 @@ For survivor camps and hidden civilians (package 16), run each mode in a fresh
 directory:
 
 ```powershell
-$env:VEYLON_GENERATOR='urban-dev'; $env:VEYLON_SEED='20260731'
+$env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_survivors'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m16-survivors-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
@@ -680,7 +673,7 @@ For guarded strongholds and raider yards (package 17), run each mode in a fresh
 directory:
 
 ```powershell
-$env:VEYLON_GENERATOR='urban-dev'; $env:VEYLON_SEED='20260731'
+$env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_strongholds'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m17-strongholds-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
@@ -735,13 +728,13 @@ GL, KHR and native-audio errors. The `views` line pairs captures with the sign,
 the HUD location line or the door prompt; the `before-save`, `after` and `deeds`
 lines record each compound's memories, people and stores and every answer.
 `UrbanStrongholdQaSceneTest` plays the same tour headlessly in both modes and
-refuses generator 15.
+refuses the wilderness.
 
 For safehouses, salvage and fortification (package 18), run each mode in a fresh
 directory:
 
 ```powershell
-$env:VEYLON_GENERATOR='urban-dev'; $env:VEYLON_SEED='20260731'
+$env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_refuge'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m18-refuge-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
@@ -806,7 +799,7 @@ Require `[urban-refuge] pass=true` and zero GL, KHR and native-audio errors. The
 location line; the `before-save`, `refuge` and `deeds` lines record the
 refuge's claims, storage, salvage and defences and what each threat did.
 `UrbanRefugeQaSceneTest` plays the same tour headlessly in both modes and
-refuses generator 16.
+refuses the wilderness.
 
 For the generated apartment appearance sequence use an isolated directory and a
 tag such as `m06_scripted_camera_day`. Change the scene to
@@ -821,7 +814,6 @@ For the required human route, start with:
 
 ```powershell
 $env:JAVA_HOME = (Resolve-Path build/tools/jdk25/jdk-25.0.4.1+1).Path # or another JDK 25
-$env:VEYLON_GENERATOR = 'urban-dev'
 $env:VEYLON_SEED = '20260731'
 $env:VEYLON_SCENE = 'urban_apartments_manual'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
@@ -855,13 +847,14 @@ After `classes`, run the read-only diagnostic command with JDK 25:
 java -cp build/classes/java/main com.veylon.world.urban.BuildingPlanDiagnostics
 ```
 
-It prints ground-floor diagrams, room functions, stable identities/fingerprints,
+It plans the city's starter refuge and first commercial parcel for three seeds and prints
+ground-floor diagrams, room functions, stable identities/fingerprints,
 bounded accessibility counters and an intentionally invalid stair with its finite
 repair. It creates no world, save, GL or OpenAL resources. `BuildingPlanTraversalTest`
 stages proposal voxels only in headless worlds and drives real player movement up
 and down all four stair orientations in Survival and Creative without jumping.
-These are planning checks; generated furnished exploration and native day/night
-walks remain milestone 06. Examples are in
+These are planning checks; `GeneratedApartmentTraversalTest` walks generated,
+furnished buildings. Examples recorded in milestones 05 and 12 are in
 [BUILDING_PLANS.md](urban-survival/BUILDING_PLANS.md).
 
 ## How to add…
@@ -1113,8 +1106,8 @@ its reasons are in the
    read only the version the writer writes. Either write the section for every
    world its predicate names and fail the load in `finishLoad` without it, or
    write it only when it holds something and let absence mean exactly "nothing".
-   Name the generators it applies to through their predicates (`hasRefuges()` and
-   so on), never with `>=`.
+   A city section applies to every city: ask `g.world.urban != null`, never a
+   generator number.
 3. Let the writer read its own bytes back through the reader's checks before
    returning them, and hold the read in `V3ExtensionSections.read` until the
    sections it cross-checks are in, so the order sections appear in never matters.
@@ -1174,11 +1167,14 @@ save holds, or historical fixtures, and none may be added.
   Epoch 1 shipped with 0.9.1 and is in `RELEASED`. This build is at epoch 2,
   which 0.9.2 opened for its retirement of generators ([0.9.2
   D-11](roadmap/v0.9.2/DESIGN.md)) and which stays unreleased until 0.9.2 ships.
-- **Generation.** Only the generators new worlds use, 3 and 20, may change on
-  purpose: re-record their pins in `WorldGeneratorFingerprintTest`, and the
-  guard decides the epoch. Generators 4–19 stay as they are until 0.9.2
-  retires them, as it retired 1 and 2. A retirement re-records only the
-  guard's `loadable` input; any other input it moves is a bug.
+- **Generation.** Only the city and the wilderness exist, stored as generators 20
+  and 3; 0.9.2 retired every other generator. A change to what one of them makes
+  changes that world itself: add no generator, layout, template, catalogue or
+  content revision to keep the old output. For an intended change, re-record the
+  world's pins in `WorldGeneratorFingerprintTest`, and the guard decides the epoch.
+  A refactor or an optimization moves no pin. The city's hash inputs
+  (`UrbanDomains`) are fixed numbers, not revisions: changing one regenerates
+  every city.
 
 ---
 
@@ -1402,10 +1398,10 @@ Contributor rules this feature adds:
   parent-first in `BodySkeleton`, and keep
   `DeathRagdollTest.renderedParentChainsReachTheSolvedHandlesForEverySpeciesAndHumans`
   passing so the drawn limb sits where the solver put it.
-- **Bump the body section when the joint layout changes, and keep reading old
-  versions.** `BodiesSectionTest` keeps a handcrafted version 1 fixture for that.
-  Every build fails the whole load on a body-section version newer than its own,
-  so a bump is a downgrade limit and belongs in the release notes.
+- **Bump the body section when the joint layout changes, and read only the new
+  version.** A load refuses any other version of the section, which
+  `BodiesSectionTest` pins; the change also moves `SaveEpochGuardTest`'s inputs
+  (see "Saves and the save epoch" above).
 
 ## Lethal combat and molotov QA and contributor rules (0.8.0)
 

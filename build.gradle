@@ -122,8 +122,8 @@ tasks.withType(Test).configureEach { Test task ->
 }
 
 // Native QA isolation: `-PveylonDataDir=build/qa/<name>` gives a game launched
-// with `run` its own settings, saves and captures. Development worlds
-// (VEYLON_GENERATOR) refuse to start without it.
+// with `run` its own settings, saves and captures. The city's QA scenes and
+// the `urban-dev` selector refuse to start without it.
 tasks.named('run', JavaExec) {
     def qaDataDir = providers.gradleProperty('veylonDataDir')
     if (qaDataDir.present) {
