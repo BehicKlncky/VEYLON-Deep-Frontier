@@ -58,7 +58,7 @@ class LookAheadTest {
     @Test
     void theMostUrgentGoesFirstEqualOnesAsOfferedAndOneUnitAFrameAtLeast() {
         wishes((w, q) -> {
-            for (long key : new long[]{50, 30, 31, 10, 32}) { q.offer(numbers, key, (int) (key / 10)); }
+            for (long key : new long[]{50, 30, 31, 10, 32}) { q.offer(numbers, key, (int) (key / 10), 0); }
         });
         for (int left = 4; left >= 0; left--) {
             stand();
@@ -69,10 +69,26 @@ class LookAheadTest {
         assertEquals(1, asked, "a player who stands is asked about once");
     }
 
+    /** Two sources that know nothing of each other's kinds: nearer ground goes first, then the order on it. */
+    @Test
+    void sourcesShareOneMeasureOfNeed() {
+        LookAhead.Source first = (w, q) -> {
+            for (int steps = 2; steps >= 0; steps--) {
+                for (int order = 7; order >= 0; order -= 7) { q.offer(numbers, 100 * steps + order, steps, order); }
+            }
+        };
+        LookAhead.Source second = (w, q) -> {
+            for (int steps = 0; steps <= 2; steps++) { q.offer(numbers, 100 * steps + 3, steps, 3); }
+        };
+        ahead.begin(List.of(first, second));
+        for (int i = 0; i < 9; i++) { stand(); }
+        assertEquals(List.of(0L, 3L, 7L, 100L, 103L, 107L, 200L, 203L, 207L), numbers.order);
+    }
+
     @Test
     void aFrameStartsUnitsUntilItsBudgetIsSpentAndNeverCutsOneShort() {
         tick = LookAhead.FRAME_NANOS / 4;
-        wishes((w, q) -> { for (long key = 0; key < 10; key++) { q.offer(numbers, key, 0); } });
+        wishes((w, q) -> { for (long key = 0; key < 10; key++) { q.offer(numbers, key, 0, 0); } });
         stand();
         assertEquals(4, numbers.order.size(), "started at 0, 1/4, 1/2 and 3/4 of the budget");
         stand();
@@ -83,7 +99,7 @@ class LookAheadTest {
 
     @Test
     void whatSomebodyPlannedMeanwhileIsNotPlannedAgainAndCostsNoUnit() {
-        wishes((w, q) -> { for (long key = 0; key < 5; key++) { q.offer(numbers, key, 0); } });
+        wishes((w, q) -> { for (long key = 0; key < 5; key++) { q.offer(numbers, key, 0, 0); } });
         stand();
         numbers.done.addAll(List.of(1L, 2L, 3L));
         stand();
@@ -95,9 +111,9 @@ class LookAheadTest {
     void aUnitThatOpensMoreHasTheSourcesAskedAgain() {
         numbers.opening.add(1L);
         wishes((w, q) -> {
-            q.offer(numbers, 1, 5);
-            if (numbers.ready(1)) { q.offer(numbers, 2, 0); }
-            q.offer(numbers, 3, 9);
+            q.offer(numbers, 1, 5, 0);
+            if (numbers.ready(1)) { q.offer(numbers, 2, 0, 0); }
+            q.offer(numbers, 3, 9, 0);
         });
         for (int i = 0; i < 3; i++) { stand(); }
         assertEquals(List.of(1L, 2L, 3L), numbers.order, "what became nameable took its place by priority");
@@ -107,12 +123,12 @@ class LookAheadTest {
     @Test
     void aUnitThatThrowsEndsNoFrameIsNotTriedAgainAndLeavesTheThrowingToWhoeverNeedsIt() {
         numbers.failing.add(1L);
-        wishes((w, q) -> { for (long key = 0; key < 3; key++) { q.offer(numbers, key, 0); } });
+        wishes((w, q) -> { for (long key = 0; key < 3; key++) { q.offer(numbers, key, 0, 0); } });
         for (int i = 0; i < 10; i++) { ahead.frame(8 + 16 * i, 8, 7); }
         assertEquals(List.of(0L, 2L), numbers.order);
         assertEquals(3, numbers.tried, "once each, though the sources offered it in every chunk");
         assertTrue(asked >= 10);
-        ahead.begin(List.of((w, q) -> q.offer(numbers, 1, 0)));
+        ahead.begin(List.of((w, q) -> q.offer(numbers, 1, 0, 0)));
         stand();
         assertEquals(4, numbers.tried, "another world may try it");
     }
@@ -120,7 +136,7 @@ class LookAheadTest {
     @Test
     void theFailuresRememberedAreBounded() {
         for (long key = 0; key < 3 * LookAhead.MAX_REFUSED; key++) { numbers.failing.add(key); }
-        wishes((w, q) -> { for (long key = 0; key < 3 * LookAhead.MAX_REFUSED; key++) { q.offer(numbers, key, 0); } });
+        wishes((w, q) -> { for (long key = 0; key < 3 * LookAhead.MAX_REFUSED; key++) { q.offer(numbers, key, 0, 0); } });
         for (int i = 0; i < 1_000; i++) { stand(); }
         assertEquals(0, ahead.queued(), "every one was tried and dropped");
         assertEquals(3 * LookAhead.MAX_REFUSED, numbers.tried);
@@ -131,7 +147,7 @@ class LookAheadTest {
         int offered = 3 * LookAhead.MAX_QUEUED;
         wishes((w, q) -> {
             for (long key = 0; key < offered; key++) {
-                q.offer(numbers, key, (int) (offered - key));
+                q.offer(numbers, key, (int) (offered - key), 0);
                 assertTrue(q.queued() <= LookAhead.MAX_QUEUED);
             }
         });
@@ -160,7 +176,7 @@ class LookAheadTest {
                         return opens;
                     }
                 };
-                wishes((w, q) -> { for (long key = 0; key < wanted; key++) { q.offer(forgetful, key, 0); } });
+                wishes((w, q) -> { for (long key = 0; key < wanted; key++) { q.offer(forgetful, key, 0, 0); } });
                 String what = wanted + " wanted, a unit opens more: " + opens;
                 for (int pass = 0; pass < 2; pass++) {
                     numbers.tried = 0;
@@ -178,7 +194,7 @@ class LookAheadTest {
 
     @Test
     void aJumpDropsWhatTheWayWantedAndAsksWhereThePlayerIsNow() {
-        wishes((w, q) -> { for (long key = 0; key < 9; key++) { q.offer(numbers, w.centreX() * 100L + key, 0); } });
+        wishes((w, q) -> { for (long key = 0; key < 9; key++) { q.offer(numbers, w.centreX() * 100L + key, 0, 0); } });
         stand();
         assertEquals(8, ahead.queued());
         ahead.frame(1_000, 8, 7);
@@ -192,7 +208,7 @@ class LookAheadTest {
 
     @Test
     void anIdleFrameAllocatesNothingAndAsksNobody() {
-        wishes((w, q) -> { for (long key = 0; key < 20; key++) { q.offer(numbers, key, 0); } });
+        wishes((w, q) -> { for (long key = 0; key < 20; key++) { q.offer(numbers, key, 0, 0); } });
         ThreadMXBean bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         long thread = Thread.currentThread().threadId(), before = 0;
         int frames = 30_000;

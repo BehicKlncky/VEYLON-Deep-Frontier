@@ -305,7 +305,7 @@ class LookAheadJourneyTest {
                 throw new IllegalStateException("no valid building in finite fallback");
             }
         };
-        g.streaming.ahead.begin(List.of((window, queue) -> queue.offer(broken, 1, 0)));
+        g.streaming.ahead.begin(List.of((window, queue) -> queue.offer(broken, 1, 0, 0)));
         float x = g.player.pos.x, z = g.player.pos.z;
         for (int f = 0; f < 20 * SECOND; f++) { HeadlessCityFrame.frame(g, x + f / 10f, CRUISE_Y, z); }
         assertEquals(1, tried[0], "tried once and left to whoever needs it");

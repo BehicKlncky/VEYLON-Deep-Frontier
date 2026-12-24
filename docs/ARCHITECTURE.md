@@ -1199,7 +1199,7 @@ long journey keeps. Nothing in it is saved, and no generator, plan or codec chan
   sites are done once the camp, the refuge and the compounds are all planned.
   The queue knows no city. A new kind of plan joins it as a `LookAhead.Kind`, which says
   whether a key's plan is there and builds one whole, and a source that offers its keys
-  with a priority; see "A plan built ahead of the traveller" in
+  with how soon their ground is needed; see "A plan built ahead of the traveller" in
   [DEVELOPING.md](DEVELOPING.md).
   The queue decides when a plan is built, never what it is or what anybody gets: whoever
   needs a plan that is not there builds it on the spot, and no other code may ask whether

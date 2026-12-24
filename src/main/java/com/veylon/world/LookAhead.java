@@ -15,8 +15,9 @@ import java.util.function.LongSupplier;
  * generates no chunk and touches no ledger, and nothing that does may be put in it.
  *
  * <p><b>What it knows.</b> Nothing about cities. A {@link Source} looks at the {@link TravelWindow} and
- * offers units, each a {@link Kind}, a key and a priority; a kind says whether a key is done and does
- * one. A new sort of plan is a new kind that some source offers.
+ * offers units, each a {@link Kind}, a key and how soon it is needed; a kind says whether a key is done
+ * and does one. A new sort of plan is a new kind that some source offers. All sources share one
+ * measure of need, {@link TravelWindow#steps}, so no source has to know what the others offer.
  *
  * <p><b>What it costs.</b> The sources are asked only when the player enters another chunk, turns,
  * jumps or changes the render distance, and again when a unit has opened up more; the list they give
@@ -64,7 +65,7 @@ public final class LookAhead {
     private List<Source> sources = List.of();
     private final Kind[] kinds = new Kind[MAX_QUEUED];
     private final long[] keys = new long[MAX_QUEUED];
-    /** The priority above, the order of the offers below. */
+    /** The steps above, then the order in the row, the order of the offers below. */
     private final long[] ranks = new long[MAX_QUEUED];
     private int queued, offers;
     /** Units started since the window last changed. */
@@ -147,11 +148,15 @@ public final class LookAhead {
 
     /**
      * Offers one unit, for a source inside {@link Source#wish}. What is ready or has failed is passed
-     * over; the lowest priority goes first, equal ones as offered.
+     * over. The ground needed soonest goes first, whichever source names it; on the same ground the
+     * lowest order goes first, and equal ones as offered.
+     *
+     * @param steps how soon the ground is needed, as {@link TravelWindow#steps} measures it; at most 32,767
+     * @param order the unit's turn among those of the same steps, 0 to 65,535
      */
-    public void offer(Kind kind, long key, int priority) {
+    public void offer(Kind kind, long key, int steps, int order) {
         if (kind.ready(key) || isRefused(kind, key)) { return; }
-        long rank = (long) priority << 32 | offers++;
+        long rank = (long) steps << 48 | (long) order << 32 | offers++;
         int slot = queued;
         if (queued == MAX_QUEUED) {
             cut = true;

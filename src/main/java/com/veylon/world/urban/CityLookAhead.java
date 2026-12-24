@@ -80,7 +80,7 @@ public final class CityLookAhead implements LookAhead.Source {
     }
 
     private void offer(LookAhead queue, Unit unit, long key, int steps) {
-        queue.offer(kinds[unit.ordinal()], key, steps * UNITS.length + unit.ordinal());
+        queue.offer(kinds[unit.ordinal()], key, steps, unit.ordinal());
     }
 
     @Override public void wish(TravelWindow window, LookAhead queue) {

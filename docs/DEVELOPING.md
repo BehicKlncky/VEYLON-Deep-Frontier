@@ -1146,10 +1146,12 @@ what it costs is under "Dense-city streaming and chunk retention" in
    plans nothing; if a plan is built in parts, all of them count. `plan(key)` calls the
    accessor and returns true only when that lets a source name more work. A unit is never
    cut short, so split a plan of several milliseconds into several units where you can.
-4. Offer the keys in a `LookAhead.Source` from the `TravelWindow`, with a lower priority
-   number for what is needed sooner. For the city that is a `CityLookAhead.Unit` in the
-   order one row of chunks wants it; another subsystem adds its source to the list in
-   `ChunkStreaming.lookAhead`.
+4. Offer the keys in a `LookAhead.Source` with two numbers: how soon the ground is needed,
+   as `TravelWindow.steps` measures it, and the unit's turn among those of the same steps.
+   The queue takes the lowest steps of all sources first and the lowest order within them,
+   so a source needs no other source's numbers. For the city that is a `CityLookAhead.Unit`
+   in the order one row of chunks wants it, whose ordinal is its order; another subsystem
+   adds its source to the list in `ChunkStreaming.lookAhead`.
 5. Never ask outside the source whether a plan is cached. `LookAheadJourneyTest` compares
    journeys with and without the queue and counts what ticks and chunks still plan;
    extend it.
