@@ -81,8 +81,8 @@ public final class UrbanContainers {
     }
 
     /**
-     * Resolves immutable reservations without creating inventories or chunks. A layout-ten
-     * transit station is searched like a building: its lockers and shelf are reservations of its
+     * Resolves immutable reservations without creating inventories or chunks. A transit
+     * station is searched like a building: its lockers and shelf are reservations of its
      * plan, under the avenue where no parcel lies.
      */
     public static Planned planned(World world, Vec3i position) {
@@ -102,7 +102,10 @@ public final class UrbanContainers {
         return null;
     }
 
-    /** First touch commits a single deterministic roll. Legacy inventories, even empty, are authoritative. */
+    /**
+     * First touch commits a single deterministic roll. An inventory already kept at the cell, even
+     * an empty one, is authoritative.
+     */
     public Entry touch(World world, Vec3i position) {
         Entry current = at(position);
         if (current != null) { return current; }
@@ -131,16 +134,16 @@ public final class UrbanContainers {
      * result, so a census can read the city's contents without touching the ledger.
      */
     public static Inventory firstRoll(World world, Planned plan) {
-        // The economy's lean starter reservations (milestone 23).
+        // The lean starter reservations (milestone 23).
         Inventory rolled = UrbanStarterSite.economySupplies(world.seed, plan.building, plan.fixture);
-        // Layout twelve: a survivor site's stash holds what its people live on.
+        // A survivor site's stash holds what its people live on.
         if (rolled == null) { rolled = SurvivorStash.supplies(world, plan.building, plan.fixture); }
         if (rolled == null) {
             Vec3i position = plan.fixture.position();
             rolled = LootTables.roll(world.seed,plan.fixture.id(),plan.table,
                     world.urban.districtAt(position.x(),position.z()),plan.building.variant());
         }
-        // Layout sixteen: the relay's parts are in the first roll of their source containers.
+        // The relay's parts are in the first roll of their source containers.
         return CommsComponents.withPart(world.urban, plan.building, plan.fixture, rolled);
     }
 
@@ -168,9 +171,9 @@ public final class UrbanContainers {
     }
 
     /**
-     * Whether survivors own a planned container: a held building's, as always (D-100), from
-     * layout twelve on a hidden refuge's own storage, which its people live on (milestone 16), and
-     * from layout thirteen every storey of a compound's held buildings (milestone 17).
+     * Whether survivors own a planned container: a held building's (D-100), a hidden refuge's own
+     * storage, which its people live on (milestone 16), and every storey of a compound's held
+     * buildings (milestone 17).
      */
     public static boolean survivorOwned(World world, Planned plan) {
         if (plan.building.survivorOwned(plan.fixture)) { return true; }

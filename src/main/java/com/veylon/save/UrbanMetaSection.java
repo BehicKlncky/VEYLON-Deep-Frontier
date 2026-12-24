@@ -11,17 +11,15 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 
 /**
- * The section {@code urban.meta}: the revisions an urban world was created
- * under (urban-survival decision D-04). Every city writes it and a city save
+ * The section {@code urban.meta}: the layout and content numbers a city records
+ * (urban-survival decision D-04). Every city writes it and a city save
  * without it is refused; a wilderness world never writes it.
  *
  * <p>Version 1 holds the layout revision and the content revision as two ints.
  *
- * <p>Reading it validates rather than trusts. The layout revision must be the
- * one the save's generator builds — the generator, read from the header before
- * any chunk generates, is what actually selected the geometry — and the
- * content revision must be the one a new world of that generator records
- * ({@link UrbanRevision#ECONOMY_CONTENT}), the only one this build writes for it.
+ * <p>Reading it validates rather than trusts. Neither number selects anything:
+ * each must be the city's own, {@link UrbanRevision#LAYOUT_ECONOMY} and
+ * {@link UrbanRevision#ECONOMY_CONTENT}, the only ones this build writes.
  * Any mismatch, a section in a non-urban world, another section version or
  * trailing bytes fails the whole load.
  */

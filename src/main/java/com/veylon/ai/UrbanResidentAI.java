@@ -34,7 +34,7 @@ import java.util.List;
  *       fight.</li>
  * </ul>
  * A camp member the player can see from within {@value UrbanSiteDirector#DISCOVERY_SIGHT} blocks
- * makes the camp known. The people of layout thirteen's compounds keep duty instead
+ * makes the camp known. The people of the city's compounds keep duty instead
  * ({@link CompoundResidentAI}).
  */
 public final class UrbanResidentAI {

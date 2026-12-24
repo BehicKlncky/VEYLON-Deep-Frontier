@@ -358,7 +358,7 @@ public final class AccessibilityValidator {
             }
         }
 
-        /** Revision five: bounded stock per room and storey; secured rooms only on the ground floor. */
+        /** Commercial and civic families: bounded stock per room and storey, secured rooms only at street level. */
         void civicBounds() {
             for (BuildingPlan.Floor floor : plan.floors()) {
                 int floorContainers = 0;

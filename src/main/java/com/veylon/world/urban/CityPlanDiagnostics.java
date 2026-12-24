@@ -333,7 +333,7 @@ public final class CityPlanDiagnostics {
         }
 
         /**
-         * Layout-nine overlays keep the A9 rules ({@link DistrictOverlays}): each stands at least
+         * The district overlays keep the A9 rules ({@link DistrictOverlays}): each stands at least
          * two cells from every parcel and outside the starter superblock, on a surface its kind
          * allows, with no water, duckboard or contamination in an avenue band; and every fenced
          * side of a quarantine cordon has a checkpoint.
@@ -463,8 +463,9 @@ public final class CityPlanDiagnostics {
                     case YARD -> yards++;
                 }
             }
-            // Layout two keeps one park or plaza; a layout-nine district has at most two open
-            // superblocks of its own (canals, yards, or a square and a park).
+            // A residential or commercial region has at most one park or plaza, the other districts
+            // at most two open superblocks (canals, yards, or a square and a park). The limit is two
+            // for every plan with overlays, and one for a plan a test builds without them.
             int open = parks + plazas + canals + yards;
             int limit = (plan.hasOverlays() ? 2 : 1) + plan.fallbackSuperblocks();
             if (open > limit) {

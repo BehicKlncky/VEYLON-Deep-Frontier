@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * How much punishment a layout-fourteen city's fortifications have left (urban milestone 18): the
+ * How much punishment the city's fortifications have left (urban milestone 18): the
  * barricades the player boards up and the braces set behind barred doors.
  *
  * <p>A barricade is a block the player placed, so its cell is always a recorded edit; this ledger

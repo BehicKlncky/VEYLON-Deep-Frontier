@@ -32,9 +32,9 @@ import java.util.Map;
 import static org.lwjgl.glfw.GLFW.*;
 
 /**
- * The milestone-18 refuge tour ({@code VEYLON_SCENE=urban_refuge}) on a generator-17 world from
- * {@code VEYLON_GENERATOR=urban-dev}, in either game mode, played with ordinary controls (W, F, C,
- * Escape, left Control, the mouse buttons, F5, F9 and mouse look through the production input seam):
+ * The milestone-18 refuge tour ({@code VEYLON_SCENE=urban_refuge}) of the city, in either game mode,
+ * played with ordinary controls (W, F, C, Escape, left Control, the mouse buttons, F5, F9 and mouse
+ * look through the production input seam):
  * <ol>
  *   <li>by day, into the abandoned apartment beside the starter refuge and up to its first-floor
  *       flat; crouch and F on its bed claims the flat, the second of three refuges, and makes it

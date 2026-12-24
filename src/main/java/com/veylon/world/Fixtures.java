@@ -96,14 +96,15 @@ public final class Fixtures {
     }
 
     /**
-     * Urban furniture searched through the crate backend until package 07
-     * replaces it. The legacy {@link BlockType#CRATE} keeps its own rules.
+     * The city's searchable furniture, whose contents the container ledger
+     * ({@link com.veylon.world.urban.UrbanContainers}) keeps. The plain
+     * {@link BlockType#CRATE} is not one of them.
      */
     public static boolean isUrbanContainer(BlockType t) {
         return t == BlockType.SHELF || t == BlockType.CABINET || t == BlockType.LOCKER;
     }
 
-    /** Every block that opens the storage screen: the legacy crate and the urban containers. */
+    /** Every block that opens the storage screen: the plain crate and the urban containers. */
     public static boolean isContainer(BlockType t) {
         return t == BlockType.CRATE || isUrbanContainer(t);
     }

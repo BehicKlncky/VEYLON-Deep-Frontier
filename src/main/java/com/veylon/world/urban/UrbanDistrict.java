@@ -11,9 +11,7 @@ import java.util.Locale;
  * below may grow without changing what any saved or logged value means. Codes
  * are append-only.
  *
- * <p>Layout revision 2 plans only {@link #RESIDENTIAL} and {@link #COMMERCIAL}
- * regions. Layout revision 9 (milestone 13) plans all six through
- * {@link DistrictMap}.
+ * <p>{@link DistrictMap} gives every region one of the six (milestone 13).
  */
 public enum UrbanDistrict {
     /** Reclaimed residential: walk-ups around courtyards, corner shops; the starter district. */
@@ -31,9 +29,9 @@ public enum UrbanDistrict {
 
     /** Stable numeric code; never the ordinal. */
     public final int code;
-    /** Stable text id for logs, diagnostics and later sections. */
+    /** Stable text id for logs and diagnostics. */
     public final String id;
-    /** True when the street-network layout (revision 2) can plan this district. */
+    /** True for the two districts {@link CityPlanner} plans by its street-network rules alone. */
     public final boolean plannedInStreetLayout;
 
     UrbanDistrict(int code, String id, boolean plannedInStreetLayout) {

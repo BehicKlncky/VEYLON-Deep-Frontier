@@ -103,7 +103,7 @@ public class PauseMenu {
     /**
      * The controls reference and the goal lines: the wilderness's own for its worlds, unchanged, and
      * in a city what its keys do there and what its survival is about (urban milestone 21). The
-     * relay is named only where the city has one.
+     * relay is named when {@code relay} is true, as it is for every city.
      */
     static String[] controls(boolean city, boolean relay) {
         if (!city) {

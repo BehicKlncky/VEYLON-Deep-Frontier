@@ -422,7 +422,7 @@ public final class SettlementPlanner {
         return false;
     }
 
-    /** Guaranteed one cave entrance per region for deep-frontier worlds. */
+    /** Guaranteed one cave entrance per region of the wilderness. */
     public static Vec3i caveEntrance(long seed, WorldGenerator gen, int rx, int rz) {
         Settlement settlement = plan(seed, gen, rx, rz);
         Random rng = regionRng(seed, rx, rz, 0x43415645L);
@@ -457,7 +457,7 @@ public final class SettlementPlanner {
         if (best != null) {
             return best;
         }
-        // Deep-generator regions are eligible when they contain dry terrain.
+        // A region is eligible when it contains dry terrain.
         // Height generation guarantees such terrain in normal worlds; retain a
         // deterministic final site so callers never silently omit the entrance.
         int x = minX + 8, z = minZ + 8;

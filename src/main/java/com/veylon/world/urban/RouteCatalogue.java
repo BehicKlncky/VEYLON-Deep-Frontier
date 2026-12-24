@@ -12,8 +12,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The routes between one region's buildings under building template seven (milestone 14),
- * as a pure function of the seed and the region's district plan.
+ * The routes between one region's buildings (milestone 14), as a pure
+ * function of the seed and the region's district plan. {@link RouteTemplates} opens them in the
+ * buildings' plans.
  *
  * <p>A route that joins two buildings has to be agreed by both before either is planned, so
  * this catalogue works from what every plan of a parcel shares whatever its variant or repair:
@@ -30,14 +31,14 @@ import java.util.Set;
  *       the courtyard passage between a strip's two buildings, from one cross hall's service
  *       door to the other's, when both have basements.</li>
  *   <li><b>Hidden cellar:</b> one apartment basement in every residential region seals its
- *       back room behind a loose panel (the reservation package 16 will fill).</li>
+ *       back room behind a loose panel (where {@link SurvivorSites} shelters civilians).</li>
  *   <li><b>Fire escapes:</b> a ladder up a rear wall from the courtyard path or alley to a gap
  *       in the parapet, where the cell behind the wall is open public ground that touches no
  *       other parcel, entrance or tree.</li>
  *   <li><b>Connectors:</b> an opening through the parapets of two abutting roofs of the same
  *       height, and a plank bridge over a courtyard passage between two such roofs.</li>
  * </ul>
- * Nothing here touches the starter superblock, which keeps generator 10's buildings.
+ * Nothing here touches the starter superblock, whose buildings have no routes.
  */
 public final class RouteCatalogue {
     static final double CORRIDOR = 0.6, FIRE_ESCAPE = 0.3, CONNECTOR = 0.45, BRIDGE = 0.5;
@@ -142,13 +143,14 @@ public final class RouteCatalogue {
         hiddenCellar = chooseCellar(seed);
     }
 
-    /** The catalogue of a six-district region. Pure; callers cache it with the region plan. */
+    /** The catalogue of a region as if no compound claimed its parcels. Pure. */
     public static RouteCatalogue of(long seed, DistrictPlan district) {
         return new RouteCatalogue(seed, district, CompoundClaims.NONE);
     }
 
     /**
-     * Layout thirteen's catalogue (milestone 17): a compound's claimed parcels are planned held, or
+     * The catalogue of a region with its compounds' claims (milestone 17). Pure; callers cache it with
+     * the region plan. A compound's claimed parcels are planned held, or
      * for a raider yard's back way unheld, before any route is agreed, so a service door that locks
      * when its building is held and the plan itself agree.
      */
@@ -173,7 +175,7 @@ public final class RouteCatalogue {
                 alongX ? parcel.width() : parcel.depth(), alongX ? parcel.depth() : parcel.width());
     }
 
-    /** The compounds that claim this region's parcels; {@link CompoundClaims#NONE} before layout thirteen. */
+    /** The compounds that claim this region's parcels; {@link CompoundClaims#NONE} when none does. */
     public CompoundClaims claims() { return claims; }
 
     public List<Corridor> corridors() { return List.copyOf(corridors); }

@@ -129,7 +129,7 @@ public final class FixtureActions {
         String tool = t.requiresTool
                 ? com.veylon.item.ItemNames.toolNoun(t.preferredTool, g.world.isUrban()) : null;
         String article = tool == null ? "" : "A " + tool;
-        // Layout fourteen: a brace behind a barred door (urban milestone 18).
+        // A brace behind a barred door (urban milestone 18).
         Float brace = kind.door ? Fortification.braceAt(g, new Vec3i(x, y, z)) : null;
         if (brace != null) {
             Action action = decide(g, x, y, z);
@@ -242,8 +242,8 @@ public final class FixtureActions {
     }
 
     /**
-     * Sliding a loose panel aside for the first time is how its hidden cellar is found; in a
-     * layout-twelve city, so are the people hiding in it (urban milestone 16).
+     * Sliding a loose panel aside for the first time is how its hidden cellar is found, and
+     * with it any people hiding there (urban milestone 16).
      */
     private static void foundCellar(Game g, int x, int y, int z) {
         long cellar = com.veylon.world.urban.UrbanPlaces.cellarBehind(g.world, x, y, z);

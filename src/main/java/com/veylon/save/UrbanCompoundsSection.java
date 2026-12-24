@@ -16,8 +16,8 @@ import java.util.List;
 
 /**
  * urban.compounds v1 (urban milestone 17): what a compound remembers about the player beside the
- * people {@code urban.sites} keeps. Required from generator 16 on (every
- * later urban generator has strongholds), rejected in any earlier world.
+ * people {@code urban.sites} keeps. Every city writes and requires the section; the wilderness
+ * refuses it.
  *
  * <p>Header: int version (1), int count (at most {@value UrbanSiteDirector#MAX_SITES}). Then, in
  * ascending id order, one {@value #ROW}-byte row for every registered stronghold and raider yard:
@@ -134,7 +134,7 @@ final class UrbanCompoundsSection {
         return out;
     }
 
-    /** A save of generator 16 or later without the section would forget every pass, debt and hunt: reject it. */
+    /** A city's save without the section would forget every pass, debt and hunt: reject it. */
     static void finishLoad(Game g) throws IOException {
         if (manages(g) && !g.settlementManager.urbanSites.compoundsRestored) {
             throw new IOException("missing required " + ID);

@@ -61,7 +61,7 @@ public final class FloorSketch {
 
     private FloorSketch() { }
 
-    /** The sketch of the storey underfoot in a layout-sixteen city, or null outside a building. */
+    /** The sketch of the storey underfoot in a city, or null outside a building. */
     public static Sketch of(Game g) {
         World w = g.world;
         if (!CityMap.applies(w)) { return null; }

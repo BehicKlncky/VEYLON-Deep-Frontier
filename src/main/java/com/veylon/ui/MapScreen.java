@@ -10,8 +10,8 @@ import com.veylon.world.World;
 
 /**
  * Top-down map of explored terrain around the player. Shows the NPC camp,
- * discovered points of interest and the distress beacon. A layout-sixteen
- * city draws its own map instead ({@link CityMap}, urban milestone 21).
+ * discovered points of interest and the distress beacon. A city draws its own
+ * map instead ({@link CityMap}, urban milestone 21).
  */
 public class MapScreen {
 
@@ -92,7 +92,7 @@ public class MapScreen {
             }
         }
 
-        // Layout fourteen: the player's claimed refuges, home ringed in white (urban milestone 18).
+        // The player's claimed refuges, home ringed in white (urban milestone 18).
         if (world.urban != null) {
             for (var claim : world.urban.refuges.claims()) {
                 if (claim.sleep == null) {

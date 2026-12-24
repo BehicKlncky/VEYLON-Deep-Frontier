@@ -4,13 +4,12 @@ import com.veylon.world.BlockType;
 import com.veylon.world.World;
 
 /**
- * Which of a layout-ten city's routes a body stands in (milestone 14): a basement, a rooftop, a
- * hidden cellar, a service passage, a transit station or a tunnel; from layout twelve also a
- * survivor camp (milestone 16), from layout thirteen a guarded stronghold or a raider yard
- * (milestone 17), whose finding the site director records, and from layout fourteen a storey the
- * player has claimed as a refuge (milestone 18), which outranks the rest. It reads loaded columns and
- * pure plans only, never creating a chunk, and answers {@link Place#NONE} in every earlier
- * world, so nothing changes there.
+ * Which of the city's places a body stands in: a basement, a rooftop, a hidden cellar, a service
+ * passage, a transit station or a tunnel (milestone 14); a growth node's ground (milestone 15); a
+ * survivor camp (milestone 16); a guarded stronghold or a raider yard (milestone 17), whose finding
+ * the site director records; and a storey the player has claimed as a refuge (milestone 18), which
+ * outranks the rest. It reads loaded columns and pure plans only, never creating a chunk, and
+ * answers {@link Place#NONE} in the wilderness.
  *
  * <p>The HUD's location line names the place, and an observation of a station or a hidden cellar
  * is what records its discovery ({@link UrbanDiscovery}).
@@ -20,15 +19,15 @@ public final class UrbanPlaces {
     public enum Place {
         NONE(""), BASEMENT("Basement"), ROOF("Rooftop"), HIDDEN_CELLAR("Hidden cellar"),
         SERVICE_PASSAGE("Service passage"), STATION("Transit station"), TUNNEL("Transit tunnel"),
-        /** Layout eleven (milestone 15): the ground of a growth node, where a Veilmaw lies folded. */
+        /** The ground of a growth node, where a Veilmaw lies folded. */
         GROWTH("Veil growth"),
-        /** Layout twelve (milestone 16): the storeys survivors hold as their camp. */
+        /** The storeys survivors hold as their camp. */
         CAMP("Survivor camp"),
-        /** Layout thirteen (milestone 17): a stronghold's yard and buildings, inside its gate. */
+        /** A stronghold's yard and buildings, inside its gate. */
         STRONGHOLD("Guarded stronghold"),
-        /** Layout thirteen: a raider yard's alley and the buildings they hold. */
+        /** A raider yard's alley and the buildings they hold. */
         RAIDER_YARD("Raider yard"),
-        /** Layout fourteen (milestone 18): a storey the player has claimed as a refuge. */
+        /** A storey the player has claimed as a refuge. */
         REFUGE("Your refuge");
 
         public final String label;
@@ -95,7 +94,7 @@ public final class UrbanPlaces {
         return Observation.NONE;
     }
 
-    /** Layout thirteen: inside a compound's gate, its yard or one of its buildings' storeys. */
+    /** Inside a compound's gate, its yard or one of its buildings' storeys. */
     private static Observation compound(World world, int x, int y, int z) {
         int rx = StreetNetwork.regionOf(x), rz = StreetNetwork.regionOf(z);
         if (!CityPlanner.isPlannable(rx, rz)) { return Observation.NONE; }
@@ -106,7 +105,7 @@ public final class UrbanPlaces {
     }
 
     /**
-     * The growth site of a layout-eleven region whose territory holds a column, or null. A
+     * The growth site of a region whose territory holds a column, or null. A
      * territory lies well inside its region, so only the column's own region is asked.
      */
     public static EcologySites.GrowthSite growthAt(World world, int rx, int rz, int x, int z) {

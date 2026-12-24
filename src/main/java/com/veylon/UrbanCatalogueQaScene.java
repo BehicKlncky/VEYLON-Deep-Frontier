@@ -24,8 +24,8 @@ import java.util.TreeMap;
 import static org.lwjgl.glfw.GLFW.*;
 
 /**
- * The milestone-12 catalogue walk ({@code VEYLON_SCENE=urban_catalogue}) on a generator-11
- * world from {@code VEYLON_GENERATOR=urban-dev}, in either game mode.
+ * The milestone-12 catalogue walk ({@code VEYLON_SCENE=urban_catalogue}) of the city, in either
+ * game mode.
  *
  * <p>It visits one building of each commercial and civic family near the spawn: a damaged
  * grocer, a clinic, a school, an office block, a security post and a warehouse. Moving between

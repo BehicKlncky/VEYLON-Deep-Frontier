@@ -2,9 +2,14 @@ package com.veylon.item;
 
 import java.util.List;
 
-/** Fifteen repair/reuse recipes; original legacy recipes and requirements remain frozen. */
+/**
+ * The city's recipes, as lists that build on each other in the order the milestones added them. A
+ * city crafts from the last, {@link #MISSION_RECIPES}; the wilderness has its own,
+ * {@link CraftingSystem#RECIPES}.
+ */
 public final class UrbanCrafting {
     private UrbanCrafting() { }
+    /** Fifteen repair and reuse recipes. */
     public static final List<Recipe> RECIPES = List.of(
             new Recipe("Reinforced Spear", ItemType.IRON_SPEAR, 1, Station.WORKBENCH,
                     ItemType.SCRAP, 3, ItemType.PLANK, 2, ItemType.FIBER, 2),
@@ -25,21 +30,20 @@ public final class UrbanCrafting {
     );
 
     /**
-     * Generator 14 (urban milestone 15): the fifteen above and a salve worked by hand from a
-     * Veilmaw's membrane sac and fibre, the city's only source of the burn poultice. Earlier urban
-     * worlds keep their fifteen.
+     * The fifteen above and a salve worked by hand from a Veilmaw's membrane sac and fibre, the
+     * city's only source of the burn poultice (urban milestone 15).
      */
     public static final List<Recipe> ECOLOGY_RECIPES = java.util.stream.Stream.concat(RECIPES.stream(),
             java.util.stream.Stream.of(new Recipe("Membrane Salve x2", ItemType.HERBAL_POULTICE, 2, Station.HAND,
                     ItemType.MEMBRANE_SAC, 1, ItemType.FIBER, 1))).toList();
 
     /**
-     * Generator 17 (urban milestone 18): the ecology recipes, less the planks broken out of a carried
-     * table, plus the fortifications. Furniture now comes apart only where it stands, by the
+     * The ecology recipes, less the planks broken out of a carried table, plus the fortifications
+     * (urban milestone 18). Furniture comes apart only where it stands, by the
      * dismantling of {@code SalvageTable}, which counts time, noise, tools and wear; a second,
      * instant path from the same table would pay out differently. Barricades and braces are made
      * from what salvage recovers: boards nailed with scrap by hand, sheet metal bolted at a
-     * workbench. Earlier urban worlds keep their lists.
+     * workbench.
      */
     public static final List<Recipe> REFUGE_RECIPES = java.util.stream.Stream.concat(ECOLOGY_RECIPES.stream()
                     .filter(r -> !r.ingredients.containsKey(ItemType.TABLE)),
@@ -52,11 +56,11 @@ public final class UrbanCrafting {
                             ItemType.PLANK, 2, ItemType.SCRAP, 2))).toList();
 
     /**
-     * Generator 18 (urban milestone 19): the refuge recipes, plus the refuge utilities built at a
-     * workbench from what salvage recovers. A generator is rebuilt from engine parts in a sheet-metal
+     * The refuge recipes, plus the refuge utilities built at a workbench from what salvage recovers
+     * (urban milestone 19). A generator is rebuilt from engine parts in a sheet-metal
      * frame, a work lamp is wired from a part and scrap, and a water purifier is a pump and filter in
      * a sheet-metal tank; its filter is packed with fibre where it stands. Fuel is never made: it comes out of the
-     * tanks of the cars that did not burn. Earlier urban worlds keep their lists.
+     * tanks of the cars that did not burn.
      */
     public static final List<Recipe> UTILITY_RECIPES = java.util.stream.Stream.concat(REFUGE_RECIPES.stream(),
             java.util.stream.Stream.of(
@@ -68,9 +72,9 @@ public final class UrbanCrafting {
                             ItemType.SPARE_PARTS, 1, ItemType.SHEET_METAL, 1, ItemType.SCRAP, 2))).toList();
 
     /**
-     * Generator 19 (urban milestone 20): the utility recipes, plus a radio workstation built at a
-     * workbench round a transmitter module, the module's only use. The relay's own parts are found,
-     * never made. Earlier urban worlds keep their lists.
+     * What the city crafts from: the utility recipes, plus a radio workstation built at a workbench
+     * round a transmitter module, the module's only use (urban milestone 20). The relay's own parts
+     * are found, never made.
      */
     public static final List<Recipe> MISSION_RECIPES = java.util.stream.Stream.concat(UTILITY_RECIPES.stream(),
             java.util.stream.Stream.of(

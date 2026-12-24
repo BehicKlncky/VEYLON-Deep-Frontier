@@ -27,8 +27,8 @@ import com.veylon.world.BlockType;
  *       At a locked or barred one it hammers: a blow every {@value #BLOW_SECONDS} s, each one a
  *       loud noise other infected answer, and the {@value #BLOWS}th forces the door through the
  *       same recorded edits as a player's forced entry. Barring a door therefore buys time, not
- *       safety; metal doors hold. In a layout-fourteen city (urban milestone 18) a door's brace
- *       takes blows before the door does, and it plans through plank barricades too, each blow
+ *       safety; metal doors hold. A door's brace takes blows before the door does (urban
+ *       milestone 18), and a Breacher plans through plank barricades too, each blow
  *       taking {@value com.veylon.Fortification#BREACHER_BLOW} of a barricade's strength until it
  *       gives way; sheet-metal barricades hold like metal doors.</li>
  *   <li><b>Strike:</b> slow and heavy: {@value #WINDUP} s windup, {@value #CADENCE} s between

@@ -1,8 +1,7 @@
 package com.veylon.world.urban;
 
 /**
- * The vertical datum every urban generator builds on (urban-survival decision
- * D-05).
+ * The vertical datum the city builds on (urban-survival decision D-05).
  *
  * <p>A chunk is 96 blocks tall, so the city is laid out in fixed bands rather
  * than on a terrain height: solid fill up to y 31, a second basement whose slab

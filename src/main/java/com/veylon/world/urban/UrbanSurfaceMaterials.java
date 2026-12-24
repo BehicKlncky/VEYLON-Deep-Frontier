@@ -3,19 +3,16 @@ package com.veylon.world.urban;
 import com.veylon.world.BlockType;
 
 /**
- * Temporary block mapping for the street-network layout (revision 2).
+ * The block each planned surface stamps at the street datum.
  *
- * <p>Urban materials — asphalt, concrete, kerbs, paving — are package 04's
- * block budget (DECISIONS §3). Until they exist, each surface stamps an
- * existing block chosen to read clearly from the street: dark basalt roadway,
- * stone-brick sidewalks, a sand centre line, clay crosswalk stripes, gravel
- * alleys and paths, dirt lots inside a stone outline, plank entrance markers
- * and a ruin-stone stair-core pad. No block id is added, so no save ordinal
- * changes.
+ * <p>{@link UrbanChunkStamper} lays this mapping first. {@link UrbanBuildingStamper}
+ * then lays finished materials over the roadways, sidewalks, passages, plazas,
+ * causeways and yards and stamps the buildings over their lots, so what a
+ * finished city keeps from here is the lane marks, crosswalks, medians, alleys,
+ * paths, lawns and tree beds, and the flat datum beyond the planned city.
  *
- * <p>The mapping is part of generator 5's frozen output. A later package that
- * gives streets their real materials does so under a new generator version;
- * it never edits this table (decision D-04).
+ * <p>The mapping is part of the city's output: changing it changes what every
+ * city generates.
  */
 public final class UrbanSurfaceMaterials {
 
@@ -40,7 +37,7 @@ public final class UrbanSurfaceMaterials {
             case LOT_EDGE -> BlockType.STONE;
             case ENTRANCE -> BlockType.PLANK;
             case STAIR_CORE -> BlockType.RUIN_STONE;
-            // Layout revision 9 only; layout 2 never plans them, so generator 5 is unchanged.
+            // The flooded and industrial districts' open superblocks.
             case CANAL -> BlockType.WATER;
             case BRIDGE -> BlockType.STONE_BRICK;
             case YARD -> BlockType.GRAVEL;

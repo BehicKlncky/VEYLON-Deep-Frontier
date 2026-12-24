@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Frozen template revision five: grocery and convenience stores, clinics and pharmacies,
+ * Building template five: grocery and convenience stores, clinics and pharmacies,
  * schools, office blocks, security posts and warehouses (milestone 12, D-98 to D-101).
  *
  * <p>Every family runs the proven walk-up skeleton ({@link BuildingTemplates.Builder}) under
@@ -165,7 +165,7 @@ public final class CivicTemplates {
         return functions.getFirst();
     }
 
-    /** Name of the frozen template a family's proposal records. */
+    /** Name of the template a family's proposal records. */
     static String templateName(Family family, ParcelPlan parcel, int storeys) {
         return switch (family) {
             case GROCERY -> parcel.width() * parcel.depth() <= 320 ? "convenience-store" : "grocery";

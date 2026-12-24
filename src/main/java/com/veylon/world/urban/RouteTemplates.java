@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Building template revision seven (milestone 14): the overlay that turns a district-catalogue
+ * Building template seven (milestone 14): the overlay that turns a district-catalogue
  * plan into a building of the city's underground and rooftop routes. It never moves a wall,
  * stair, entrance or room of the ground and upper storeys, so every proven route of templates
  * four and five survives; it adds:

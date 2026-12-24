@@ -10,9 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Layout sixteen's relay (urban milestone 20): the old radio relay mast that the communications
+ * The relay (urban milestone 20): the old radio relay mast that the communications
  * objective repairs. There is one in a world, planned before anything is met from the seed and the
- * frozen plans alone, so chunk order, cache eviction and the order the city is explored never move
+ * building plans alone, so chunk order, cache eviction and the order the city is explored never move
  * it:
  *
  * <ul>

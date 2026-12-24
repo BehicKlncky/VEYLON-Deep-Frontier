@@ -169,9 +169,9 @@ public final class SaveSession {
 
     /**
      * Where the survivor stands, for a save's summary: in a city its district and the HUD's line for
-     * the building or ground ("Clinic · floor 2", "Street"); elsewhere the district or the biome.
-     * Read from the world, not from the per-tick trackers, so a world saved before its first frame
-     * still names its place.
+     * the building or ground ("Clinic · floor 2", "Street"); in the wilderness the biome. Read from
+     * the world, not from the per-tick trackers, so a world saved before its first frame still names
+     * its place.
      */
     public String placeName() {
         World world = game.world;

@@ -20,12 +20,12 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * urban.sites v1 (urban milestone 16): the people of every survivor camp and hidden refuge the
- * player has come near, and how they stand with the player. Required from generator 15 on,
- * rejected in any earlier world. From generator 16 (milestone 17) its rows also hold strongholds and
- * raider yards (kind codes 3 and 4) in the same layout: a compound records its own discovery like
- * a camp, never relocates or leaves its stash, and a raider yard is never betrayed, never treats
- * the player and never trusts above {@link UrbanSite#RAIDER_TRUST}.
+ * urban.sites v1 (urban milestones 16 and 17): the people of every survivor camp, hidden refuge,
+ * stronghold and raider yard the player has come near, and how they stand with the player. Every
+ * city writes and requires the section; the wilderness refuses it. Strongholds and raider yards
+ * (kind codes 3 and 4) share the camps' row: a compound records its own discovery like a camp,
+ * never relocates or leaves its stash, and a raider yard is never betrayed, never treats the
+ * player and never trusts above {@link UrbanSite#RAIDER_TRUST}.
  *
  * <p>Header: int version (1), int count (at most {@value UrbanSiteDirector#MAX_SITES}). Then, in
  * ascending id order, one row per registered site: long building id, byte kind code, byte
@@ -249,7 +249,7 @@ final class UrbanSitesSection {
         };
     }
 
-    /** A save of generator 15 or later without the section would resurrect nobody, but silently forget everyone: reject it. */
+    /** A city's save without the section would resurrect nobody, but silently forget everyone: reject it. */
     static void finishLoad(Game g) throws IOException {
         if (UrbanSiteDirector.manages(g.world) && !g.settlementManager.urbanSites.restored) {
             throw new IOException("missing required " + ID);

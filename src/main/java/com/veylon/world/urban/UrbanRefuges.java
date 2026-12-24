@@ -8,7 +8,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The refuges a layout-fourteen city's survivor has claimed (urban milestone 18): at most
+ * The refuges the city's survivor has claimed (urban milestone 18): at most
  * {@value #MAX_CLAIMS}, each one storey of one building, named by its stable floor id, never by a
  * plan object or a position that could drift. A claim keeps the cell its chosen bed is slept in,
  * and one claim is home, where the survivor wakes after death.

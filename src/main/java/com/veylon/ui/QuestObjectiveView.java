@@ -38,7 +38,7 @@ public final class QuestObjectiveView {
     }
 
     public static Objective resolve(Game game) {
-        // Layout sixteen: the first mission in hand, or else the communications objective's next place.
+        // In a city: the first mission in hand, or else the communications objective's next place.
         if (game != null && com.veylon.settlement.UrbanComms.applies(game.world)) {
             com.veylon.settlement.UrbanComms.Target t = com.veylon.settlement.UrbanMissionBoard.target(game);
             if (t == null) { t = com.veylon.settlement.UrbanComms.target(game); }

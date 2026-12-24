@@ -158,7 +158,7 @@ public class Npc extends Entity {
      * In a city people climb stairs of full-block steps by walking, as the
      * player does (D-31): the jump that gets them up a ledge clears a step by
      * only about 0.05 of a block. The path finder already demands the headroom
-     * a step-up needs. Legacy worlds keep the jump, unchanged.
+     * a step-up needs. The wilderness keeps the jump.
      */
     @Override
     protected float stepHeight() {
@@ -245,8 +245,8 @@ public class Npc extends Entity {
     public boolean infected() { return archetype != null && archetype.infected(); }
 
     /**
-     * Layout seventeen (urban milestone 23): the seconds after a flinch in which an infected body shrugs
-     * off further pain, so a strike wound up under a rain of blows still lands (decision D-97's finding).
+     * The seconds after a flinch in which an infected body in a city shrugs off further pain, so a
+     * strike wound up under a rain of blows still lands (urban milestone 23, decision D-97's finding).
      */
     public static final float PAIN_GUARD_SECONDS = 1.2f;
     /** Seconds left in which a fresh blow does not flinch this infected body again; transient. */

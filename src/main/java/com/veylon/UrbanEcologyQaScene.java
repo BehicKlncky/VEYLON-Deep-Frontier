@@ -27,9 +27,9 @@ import java.util.Locale;
 import static org.lwjgl.glfw.GLFW.*;
 
 /**
- * The milestone-15 ecology tour ({@code VEYLON_SCENE=urban_ecology}) on a generator-14 world
- * from {@code VEYLON_GENERATOR=urban-dev}, in either game mode, played with ordinary controls (W,
- * S, crouch, F, F5, F9, right click and mouse look through the production input seam):
+ * The milestone-15 ecology tour ({@code VEYLON_SCENE=urban_ecology}) of the city, in either game
+ * mode, played with ordinary controls (W, S, crouch, F, F5, F9, right click and mouse look
+ * through the production input seam):
  * <ol>
  *   <li>by day, the nearest growth site: its folded Veilmaw, a crouched approach onto the
  *       membrane that does not wake it, then (Survival) one uncrouched step back that does: the

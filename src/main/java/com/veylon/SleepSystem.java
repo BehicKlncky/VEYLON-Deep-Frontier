@@ -17,7 +17,7 @@ import java.util.Random;
  * <p>{@code sleeping} and {@code sleepFade} stay on {@link Game} because the
  * renderer reads them to drive the screen fade.
  *
- * <p>In a claimed refuge of a layout-fourteen city (urban milestone 18) the refuge's exposure is
+ * <p>In a claimed refuge of a city (urban milestone 18) the refuge's exposure is
  * read as sleep begins ({@link RefugeSystem#settleForNight}): shut tight with no light showing it
  * rests better, and an exposed one may draw a real infected body that wakes the sleeper early.
  * A refuge shut tight also keeps out a hostile body beyond its building's walls, which elsewhere
@@ -100,7 +100,7 @@ final class SleepSystem {
                 return;
             }
             for (var npc : game.entities.npcs) {
-                // Layout fourteen: a claimed refuge shut tight keeps out a body beyond its building's walls.
+                // A claimed refuge shut tight keeps out a body beyond its building's walls.
                 if (!npc.dead && npc.hostileToPlayer()
                         && npc.distSqTo(game.player.pos.x, game.player.pos.y, game.player.pos.z) < 144
                         && !game.refuges.keepsOut(npc)) {
@@ -133,7 +133,7 @@ final class SleepSystem {
                     + (int) MIN_DAYTIME_FATIGUE + "+).");
             return;
         }
-        // Layout fourteen: a claimed refuge's exposure decides what the night draws (milestone 18).
+        // A claimed refuge's exposure decides what the night draws (milestone 18).
         RefugeSystem.Night refuge = game.refuges.settleForNight();
         sleepQuality = scoreSleepQuality(campBed);
         if (refuge != null && refuge.shutTight()) {

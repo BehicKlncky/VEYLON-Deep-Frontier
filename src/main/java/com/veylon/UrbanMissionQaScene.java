@@ -28,9 +28,9 @@ import java.util.function.Supplier;
 import static org.lwjgl.glfw.GLFW.*;
 
 /**
- * The milestone-20 mission tour ({@code VEYLON_SCENE=urban_missions}) on a generator-19 world from
- * {@code VEYLON_GENERATOR=urban-dev}, in either game mode, with ordinary controls (W, F, C, the number
- * keys, both mouse buttons, Escape, F5, F9 and mouse look through the production input seam):
+ * The milestone-20 mission tour ({@code VEYLON_SCENE=urban_missions}) of the city, in either game
+ * mode, with ordinary controls (W, F, C, the number keys, both mouse buttons, Escape, F5, F9 and
+ * mouse look through the production input seam):
  * <ol>
  *   <li>by day, the camp nearest the spawn: asked about the radio, its lookout speaks of the old relay
  *       mast (the rumour) and gives three missions in turn: medicine from a named clinic, the people

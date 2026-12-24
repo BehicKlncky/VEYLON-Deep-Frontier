@@ -23,14 +23,14 @@ import java.util.function.Supplier;
 import static org.lwjgl.glfw.GLFW.*;
 
 /**
- * The milestone-21 onboarding tour ({@code VEYLON_SCENE=urban_onboarding}) on a generator-19 world
- * from {@code VEYLON_GENERATOR=urban-dev}: what a new survivor reads, with ordinary controls, from
- * the refuge they wake in to a mission's next step. It captures the HUD as the session begins; the
- * city map with home and the journal's first steps; a cupboard's search line, its search in progress
- * and its contents; the building and floor on the HUD and the floor sketch upstairs; a locked door's
- * line; a camp lookout's answer wrapped in the conversation panel; the map with the camp, the
- * missions and their rumours; the HUD and the map at night; the HUD in fog; and the map after F5 and
- * F9, the journal and the entered buildings unchanged.
+ * The milestone-21 onboarding tour ({@code VEYLON_SCENE=urban_onboarding}) of the city: what a new
+ * survivor reads, with ordinary controls, from the refuge they wake in to a mission's next step. It
+ * captures the HUD as the session begins; the city map with home and the journal's first steps; a
+ * cupboard's search line, its search in progress and its contents; the building and floor on the HUD
+ * and the floor sketch upstairs; a locked door's line; a camp lookout's answer wrapped in the
+ * conversation panel; the map with the camp, the missions and their rumours; the HUD and the map at
+ * night; the HUD in fog; and the map after F5 and F9, the journal and the entered buildings
+ * unchanged.
  *
  * <p>Staged and printed as staged: a spear for self-defence in Survival, a pose before the locked
  * door and one at the camp between legs, a forward-only clock and the weather. Everything else is

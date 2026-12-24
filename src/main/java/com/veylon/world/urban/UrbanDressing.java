@@ -14,8 +14,8 @@ import com.veylon.world.BlockType;
  * <p>Presentation only. Everything is derived from the district plan, the block and its position,
  * like the material variants: nothing is saved, placed or collided with, so dressing can never
  * change saved geometry or narrow a route. A loose panel over a hidden cellar is graded and
- * dressed exactly as the plaster it hides in, so the dressing never gives a secret away. Cities
- * planned before the six districts were housing, and are dressed as housing.
+ * dressed exactly as the plaster it hides in, so the dressing never gives a secret away. Ground
+ * beyond the planned city has no district and is dressed as housing.
  */
 public final class UrbanDressing {
     /** A wall decal; its tile is {@link #tile()}. */

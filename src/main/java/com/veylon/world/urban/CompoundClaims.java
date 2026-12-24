@@ -8,7 +8,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Which parcels of a layout-thirteen region a guarded compound holds (urban milestone 17), decided
+ * Which parcels of a region a guarded compound holds (urban milestone 17), decided
  * from the district plan and the district catalogue alone, before any building is planned. The
  * route catalogue reads it, so a claimed parcel's building is planned held from the start; the
  * compound's cells, gate and people come later from the planned buildings ({@link CompoundSites}).
@@ -26,7 +26,7 @@ import java.util.List;
  * order and cache eviction never change it.
  */
 public final class CompoundClaims {
-    /** The claims of a region without compounds, and of every layout before thirteen. */
+    /** The claims of a region without compounds. */
     public static final CompoundClaims NONE = new CompoundClaims(null, null);
     /** Share of industrial regions beyond the third ring that keep a raider yard. */
     static final double RAIDER_SHARE = 0.25;
@@ -89,7 +89,7 @@ public final class CompoundClaims {
         return expected;
     }
 
-    /** Plans one region. Only civic and industrial regions of layout thirteen keep compounds. */
+    /** Plans one region. Only civic and industrial regions keep compounds. */
     public static CompoundClaims of(long seed, DistrictPlan district) {
         if (district.district == null) { return NONE; }
         Claim stronghold = district.district == UrbanDistrict.CIVIC ? stronghold(seed, district) : null;

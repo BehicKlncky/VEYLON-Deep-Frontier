@@ -118,7 +118,7 @@ public final class UrbanIndoorQueries {
 
     /**
      * Building/floor/room containing the cell; unloaded or outside generated buildings is null.
-     * In layout ten a transit station is a building too, but only below the street: its one
+     * A transit station is a building too, but only below the street: its one
      * floor (index -2) holds every station cell from the track bed to the stair's last tread
      * under the pavement, so a body on the avenue above it is never inside.
      */

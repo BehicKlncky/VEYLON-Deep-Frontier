@@ -32,8 +32,8 @@ import java.util.Set;
 import static org.lwjgl.glfw.GLFW.*;
 
 /**
- * The milestone-11 playable-slice route ({@code VEYLON_SCENE=urban_slice}) on the generated
- * starter neighbourhood of {@code VEYLON_GENERATOR=urban-dev}, in either game mode.
+ * The milestone-11 playable-slice route ({@code VEYLON_SCENE=urban_slice}) in the city's
+ * starter neighbourhood, in either game mode.
  *
  * <p>It plays with ordinary controls: held keys and mouse buttons go through the production
  * {@link com.veylon.engine.Input} seam (W, Ctrl, F, C, 1-9, F5, F9, left and right mouse), the

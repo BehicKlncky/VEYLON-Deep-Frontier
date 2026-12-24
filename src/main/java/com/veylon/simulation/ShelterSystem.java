@@ -45,7 +45,7 @@ public final class ShelterSystem {
         if (generatedUrban && !world.isColumnLoaded(x, z)) { return OPEN; }
 
         // Generated rooms use the live whole-column roof/closed-glass bound.
-        // Keep the legacy fourteen-cell opaque roof scan for older generators.
+        // The wilderness keeps its own fourteen-cell opaque roof scan.
         boolean roofed = generatedUrban && !world.isSkyExposed(x, y + 1, z);
         if (!generatedUrban) {
             for (int dy = 2; dy <= 14; dy++) {
@@ -57,7 +57,7 @@ public final class ShelterSystem {
             }
         }
 
-        // Real planned rooms can be wider than the legacy four-block scan.
+        // Real planned rooms can be wider than the ordinary four-block scan.
         // Plan metadata selects the bound; live rays still observe destroyed
         // partitions, opened windows and unloaded neighboring columns.
         var location = generatedUrban && roofed ? world.urbanLocation(x, y, z) : null;

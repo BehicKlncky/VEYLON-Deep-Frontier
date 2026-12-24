@@ -19,7 +19,7 @@ public final class BuildingPlanner {
 
     /**
      * A template-four walk-up: the family follows the parcel's use, the variant and basement hash
-     * with the furnished domain (2), and the starter block's neighbours stand intact over their
+     * with {@link UrbanDomains#BUILDING_SELECTION}, and the starter block's neighbours stand intact over their
      * basements. Recomputable without world state, content rolls, chunks or random streams.
      */
     private static Result planWalkUp(long seed, ParcelPlan parcel) {
@@ -37,17 +37,17 @@ public final class BuildingPlanner {
     }
 
     /**
-     * Template six, the district catalogue: the family and variant follow the parcel's district
-     * ({@link DistrictCatalogue}); the plan itself comes from template four (walk-ups) or five
-     * (commercial and civic families). A walk-up whose district keeps template four's variant
-     * is exactly the template-four plan.
+     * A building without routes: the family and variant follow the parcel's district
+     * ({@link DistrictCatalogue}), and the plan is a finished walk-up (template four) or a
+     * commercial or civic family (template five). Only the starter superblock, the refuge
+     * included, is planned here; its buildings are walk-ups that keep {@link #planWalkUp}'s variant.
      */
     private static Result planDistrict(long seed, ParcelPlan parcel, DistrictPlan district) {
         Family family = DistrictCatalogue.family(seed, district, parcel);
         if (family.walkUp()) {
             Variant variant = DistrictCatalogue.walkUpVariant(seed, district, parcel);
             if (variant == null) { return planWalkUp(seed, parcel); }
-            // Template four's storeys and basement, with the district's abandonment variant.
+            // A walk-up's own storeys and basement, with the district's abandonment variant.
             int storeys = family == Family.SHOP ? Math.min(2, parcel.maxStoreys()) : Math.min(5, parcel.maxStoreys());
             boolean basement = family == Family.APARTMENT && UrbanHash.range(0, 1, seed,
                     UrbanDomains.BUILDING_SELECTION, UrbanSalts.BUILDING_BASEMENT, parcel.id(), 0, 0) == 1;
@@ -61,17 +61,17 @@ public final class BuildingPlanner {
     }
 
     /**
-     * Template seven, the route catalogue (milestone 14): the city's buildings. The starter
-     * superblock and refuge are exactly their template-six plans. Every other parcel keeps its
-     * district family, storeys and variant, an apartment always gets its first basement, and
-     * {@link RouteTemplates} overlays the parcel's routes on every attempt of the same finite
-     * repair sequence.
+     * The city's buildings (milestone 14). The starter superblock, the refuge included, keeps
+     * finished walk-ups without routes. Every other parcel is planned with its routes (template
+     * seven): it has its district's family, storeys and variant, an apartment always gets its first
+     * basement, and {@link RouteTemplates} overlays the parcel's routes on every attempt of the same
+     * finite repair sequence.
      *
      * <p>Only when all three attempts fail, the sequence runs once more without the parapet
      * openings that face the stair house (attempts four to six, package 25, D-248): such an opening
      * is a notch nobody on the roof can reach, so every attempt with it failed and its building
-     * could not be planned at all. A parcel that planned before never reaches this step, so its
-     * plan is unchanged.
+     * could not be planned at all. A parcel with a valid plan among the first three attempts never
+     * reaches this step.
      */
     public static Result planRoutes(long seed, ParcelPlan parcel, DistrictPlan district, RouteCatalogue routes) {
         if (UrbanStarterSite.isNeighbour(parcel) || parcel.use() == ParcelPlan.Use.REFUGE) {
@@ -123,7 +123,7 @@ public final class BuildingPlanner {
 
     /**
      * What an agent needs to find a failing template without scanning the city: its name and
-     * revision, family and variant, the parcel's canonical id, frontage, size and storeys.
+     * number, family and variant, the parcel's canonical id, frontage, size and storeys.
      */
     public static String identity(BuildingPlan plan) {
         ParcelPlan p = plan.parcel();

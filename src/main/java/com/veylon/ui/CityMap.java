@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * What the map and the HUD of a layout-sixteen city show (urban milestone 21), as plain data the
+ * What the map and the HUD of a city show (urban milestone 21), as plain data the
  * map screen draws and the tests read. Everything here is a read of what the survivor knows:
  *
  * <ul>
@@ -53,7 +53,7 @@ public final class CityMap {
 
     private CityMap() { }
 
-    /** True in a world that draws the city map: a layout-sixteen city. */
+    /** True in a city; the wilderness draws its own map ({@link MapScreen}). */
     public static boolean applies(World w) {
         return w != null && w.urban != null;
     }

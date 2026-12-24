@@ -8,13 +8,13 @@ package com.veylon.world.urban;
  * <ul>
  *   <li>{@link #street}: part of the public street network — roadway, lane
  *       marking, crosswalk, sidewalk or boulevard median.</li>
- *   <li>{@link #route}: a reserved route no later building may obstruct — the
+ *   <li>{@link #route}: a reserved route no building may obstruct — the
  *       street network plus alleys, courtyard passages and the walkways of
  *       courtyards and parks.</li>
  *   <li>{@link #publicWalkable}: open to walk on without crossing a reserved
  *       parcel. Everything but parcels and tree beds.</li>
- *   <li>{@link #parcel}: inside a reserved building parcel; still flat ground
- *       in layout revision 2, because buildings come later.</li>
+ *   <li>{@link #parcel}: inside a reserved building parcel, where the
+ *       building is stamped over the ground.</li>
  * </ul>
  *
  * <p>The codes are the plan's raster values and are not persisted; they are
@@ -56,18 +56,18 @@ public enum UrbanSurface {
     /** A reserved footprint for the building's stair core (vertical route). */
     STAIR_CORE(17, false, false, false, true),
     /**
-     * The flat street datum without a plan: every column of layout revision 1,
-     * and any column beyond the range urban ids can name.
+     * The flat street datum without a plan: any column beyond the range urban
+     * ids can name.
      */
     DATUM(18, false, false, true, false),
     /**
-     * Open water of a flooded district's canal basin (layout revision 9): a two-deep channel
+     * Open water of a flooded district's canal basin: a two-deep channel
      * below the datum. Swimmable, so it is not a reserved route and nobody needs it.
      */
     CANAL(19, false, false, false, false),
     /** A causeway across a canal basin at the street datum, joining its four streets. */
     BRIDGE(20, false, true, true, false),
-    /** The paved open yard of an industrial superblock (layout revision 9). */
+    /** The paved open yard of an industrial superblock. */
     YARD(21, false, false, true, false);
 
     private static final UrbanSurface[] BY_CODE = new UrbanSurface[22];

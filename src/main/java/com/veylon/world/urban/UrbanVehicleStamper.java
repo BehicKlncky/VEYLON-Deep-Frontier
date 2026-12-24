@@ -5,7 +5,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 
 /**
- * Stamps one chunk's slice of layout fourteen's burnt-out cars (urban milestone 18), after the
+ * Stamps one chunk's slice of the region's burnt-out cars (urban milestone 18), after the
  * streets, buildings, overlays, routes and compounds. Like every urban stamper it writes only
  * inside the chunk being generated and reads only the pure {@link VehicleSites} plan, so a wreck
  * straddling a chunk border is whole whichever chunk generates first. Every cell is a

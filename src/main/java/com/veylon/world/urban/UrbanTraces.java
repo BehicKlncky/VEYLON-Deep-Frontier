@@ -13,7 +13,7 @@ import java.util.List;
  * <p>Pure: derived from the site plans of the region, never saved and never a block, so a trace
  * cannot change saved geometry or narrow a way. A trace only hints: it finds nothing, marks no map
  * and starts no mission; hidden people are still found by their sounds and the loose panel.
- * Strongholds keep their own signs. Layouts before the survivor sites have none.
+ * Strongholds keep their own signs.
  */
 public final class UrbanTraces {
     /** What a trace says and the decal that draws it; the words are original and fit the prompt line. */
@@ -52,8 +52,8 @@ public final class UrbanTraces {
 
     /**
      * Adds to {@code out} the traces of a region's sites that lie in the block rectangle
-     * {@code [x0, x1] x [z0, z1]}; nothing outside a city with survivor sites. Bounded by the sites
-     * the region plans.
+     * {@code [x0, x1] x [z0, z1]}; nothing in the wilderness or beyond the planned city. Bounded
+     * by the sites the region plans.
      */
     public static void collect(UrbanWorldState urban, int rx, int rz, int x0, int z0, int x1, int z1, List<Trace> out) {
         if (urban == null || !CityPlanner.isPlannable(rx, rz)) { return; }

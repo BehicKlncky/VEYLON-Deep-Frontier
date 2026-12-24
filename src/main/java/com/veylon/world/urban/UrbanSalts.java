@@ -4,21 +4,22 @@ package com.veylon.world.urban;
  * Every salt an urban plan derivation uses, declared in one place (decision
  * D-38).
  *
- * <p>A plan value is a pure function of the world seed, the layout revision, a
- * stable coordinate or id and one of these salts ({@link UrbanHash}). Two
- * decisions that shared a salt would be correlated — every boulevard would
- * also be a commercial district, say — so each decision gets its own, and
- * {@code UrbanSaltsTest} checks reflectively that no two are equal.
+ * <p>A plan value is a pure function of the world seed, a fixed hash domain
+ * ({@link UrbanDomains}), a stable coordinate or id and one of these salts
+ * ({@link UrbanHash}). Two decisions that shared a salt would be correlated —
+ * every boulevard would also be a commercial district, say — so each decision
+ * gets its own, and {@code UrbanSaltsTest} checks reflectively that no two are
+ * equal.
  *
- * <p>The values are part of the frozen layout of every urban generator that
- * uses them: changing one rewrites saved urban worlds. A new decision appends
- * a new salt; an existing one is never edited.
+ * <p>The values are part of what the city is: changing one that the city uses
+ * would regenerate every city. A new decision appends a new salt; an existing
+ * one is never edited or reused.
  */
 public final class UrbanSalts {
-    /** Catalogue-one infected site selection; independent from furnishings and loot. */
+    /** An infected body's first heading and the pick of {@link EncounterAnchors#selected}. */
     public static final long ENCOUNTERS = 0x5645_494c_504f_5055L;
 
-    /** District identity of a planning region. */
+    /** Unused: a retired generator's district identities. The city draws them with {@link #DISTRICT_MAP}. */
     public static final long DISTRICT = 0x5644_4953_5452_4943L;
     /** Offset of a north-south local street line from its nominal position. */
     public static final long LINE_JITTER_X = 0x564c_494e_455f_5821L;
@@ -52,29 +53,29 @@ public final class UrbanSalts {
     public static final long TREE = 0x5654_5245_455f_5f50L;
     /** Trunk height of a planted tree. */
     public static final long TREE_HEIGHT = 0x5654_5245_455f_4854L;
-    /** Revision-one abandonment/occupation variant of a building. */
+    /** A walk-up's abandonment or occupation variant where its district weights none. */
     public static final long BUILDING_VARIANT = 0x5642_5549_4c44_5641L;
-    /** Whether a revision-one walk-up has a first basement. */
+    /** A walk-up's first basement; its result never shows, because every apartment the city builds has one. */
     public static final long BUILDING_BASEMENT = 0x5642_5549_4c44_4241L;
-    /** Independent content-revision loot decisions, never layout or simulation RNG draws. */
+    /** Which supplies of its table a container holds; like the two below, never a simulation RNG draw. */
     public static final long LOOT_PRESENCE = 0x564c_4f4f_545f_5052L;
     public static final long LOOT_COUNT = 0x564c_4f4f_545f_434eL;
     public static final long LOOT_CONDITION = 0x564c_4f4f_545f_4344L;
-    /** Template revision five (milestone 12): which family a commercial parcel carries. */
+    /** Unused: a retired generator's commercial families. The city draws them with {@link #DISTRICT_FAMILY}. */
     public static final long CIVIC_FAMILY = 0x5643_4956_4641_4d49L;
-    /** Which residential parcel of a region hosts its school or security post. */
+    /** Unused: a retired generator's school and security sites. The city draws them with {@link #DISTRICT_SITE}. */
     public static final long CIVIC_SITE = 0x5643_4956_5349_5445L;
-    /** Abandonment, damage or partial occupation of a commercial or civic building. */
+    /** Abandonment variant of a commercial or civic building where its district weights none. */
     public static final long CIVIC_VARIANT = 0x5643_4956_5641_5249L;
     /** Whether a school or office block has a first basement. */
     public static final long CIVIC_BASEMENT = 0x5643_4956_4241_5345L;
     /** The name painted on a frontage sign; presentation only. */
     public static final long CIVIC_NAME = 0x5643_4956_4e41_4d45L;
-    /** Encounter catalogue two: which unguarded specialist buildings hold a resident threat. */
+    /** Unused: a retired generator's specialist threats. The city draws them with {@link #DISTRICT_THREATS}. */
     public static final long CIVIC_ENCOUNTERS = 0x5643_4956_454e_434fL;
 
-    // Layout revision 9 (milestone 13): six districts. Street lattice and subdivision keep the
-    // layout-two inputs above; only district decisions use these.
+    // The six districts (milestone 13). The street lattice and the subdivisions use the salts
+    // above; only district decisions use these.
     /** The open draw of a region's district identity. */
     public static final long DISTRICT_MAP = 0x5644_4d41_505f_4c39L;
     /** Which regions near the spawn carry the guaranteed commercial and specialist districts. */
@@ -91,15 +92,15 @@ public final class UrbanSalts {
     public static final long OVERLAY_PLANT = 0x564f_5650_4c41_4e54L;
     /** Where powder kegs were left in an industrial yard. */
     public static final long OVERLAY_KEG = 0x564f_564b_4547_5321L;
-    /** Template revision six: which family a commercial lot carries in its district. */
+    /** Which family a commercial lot carries in its district. */
     public static final long DISTRICT_FAMILY = 0x5644_4641_4d49_4c59L;
     /** Which residential lots of a district become its schools, posts, clinics and offices. */
     public static final long DISTRICT_SITE = 0x5644_5349_5445_5321L;
     /** A district's abandonment variant for its specialist buildings and walk-ups. */
     public static final long DISTRICT_VARIANT = 0x5644_5641_5249_414eL;
-    /** Encounter catalogue three: a region's threat budget and which buildings spend it. */
+    /** A region's threat budget and which buildings spend it. */
     public static final long DISTRICT_THREATS = 0x5644_5448_5245_4154L;
-    /** Milestone 14: whether a candidate avenue carries a transit tunnel. */
+    /** Whether a candidate avenue carries a transit tunnel (milestone 14). */
     public static final long TRANSIT_SEGMENT = 0x5654_5345_474d_4e54L;
     /** Whether a tunnel end has fallen in. */
     public static final long TRANSIT_PLUG = 0x5654_504c_5547_5321L;
@@ -107,7 +108,7 @@ public final class UrbanSalts {
     public static final long TRANSIT_MOUND = 0x5654_4d4f_554e_4421L;
     /** Where along its avenue a station is sited, and its abandonment variant. */
     public static final long TRANSIT_STATION = 0x5654_5354_4154_4e21L;
-    /** Template seven: which strip pairs share a service passage under their courtyard passage. */
+    /** Which strip pairs share a service passage under their courtyard passage. */
     public static final long ROUTE_PASSAGE = 0x5652_5041_5353_4721L;
     /** Which equal roofs are joined by a parapet opening or a bridge. */
     public static final long ROUTE_CONNECT = 0x5652_434f_4e4e_4354L;
@@ -116,7 +117,7 @@ public final class UrbanSalts {
     /** Which apartment of a residential region hides a cellar. */
     public static final long ROUTE_REFUGE = 0x5652_5245_4655_4745L;
 
-    // Layout revision 11 (milestone 15): alien ecology and city wildlife.
+    // Alien ecology and city wildlife (milestone 15).
     /** Which courtyards and fenced square of a quarantine region hold a growth site. */
     public static final long GROWTH_SITE = 0x5647_524f_5754_4853L;
     /** Where a park's Murkhares and its Glowdeer live. */
@@ -125,10 +126,10 @@ public final class UrbanSalts {
     public static final long WILDLIFE_COURTYARD = 0x5657_494c_4443_5921L;
     /** Whether a superblock's tallest walk-up keeps a flock of Skitterwings on its roof. */
     public static final long WILDLIFE_ROOF = 0x5657_494c_4452_4f21L;
-    /** Encounter catalogue five: which budgeted buildings keep a Breacher at their street door. */
+    /** Which budgeted buildings keep a Breacher at their street door. */
     public static final long BREACHER = 0x5642_5245_4143_4852L;
 
-    // Layout revision 12 (milestone 16): survivor camps and hidden civilians.
+    // Survivor camps and hidden civilians (milestone 16).
     /** Which held walk-up of a region is its survivor camp. */
     public static final long SITE_CAMP = 0x5653_4954_4543_414dL;
     /** How many people a camp or a hidden refuge shelters. */
@@ -140,7 +141,7 @@ public final class UrbanSalts {
     /** What a site's stash holds when its people are first met. */
     public static final long SITE_STASH = 0x5653_4954_4553_5448L;
 
-    // Layout revision 13 (milestone 17): guarded strongholds and a raider yard.
+    // Guarded strongholds and raider yards (milestone 17).
     /** Which courtyard block of a civic region is held as its stronghold. */
     public static final long COMPOUND_STRONGHOLD = 0x5643_4d50_5354_524eL;
     /** Which industrial region beyond the third ring keeps a raider yard, and which depot row. */
@@ -150,7 +151,7 @@ public final class UrbanSalts {
     /** How many people a stronghold or a raider yard holds. */
     public static final long COMPOUND_PEOPLE = 0x5643_4d50_5045_4f50L;
 
-    // Layout revision 14 (milestone 18): the burnt-out cars of the local streets.
+    // The burnt-out cars of the local streets, and salvage (milestone 18).
     /** Whether a local street segment holds a wreck. */
     public static final long VEHICLE_SEGMENT = 0x5656_4548_5345_474dL;
     /** Where along its segment a wreck stands. */
@@ -164,11 +165,11 @@ public final class UrbanSalts {
     /** A generated fixture's wear, which decides how much dismantling it gives back. */
     public static final long SALVAGE_CONDITION = 0x5653_414c_5643_4f4eL;
 
-    // Layout revision 16 (milestone 20): urban missions and the long-term objective.
+    // Urban missions and the long-term objective (milestone 20).
     /** Which of the precinct's candidate roofs carries the relay mast. */
     public static final long RELAY_SITE = 0x5652_454c_4159_5354L;
 
-    // Content revision 4 (milestone 23): the survival economy.
+    // The survival economy (milestone 23).
     /** Which containers on the starter block's upper floors were emptied before the survivor came. */
     public static final long STARTER_PICKED_OVER = 0x5645_434f_5049_434bL;
 

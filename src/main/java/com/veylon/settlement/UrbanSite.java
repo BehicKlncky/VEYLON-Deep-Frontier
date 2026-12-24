@@ -6,7 +6,7 @@ import com.veylon.world.urban.UrbanIds;
 import com.veylon.world.urban.UrbanWorldState;
 
 /**
- * A survivor camp or hidden refuge of layout twelve (urban milestone 16), registered beside the
+ * A survivor camp or hidden refuge (urban milestone 16) or a compound (17), registered beside the
  * legacy settlements so residents are ordinary settled people: they share the resident budget,
  * the attack and death bookkeeping and the conversation screen.
  *
@@ -161,10 +161,10 @@ public final class UrbanSite extends Settlement {
 
     public boolean refuge() { return plan.kind() == SurvivorSites.Kind.REFUGE; }
 
-    /** Layout thirteen: a guarded stronghold. */
+    /** A guarded stronghold. */
     public boolean stronghold() { return plan.kind() == SurvivorSites.Kind.STRONGHOLD; }
 
-    /** Layout thirteen: a raider yard. */
+    /** A raider yard. */
     public boolean raiders() { return plan.kind() == SurvivorSites.Kind.RAIDERS; }
 
     /** Either compound kind. */

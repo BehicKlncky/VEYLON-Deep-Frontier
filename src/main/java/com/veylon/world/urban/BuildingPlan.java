@@ -6,13 +6,13 @@ import com.veylon.world.FixtureStates;
 
 import java.util.List;
 
-/** Frozen building contract, including the exact proposed collision geometry, before stamping. */
+/** Immutable building contract, including the exact proposed collision geometry, before stamping. */
 public record BuildingPlan(long id, int templateRevision, String template, Family family,
                            Variant variant, ParcelPlan parcel, int storeys, boolean basement,
                            List<Floor> floors, List<Fixture> fixtures, List<Vec3i> approaches,
                            List<Stair> stairs, PlanVolume voxels) {
     /**
-     * Walk-ups first, then the commercial and civic catalogue of template revision five (D-98).
+     * Walk-ups first, then the commercial and civic families of template five (D-98).
      * Appended only: names appear in plan fingerprints, never as saved ordinals.
      */
     public enum Family {
@@ -20,7 +20,7 @@ public record BuildingPlan(long id, int templateRevision, String template, Famil
         /** A transit station under a boundary avenue (milestone 14); no parcel of the district plan. */
         TRANSIT;
 
-        /** The frozen walk-up families of template revisions one to four. */
+        /** The walk-up families, built by the skeleton and its layers (templates one to four). */
         public boolean walkUp() { return this == APARTMENT || this == SHOP; }
     }
     public enum Variant { INTACT, DAMAGED, PICKED_CLEAN, OCCUPIED }
@@ -28,7 +28,7 @@ public record BuildingPlan(long id, int templateRevision, String template, Famil
     public enum Function {
         ENTRY, KITCHEN, LIVING, BEDROOM, BATHROOM, STORAGE, UTILITY,
         CORRIDOR_STAIRS, SHOP_FLOOR, STOCKROOM, BASEMENT_STORAGE, BASEMENT_UTILITY,
-        // Template revision five (milestone 12). PHARMACY and SECURITY rooms are the secured ones.
+        // The commercial and civic families (milestone 12). PHARMACY and SECURITY rooms are the secured ones.
         CLINIC, PHARMACY, CLASSROOM, OFFICE, SECURITY, WAREHOUSE, WORKSHOP,
         // Milestone 14: a sealed cellar behind a loose panel, and a station's platform, track and
         // service room.

@@ -5,11 +5,10 @@ import java.util.List;
 /**
  * The plan of one planning region: its district identity, street lattice,
  * superblocks, reserved parcels, planned trees, for region (0, 0) the starter
- * refuge and spawn anchor, and in layout revision 9 its district overlays
- * ({@link UrbanOverlay}).
+ * refuge and spawn anchor, and its district overlays ({@link UrbanOverlay}).
  *
- * <p>Built by {@link CityPlanner} as a pure function of (seed, layout revision,
- * rx, rz) and immutable afterwards, so it can be dropped from a cache and
+ * <p>Built by {@link CityPlanner} as a pure function of (seed, rx, rz)
+ * and immutable afterwards, so it can be dropped from a cache and
  * rebuilt identically. The plan rasterises every column of the region to one
  * {@link UrbanSurface} and, inside parcels, to the parcel's index; chunk
  * stamping and the ground and parcel queries read those rasters, and nothing
@@ -90,7 +89,7 @@ public final class DistrictPlan {
 
     /**
      * The district overlay on a column of this region; {@link UrbanOverlay#NONE} everywhere in
-     * layouts without overlays.
+     * a plan a test builds without overlays.
      *
      * @throws IllegalArgumentException for a column of another region
      */

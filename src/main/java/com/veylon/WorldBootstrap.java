@@ -28,7 +28,7 @@ import java.util.Random;
  *   <li>construct {@link World} and {@link Player};</li>
  *   <li>clear entities, log, faction standing and player action state;</li>
  *   <li>generate around spawn, find dry land, raise the camp — or, in an
- *       urban world, stand the player on the street ({@link UrbanBootstrap}).</li>
+ *       urban world, stand the player in the starter refuge ({@link UrbanBootstrap}).</li>
  * </ol>
  *
  * <p>Steps 2 through 5 are pinned by
@@ -396,7 +396,7 @@ final class WorldBootstrap {
     }
 
     /**
-     * A new layout-sixteen city's first lines (urban milestone 21): home, barring a door, what
+     * A new city's first lines (urban milestone 21): home, barring a door, what
      * searching costs, the map, and where work is. Each is short enough to stay whole on the HUD's
      * log beside its timestamp; the map's journal says more. Creative's name only what Creative can do.
      */

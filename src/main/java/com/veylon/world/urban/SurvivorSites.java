@@ -17,8 +17,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Layout twelve's survivor sites in one planning region (urban milestone 16): who lives where,
- * planned before anyone is met. A pure function of (seed, district plan) and the frozen building
+ * The survivor sites in one planning region (urban milestone 16): who lives where,
+ * planned before anyone is met. A pure function of (seed, district plan) and the building
  * plans it reads, so chunk order, cache eviction and the order sites are visited never change it.
  *
  * <ul>
@@ -33,7 +33,7 @@ import java.util.Set;
  *       no faction and are nobody's captives.</li>
  * </ul>
  *
- * <p>Every place a person stands is a planned cell of the building's own frozen voxels: a floor
+ * <p>Every place a person stands is a planned cell of the building's own planned voxels: a floor
  * under the feet, headroom, no door, furniture, interaction lane or water. Beds, the cells where
  * people work by day, the stash they eat from, the cell they retreat to and a camp's lookout post
  * are all inside the site, so nothing ever sends a resident to a street or roof height. Resident
@@ -51,9 +51,9 @@ public final class SurvivorSites {
     /** What a site is; the code is what saves store. */
     public enum Kind {
         CAMP(1, "Survivor camp"), REFUGE(2, "Hidden refuge"),
-        /** Layout thirteen (milestone 17): a held, gated courtyard block. */
+        /** A held, gated courtyard block (milestone 17). */
         STRONGHOLD(3, "Guarded stronghold"),
-        /** Layout thirteen: a depot row whose service alley raiders hold. */
+        /** A depot row whose service alley raiders hold (milestone 17). */
         RAIDERS(4, "Raider yard");
 
         public final int code;
@@ -172,10 +172,10 @@ public final class SurvivorSites {
     /** The region's hidden refuge, or null. */
     public Site refuge() { return refuge; }
 
-    /** Layout thirteen: the region's guarded stronghold, or null. */
+    /** The region's guarded stronghold, or null. */
     public CompoundSites.Compound stronghold() { return stronghold; }
 
-    /** Layout thirteen: the region's raider yard, or null. */
+    /** The region's raider yard, or null. */
     public CompoundSites.Compound raiders() { return raiders; }
 
     /** The region's compounds: the stronghold first, then the raider yard. */
@@ -214,7 +214,7 @@ public final class SurvivorSites {
         return compound == null ? null : compound.site();
     }
 
-    /** The compound that holds a building in a layout-thirteen world, or null. */
+    /** The compound that holds a building, or null. */
     public static CompoundSites.Compound compoundOf(UrbanWorldState state, long building) {
         if (state == null || !UrbanIds.isValid(building)
                 || UrbanIds.kind(building) != UrbanIds.Kind.BUILDING) {
@@ -228,7 +228,7 @@ public final class SurvivorSites {
         return null;
     }
 
-    /** The site a building id names in a layout-twelve world, or null when it names none. */
+    /** The site a building id names, or null when it names none. */
     public static Site resolve(UrbanWorldState state, long id) {
         if (state == null || !UrbanIds.isValid(id)
                 || UrbanIds.kind(id) != UrbanIds.Kind.BUILDING) {
@@ -242,7 +242,7 @@ public final class SurvivorSites {
         return null;
     }
 
-    /** Plans one region. Any district plan outside layout twelve's six districts has no sites. */
+    /** Plans one region; a plan without a district has no sites. */
     public static SurvivorSites of(long seed, DistrictPlan plan, UrbanWorldState state) {
         if (plan.district == null) {
             return new SurvivorSites(null, null, null, null);
@@ -261,7 +261,7 @@ public final class SurvivorSites {
         List<ParcelPlan> candidates = new ArrayList<>();
         for (ParcelPlan p : plan.parcels()) {
             RouteCatalogue.Expect e = routes.expected(p.index());
-            // Layout thirteen: a compound's buildings are its own, never a camp's.
+            // A compound's buildings are its own, never a camp's.
             if (e == null || p.index() == routes.hiddenCellar() || e.family() != BuildingPlan.Family.APARTMENT
                     || e.variant() != BuildingPlan.Variant.OCCUPIED || routes.claims().claims(p.index())) {
                 continue;
@@ -476,7 +476,7 @@ public final class SurvivorSites {
     // ---- planned cells ---------------------------------------------------------------------
 
     /**
-     * The cells of a room a body can stand on in the frozen plan: a floor under the feet, headroom,
+     * The cells of a room a body can stand on in the plan: a floor under the feet, headroom,
      * no fixture in either cell, no water, and nothing reserved. Camp beds and bedrolls (open
      * furniture) count when {@code beds} allows them.
      */

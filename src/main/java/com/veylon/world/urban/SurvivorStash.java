@@ -56,7 +56,7 @@ public final class SurvivorStash {
     }
 
     /**
-     * A compound's stash (layout thirteen). A stronghold's stores feed a garrison and are foraged
+     * A compound's stash (milestone 17). A stronghold's stores feed a garrison and are foraged
      * for: its first container holds seven to nine rations, four or five clean waterskins and two
      * bandages, each other one three to five rations, two or three waterskins and, half the time,
      * dried meat. A raider yard's are finite, two to four rations and one or two waterskins a
@@ -83,7 +83,7 @@ public final class SurvivorStash {
         return out;
     }
 
-    /** Whether a cell is one of a layout-twelve site's stash containers. */
+    /** Whether a cell is one of a survivor site's stash containers. */
     public static boolean isStash(World world, Vec3i position) {
         if (world.urban == null) { return false; }
         BuildingPlan building = world.urban.buildingAt(position.x(), position.z());

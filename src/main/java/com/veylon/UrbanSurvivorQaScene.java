@@ -23,9 +23,9 @@ import java.util.function.Supplier;
 import static org.lwjgl.glfw.GLFW.*;
 
 /**
- * The milestone-16 survivor tour ({@code VEYLON_SCENE=urban_survivors}) on a generator-15 world
- * from {@code VEYLON_GENERATOR=urban-dev}, in either game mode, walked with ordinary controls (W,
- * F, Escape, F5, F9, right click and mouse look through the production input seam):
+ * The milestone-16 survivor tour ({@code VEYLON_SCENE=urban_survivors}) of the city, in either
+ * game mode, walked with ordinary controls (W, F, Escape, F5, F9, right click and mouse look
+ * through the production input seam):
  * <ol>
  *   <li>by day, the camp nearest the spawn, entered by its unlatched rear door; a trade with its
  *       trader from the camp's own stores; food and water given until the camp counts the player

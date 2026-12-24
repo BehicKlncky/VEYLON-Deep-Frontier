@@ -14,8 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Taking things apart for their materials in a layout-fourteen city (urban milestone 18): furniture,
- * doors, guard rails, signs, the workshop bench and burnt-out cars, by the {@link SalvageTable}.
+ * Taking things apart for their materials in a city (urban milestone 18): furniture, doors,
+ * guard rails, signs, the workshop bench and burnt-out cars, by the {@link SalvageTable}.
  *
  * <ul>
  *   <li><b>How.</b> Crouch and hold the attack button on the piece. Something with no form to
@@ -78,7 +78,7 @@ final class Dismantling {
 
     /**
      * True when holding the attack button on this block takes it apart rather than breaking it:
-     * a layout-fourteen piece with salvage, crouched for, or one whose break has no job of its own.
+     * a piece with salvage, crouched for, or one whose break has no job of its own.
      */
     boolean applies(Vec3i pos, BlockType t) {
         if (game.player.abilities.instantBuild() || SalvageTable.entry(game.world, pos, t) == null) {
@@ -89,9 +89,9 @@ final class Dismantling {
 
     /**
      * A standing break of this block already does something: it forces a closed door, or carries
-     * away the block's own form (furniture, an open door, a legacy station). In layout seventeen
-     * (milestone 23) a worn or wrecked piece is too far gone to carry away whole, so any hold takes it
-     * apart: carrying a piece off and setting it down can never make it sound again.
+     * away the block's own form (furniture, an open door, a legacy station). A worn or wrecked
+     * piece is too far gone to carry away whole (milestone 23), so any hold takes it apart:
+     * carrying a piece off and setting it down can never make it sound again.
      */
     private boolean breaksAlone(Vec3i pos, BlockType t) {
         if (Fixtures.isClosed(t)) { return true; }

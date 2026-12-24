@@ -46,7 +46,7 @@ import com.veylon.world.World;
  * </ul>
  *
  * <p>All of it is transient intent: a save keeps only the body's health and position (the
- * frozen creature record and the encounter ledger), and a load or reactivation starts it folded.
+ * core creature record and the encounter ledger), and a load or reactivation starts it folded.
  * Rolls use the creature AI stream, so presentation never changes an outcome.
  */
 public final class VeilmawAI {

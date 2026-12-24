@@ -20,15 +20,15 @@ import java.util.Map;
 /**
  * Bounded main-thread activation. Dormancy pauses injured bodies; dead slots never return.
  *
- * <p>Encounter catalogue five (urban milestone 15) adds creatures: the quarantine's Veilmaws and
- * the city's wildlife are residents too, with their own active caps ({@value #MAX_ACTIVE_ALIENS}
- * and {@value #MAX_ACTIVE_WILDLIFE}) beside the infected's {@value #MAX_ACTIVE}, admitted, made
+ * <p>Creatures are residents too (urban milestone 15): the quarantine's Veilmaws and the city's
+ * wildlife have their own active caps ({@value #MAX_ACTIVE_ALIENS} and
+ * {@value #MAX_ACTIVE_WILDLIFE}) beside the infected's {@value #MAX_ACTIVE}, and are admitted, made
  * dormant and remembered exactly as the infected are. A Veilmaw whose node is gone when it would
  * be admitted withers instead: its record becomes a tombstone and it never appears.
  */
 public final class UrbanEncounterDirector {
     public static final int MAX_ACTIVE = 12, MAX_PER_ENCOUNTER = 2, MAX_RECORDS = 32_768;
-    /** Catalogue five: Veilmaws and wildlife active at once, each against its own cap. */
+    /** Veilmaws and wildlife active at once, each against its own cap. */
     public static final int MAX_ACTIVE_ALIENS = 4, MAX_ACTIVE_WILDLIFE = 12;
     public static final int MAX_PARCELS_PER_TICK = 16, MAX_SPAWNS_PER_TICK = 2;
     public static final int MAX_SNAPSHOTS_PER_TICK = 16;
@@ -261,7 +261,7 @@ public final class UrbanEncounterDirector {
     }
 
     /**
-     * Catalogue five's creature gate: the Veilmaw and city wildlife, each against its own active
+     * The creature gate: the Veilmaw and city wildlife, each against its own active
      * cap. Ground species need loaded support and clearance, flying ones clear air; both keep the
      * player's breathing room and appear out of view. A Veilmaw whose node is gone has withered
      * with it: its record becomes a tombstone, and it never appears (explicit migration).
@@ -350,7 +350,7 @@ public final class UrbanEncounterDirector {
         if (inSanctuary(g, x, y, z)) { return false; }
         var location = g.world.urbanLocation(cell(x), cell(y), cell(z));
         if (location != null && location.building().variant() == BuildingPlan.Variant.OCCUPIED) { return false; }
-        // Layout fourteen: like rooms survivors hold, a storey the player claimed lets nothing new appear inside.
+        // Like rooms survivors hold, a storey the player claimed lets nothing new appear inside.
         if (location != null && g.world.urban.refuges.claim(location.floor().id()) != null) {
             return false;
         }

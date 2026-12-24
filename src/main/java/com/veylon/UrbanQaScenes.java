@@ -15,11 +15,10 @@ import java.util.Locale;
  * Urban QA scenes ({@code VEYLON_SCENE=urban_streets},
  * {@code urban_intersection}, {@code urban_seam_walk}, and the package-04
  * {@code urban_fixtures} and {@code urban_fixtures_night} of
- * {@link UrbanFixtureQaScene}), staged on a real
- * street-network world from {@code VEYLON_GENERATOR=urban-dev}. They read the
- * plan through its production queries, never the column top, and never touch
- * an outcome random stream. Each prints the plan diagnostics of the four
- * regions that meet at the origin; the walk also prints a pass or fail line.
+ * {@link UrbanFixtureQaScene}), staged in the city new worlds play. They read the
+ * plan through its production queries, never the column top, and never touch an
+ * outcome random stream. Each prints the plan diagnostics of the four regions
+ * that meet at the origin; the walk also prints a pass or fail line.
  */
 final class UrbanQaScenes {
     /** The walk starts after the first frames have streamed and ends before its report. */
@@ -84,7 +83,7 @@ final class UrbanQaScenes {
      */
     private final UrbanAtmosphereQaScene atmosphere;
     /**
-     * Package 23: two and a half days of survival in the economy city in real time, from the refuge's
+     * Package 23: two and a half days of survival in the city in real time, from the refuge's
      * stores and the first trip to a flat in the next block, water boiled and caught, two nights slept in
      * the refuge, F5 and F9 ({@code urban_economy}).
      */
@@ -96,8 +95,8 @@ final class UrbanQaScenes {
      */
     private final UrbanPerformanceQaScene performance;
     /**
-     * Package 25: a session begun from a save already in an isolated slot, a legacy world or the
-     * integrated city, walked, its screens opened, then F5 and F9 ({@code save_audit}).
+     * Package 25: a session begun from a save already in an isolated slot, a wilderness world or
+     * the city, walked, its screens opened, then F5 and F9 ({@code save_audit}).
      */
     private final SaveAuditQaScene saveAudit;
     /** 0.9.1 milestone 05: every autosave trigger in a city, into an isolated slot ({@code urban_autosave}). */
@@ -151,7 +150,7 @@ final class UrbanQaScenes {
         this.autosave = new AutosaveQaScene(game);
     }
 
-    /** Stages one of the urban scenes; inert, with a notice, outside a street-network world. */
+    /** Stages one of the urban scenes; in the wilderness a scene stays inert, with a notice, or refuses. */
     void stage(String scene) {
         World world = game.world;
         if (scene.equals("urban_starter_manual")) {

@@ -22,8 +22,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * urban.utilities v1 (urban milestone 19): what a city's refuge utilities keep. Required from
- * generator 18 (layout fifteen) on, rejected in any earlier world.
+ * urban.utilities v1 (urban milestone 19): what a city's refuge utilities keep. Every city writes
+ * and requires the section; the wilderness refuses it.
  *
  * <p>Payload: int version (1); int count of tapped buildings (at most
  * {@value UrbanUtilities#MAX_TAPPED}), then per building its long building id and the int litres
@@ -31,7 +31,7 @@ import java.util.Set;
  * {@value UrbanUtilities#MAX_DEVICES}), then per device, in the order they were put down, a byte
  * kind code, its int x, y, z, a byte switch (0 off, 1 on), float condition (a generator's wear, a
  * purifier's filter), float a and float b: a generator's fuel and zero, a purifier's untreated and
- * clean litres, zero and zero for a lamp or (layout sixteen) a radio workstation.
+ * clean litres, zero and zero for a lamp or a radio workstation.
  *
  * <p>A tap row must name a planned building whose taps held something, with at least one litre and
  * no more than they held drawn, once. A device row must stand on a recorded edit of its own block
@@ -39,8 +39,8 @@ import java.util.Set;
  * than a full tank and only a generator that can run switched on; one generator to a building; a
  * lamp's condition full; a purifier's tanks each from empty to full. Anything else, a count over its cap or not matching the
  * length, a non-finite value or trailing bytes fails the whole load and leaves the live world
- * alone; without the section a save of generator 18 or later is rejected rather than having its emptied pipes
- * come back full and its generators forgotten.
+ * alone; without the section a city's save is rejected rather than having its emptied pipes come
+ * back full and its generators forgotten.
  */
 final class UrbanUtilitiesSection {
     static final String ID = "urban.utilities";
@@ -144,7 +144,7 @@ final class UrbanUtilitiesSection {
                             throw new IOException("invalid " + ID + " purifier row");
                         }
                     }
-                    // Layout sixteen: a radio keeps only its switch; its broadcast is the objective's.
+                    // A radio keeps only its switch; its broadcast is the objective's.
                     case RADIO -> {
                         if (condition != UrbanUtilities.SOUND || a != 0f || b != 0f) {
                             throw new IOException("invalid " + ID + " radio row");
@@ -165,7 +165,7 @@ final class UrbanUtilitiesSection {
         return true;
     }
 
-    /** A save of generator 18 or later without the section would bring emptied pipes back full: reject it. */
+    /** A city's save without the section would bring emptied pipes back full: reject it. */
     static void finishLoad(Game g) throws IOException {
         if (manages(g) && !g.world.urban.utilities.sectionRestored()) {
             throw new IOException("missing required " + ID);

@@ -7,16 +7,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Which building each parcel of a six-district city carries: building template revision 6
- * (milestone 13). It is a catalogue, not new geometry. Every building is a proven plan,
- * a template-four walk-up or a template-five commercial or civic family, and only the choice of
- * family and of abandonment variant follows the district. Pure: a function of the seed, the
- * district plan and stable parcel ids, with its own salts.
+ * Which building each parcel of the city carries (milestone 13). It is a catalogue, not new
+ * geometry. Every building starts from a proven plan, a template-four walk-up or a template-five
+ * commercial or civic family, and only the choice of family and of abandonment variant follows
+ * the district. Pure: a function of the seed, the district plan and stable parcel ids, with its
+ * own salts.
  *
  * <ul>
- *   <li><b>Reclaimed residential:</b> walk-ups; corner shops are grocers, clinics or offices as
- *       in template five; one school per region.</li>
- *   <li><b>Commercial downtown:</b> offices, grocers and clinics as in template five; one
+ *   <li><b>Reclaimed residential:</b> walk-ups; corner shops are grocers, clinics or offices;
+ *       one school per region.</li>
+ *   <li><b>Commercial downtown:</b> offices, grocers and clinics; one
  *       security post per region (the downtown police post).</li>
  *   <li><b>Industrial yards:</b> depot lots are warehouses; other lots warehouses, canteen
  *       grocers and depot offices; workers' walk-ups; one security post.</li>
@@ -28,17 +28,18 @@ import java.util.List;
  *       mostly damaged or stripped and never held.</li>
  * </ul>
  *
- * <p>The starter superblock and the refuge keep their template-four plans, and residential and
- * commercial walk-ups keep exactly their template-four plans too, so the slice neighbourhood
- * and the familiar districts are unchanged. A family that does not fit its parcel falls back
- * along template five's chain, ending at the walk-up, which fits every parcel.
+ * <p>The starter superblock and the refuge are always walk-ups. Walk-ups there and in the other
+ * superblocks of the residential and commercial districts take their variant from the walk-ups'
+ * own rule ({@link BuildingPlanner}); the other districts weight it. A family that does not fit
+ * its parcel falls back along {@link CivicCatalogue}'s chain, ending at the walk-up, which fits
+ * every parcel.
  */
 public final class DistrictCatalogue {
     private static final int DOMAIN = UrbanDomains.DISTRICT_CATALOGUE;
 
     private DistrictCatalogue() { }
 
-    /** The family a parcel carries; walk-up families mean a template-four plan. */
+    /** The family a parcel carries. */
     public static Family family(long seed, DistrictPlan district, ParcelPlan parcel) {
         if (UrbanStarterSite.isNeighbour(parcel) || parcel.use() == ParcelPlan.Use.REFUGE) {
             return walkUp(parcel);
@@ -123,7 +124,7 @@ public final class DistrictCatalogue {
 
     /**
      * The abandonment variant of a commercial or civic building. Residential and commercial
-     * districts keep template five's mix; the others weight it by what happened there.
+     * districts use the mix of {@link CivicCatalogue#variant}; the others weight it by what happened there.
      */
     public static Variant variant(long seed, DistrictPlan district, ParcelPlan parcel) {
         int[] weights = weights(district.district);
@@ -135,7 +136,7 @@ public final class DistrictCatalogue {
 
     /**
      * The variant of a walk-up outside the residential and commercial districts, or null where
-     * the walk-up keeps its template-four variant (and so its exact template-four plan).
+     * the walk-up keeps the variant of its own rule ({@link BuildingPlanner}).
      */
     public static Variant walkUpVariant(long seed, DistrictPlan district, ParcelPlan parcel) {
         int[] weights = weights(district.district);
@@ -156,13 +157,13 @@ public final class DistrictCatalogue {
         if (variant != null) {
             return variant;
         }
-        // Template four's own rule (BuildingPlanner): the starter superblock is intact.
+        // The walk-ups' own rule (BuildingPlanner): the starter superblock is intact.
         return UrbanStarterSite.isNeighbour(parcel) ? Variant.INTACT
                 : Variant.values()[UrbanHash.range(0, 3, seed, UrbanDomains.BUILDING_SELECTION,
                         UrbanSalts.BUILDING_VARIANT, parcel.id(), 0, 0)];
     }
 
-    /** Intact, damaged, picked clean and occupied percentages; null for template five's own mix. */
+    /** Intact, damaged, picked clean and occupied percentages; null where a district sets none. */
     static int[] weights(UrbanDistrict district) {
         return switch (district) {
             case RESIDENTIAL, COMMERCIAL -> null;

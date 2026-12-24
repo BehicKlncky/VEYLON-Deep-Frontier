@@ -14,10 +14,10 @@ import com.veylon.world.urban.UrbanIds;
 import com.veylon.world.urban.UrbanMissions;
 
 /**
- * The communications objective of a layout-sixteen city (urban milestone 20), as the survivor learns
- * of it and gathers for it: the rumour of the old relay mast (C1), the parts it and a radio need
- * (C2) and the relay's codes (C3). The facts are the world's {@link UrbanMissions}; these commands
- * are the gameplay seams the conversation screen, the storage screen, the HUD and the tests share.
+ * The communications objective of the city (urban milestone 20), as the survivor learns of it and
+ * gathers for it: the rumour of the old relay mast (C1), the parts it and a radio need (C2) and
+ * the relay's codes (C3). The facts are the world's {@link UrbanMissions}; these commands are the
+ * gameplay seams the conversation screen, the storage screen, the HUD and the tests share.
  *
  * <ul>
  *   <li><b>The rumour.</b> Anyone of a camp, a stronghold or a hidden refuge, asked about the radio,
@@ -40,7 +40,7 @@ public final class UrbanComms {
     private UrbanComms() {
     }
 
-    /** True in a world whose rules include the communications objective: layout sixteen. */
+    /** True in a city: the wilderness has no communications objective. */
     public static boolean applies(World w) {
         return w != null && w.urban != null;
     }
@@ -208,7 +208,7 @@ public final class UrbanComms {
     // What the HUD and the map show
     // ------------------------------------------------------------------
 
-    /** The HUD's line for the objective's next step, or null outside a layout-sixteen world. */
+    /** The HUD's line for the objective's next step, or null in the wilderness. */
     public static String hudLine(Game g) {
         if (!applies(g.world)) { return null; }
         UrbanMissions.Comms c = comms(g);
@@ -262,7 +262,7 @@ public final class UrbanComms {
     /**
      * The objective's marker: the rumoured relay's district centre, the relay's cabinet once found,
      * then, with the relay repaired, the home refuge's bed where the call must go out from. Null
-     * before the rumour, once the city has answered, or outside a layout-sixteen world.
+     * before the rumour, once the city has answered, or in the wilderness.
      */
     public static Target target(Game g) {
         if (!applies(g.world)) { return null; }

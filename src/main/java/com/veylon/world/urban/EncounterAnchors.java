@@ -9,25 +9,26 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Frozen encounter catalogues. Catalogue one (generator 10) reserves two ground-floor slots in
- * selected residential buildings. Catalogue two (generator 11) keeps exactly that rule for its
- * walk-ups and adds guard reservations to the commercial and civic families: every clinic and
- * security post keeps its lobby occupied (the encounter cost of secured medicine and
- * ammunition), and one in four other specialist buildings keeps its main back room.
+ * The city's encounter plan: which buildings, stations and open ground hold a body, and which
+ * species it is.
  *
- * <p>Catalogue three (generator 12, milestone 13) gives every planning region its district's
- * threat budget ({@link DistrictRules.Profile#threatMin} to {@link DistrictRules.Profile#threatMax}
- * anchors, DESIGN §4.3), two anchors per building. It spends the budget on unheld buildings
- * outside the starter superblock: clinics and security posts first, then the rest by a stable
- * hash. A walk-up gets catalogue one's room, a specialist building catalogue two's. The
- * starter superblock keeps catalogue one's slots, and they count against the spawn region's
- * budget. The threat itself is still the Veilbound: alien organisms are milestone 15.
+ * <p>Every planning region has its district's threat budget
+ * ({@link DistrictRules.Profile#threatMin} to {@link DistrictRules.Profile#threatMax} anchors,
+ * DESIGN §4.3), two anchors per building. The station a region owns and the quarantine's growth
+ * sites take their share first; the rest goes to unheld buildings outside the starter superblock:
+ * clinics and security posts first, then the others by a stable hash. Each keeps the approach of its
+ * street door and one ground-floor room: a walk-up its first living room or kitchen, a clinic or
+ * security post its lobby (the encounter cost of secured medicine and ammunition), any other
+ * specialist building its main back room.
+ *
+ * <p>In the starter superblock one apartment keeps a walk-up's two slots, and each apartment there
+ * takes one building off the spawn region's budget. Wildlife is never part of a budget.
  */
 public final class EncounterAnchors {
     /**
      * One planned body: its stable encounter id, the building (or ecology site) it belongs to, the
      * cell it appears at, whether that cell is indoors, its species and, for a creature, where it
-     * may go. Catalogues one to four plan only Veilbound, with no habitat.
+     * may go; a Veilbound or a Breacher has no habitat.
      */
     public record Anchor(long id, long building, Vec3i cell, boolean indoor, UrbanSpecies species, Habitat habitat) {
         public Anchor(long id, long building, Vec3i cell, boolean indoor) {
@@ -40,7 +41,10 @@ public final class EncounterAnchors {
     }
     private EncounterAnchors() { }
 
-    /** The catalogue a world's generator freezes; it is written beside the population codec. */
+    /**
+     * The encounter catalogue number a city's save records beside the population codec, and the only
+     * one a load accepts: six. The wilderness has no encounter ledger, so the number it gets here is never written.
+     */
     public static int catalogue(World world) {
         if (world.urban == null) {
             return 1;
@@ -64,10 +68,9 @@ public final class EncounterAnchors {
     }
 
     /**
-     * Catalogue six (layout seventeen, milestone 23): the one starter apartment that keeps catalogue
-     * one's two slots, the one whose street door lies farthest from the refuge's courtyard door (ties by
-     * parcel index), so the first session meets the one or two bodies DESIGN §4.4 asks for instead of up to
-     * eight. Pure in the plans.
+     * The one starter apartment that keeps a walk-up's two slots (milestone 23): the one whose street
+     * door lies farthest from the refuge's courtyard door (ties by parcel index), so the first session
+     * meets the one or two bodies DESIGN §4.4 asks for. Pure in the plans.
      */
     static int starterThreat(World world) {
         UrbanStarterSite site = UrbanStarterSite.of(world.urban);
@@ -88,7 +91,7 @@ public final class EncounterAnchors {
         return best;
     }
 
-    /** Catalogue one's slots: the street approach and the first ground-floor living room or kitchen. */
+    /** A walk-up's two slots: the street approach and the first ground-floor living room or kitchen. */
     private static List<Anchor> walkUp(BuildingPlan plan) {
         if (plan.variant() == BuildingPlan.Variant.OCCUPIED) { return List.of(); }
         for (var floor : plan.floors()) {
@@ -121,10 +124,7 @@ public final class EncounterAnchors {
         return List.of();
     }
 
-    /**
-     * Catalogues three and four: a building inside its region's budget keeps its catalogue-one or
-     * -two slots.
-     */
+    /** A building inside its region's budget keeps its two slots, any other none. */
     private static List<Anchor> budgeted(World world, ParcelPlan parcel) {
         DistrictPlan district = world.urban.regionPlan(UrbanIds.regionX(parcel.id()), UrbanIds.regionZ(parcel.id()));
         // Every parcel of a region asks for the same budget, and the director asks a parcel at a time:
@@ -153,7 +153,7 @@ public final class EncounterAnchors {
             chosen = chosen.subList(0, chosen.size() - 1);
         }
         if (district.district == UrbanDistrict.QUARANTINE && !chosen.isEmpty()) {
-            // Catalogue five: the quarantine's Veilmaws are part of its threat budget, one building's
+            // The quarantine's Veilmaws are part of its threat budget, one building's
             // share (two anchors) for every two growth sites, rounded up, keeping one building.
             int sites = world.urban.ecology(district.rx, district.rz).growthSites().size();
             chosen = chosen.subList(0, chosen.size() - Math.min(chosen.size() - 1, (sites + 1) / 2));
@@ -162,7 +162,7 @@ public final class EncounterAnchors {
     }
 
     /**
-     * The parcel indices catalogue three occupies in a region: half its district's anchor
+     * The parcel indices a region's budget occupies: half its district's anchor
      * budget in buildings, less the spawn region's starter slots, chosen among unheld buildings
      * outside the starter superblock, clinics and security posts first. Pure.
      */
@@ -171,7 +171,7 @@ public final class EncounterAnchors {
     }
 
     /**
-     * As {@link #budget(long, DistrictPlan)}, with layout thirteen's compound claims on each
+     * As {@link #budget(long, DistrictPlan)}, with the region's compound claims on each
      * parcel's variant: a compound's held buildings are never candidates.
      */
     public static List<Integer> budget(long seed, DistrictPlan district, CompoundClaims claims) {
@@ -201,9 +201,9 @@ public final class EncounterAnchors {
     }
 
     /**
-     * Catalogue four (generator 13, milestone 14): the station a region owns keeps two slots,
-     * the street at the top of its stair and its platform, outside the spawn region. They are
-     * part of the district's threat budget, which spends one building's share on them first.
+     * The two slots of the station a region owns (milestone 14), outside the spawn region: the
+     * street at the top of its stair and its platform. They are part of the district's threat
+     * budget, which spends one building's share on them first.
      */
     public static List<Anchor> forStation(World world, int rx, int rz) {
         if (rx == 0 && rz == 0) { return List.of(); }
@@ -216,10 +216,9 @@ public final class EncounterAnchors {
     }
 
     /**
-     * Catalogue five (milestone 15): one in three budgeted buildings of the industrial yards, the
-     * civic precinct and the quarantine keeps a Breacher at its street door instead of a
-     * Veilbound; its indoor slot stays a Veilbound. Never in the starter area, which keeps
-     * catalogue one's slots.
+     * One in three budgeted buildings of the industrial yards, the civic precinct and the
+     * quarantine keeps a Breacher at its street door instead of a Veilbound (milestone 15); its
+     * indoor slot stays a Veilbound. Never in the starter superblock, whose slots are planned apart.
      */
     static boolean breacher(long seed, DistrictPlan district, BuildingPlan plan) {
         return (district.district == UrbanDistrict.INDUSTRIAL || district.district == UrbanDistrict.CIVIC
@@ -228,11 +227,10 @@ public final class EncounterAnchors {
     }
 
     /**
-     * Catalogue five's living slots of one superblock (milestone 15): its growth site's Veilmaw,
+     * The living slots of one superblock (milestone 15): its growth site's Veilmaw,
      * its wildlife ({@link EcologySites}) and, for one courtyard block in three outside the
      * quarantine, a flock of Skitterwings over the roof of its tallest walk-up of three storeys or
-     * more. Every slot belongs to the superblock's ecology site id. Empty under every other
-     * catalogue.
+     * more. Every slot belongs to the superblock's ecology site id. Empty beyond the planned city.
      */
     public static List<Anchor> forEcology(World world, int rx, int rz, int superblock) {
         if (!CityPlanner.isPlannable(rx, rz)) { return List.of(); }
@@ -283,7 +281,7 @@ public final class EncounterAnchors {
         return s.present() ? s.station() : null;
     }
 
-    /** Resolves against the frozen plan, never accepts a merely well-shaped arbitrary id. */
+    /** Resolves against the plan, never accepts a merely well-shaped arbitrary id. */
     public static Anchor resolve(World world, long id) {
         UrbanIds.requireKind(id, UrbanIds.Kind.ENCOUNTER);
         if (EcologySites.isEcologyId(id)) {

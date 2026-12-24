@@ -12,7 +12,7 @@ public final class InfectedAI {
     public static final float WINDUP = 0.65f;
     public static final float CADENCE = 1.8f;
     public static final float REACH = 1.55f;
-    /** Layout thirteen: how close a guard fighting a body must be for it to turn on that guard. */
+    /** How close a guard fighting a body must be for it to turn on that guard. */
     static final float ENGAGE = 6f;
 
     private InfectedAI() { }
@@ -147,8 +147,8 @@ public final class InfectedAI {
     }
 
     /**
-     * Layout thirteen (milestone 17): a compound's guard or raider who is fighting this body, within
-     * {@value #ENGAGE} blocks and in plain sight; null in every earlier world, where the infected
+     * A compound's guard or raider (milestone 17) who is fighting this body, within
+     * {@value #ENGAGE} blocks and in plain sight; null in the wilderness, where the infected
      * answer only the player. The body never picks a fight with the living on its own.
      */
     static Npc assailant(Game g, Npc n) {

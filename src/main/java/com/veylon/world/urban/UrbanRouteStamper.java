@@ -5,7 +5,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 
 /**
- * Stamps one chunk's slice of layout ten's routes (milestone 14), after the streets, buildings
+ * Stamps one chunk's slice of the city's routes (milestone 14), after the streets, buildings
  * and overlays. Like every urban stamper it writes only inside the chunk being generated and
  * reads only pure plans, so the routes are the same whichever chunk generates first.
  *

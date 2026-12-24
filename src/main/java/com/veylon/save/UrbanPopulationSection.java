@@ -20,7 +20,7 @@ import java.util.Set;
  * <p>The section is version 2 of its codec (urban milestones 15 and 23), written beside encounter
  * catalogue six: each row carries the species' stable id ({@link UrbanSpecies}), so rows vary in
  * length, and a binding into the core NPC list for a humanoid species or the core creature list for
- * a creature species. A creature's yaw lives only here; the frozen creature record has none. Any
+ * a creature species. A creature's yaw lives only here; the core creature record has none. Any
  * other version or catalogue is rejected, never reinterpreted (D-83). A row's species must be its
  * planned anchor's.
  */
@@ -43,7 +43,7 @@ final class UrbanPopulationSection {
         var bytes = new ByteArrayOutputStream();
         Set<Integer> npcIndices = new HashSet<>(), creatureIndices = new HashSet<>();
         try (var out = new DataOutputStream(bytes)) {
-            out.writeInt(CODEC); out.writeInt(EncounterAnchors.catalogue(g.world)); // codec and frozen catalogue
+            out.writeInt(CODEC); out.writeInt(EncounterAnchors.catalogue(g.world)); // codec and catalogue
             out.writeInt(director.size());
             var ordered = director.residents().stream().sorted(java.util.Comparator.comparingLong(r -> r.id)).toList();
             for (Resident r : ordered) {
@@ -65,7 +65,7 @@ final class UrbanPopulationSection {
         Set<Long> ids = new HashSet<>();
         Set<Integer> npcIndices = new HashSet<>(), creatureIndices = new HashSet<>();
         try (var in = new DataInputStream(new ByteArrayInputStream(bytes))) {
-            // The city freezes one codec and one catalogue; any other is rejected, never reinterpreted (D-83).
+            // The city writes one codec and one catalogue; any other is rejected, never reinterpreted (D-83).
             if (in.readInt() != CODEC || in.readInt() != EncounterAnchors.catalogue(g.world)) {
                 throw new IOException("unsupported population version/catalogue");
             }
@@ -136,7 +136,7 @@ final class UrbanPopulationSection {
                     || n.yaw != r.yaw) { throw new IOException("invalid active encounter binding"); }
         } else {
             Creature c = g.entities.creatures.get(index);
-            // The frozen creature record has no yaw, so only health and position must agree.
+            // The core creature record has no yaw, so only health and position must agree.
             if (!creatureIndices.add(index) || c.dead || c.type != UrbanEncounterDirector.creatureOf(r.species)
                     || c.encounterId != 0 && c.encounterId != r.id
                     || c.health != r.health || c.pos.x != r.x || c.pos.y != r.y || c.pos.z != r.z) {

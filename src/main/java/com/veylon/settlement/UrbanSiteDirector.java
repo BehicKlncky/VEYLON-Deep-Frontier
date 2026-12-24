@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.PriorityQueue;
 
 /**
- * The survivor camps and hidden refuges of layout twelve (urban milestone 16), run beside the
+ * The city's survivor camps, hidden refuges and compounds (urban milestones 16 and 17), run beside the
  * legacy settlements by {@link SettlementManager}.
  *
  * <ul>
@@ -50,9 +50,9 @@ public final class UrbanSiteDirector {
     private static final com.veylon.engine.SurvivorSounds.Cue[] CUES = com.veylon.engine.SurvivorSounds.Cue.values();
     private static final int[][] REGIONS = {{0, 0}, {-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
 
-    /** Set when {@code urban.sites} is read; a generator-15 save without it fails to load. */
+    /** Set when {@code urban.sites} is read; a city's save without it fails to load. */
     public boolean restored;
-    /** Set when {@code urban.compounds} is read; a generator-16 save without it fails to load. */
+    /** Set when {@code urban.compounds} is read; a city's save without it fails to load. */
     public boolean compoundsRestored;
     /** Diagnostics of the last slow tick. */
     public int lastSteps, lastActivated;

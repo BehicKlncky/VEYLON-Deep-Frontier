@@ -12,14 +12,14 @@ import com.veylon.world.urban.SurvivorSites;
 import com.veylon.world.urban.UrbanIds;
 
 /**
- * The places of the milestone-20 mission tour ({@link UrbanMissionQaScene}), read from a generated
- * generator-19 world's plans before anything is staged: the camp nearest the spawn and where its
- * people are met, the stronghold nearest the spawn, the street before its gate and the restricted
- * container its transmitter module is kept in, the nearest warehouse tool chest and office utility
- * locker that keep the relay's other parts, the relay itself, and the starter refuge's workbench and
- * the cells its generator and radio go on, where the utility tour ({@link UrbanUtilityTourPlan}) put
- * its generator and kitchen lamp. The hidden refuge is whichever the camp's mission names, read when
- * it is given.
+ * The places of the milestone-20 mission tour ({@link UrbanMissionQaScene}), read from the city's
+ * plans before anything is staged: the camp nearest the spawn and where its people are met, the
+ * stronghold nearest the spawn, the street before its gate and the restricted container its
+ * transmitter module is kept in, the nearest warehouse tool chest and office utility locker that
+ * keep the relay's other parts, the relay itself, and the starter refuge's workbench and the cells
+ * its generator and radio go on, where the utility tour ({@link UrbanUtilityTourPlan}) put its
+ * generator and kitchen lamp. The hidden refuge is whichever the camp's mission names, read when it
+ * is given.
  */
 record UrbanMissionTourPlan(SurvivorSites.Site camp, CompoundSites.Compound stronghold, Vec3i gateStreet,
                             BuildingPlan.Fixture module, BuildingPlan.Fixture cells, BuildingPlan.Fixture cable,
@@ -49,8 +49,8 @@ record UrbanMissionTourPlan(SurvivorSites.Site camp, CompoundSites.Compound stro
         if (camp == null || stronghold == null) { throw new IllegalStateException("no camp or stronghold near the spawn"); }
         RelaySites.Site relay = world.urban.relay();
         if (relay == null) { throw new IllegalStateException("this world has no relay"); }
-        // The starter refuge keeps generator 18's geometry: the generator where the utility tour put it, the
-        // radio where that tour's kitchen lamp stood, each put down from the same cell.
+        // The refuge's devices go where the utility tour puts its own: the generator in the same cell, the
+        // radio where that tour's kitchen lamp stands, each put down from the same cell.
         UrbanUtilityTourPlan home = UrbanUtilityTourPlan.of(world);
         return new UrbanMissionTourPlan(camp, stronghold, gateStreet(world, stronghold), moduleShelf(world, stronghold),
                 source(world, BuildingPlan.Family.WAREHOUSE, BuildingFurnishing.ContainerUse.TOOL_CHEST),

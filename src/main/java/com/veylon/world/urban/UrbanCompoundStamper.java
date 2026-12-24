@@ -5,7 +5,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 
 /**
- * Stamps one chunk's slice of layout thirteen's compounds (urban milestone 17), after the
+ * Stamps one chunk's slice of the region's compounds (urban milestone 17), after the
  * streets, buildings, overlays and routes. Like every urban stamper it writes only inside the
  * chunk being generated and reads only pure plans, so a compound is the same whichever chunk
  * generates first.

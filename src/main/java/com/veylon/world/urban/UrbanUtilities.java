@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The refuge utilities of a layout-fifteen city (urban milestone 19), as the world keeps them.
+ * The refuge utilities of the city (urban milestone 19), as the world keeps them.
  *
  * <h2>Taps</h2>
  *
@@ -35,8 +35,8 @@ import java.util.Map;
  * <h2>Devices and circuits</h2>
  *
  * <p>Generators, work lamps and water purifiers are put down by the player from salvage, inside a
- * building: a  * device's building is its circuit, the building's wiring. A circuit has at most one generator,
- * and a running generator feeds the {@value #MAX_LOAD} consumers of its building nearest to it
+ * building: a device's building is its circuit, the building's wiring. A circuit has at most one
+ * generator, and a running generator feeds the {@value #MAX_LOAD} consumers of its building nearest to it
  * within {@value #REACH} blocks; anything farther, outside or beyond that load is dark. There is no
  * wire, cable or network to lay or solve: the building is the service area.
  * <ul>
@@ -98,7 +98,7 @@ public final class UrbanUtilities {
         GENERATOR(1, BlockType.GENERATOR, "generator"),
         LAMP(2, BlockType.ELECTRIC_LAMP, "work lamp"),
         PURIFIER(3, BlockType.WATER_PURIFIER, "water purifier"),
-        /** Layout sixteen (milestone 20): a radio workstation, a load while it is switched on. */
+        /** A radio workstation (milestone 20), a load while it is switched on. */
         RADIO(4, BlockType.RADIO, "radio workstation");
 
         public final int code;
@@ -214,7 +214,7 @@ public final class UrbanUtilities {
     // ------------------------------------------------------------------
 
     /**
-     * The building whose taps a cell is one of, or null: a planned basin of a layout-fifteen
+     * The building whose taps a cell is one of, or null: a planned basin of a
      * building, still standing where its plan put it with no recorded edit. Reads plans and the
      * loaded block only.
      */

@@ -11,11 +11,11 @@ import java.util.Locale;
 /**
  * Urban package 04 QA ({@code VEYLON_SCENE=urban_fixtures} and
  * {@code urban_fixtures_night}): {@link FixtureShowcase} built beside the spawn
- * of a street-network world, shown from both sides of its doors and windows,
- * from the foot and the head of its stairs, before and after the production
- * interactions open, shatter and close them; then a real walk in through the
- * front door and up the stairs, with a pass or fail line. The night variant
- * pins 23:00 with lanterns lit inside, for readability.
+ * of the city, shown from both sides of its doors and windows, from the foot
+ * and the head of its stairs, before and after the production interactions
+ * open, shatter and close them; then a real walk in through the front door and
+ * up the stairs, with a pass or fail line. The night variant pins 23:00 with
+ * lanterns lit inside, for readability.
  *
  * <p>Day timeline (seconds): facade 0-4; at 4 the front door and a window are
  * opened and the other window shattered; facade again 4-7; at 7 the front door

@@ -6,14 +6,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The burnt-out cars of one layout-fourteen region (urban milestone 18): static salvage props left
+ * The burnt-out cars of one region (urban milestone 18): static salvage props left
  * in a lane of its local streets, nothing that moves or drives.
  *
  * <p>Each local street line of the region (three north-south, three east-west) runs through four
  * segments between the crossings and avenues that cut it, so a region offers 24 segments. A
  * segment is offered a wreck with odds of one in {@value #SEGMENT_ODDS}, at most
  * {@value #MAX_PER_REGION} a region, each
- * placed from (seed, layout, region, line, segment) alone: a hashed side of the centre line, a
+ * placed from (seed, region, line, segment) alone: a hashed side of the centre line, a
  * hashed offset along the segment and a hashed front. A wreck is {@value #WIDTH} cells across (one
  * side's whole roadway lane) and {@value #LENGTH} long: a lower course of eight cells at feet height
  * and a cabin of four over its middle. The front pair of the lower course is its engine.
@@ -95,8 +95,8 @@ public final class VehicleSites {
 
         /**
          * True on the cell over the wreck's fuel tank: the lower course at the end away from the
-         * engine, on the wreck's low side. A generator-18 rule (milestone 19) reads it; the plan is
-         * unchanged.
+         * engine, on the wreck's low side. {@link SalvageTable} finds a fuel can there in a car that
+         * did not burn (milestone 19).
          */
         public boolean isTank(int x, int y, int z) {
             if (y != FEET || !covers(x, z)) { return false; }
@@ -118,7 +118,7 @@ public final class VehicleSites {
         }
     }
 
-    /** No wrecks: every region of every layout before fourteen. */
+    /** No wrecks: every region beyond the planned city. */
     public static final VehicleSites NONE = new VehicleSites(List.of());
 
     private final List<Wreck> wrecks;

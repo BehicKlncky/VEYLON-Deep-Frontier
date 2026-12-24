@@ -5,7 +5,7 @@ import com.veylon.world.urban.ParcelPlan.Rect;
 import java.util.List;
 
 /**
- * Plans the {@link UrbanOverlay} raster of one layout-nine region (milestone 13): what each
+ * Plans the {@link UrbanOverlay} raster of one region (milestone 13): what each
  * district lays over its streets and open ground.
  *
  * <ul>

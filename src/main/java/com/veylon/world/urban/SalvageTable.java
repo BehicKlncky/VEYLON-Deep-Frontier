@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * What taking something apart gives back in a layout-fourteen city (urban milestone 18): one entry
+ * What taking something apart gives back in the city (urban milestone 18): one entry
  * for every urban furniture kind, the doors, the guard rails and signs, the workshop's bench and
  * the parts of a burnt-out car.
  *
@@ -33,7 +33,7 @@ import java.util.Locale;
  *   <li><b>Wrecked</b>: half of each, rounded down, keeping at least one of the first. The other
  *       half of a damaged building's, and a burnt-out car, whose cabin keeps no seat fabric.</li>
  * </ul>
- * Wear is a pure function of the plan and the cell (seed, layout, position), so it is the same in
+ * Wear is a pure function of the plan and the cell (seed, position), so it is the same in
  * every session and needs no saving; what has already been taken apart is gone as a recorded edit.
  *
  * <p>Pure: it reads the block, the plans and whether a cell carries a recorded edit, and never
@@ -61,14 +61,14 @@ public final class SalvageTable {
 
     private SalvageTable() { }
 
-    /** True in a world whose rules include dismantling: layout fourteen. */
+    /** True in a world whose rules include dismantling: the city. */
     public static boolean applies(World w) {
         return w != null && w.urban != null;
     }
 
     /**
      * The salvage of the block at a cell, or null for one that is not taken apart: materials,
-     * stairs, glass, debris and everything legacy keep their own break rules. A door is taken down
+     * stairs, glass, debris and the wilderness's own blocks keep their own break rules. A door is taken down
      * whole, open; a closed door still has its entry, which {@link #refusal} explains.
      */
     public static Entry entry(World w, Vec3i p, BlockType t) {
@@ -92,7 +92,7 @@ public final class SalvageTable {
             case BARRICADE -> wood("plank barricade", 1.5f, ItemType.PLANK, 2);
             case BARRICADE_METAL -> new Entry("sheet-metal barricade", 3f, ToolKind.PICKAXE, false, true,
                     stacks(ItemType.SHEET_METAL, 1, ItemType.SCRAP, 1));
-            // Layout fifteen's devices (milestone 19) come apart for most of what they cost; nothing
+            // The refuge devices (milestone 19) come apart for most of what they cost; nothing
             // carries one away whole, so its fuel and wear never ride along on an item.
             case GENERATOR -> metal("generator", 6f, ItemType.SPARE_PARTS, 2,
                     ItemType.SCRAP, 2, ItemType.SHEET_METAL, 1);
@@ -100,7 +100,7 @@ public final class SalvageTable {
                     stacks(ItemType.SPARE_PARTS, 1));
             case WATER_PURIFIER -> metal("water purifier", 4f, ItemType.SHEET_METAL, 1,
                     ItemType.SPARE_PARTS, 1, ItemType.SCRAP, 1);
-            // Layout sixteen's radio (milestone 20) gives its transmitter module back, first so wear never takes it.
+            // The radio (milestone 20) gives its transmitter module back, first so wear never takes it.
             case RADIO -> metal("radio workstation", 4f, ItemType.TRANSMITTER_MODULE, 1,
                     ItemType.SCRAP, 1);
             default -> null;
@@ -117,7 +117,7 @@ public final class SalvageTable {
             case ENGINE -> metal("wrecked car's engine", 7f, ItemType.SPARE_PARTS, 2, ItemType.SCRAP, 1);
             case CABIN -> wreck.burnt() ? metal("burnt-out car cabin", 4f, ItemType.SCRAP, 2)
                     : metal("wrecked car cabin", 4f, ItemType.FIBER, 3, ItemType.SCRAP, 1);
-            // Layout fifteen (milestone 19): a car that did not burn still has a little fuel in its
+            // Milestone 19: a car that did not burn still has a little fuel in its
             // tank, the city's one source of it; the can comes first, so wear never takes it.
             case BODY -> !wreck.burnt() && wreck.isTank(p.x(), p.y(), p.z())
                     ? metal("car's fuel tank", 5f, ItemType.FUEL_CAN, 1, ItemType.SCRAP, 2)
@@ -205,7 +205,7 @@ public final class SalvageTable {
             if (i == 0) { count = Math.max(1, count); }
             if (count > 0) { out.add(new ItemStack(base.type, count)); }
         }
-        // Layout seventeen (milestone 23): a piece the player set down never gives back anything the
+        // Milestone 23: a piece the player set down never gives back anything the
         // recipe that makes it does not spend, nor more of it, so building and taking apart can never
         // mint a part. A rebuilt workbench comes apart for planks and scrap, never the workshop's spare part.
         Recipe recipe = w.changedBlocks.containsKey(p) ? recipeFor(w, t) : null;

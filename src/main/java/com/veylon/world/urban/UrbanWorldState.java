@@ -11,10 +11,10 @@ import com.veylon.world.Chunk;
  * can never inherit the previous world's.
  *
  * <p>The layout revision is the city's, {@value UrbanRevision#LAYOUT_ECONOMY}. The content revision
- * is resolved separately: bootstrap records the current one for a fresh world before any chunk
- * generates, while a load leaves it unresolved until the {@code urban.meta} section has been read.
- * Reading it before then throws, so content can never be rolled against a revision a save is about
- * to replace.
+ * is resolved separately: bootstrap records it for a fresh world before any chunk generates, while
+ * a load leaves it unresolved until the {@code urban.meta} section has been read. Until then reading
+ * it throws, and the container ledger and the encounter and site directors stand still, so the
+ * blocks a load restores first are never taken for changes made in play.
  *
  * <h2>Plans and queries</h2>
  *
@@ -41,7 +41,7 @@ public final class UrbanWorldState {
     public static final int MAX_REGION_PLANS = 16;
     /** Pure building plans only; no fixture or container state lives in this cache. */
     public static final int MAX_BUILDING_PLANS = 256;
-    /** Transit segments of layout ten kept at once; a region reads two, a junction chunk four. */
+    /** Transit segments kept at once; a region reads two, a junction chunk four. */
     public static final int MAX_TRANSIT_SEGMENTS = 64;
     /**
      * Route catalogues (one per cached region, at most {@value #MAX_REGION_PLANS}) and transit
@@ -54,38 +54,38 @@ public final class UrbanWorldState {
     private final long seed;
     private final BoundedPlanCache<Long, DistrictPlan> regionPlans;
     private final BoundedPlanCache<Long, BuildingPlan> buildingPlans;
-    /** Layout ten: each region's route catalogue, beside its plan. */
+    /** Each region's route catalogue, beside its plan. */
     private final BoundedPlanCache<Long, RouteCatalogue> routeCatalogues;
     private final BoundedPlanCache<Long, TransitNetwork.Segment> transitSegments;
-    /** Layout eleven: each region's growth sites and wildlife habitats, beside its plan. */
+    /** Each region's growth sites and wildlife habitats, beside its plan. */
     private final BoundedPlanCache<Long, EcologySites> ecologySites;
-    /** Layout twelve: each region's survivor camp and hidden refuge, beside its plan. */
+    /** Each region's survivor camp and hidden refuge, beside its plan. */
     private final BoundedPlanCache<Long, SurvivorSites> survivorSites;
-    /** Layout fourteen: each region's burnt-out cars, beside its plan. */
+    /** Each region's burnt-out cars, beside its plan. */
     private final BoundedPlanCache<Long, VehicleSites> vehicleSites;
-    /** Encounter catalogues three to six: the parcels each region's threat budget occupies (milestone 24). */
+    /** The parcels each region's threat budget occupies (milestone 24). */
     private final BoundedPlanCache<Long, java.util.List<Integer>> threatBudgets;
     private int contentRevision = UNRESOLVED;
     /** Persistent sparse state, separate from evictable pure plan caches. */
     public final UrbanContainers containers = new UrbanContainers();
-    /** Layout ten: the stations and hidden cellars this world's survivor has found. */
+    /** The stations and hidden cellars this world's survivor has found (milestone 14). */
     public final UrbanDiscovery discovery = new UrbanDiscovery();
-    /** Layout fourteen: the strength left in damaged barricades and in braced doors (milestone 18). */
+    /** The strength left in damaged barricades and in braced doors (milestone 18). */
     public final UrbanFortifications fortifications = new UrbanFortifications();
-    /** Layout fourteen: the storeys the survivor has claimed as refuges, and home (milestone 18). */
+    /** The storeys the survivor has claimed as refuges, and home (milestone 18). */
     public final UrbanRefuges refuges = new UrbanRefuges();
-    /** Layout fifteen: the water drawn from each building's taps (milestone 19). */
+    /** The water drawn from each building's taps, and the refuge devices (milestone 19). */
     public final UrbanUtilities utilities = new UrbanUtilities();
-    /** Layout sixteen: what the survivor has learned and done toward the city's communications (milestone 20). */
+    /** What the survivor has learned and done toward the city's communications (milestone 20). */
     public final UrbanMissions missions = new UrbanMissions();
-    /** Layout sixteen: the districts walked and buildings entered, which the map labels (milestone 21). */
+    /** The districts walked and buildings entered, which the map labels (milestone 21). */
     public final UrbanVisits visits = new UrbanVisits();
-    /** Layout sixteen: the world's relay mast, planned once on first need (milestone 20). */
+    /** The world's relay mast, planned once on first need (milestone 20). */
     private RelaySites.Site relay;
     private boolean relayPlanned;
     /**
-     * The starter refuge and its ground-floor respawn anchor (milestone 08). In layout fourteen it
-     * is the fallback respawn behind the claimed refuges, and its ground floor is the first claim.
+     * The starter refuge and its ground-floor respawn anchor (milestone 08): the
+     * fallback respawn behind the claimed refuges, and its ground floor is the first claim.
      */
     public long refugeBuilding;
     public com.veylon.util.Vec3i refugeAnchor;
@@ -131,11 +131,11 @@ public final class UrbanWorldState {
     /**
      * Fixes this world's content revision. A world resolves it exactly once.
      *
-     * @throws IllegalArgumentException for any revision but the economy's, the only one the city rolls
+     * @throws IllegalArgumentException for any revision but {@link UrbanRevision#ECONOMY_CONTENT}, the city's own
      * @throws IllegalStateException if the revision was already resolved
      */
     public void resolveContentRevision(int revision) {
-        // The city rolls the economy's supplies alone (milestone 23).
+        // The survival economy's tables (milestone 23) are the only ones.
         if (revision != UrbanRevision.ECONOMY_CONTENT) {
             throw new IllegalArgumentException("the city requires urban content revision "
                     + UrbanRevision.ECONOMY_CONTENT);
@@ -149,7 +149,7 @@ public final class UrbanWorldState {
 
     // ---- generation ----------------------------------------------------------
 
-    /** Generates one chunk of this world's urban layout; writes only inside it. */
+    /** Generates one chunk of the city; writes only inside it. */
     public void stamp(Chunk chunk, float soilMoisture) {
         int rx = StreetNetwork.regionOf(chunk.cx * Chunk.SX);
         int rz = StreetNetwork.regionOf(chunk.cz * Chunk.SZ);
@@ -186,11 +186,10 @@ public final class UrbanWorldState {
      */
     public DistrictPlan regionPlan(int rx, int rz) {
         long key = UrbanIds.district(rx, rz);
-        // The six districts on the layout-two street lattice.
         return regionPlans.get(key, ignored -> CityPlanner.planDistricts(seed, rx, rz));
     }
 
-    /** The building catalogue the city plans with: the route catalogue, template seven. */
+    /** The template number of a building planned with its routes; the starter superblock's plans record four. */
     public int buildingTemplateRevision() { return UrbanRevision.BUILDING_TEMPLATE_ROUTES; }
 
     public int cachedBuildingPlans() { return buildingPlans.size(); }
@@ -199,8 +198,8 @@ public final class UrbanWorldState {
     public BuildingPlan buildingAt(int x, int z) {
         ParcelPlan parcel = parcelAt(x, z);
         if (parcel == null) { return null; }
-        // The family follows the parcel's own (pure, cached) district plan, and template seven adds
-        // the region's routes from its cached catalogue.
+        // The family follows the parcel's own (pure, cached) district plan, and its routes come from
+        // the region's cached catalogue.
         return buildingPlans.get(UrbanIds.building(parcel.id(), 0), ignored ->
                 BuildingPlanner.planRoutes(seed, parcel, planAt(x, z), routes(StreetNetwork.regionOf(x),
                         StreetNetwork.regionOf(z))).plan());
@@ -218,7 +217,7 @@ public final class UrbanWorldState {
     }
 
     /**
-     * The planned lock of a compound gate leaf (layout thirteen): keyed, as its guards keep it;
+     * The planned lock of a compound gate leaf (milestone 17): keyed, as its guards keep it;
      * {@link com.veylon.world.FixtureStates#LOCK_NONE} for any other cell. Plans only.
      */
     public int compoundLockAt(int x, int y, int z) {
@@ -288,7 +287,6 @@ public final class UrbanWorldState {
         return vehicles(StreetNetwork.regionOf(x), StreetNetwork.regionOf(z)).wreckAt(x, y, z);
     }
 
-    /** Vehicle plans currently cached, for the runtime bounds snapshot; never above {@value #MAX_REGION_PLANS}. */
     /**
      * The city's relay mast, planned on first need and kept: one record, pure and rebuilt
      * identically in any session; null only on a seed no test has found, where no civic roof leaves
@@ -308,11 +306,12 @@ public final class UrbanWorldState {
         return r != null && r.holds(x, y, z);
     }
 
+    /** Vehicle plans currently cached, for the runtime bounds snapshot; never above {@value #MAX_REGION_PLANS}. */
     public int cachedVehiclePlans() {
         return vehicleSites.size();
     }
 
-    /** One transit segment of layout ten, planned once and cached; absent beyond the planned city. */
+    /** One transit segment, planned once and cached; absent beyond the planned city. */
     public TransitNetwork.Segment segment(boolean northSouth, int line, int index) {
         return transitSegments.get(TransitNetwork.key(northSouth, line, index),
                 ignored -> TransitNetwork.plan(seed, northSouth, line, index, this::regionPlan));
@@ -346,9 +345,9 @@ public final class UrbanWorldState {
     }
 
     /**
-     * The parcel indices a region's threat budget occupies under encounter catalogues three to six,
-     * planned once and cached (urban milestone 24). The planner is pure in the region's plans, so an
-     * evicted budget comes back identical.
+     * The parcel indices a region's threat budget occupies, planned once and cached
+     * (urban milestone 24). The planner is pure in the region's plans, so an evicted budget comes
+     * back identical.
      */
     public java.util.List<Integer> threatBudget(int rx, int rz, java.util.function.Supplier<java.util.List<Integer>> planner) {
         return threatBudgets.get(UrbanIds.district(rx, rz), ignored -> java.util.List.copyOf(planner.get()));

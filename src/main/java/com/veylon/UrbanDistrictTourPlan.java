@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The milestone-13 district tour's stops, read from the frozen plans only: one walked
+ * The milestone-13 district tour's stops, read from the city's pure plans only: one walked
  * transition between two districts and, for each of the six, a subject that shows what makes
  * it different and a clear walkable cell to see it from.
  *

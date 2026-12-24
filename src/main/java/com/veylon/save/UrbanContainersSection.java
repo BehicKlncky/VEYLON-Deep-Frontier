@@ -20,7 +20,7 @@ import java.util.Set;
 
 /**
  * urban.containers v1: 20-byte header then fixed 36-byte rows, at most 32,768.
- * Inventory bytes remain solely in the frozen core crate map; each live row
+ * Inventory bytes remain solely in the core body's crate map; each live row
  * declares whether that authoritative inventory exists. No second item copy.
  */
 final class UrbanContainersSection {

@@ -6,12 +6,12 @@ import java.util.List;
 import java.util.TreeSet;
 
 /**
- * What the survivor has found of a layout-ten city's secret and underground places (milestone
+ * What the survivor has found of the city's secret and underground places (milestone
  * 14): transit stations and hidden cellars, by stable id.
  *
  * <p>A site enters the ledger only when it is observed: a station when the player stands in
  * it, a cellar when its loose panel is opened or the player stands inside. Planning or
- * generating a site never adds it, so nothing (a later map layer included) can reveal a secret
+ * generating a site never adds it, so nothing (the map included) can reveal a secret
  * before the player has found it. The ledger is persistent ({@code urban.discovery}), bounded
  * by {@value #MAX_SITES} sites, and belongs to one world: a new world or a load starts its own.
  */

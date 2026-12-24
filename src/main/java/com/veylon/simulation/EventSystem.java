@@ -246,8 +246,8 @@ public class EventSystem implements SlowTickSystem {
 
     /**
      * {@link #idle}, and never in an urban world: these events place wolves or
-     * meteors at the column top, which in a city is a roof (decision D-28). A
-     * legacy world's roll sequence is unchanged; an urban world's rejected roll
+     * meteors at the column top, which in a city is a roof (decision D-28). The
+     * wilderness's roll sequence is unchanged; an urban world's rejected roll
      * falls through to the next rung like any other rejection.
      */
     private static EventDefinition.Precondition idleOffTheStreets(EventType type) {

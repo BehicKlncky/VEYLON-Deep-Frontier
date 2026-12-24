@@ -3,13 +3,13 @@ package com.veylon.world.urban;
 import com.veylon.world.Biome;
 
 /**
- * What each of the six districts means to the player under layout revision 9 (milestone 13).
+ * What each of the six districts means to the player (milestone 13).
  *
  * <p>The district stays a separate urban layer over the climate {@link Biome} (D-08): it maps
  * to one existing biome, so temperature, weather, sky, ambience and plant consumers keep their
  * meaning and no biome ordinal changes. The rest of a district's identity lives where it acts:
  * superblocks, uses, storeys and overlays in {@link CityPlanner}, the building mix in the
- * district catalogue, and loot through the frozen content-three district biases.
+ * district catalogue, and loot through the district biases of {@link LootTables}.
  *
  * <ul>
  *   <li>{@link Profile#climate}: the biome every column of the district reports.</li>

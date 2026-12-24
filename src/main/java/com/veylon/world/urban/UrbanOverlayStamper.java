@@ -4,7 +4,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 
 /**
- * Stamps one chunk's slice of a layout-nine region's canal basins and {@link UrbanOverlay}
+ * Stamps one chunk's slice of a region's canal basins and {@link UrbanOverlay}
  * raster (milestone 13), after the streets and buildings. Like every urban stamper it writes
  * only inside the chunk being generated, from the pure plan, so a region's overlays are the
  * same whichever chunk generates first; work is 256 columns.

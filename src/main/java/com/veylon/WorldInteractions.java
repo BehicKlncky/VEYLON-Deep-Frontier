@@ -100,12 +100,12 @@ final class WorldInteractions {
     // ------------------------------------------------------------------
 
     void rightClick() {
-        // Layout sixteen: a part fitted to the aimed relay (urban milestone 20).
+        // A part fitted to the aimed relay (urban milestone 20).
         if (game.refuges.comms.rightClick(game.player.selected())) {
             game.swingTimer = Math.max(game.swingTimer, SECONDARY_SWING_SECONDS);
             return;
         }
-        // Layout fifteen: fuel, parts and water used on an aimed device come before drinking or placing.
+        // Fuel, parts and water used on an aimed device come before drinking or placing.
         if (game.refuges.utilities.rightClick(game.player.selected())) {
             game.swingTimer = Math.max(game.swingTimer, SECONDARY_SWING_SECONDS);
             return;
@@ -152,7 +152,7 @@ final class WorldInteractions {
             game.consumables.eat(held);
             return;
         }
-        // Layout fourteen: boarding up, bracing, repairs and hanging doors (urban milestone 18).
+        // Boarding up, bracing, repairs and hanging doors (urban milestone 18).
         if (Fortification.rightClick(game, held)) {
             return;
         }
@@ -323,9 +323,9 @@ final class WorldInteractions {
             }
             case WOOD_DOOR, WOOD_DOOR_OPEN, METAL_DOOR, METAL_DOOR_OPEN, WINDOW, WINDOW_OPEN ->
                     FixtureActions.interact(game, pos.x(), pos.y(), pos.z());
-            // Layout fifteen: a device's switch (urban milestone 19).
+            // A device's switch (urban milestone 19).
             case GENERATOR, ELECTRIC_LAMP, WATER_PURIFIER, RADIO -> game.refuges.utilities.toggle(pos);
-            // Layout sixteen: F at the relay says what it still lacks (urban milestone 20).
+            // F at the relay says what it still lacks (urban milestone 20).
             case RELAY -> {
                 game.log(game.refuges.comms.relayPrompt() + ".");
                 yield true;
@@ -417,9 +417,9 @@ final class WorldInteractions {
     }
 
     /**
-     * F on a bed. In a layout-fourteen city a crouched press claims its storey or gives a refuge up
-     * instead of sleeping, and a bed of a claimed refuge becomes its sleeping place and home
-     * (urban milestone 18); then the sleep goes ahead as it always has.
+     * F on a bed. In a city a crouched press claims its storey or gives a refuge up instead
+     * of sleeping, and a bed of a claimed refuge becomes its sleeping place and home (urban
+     * milestone 18); then the sleep goes ahead as it always has.
      */
     private void rest(Vec3i pos, boolean campBed) {
         if (game.refuges.atBed(pos)) {
@@ -467,7 +467,7 @@ final class WorldInteractions {
     }
 
     /**
-     * Drinking untreated water where it stands: open water, or a layout-fifteen tap (urban milestone
+     * Drinking untreated water where it stands: open water, or a city's tap (urban milestone
      * 19). It quenches as much either way and risks the same sickness.
      *
      * @param what what was drunk, for the log, or null for open water's own words
@@ -709,7 +709,7 @@ final class WorldInteractions {
     }
 
     private void collectorInteract(Vec3i pos) {
-        // Layout fifteen: a planned basin is a tap on its building's pipes, not a rain collector.
+        // A planned basin is a tap on its building's pipes, not a rain collector.
         if (game.refuges.utilities.tap(pos)) {
             return;
         }

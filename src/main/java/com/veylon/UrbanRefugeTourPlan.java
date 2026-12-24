@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Where the milestone-18 refuge tour ({@code urban_refuge}) goes on a generator-17 world, read from
+ * Where the milestone-18 refuge tour ({@code urban_refuge}) goes in the city, read from
  * pure plans:
  * <ul>
  *   <li>the abandoned apartment beside the starter refuge nearest the refuge's bed, and on its first

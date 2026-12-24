@@ -27,8 +27,8 @@ import java.util.Locale;
 import static org.lwjgl.glfw.GLFW.*;
 
 /**
- * The milestone-23 extended-play tour ({@code VEYLON_SCENE=urban_economy}) on a generator-20 world:
- * two and a half days of survival in the economy city, played in real time with ordinary controls.
+ * The milestone-23 extended-play tour ({@code VEYLON_SCENE=urban_economy}): two and a half days of
+ * survival in the city, played in real time with ordinary controls.
  *
  * <ul>
  *   <li>Day one: the refuge's own stores, then the first trip next door (a pry tool, scrap, offcuts,

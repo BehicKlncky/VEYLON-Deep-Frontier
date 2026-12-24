@@ -21,11 +21,12 @@ import static org.lwjgl.glfw.GLFW.*;
 
 /**
  * Urban package 25 ({@code save_audit}): a session begun from a save already in an isolated slot,
- * a genuine legacy world or the integrated city, loaded as F9 loads one. Then ordinary controls: a
- * walk to a stored container with W and mouse look, its screen opened with the use button (F would
- * serve a carcass or a person within reach first), or with no container near a short walk with W;
- * the pack opened with E and the map with M, each captured; then F5 and F9, after which the world
- * must hold exactly what F5 wrote. It refuses to run without an isolated data directory, since it reads and writes the slot.
+ * a wilderness world or the city, loaded as F9 loads one. Then ordinary controls: a walk to a
+ * stored container with W and mouse look, its screen opened with the use button (F would serve a
+ * carcass or a person within reach first), or with no container near a short walk with W; the pack
+ * opened with E and the map with M, each captured; then F5 and F9, after which the world must hold
+ * exactly what F5 wrote. It refuses to run without an isolated data directory, since it reads and
+ * writes the slot.
  */
 final class SaveAuditQaScene extends UrbanRouteScene {
     static final double DEADLINE_SECONDS = 150;

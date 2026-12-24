@@ -6,11 +6,10 @@ import java.util.List;
  * One reserved building parcel of a district plan.
  *
  * <p>A parcel is a rectangle of 12 to 32 blocks per side (decision D-06)
- * fronting a street. Layout revision 2 reserves it and stamps it flat: a stone
- * outline around a dirt lot, with its entrances and its stair-core footprint
- * marked. The building that will stand on it comes from package 05 under a
- * later generator version; until then the parcel is a promise about where a
- * building may go and which cells it must keep open, not a building.
+ * fronting a street, with its entrances and its stair-core footprint. The
+ * parcel says where a building may go and which cells it must keep open;
+ * {@link BuildingPlanner} plans the one building that stands on it, and
+ * {@link UrbanBuildingStamper} stamps that building over the lot.
  *
  * <p>Its index is {@code superblock * 8 + slot}: stable however many parcels the
  * other superblocks of the region hold, and within the seven bits
@@ -44,12 +43,12 @@ public record ParcelPlan(int index, long id, int superblock, Use use,
     /** Entrances are two cells wide (rule A11). */
     public static final int ENTRANCE_WIDTH = 2;
 
-    /** What a parcel is reserved for. The ids are stable text for later sections. */
+    /** What a parcel is reserved for. The ids are stable text. */
     public enum Use {
         RESIDENTIAL("residential"),
         /** A shop, including a corner shop in a residential district. */
         COMMERCIAL("commercial"),
-        /** Utility or service reservation for later infrastructure. */
+        /** The region's service reservation, which carries a warehouse where one fits. */
         SERVICE("service"),
         /** The starter refuge site of region (0, 0). */
         REFUGE("refuge");

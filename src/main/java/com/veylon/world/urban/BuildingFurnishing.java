@@ -13,10 +13,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Frozen revision-two furnishings. The entire building is furnished before a chunk slice is
+ * A walk-up's furnishings (template two). The entire building is furnished before a chunk slice is
  * stamped; no placement consults neighbours, generated chunks or mutable interaction state.
  * Furniture hugs the facade, leaving the interior interaction lane, anchors and core clear.
- * Containers reserve identities and functions only: package 07 owns their contents.
+ * Containers reserve identities and functions only: {@link UrbanContainers} owns their
+ * contents.
  */
 public final class BuildingFurnishing {
     public static final int MAX_ROOM_FIXTURES = 6;
@@ -28,7 +29,7 @@ public final class BuildingFurnishing {
     public enum ContainerUse {
         KITCHEN_CABINET, FRIDGE, PANTRY_SHELF, BATHROOM_CABINET, WARDROBE,
         DRESSER_DESK, UTILITY_LOCKER, SHOP_SHELF, STOCKROOM_CRATE,
-        // Template revision five: secured dispensary and armoury stock, treatment rooms, racks and tools.
+        // The commercial and civic families: secured dispensary and armoury stock, treatment rooms, racks and tools.
         MEDICINE_CABINET, ARMORY_LOCKER, TREATMENT_CABINET, WAREHOUSE_RACK, TOOL_CHEST
     }
 
@@ -44,8 +45,8 @@ public final class BuildingFurnishing {
             for (Room room : floor.rooms()) {
                 if (room.id() != roomId) { continue; }
                 List<Function> functions = room.functions();
-                // Revision-five functions never occur in earlier rooms, so checking them first
-                // leaves every frozen walk-up role unchanged.
+                // The commercial and civic functions never occur in a walk-up's rooms, so checking
+                // them first leaves every walk-up role as it is.
                 if (functions.contains(Function.PHARMACY)) { return ContainerUse.MEDICINE_CABINET; }
                 if (functions.contains(Function.SECURITY)) { return ContainerUse.ARMORY_LOCKER; }
                 if (functions.contains(Function.CLINIC)) { return ContainerUse.TREATMENT_CABINET; }
@@ -82,7 +83,7 @@ public final class BuildingFurnishing {
         }
         PlanVolume.Builder voxels = original.voxels().edit();
         List<Fixture> fixtures = new ArrayList<>();
-        // The original catalogue's sparse placeholders are replaced, never layered twice.
+        // The skeleton's sparse placeholders are replaced, never layered twice.
         for (Fixture fixture : original.fixtures()) {
             if (fixture.kind() == FixtureKind.CONTAINER || fixture.kind() == FixtureKind.FURNITURE) {
                 Vec3i p = fixture.position();

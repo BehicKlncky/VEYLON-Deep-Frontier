@@ -25,11 +25,11 @@ public record SuperblockPlan(int index, int i, int j, Kind kind,
         /** A paved square with planted trees; commercial, civic and quarantine districts. */
         PLAZA,
         /**
-         * A flooded district's canal basin (layout revision 9): two-deep water crossed by a
+         * A flooded district's canal basin: two-deep water crossed by a
          * causeway from each of its four streets.
          */
         CANAL,
-        /** An industrial district's fenced, paved yard (layout revision 9). */
+        /** An industrial district's fenced, paved yard. */
         YARD
     }
 

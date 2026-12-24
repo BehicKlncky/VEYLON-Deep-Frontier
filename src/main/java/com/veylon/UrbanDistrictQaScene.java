@@ -15,8 +15,8 @@ import java.util.Locale;
 import static org.lwjgl.glfw.GLFW.*;
 
 /**
- * The milestone-13 district tour ({@code VEYLON_SCENE=urban_districts}) on a generator-12 world
- * from {@code VEYLON_GENERATOR=urban-dev}, in either game mode.
+ * The milestone-13 district tour ({@code VEYLON_SCENE=urban_districts}) of the city, in either
+ * game mode.
  *
  * <p>It first walks one district transition with ordinary controls (W and mouse look through
  * the production input seam): from a staged start on a local street's sidewalk forty blocks

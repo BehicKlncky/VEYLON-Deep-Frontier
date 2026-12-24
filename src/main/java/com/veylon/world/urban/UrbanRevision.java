@@ -10,9 +10,10 @@ package com.veylon.world.urban;
  * refuses any other. Under the current-version save policy a change to the city's blocks, plans or
  * ids changes the one city; it adds no generator and no revision.
  *
- * <p>The <b>building template</b> numbers are plan data. A {@link BuildingPlan} names the step that
- * finished it, which tells kinds of plan apart and which the plan fingerprints hash. Six names no
- * plan: it was the district catalogue, which chose among the plans of four and five.
+ * <p>The <b>building template</b> numbers are plan data. A {@link BuildingPlan} names the last step
+ * that worked on it, and the plan fingerprints hash that number: a finished building carries four in
+ * the starter superblock and seven everywhere else, and the lower numbers are the steps before. Six
+ * names no plan: it was the district catalogue, which chose among the plans of four and five.
  *
  * <p>The <b>content</b> number covers what is rolled rather than stamped: loot, encounter and trade
  * tables. It never shapes geometry. The city's is {@value #ECONOMY_CONTENT}: a new world records it
@@ -29,9 +30,9 @@ public final class UrbanRevision {
     public static final int BUILDING_TEMPLATE_FURNISHED = 2;
     /** A furnished walk-up with its shaped stairs ({@code BuildingStairShapes}). */
     public static final int BUILDING_TEMPLATE_SHAPED_STAIRS = 3;
-    /** A finished walk-up, the starter superblock's included ({@link UrbanStarterSite}). */
+    /** A walk-up with the starter layer ({@link UrbanStarterSite}); the starter superblock's are finished here. */
     public static final int BUILDING_TEMPLATE_STARTER = 4;
-    /** A commercial or civic family on the walk-up skeleton ({@link CivicTemplates}). */
+    /** A commercial or civic family on the walk-up skeleton ({@link CivicTemplates}), before its routes. */
     public static final int BUILDING_TEMPLATE_CIVIC = 5;
     /**
      * A building planned with its routes: basements, service doors, hidden cellars, guarded parapets,

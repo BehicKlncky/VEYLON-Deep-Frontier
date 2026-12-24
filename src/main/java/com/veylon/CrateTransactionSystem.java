@@ -153,10 +153,10 @@ final class CrateTransactionSystem {
     }
 
     /**
-     * The HUD line for a container the player faces in a layout-sixteen city (urban milestone 21):
+     * The HUD line for a container the player faces in a city (urban milestone 21):
      * what it is, whose it is, and what searching it costs or how far it got, read from the ledger
-     * and the plan without touching either, rolling nothing and registering no site. Null outside
-     * such a city, where the older lines stand.
+     * and the plan without touching either, rolling nothing and registering no site. Null in
+     * the wilderness, whose containers have lines of their own.
      */
     String containerPrompt(Vec3i pos) {
         var world = game.world;
@@ -274,7 +274,7 @@ final class CrateTransactionSystem {
         if (openEntry == null) { return "Click an item to transfer it."; }
         String site = openEntry.owner == UrbanContainers.Owner.SURVIVOR
                 ? game.settlementManager.urbanSites.storageLabel(game, openEntry.ownerId) : null;
-        // Layout fourteen: nobody else's storage inside a claimed storey is the refuge's (milestone 18).
+        // Nobody else's storage inside a claimed storey is the refuge's (milestone 18).
         Vec3i p = openEntry.position;
         if (site == null && openEntry.owner != UrbanContainers.Owner.SURVIVOR
                 && game.world.urban.refuges.at(game.world, p.x(), p.y(), p.z()) != null) {
@@ -420,7 +420,7 @@ final class CrateTransactionSystem {
             if (openEntry != null) {
                 game.world.urban.containers.compact(game.world,openEntry);
                 game.openCrate = game.world.crateContents.get(openEntry.position);
-                // Layout sixteen: a part of the old relay, recovered (urban milestone 20).
+                // A part of the old relay, recovered (urban milestone 20).
                 com.veylon.settlement.UrbanComms.onTaken(game, type, taken);
                 com.veylon.settlement.UrbanMissionBoard.onTaken(game, openEntry, type, taken);
             }

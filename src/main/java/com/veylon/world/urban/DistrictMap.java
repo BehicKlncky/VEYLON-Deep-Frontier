@@ -1,7 +1,7 @@
 package com.veylon.world.urban;
 
 /**
- * The district identity of every planning region under layout revision 9 (milestone 13).
+ * The district identity of every planning region (milestone 13).
  *
  * <p>Pure: a function of the seed and the region coordinates, so neighbouring regions agree
  * about each other (a cordon or a canal never depends on which region was planned first) and

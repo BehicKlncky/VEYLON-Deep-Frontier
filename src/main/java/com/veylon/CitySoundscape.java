@@ -202,7 +202,7 @@ final class CitySoundscape {
     /**
      * Which distant sound a district makes, for a uniform draw {@code u}: shutters in the housing,
      * glass downtown, metal in the yards and along the cordon, water in the flooded quarter, and a
-     * little falling masonry everywhere. Cities without districts sound like housing.
+     * little falling masonry everywhere. Ground beyond the city plan sounds like housing.
      */
     static Cue distantCue(UrbanDistrict district, float u) {
         Cue[] table = switch (district == null ? UrbanDistrict.RESIDENTIAL : district) {

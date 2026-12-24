@@ -74,7 +74,7 @@ final class PlayerBlockActions {
     private static final float CREATIVE_BREAK_EPSILON = 0.000001f;
 
     private final Game game;
-    /** Taking pieces apart for materials in a layout-fourteen city (urban milestone 18). */
+    /** Taking pieces apart for materials in a city (urban milestone 18). */
     final Dismantling dismantling;
     /** Whether the last held frame was taking a piece apart; a change restarts the work. */
     private boolean wasDismantling;
@@ -267,7 +267,7 @@ final class PlayerBlockActions {
         if (!FixtureActions.mayBreak(game, pos, type, held)) {
             return false;
         }
-        // Layout fourteen: a door braced behind takes blows on its brace before it can be forced.
+        // A door braced behind takes blows on its brace before it can be forced.
         if (Fixtures.isClosedDoor(type) && Fortification.braceTakesPlayerBlow(game, pos)) {
             game.combat.consumeDurability(held, BREAK_DURABILITY_COST);
             return true;
@@ -464,7 +464,7 @@ final class PlayerBlockActions {
         if (door && (!FixtureActions.doorFits(game.world, px, py, pz) || wouldCollide(px, py + 1, pz))) {
             return false;
         }
-        // Layout fifteen: a device goes on a building's wiring, one generator to a building (urban 19).
+        // A device goes on a building's wiring, one generator to a building (urban 19).
         String wiring = game.refuges.utilities.placementRefusal(new Vec3i(px, py, pz), place);
         if (wiring != null) {
             game.log(wiring + ".");

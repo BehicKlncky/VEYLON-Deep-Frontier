@@ -84,7 +84,7 @@ public class SettlementManager
     public final CounterattackDirector counterattacks = new CounterattackDirector();
     /** Off-screen food, illness, morale and population for dormant settlements. */
     private final DormantSettlementSimulation dormantSim = new DormantSettlementSimulation();
-    /** Survivor camps and hidden refuges of layout twelve (urban milestone 16), beside the legacy settlements. */
+    /** The city's survivor camps, hidden refuges and compounds (urban milestones 16 and 17), beside the legacy settlements. */
     public final UrbanSiteDirector urbanSites = new UrbanSiteDirector();
 
     /** Admission categories for the single combined NPC budget. */

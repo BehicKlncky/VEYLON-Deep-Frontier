@@ -14,7 +14,7 @@ import com.veylon.world.urban.BuildingPlan.Variant;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Frozen walk-ups and small shops, with separately versioned furnishing overlays. */
+/** The skeleton of walk-ups and small shops, and the layers that finish them. */
 public final class BuildingTemplates {
     public static final int REVISION = UrbanRevision.BUILDING_TEMPLATE_WALKUPS;
     public static final int MAX_STOREYS = 5;
@@ -85,7 +85,7 @@ public final class BuildingTemplates {
         }
     }
 
-    /** Frozen walk-up and shop functions of revision one, by storey. */
+    /** Room functions of a walk-up or shop, by storey. */
     static FloorProgram walkUp(Family family, int f, boolean minimal, ParcelPlan parcel) {
         boolean shop = family == Family.SHOP && f == 0;
         int depth = parcel.frontage().dx == 0 ? parcel.depth() : parcel.width();

@@ -13,8 +13,8 @@ import com.veylon.world.urban.UrbanFortifications;
 import com.veylon.world.urban.UrbanIds;
 
 /**
- * Fortifying a layout-fourteen city's rooms (urban milestone 18): barricades, braced doors and
- * modest repairs, all ordinary recorded voxel edits and fixture state, with their strength kept in
+ * Fortifying a city's rooms (urban milestone 18): barricades, braced doors and modest repairs, all
+ * ordinary recorded voxel edits and fixture state, with their strength kept in
  * {@link UrbanFortifications}.
  *
  * <ul>
@@ -63,7 +63,7 @@ public final class Fortification {
     private Fortification() {
     }
 
-    /** True in a world whose rules include fortification: layout fourteen. */
+    /** True in a city: the wilderness has no fortification. */
     static boolean applies(World w) {
         return SalvageTable.applies(w);
     }

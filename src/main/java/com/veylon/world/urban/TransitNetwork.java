@@ -3,7 +3,7 @@ package com.veylon.world.urban;
 import com.veylon.world.BlockType;
 
 /**
- * The abandoned transit layer of layout ten (milestone 14): tunnels under the boundary
+ * The abandoned transit layer (milestone 14): tunnels under the boundary
  * avenues, as pure functions of the seed and the avenue they run under.
  *
  * <h2>Where tunnels run</h2>

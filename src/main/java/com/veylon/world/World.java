@@ -58,7 +58,7 @@ public class World implements VoxelAccess {
     /** The generator this world was made with, which its save's header names. */
     public final int generatorVersion;
     public final WorldGenerator generator;
-    /** Urban foundation state; present exactly when the generator is urban. */
+    /** The city's state; present exactly when the generator is the city. */
     public final UrbanWorldState urban;
     private final ChunkMap chunks = new ChunkMap();
     private final ChunkBlockEdits blockEdits = new ChunkBlockEdits();
@@ -520,7 +520,7 @@ public class World implements VoxelAccess {
         return state != null && state.lit && state.fuelSeconds > 0;
     }
 
-    /** Whether a layout-fifteen work lamp at a cell gives light: switched on and fed (urban milestone 19). */
+    /** Whether a work lamp at a cell gives light: switched on and fed (urban milestone 19). */
     public boolean isLampLit(int x, int y, int z) {
         return urban != null && urban.utilities.lampLit(x, y, z);
     }
@@ -686,11 +686,10 @@ public class World implements VoxelAccess {
 
     /**
      * Whether a chunk of this world may be dropped and later generated again without losing or
-     * changing anything (urban milestone 24, D-241). A generated city's chunk is pure in the seed,
-     * the layout and the stable plans, takes no decoration from a neighbour and gets every recorded
-     * edit and saved door or window state back as it generates ({@link #getOrCreateChunk}). Legacy
-     * terrain writes trees and structures across chunk borders, and the unbuilt urban layouts do
-     * not replay edits, so those worlds keep every chunk they generate.
+     * changing anything (urban milestone 24, D-241). A generated city's chunk is pure in the seed
+     * and the stable plans, takes no decoration from a neighbour and gets every recorded edit and
+     * saved door or window state back as it generates ({@link #getOrCreateChunk}). The wilderness
+     * writes trees and structures across chunk borders, so it keeps every chunk it generates.
      */
     public boolean evictsChunks() {
         return urban != null;
@@ -831,7 +830,7 @@ public class World implements VoxelAccess {
 
     public Biome biomeAt(int x, int z) {
         if (urban != null) {
-            // Six-district cities: each district maps to one climate biome (D-08).
+            // Each of the city's six districts maps to one climate biome (D-08).
             var district = urban.districtAt(x, z);
             return district == null ? Biome.MEADOW
                     : com.veylon.world.urban.DistrictRules.of(district).climate();

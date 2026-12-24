@@ -21,9 +21,9 @@ import java.util.function.BiConsumer;
  * fixture) are ordinary recorded block edits, and {@code World.setBlock}
  * drops the entry of a cell that stops being an operable fixture.
  *
- * <p>Positions, not plan fixture ids, are the key: geometry is frozen per
- * generator version, so a position names the same fixture in every session,
- * and player-placed doors have no plan id at all.
+ * <p>Positions, not plan fixture ids, are the key: the city's geometry is
+ * pure in the seed, so a position names the same fixture in every session, and
+ * player-placed doors have no plan id at all.
  *
  * <p>State bits: {@link #OPEN}; a lock field ({@link #LOCK_NONE},
  * {@link #LOCK_KEYED} for a lock that holds from both sides,

@@ -17,10 +17,9 @@ import static org.lwjgl.glfw.GLFW.GLFW_KEY_F5;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_F9;
 
 /**
- * The dense-city performance tour ({@code VEYLON_SCENE=urban_performance}, urban milestone 24) on a
- * generator-19 or -20 world from {@code VEYLON_GENERATOR=urban-dev}, in either game mode: measured
- * legs through the places a survivor spends time, each reporting its frame times and what a frame
- * spent them on.
+ * The dense-city performance tour ({@code VEYLON_SCENE=urban_performance}, urban milestone 24) of
+ * the city, in either game mode: measured legs through the places a survivor spends time, each
+ * reporting its frame times and what a frame spent them on.
  *
  * <p>A street walked at walking pace across a region seam; the kitchen, upper floor and basement of a
  * generated walk-up and a transit platform and tunnel, looked around; a stronghold yard and a

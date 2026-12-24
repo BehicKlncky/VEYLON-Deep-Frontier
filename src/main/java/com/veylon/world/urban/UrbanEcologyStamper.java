@@ -5,7 +5,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 
 /**
- * Stamps one chunk's slice of a layout-eleven region's growth sites (urban milestone 15), after
+ * Stamps one chunk's slice of a region's growth sites (urban milestone 15), after
  * everything else: the membrane carpet replaces the open ground's top block, clearing any plant
  * on it, and the node stands on the carpet. Like every urban stamper it writes only inside the
  * chunk being generated, from the pure plan, so a site is the same whichever chunk generates

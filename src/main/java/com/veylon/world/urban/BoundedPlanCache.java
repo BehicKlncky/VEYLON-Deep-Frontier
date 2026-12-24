@@ -8,7 +8,7 @@ import java.util.function.Function;
 /**
  * A fixed-capacity, least-recently-used cache for derived urban plans.
  *
- * <p>Plans are pure functions of the seed, the revision and a stable id, so an
+ * <p>Plans are pure functions of the seed and a stable id, so an
  * evicted plan is rebuilt identically on its next request: eviction bounds
  * memory without changing a single generated block, whatever order the world
  * asks in. That is the only kind of value this belongs to — persistent state

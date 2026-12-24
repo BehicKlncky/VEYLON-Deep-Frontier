@@ -20,7 +20,7 @@ import java.util.function.Predicate;
  * The milestone-12 catalogue walk's buildings: for each commercial and civic family, the one
  * nearest the spawn among the nine regions around the origin that shows what the walk must
  * sample. The grocer is a damaged one; the clinic and security post keep their locks; the
- * school and office block have upper floors. Read from the frozen plans only.
+ * school and office block have upper floors. Read from the city's pure plans only.
  */
 record UrbanCataloguePlan(BuildingPlan grocery, BuildingPlan clinic, BuildingPlan school, BuildingPlan office,
                           BuildingPlan security, BuildingPlan warehouse) {

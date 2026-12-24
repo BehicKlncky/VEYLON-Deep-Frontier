@@ -20,10 +20,10 @@ import java.util.Map;
 import static org.lwjgl.glfw.GLFW.*;
 
 /**
- * The milestone-19 utility tour ({@code VEYLON_SCENE=urban_utilities}) on a generator-18 world from
- * {@code VEYLON_GENERATOR=urban-dev}, in either game mode, played with ordinary controls (W, F, C, the
- * number keys, left Control, both mouse buttons, F5, F9 and mouse look through the production input
- * seam), in the starter refuge, the first claimed refuge and home:
+ * The milestone-19 utility tour ({@code VEYLON_SCENE=urban_utilities}) of the city, in either game
+ * mode, played with ordinary controls (W, F, C, the number keys, left Control, both mouse buttons,
+ * F5, F9 and mouse look through the production input seam), in the starter refuge, the first
+ * claimed refuge and home:
  * <ol>
  *   <li>by day, at the kitchen's workbench, a generator rebuilt from salvage through the crafting
  *       screen's own command and put down in the far corner of the kitchen; two work lamps and a

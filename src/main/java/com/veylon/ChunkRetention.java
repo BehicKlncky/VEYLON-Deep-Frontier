@@ -41,7 +41,7 @@ import java.util.Set;
  * still spoiling (its temperature depends on the shelter around it), a survivor site's stash and a
  * compound's running gate, and any body, piece of a body or projectile. Those are what a save keeps
  * in the world's maps or what a load regenerates the chunk for, so a dropped chunk behaves exactly as
- * one a load has not brought back yet. Legacy and unbuilt urban worlds keep every chunk.
+ * one a load has not brought back yet. The wilderness keeps every chunk.
  *
  * <p>The pass runs on the main thread after streaming, only once the count passes the limit, and
  * drops down to {@link #RETAIN_LIMIT} less {@link #EVICT_BATCH}, so it runs once in that many new

@@ -9,10 +9,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The milestone-22 atmosphere tour ({@code VEYLON_SCENE=urban_atmosphere}) on a generator-19
- * world from {@code VEYLON_GENERATOR=urban-dev}, in either game mode: how the city looks and
- * what it sounds like at the places a survivor spends time, held still so captures taken before
- * and after a presentation change frame exactly the same view.
+ * The milestone-22 atmosphere tour ({@code VEYLON_SCENE=urban_atmosphere}) of the city, in
+ * either game mode: how it looks and what it sounds like at the places a survivor spends
+ * time, held still so captures taken before and after a presentation change frame exactly
+ * the same view.
  *
  * <p>By day it stands in each of the six districts' streets, in a walk-up's entrance, kitchen,
  * upper floor, stairs and basement, in the hidden cellar of the refuge nearest the spawn with its

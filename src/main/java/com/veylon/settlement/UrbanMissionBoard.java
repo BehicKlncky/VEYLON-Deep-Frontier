@@ -29,8 +29,8 @@ import com.veylon.world.urban.UrbanMissions.Mission;
 import com.veylon.world.urban.UrbanMissions.Status;
 
 /**
- * The missions a layout-sixteen city's survivors give (urban milestone 20), through the same seams
- * the conversation screen, the storage screen and the tests share. A camp asks, in turn, for medicine
+ * The missions the city's survivors give (urban milestone 20), through the same seams the
+ * conversation screen, the storage screen and the tests share. A camp asks, in turn, for medicine
  * from a named clinic, for help for the people hiding below a building near it, for news of the old
  * relay mast and for clean water in its own building; a stronghold offers its transmitter module and
  * asks after the mast too. Every mission names a real object by its stable id, picked when it is
@@ -65,7 +65,7 @@ public final class UrbanMissionBoard {
     private UrbanMissionBoard() {
     }
 
-    /** True in a world whose rules include missions: layout sixteen. */
+    /** True in a city: the wilderness has no missions. */
     public static boolean applies(World w) {
         return UrbanComms.applies(w);
     }
@@ -560,7 +560,7 @@ public final class UrbanMissionBoard {
         return sign == null ? "clinic" : sign;
     }
 
-    /** The HUD's journal line: the first mission in hand, or null with none (or outside layout sixteen). */
+    /** The HUD's journal line: the first mission in hand, or null with none (or in the wilderness). */
     public static String journalLine(Game g) {
         if (!applies(g.world)) { return null; }
         UrbanMissions ledger = ledger(g);

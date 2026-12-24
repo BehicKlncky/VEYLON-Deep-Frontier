@@ -17,10 +17,9 @@ import com.veylon.world.urban.UrbanUtilities.Device;
 import java.util.Locale;
 
 /**
- * The last two stages of a layout-sixteen city's communications objective (urban milestone 20), as
- * the player works them: the relay repaired (C4) and the broadcast made (C5). What was learned and
- * gathered before (C1 to C3) is {@link UrbanComms}'s; every fact is the world's
- * {@link UrbanMissions}.
+ * The last two stages of the city's communications objective (urban milestone 20), as the player
+ * works them: the relay repaired (C4) and the broadcast made (C5). What was learned and gathered
+ * before (C1 to C3) is {@link UrbanComms}'s; every fact is the world's {@link UrbanMissions}.
  *
  * <ul>
  *   <li><b>The relay.</b> The use button at its cabinet with antenna cable strings the antenna, with
@@ -63,7 +62,7 @@ final class CommsObjective {
         carried = false;
     }
 
-    /** True in a world whose rules include the communications objective: layout sixteen. */
+    /** True in a city: the wilderness has no communications objective. */
     static boolean applies(World w) {
         return UrbanComms.applies(w);
     }

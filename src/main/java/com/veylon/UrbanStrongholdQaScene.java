@@ -31,9 +31,9 @@ import java.util.function.Predicate;
 import static org.lwjgl.glfw.GLFW.*;
 
 /**
- * The milestone-17 stronghold tour ({@code VEYLON_SCENE=urban_strongholds}) on a generator-16 world
- * from {@code VEYLON_GENERATOR=urban-dev}, in either game mode, walked with ordinary controls (W,
- * F, Escape, left Control, F5, F9 and mouse look through the production input seam):
+ * The milestone-17 stronghold tour ({@code VEYLON_SCENE=urban_strongholds}) of the city, in either
+ * game mode, walked with ordinary controls (W, F, Escape, left Control, F5, F9 and mouse look
+ * through the production input seam):
  * <ol>
  *   <li>by day, the guarded stronghold nearest the spawn: its gate and the sign over it, the
  *       gatekeeper's rules, leave to come in as a visitor, the gate opened for the player and shut

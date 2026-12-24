@@ -19,8 +19,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The guarded compounds of layout thirteen (urban milestone 17), planned from a region's
- * {@link CompoundClaims} and the frozen plans of the buildings they hold. Pure, like every site
+ * The guarded compounds of a region (urban milestone 17), planned from its
+ * {@link CompoundClaims} and the plans of the buildings they hold. Pure, like every site
  * plan: chunk order, cache eviction and the order sites are met never change it.
  *
  * <ul>
@@ -36,7 +36,7 @@ import java.util.Set;
  *       yard. A sentry stands on the street outside the gate, another inside, one walks the alley.</li>
  * </ul>
  *
- * <p>Every cell a person uses is a planned standing cell: inside a building, a cell of its frozen
+ * <p>Every cell a person uses is a planned standing cell: inside a building, a cell of its planned
  * voxels with a floor and headroom and no fixture, door lane or water; outside, a courtyard,
  * passage or alley cell with nothing planned on it, never a tree bed. A compound whose buildings
  * did not all come out held (the finite repair can plan an intact building instead) is not a

@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * Where the milestone-15 ecology tour ({@code urban_ecology}) goes on a generator-14 world: the
+ * Where the milestone-15 ecology tour ({@code urban_ecology}) goes in the city: the
  * two growth sites nearest the spawn, a park with its animals, a roof flock (seen from its
  * walk-up's roof) and a Breacher's street slot, with standing cells checked against the generated
  * blocks. Reads plans and loads the chunks it inspects; changes no block.

@@ -18,7 +18,7 @@ import com.veylon.world.urban.UrbanRefuges;
 import java.util.Locale;
 
 /**
- * Claiming refuges in a layout-fourteen city (urban milestone 18), at a bed.
+ * Claiming refuges in a city (urban milestone 18), at a bed.
  *
  * <ul>
  *   <li><b>What is claimed.</b> One storey of one building: the rooms the plan draws on it, named
@@ -48,9 +48,9 @@ final class RefugeSystem {
     private final Game game;
     private long pendingGiveUp = UrbanIds.NONE;
     private double pendingUntil;
-    /** The water and power of a layout-fifteen city's refuges (urban milestone 19). */
+    /** The water and power of a city's refuges (urban milestone 19). */
     final UtilitySystem utilities;
-    /** The relay repaired and the broadcast made, in a layout-sixteen city (urban milestone 20). */
+    /** The relay repaired and the broadcast made, in a city (urban milestone 20). */
     final CommsObjective comms;
 
     RefugeSystem(Game game) {
@@ -67,7 +67,7 @@ final class RefugeSystem {
     }
 
     /**
-     * The medium tick of a city's refuges: their utilities (milestone 19) and, in layout sixteen, the
+     * The medium tick of a city's refuges: their utilities (milestone 19) and the
      * communications objective (milestone 20).
      */
     void mediumTick(float dt) {
@@ -239,7 +239,7 @@ final class RefugeSystem {
         game.log("You give up " + describe(claim.floor) + ". What you built and stored there stays.");
     }
 
-    /** The HUD line for an aimed bed in a layout-fourteen city, or null elsewhere. */
+    /** The HUD line for an aimed bed in a city, or null elsewhere. */
     String bedPrompt(Vec3i bed) {
         if (!applies(game.world)) { return null; }
         UrbanRefuges refuges = game.world.urban.refuges;
@@ -300,7 +300,7 @@ final class RefugeSystem {
      * was. Nothing is ever conjured: with no such body the night passes quietly, and a Creative
      * sleeper, whom no threat perceives, draws nothing.
      *
-     * @return null when the sleeper is not in a claimed refuge of a layout-fourteen city
+     * @return null when the sleeper is not in a claimed refuge of a city
      */
     Night settleForNight() {
         if (!applies(game.world)) { return null; }
@@ -366,7 +366,7 @@ final class RefugeSystem {
     // ------------------------------------------------------------------
 
     /**
-     * Claims the starter refuge's ground floor at a fresh generator-17 bootstrap: the survivor's
+     * Claims the starter refuge's ground floor at a fresh city's bootstrap: the survivor's
      * first refuge and home, slept in at the starter bed.
      */
     void claimStarter(BuildingPlan refuge, Vec3i anchor) {

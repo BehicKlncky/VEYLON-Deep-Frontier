@@ -4,7 +4,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 
 /**
- * Stamps one chunk's slice of a district plan (layout revision 2).
+ * Stamps one chunk's slice of a district plan: its flat ground and its trees.
  *
  * <p>Every write lands inside the chunk being generated: the plan already
  * knows each column's surface and every planned tree, so a chunk reads what it

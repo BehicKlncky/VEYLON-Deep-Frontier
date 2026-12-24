@@ -9,7 +9,7 @@ import org.joml.Vector3f;
  * organism keeps within {@code radius} of its growth {@code node}, folding at {@code rest}, the
  * cell beside it.
  *
- * <p>Derived from the frozen plan when the encounter director admits a body, or from where a
+ * <p>Derived from the plan when the encounter director admits a body, or from where a
  * staged body stands, and never saved: a load or a reactivation derives it again. Every
  * movement target the AI picks is clamped into it, so a habitat is a hard leash rather than a
  * preference.

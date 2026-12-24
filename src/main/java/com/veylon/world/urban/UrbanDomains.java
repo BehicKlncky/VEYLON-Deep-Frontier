@@ -12,7 +12,7 @@ package com.veylon.world.urban;
  * content revision a save records. Each part keeps its own name.
  */
 public final class UrbanDomains {
-    /** The encounter slots of selected walk-ups and an infected body's first heading. */
+    /** An infected body's first heading and the pick of {@link EncounterAnchors#selected}. */
     public static final int ENCOUNTERS = 1;
     /** The street lattice, the superblock subdivisions and the street trees. */
     public static final int STREETS = 2;

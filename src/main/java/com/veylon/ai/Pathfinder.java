@@ -318,10 +318,10 @@ public final class Pathfinder {
     }
 
     /**
-     * The world as a Breacher plans in it (urban milestone 15): a closed wooden door reads as
-     * unlocked whatever its lock or bar says, because it means to break it, and in a layout-fourteen
-     * city (milestone 18) a plank barricade reads as open air for the same reason. Nothing else changes: metal doors,
-     * sheet-metal barricades, glass, walls and unloaded columns stop it as they stop anyone.
+     * The world as a Breacher plans in it (urban milestone 15): a closed wooden door reads as unlocked
+     * whatever its lock or bar says, because it means to break it, and a plank barricade (milestone 18)
+     * reads as open air for the same reason. Nothing else changes: metal doors, sheet-metal barricades,
+     * glass, walls and unloaded columns stop it as they stop anyone.
      */
     static com.veylon.world.VoxelAccess breachAccess(World w) {
         boolean fortified = com.veylon.world.urban.SalvageTable.applies(w);

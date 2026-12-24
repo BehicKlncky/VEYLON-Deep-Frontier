@@ -63,7 +63,7 @@ public record UrbanStarterSite(BuildingPlan refuge, Vec3i fire, Vec3i collector)
     }
 
     /**
-     * Content revision four's starter reservations (milestone 23): the DESIGN §4.4 guarantees with a
+     * The starter block's reservations (milestone 23): the DESIGN §4.4 guarantees with a
      * modest margin, placed so that the first upgrade takes a trip out of the refuge. Every container of
      * the refuge building is reserved, on every storey: a day of food and water, first aid, fibre, wood
      * for the fire and a torch, but no scrap, so the refuge alone never funds the reinforced spear. On the
@@ -72,7 +72,7 @@ public record UrbanStarterSite(BuildingPlan refuge, Vec3i fire, Vec3i collector)
      * tool, scrap and offcuts enough for the spear; the shop's shelves keep dried meat and water and its
      * first stockroom crate scrap and planks. The neighbours' upper floors were picked over to half their
      * contents before the survivor came (DESIGN §8, S5): half their containers, chosen by a pure hash, are
-     * empty, and the rest roll their content-four tables like every other container in the city.
+     * empty, and the rest roll their tables like every other container in the city.
      *
      * @return the reservation (possibly empty), or null for a container that rolls its table
      */

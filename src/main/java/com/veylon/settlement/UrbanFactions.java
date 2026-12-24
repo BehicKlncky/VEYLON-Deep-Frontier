@@ -3,7 +3,7 @@ package com.veylon.settlement;
 /**
  * The sides of an urban city (milestone 17): stable string ids of their own, with their own
  * display names, beside the legacy factions of {@link HumanFaction}, which keep their ids and
- * names in every world. Nothing is renamed: a camp of layout twelve still belongs to the Free
+ * names in every world. Nothing is renamed: a survivor camp still belongs to the Free
  * Settlers, and a saved legacy faction reads as it always has.
  *
  * <p>Urban sides carry no faction-wide standing. The saved faction map ({@code World.factionReputation})

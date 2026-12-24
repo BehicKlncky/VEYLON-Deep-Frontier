@@ -13,11 +13,11 @@ import com.veylon.world.urban.TransitStation;
 import com.veylon.world.urban.UrbanIds;
 
 /**
- * The generated routes the milestone-14 tour walks, chosen from pure plans of a generator-13
- * world (no block is changed): a service passage between two unheld buildings of the spawn
- * region, its hidden cellar, a roof connector and a fire escape there, the spawn station, and a
- * flooded tunnel in the nearest flooded district. Each leg starts and ends on a cell a body can
- * stand on, so the tour's walks need no staging inside a route.
+ * The generated routes the milestone-14 tour walks, chosen from the city's pure plans (no block
+ * is changed): a service passage between two unheld buildings of the spawn region, its hidden
+ * cellar, a roof connector and a fire escape there, the spawn station, and a flooded tunnel in
+ * the nearest flooded district. Each leg starts and ends on a cell a body can stand on, so the
+ * tour's walks need no staging inside a route.
  */
 record UrbanUndergroundTourPlan(Passage passage, Cellar cellar, Roof roof, Escape escape, Station station,
                                 Vec3i flood) {

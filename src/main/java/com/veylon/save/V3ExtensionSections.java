@@ -36,10 +36,9 @@ import static com.veylon.save.SaveSystem.writeVec;
  *
  * <p>Within one save epoch the reader accepts exactly what the writer writes (0.9.1 D-18): a
  * section id this build does not know, a section repeated, a version it does not write or a
- * section it always writes left out fails the whole load. The sections written only when they
- * hold something ({@code world.fixtures}, {@code urban.discovery}, {@code urban.visits}) mean
- * "nothing" when absent; the city sections a world's generator calls for are required by their
- * own {@code finishLoad}.
+ * section it always writes left out fails the whole load. {@code world.fixtures}, written only when
+ * it holds something, and {@code urban.discovery} and {@code urban.visits}, which every city writes,
+ * mean "nothing" when absent; a city's other sections are required by their own {@code finishLoad}.
  */
 final class V3ExtensionSections {
 
@@ -98,7 +97,7 @@ final class V3ExtensionSections {
             if (com.veylon.entity.UrbanEncounterDirector.manages(g.world)) {
                 sections.add(new V3Section(UrbanPopulationSection.ID, UrbanPopulationSection.write(g)));
             }
-            // Every city has its revisions; a wilderness world has none to write.
+            // Every city records its layout and content numbers; the wilderness has none.
             sections.add(new V3Section(UrbanMetaSection.ID, UrbanMetaSection.write(g)));
             sections.add(new V3Section(UrbanRefugesSection.ID, UrbanRefugesSection.write(g)));
             if (com.veylon.world.urban.UrbanContainers.manages(g.world)) {

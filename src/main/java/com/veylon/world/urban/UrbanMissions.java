@@ -1,7 +1,7 @@
 package com.veylon.world.urban;
 
 /**
- * Layout sixteen's missions ledger (urban milestone 20): what the survivor has learned and done
+ * The missions ledger (urban milestone 20): what the survivor has learned and done
  * toward restoring the city's communications, kept as facts. The stage a player sees is derived from
  * them, never stored, so a fact learned out of order (the relay found before anyone spoke of it, a
  * part picked up before the rumour) counts the moment it is true.

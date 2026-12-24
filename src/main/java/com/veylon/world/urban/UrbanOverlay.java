@@ -1,11 +1,11 @@
 package com.veylon.world.urban;
 
 /**
- * What a district adds on top of one ground column of layout revision 9 (milestone 13).
+ * What a district adds on top of one ground column (milestone 13).
  *
  * <p>Overlays live in their own raster beside the {@link UrbanSurface} raster, so the street
  * lattice underneath stays exactly the one every region agrees on at its seams. They are
- * bounded by construction: one value per column, planned from (seed, layout, region) like the
+ * bounded by construction: one value per column, planned from (seed, region) like the
  * rest of the plan, never placed within two cells of a parcel (outside every building's
  * validated volume and its one-cell approach halo), never on an entrance, a courtyard
  * walkway, a passage, an alley or a causeway, and never in the starter superblock.

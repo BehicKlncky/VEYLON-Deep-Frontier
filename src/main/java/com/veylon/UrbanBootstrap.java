@@ -24,7 +24,7 @@ final class UrbanBootstrap {
     private UrbanBootstrap() {
     }
 
-    /** Generates around the spawn and stands the player on the planned ground. */
+    /** Generates around the spawn and stands the player in the starter refuge. */
     static void placePlayerOnStreet(Game game, boolean fresh) {
         World world = game.world;
         UrbanWorldState urban = world.urban;

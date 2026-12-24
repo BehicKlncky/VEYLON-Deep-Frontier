@@ -5,11 +5,11 @@ import com.veylon.item.ItemStack;
 import com.veylon.item.ItemType;
 
 /**
- * The city's loot tables, content revision four (milestone 23). Pure rolls never consume a simulation
- * or presentation RNG.
+ * The city's loot tables (milestone 23), which a save names as content revision four. Pure rolls
+ * never consume a simulation or presentation RNG.
  */
 public final class LootTables {
-    /** Stable names, not ordinal save ids. Clinic/warehouse/security roles also serve later catalogues. */
+    /** Stable names, not ordinal save ids; {@code ECONOMY_TABLES} follows this order. */
     public enum Table { KITCHEN, FRIDGE, PANTRY, BATHROOM, CLINIC, WARDROBE, DESK,
         UTILITY, WAREHOUSE, GROCER, SHOP, SECURED }
 
@@ -19,11 +19,11 @@ public final class LootTables {
     }
 
     /**
-     * Content revision four (milestone 23): the twelve tables, tuned against a survivor's daily needs. A
-     * flat holds a serving or two of food and about half a litre of water; treatment is in about half of bathrooms; pry tools
-     * and torches are things to look for rather than things to trip over. Grocers stay the richest food
-     * and clinics the richest medicine, so a district still decides where to go. Iron ingots and black
-     * powder, which no city recipe uses, give way to spare parts in warehouses and first aid in armouries.
+     * The twelve tables (milestone 23), tuned against a survivor's daily needs. A flat holds a serving
+     * or two of food and about half a litre of water; treatment is in about half of bathrooms; pry tools
+     * and torches are things to look for rather than things to trip over. Grocers hold the most food and
+     * clinics the most medicine, so a district decides where to go. No table holds iron ingots or black
+     * powder, which no city recipe uses; warehouses hold spare parts and armouries first aid.
      */
     private static final Supply[][] ECONOMY_TABLES = {
         {s(ItemType.DRIED_BERRY,1,2,60), s(ItemType.WATERSKIN_CLEAN,1,1,40), s(ItemType.BANDAGE,1,1,15)},

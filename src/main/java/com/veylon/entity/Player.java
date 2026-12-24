@@ -56,11 +56,11 @@ public class Player extends Entity {
     /** Cached environment readings, updated each fast tick. */
     public float envTemp = STARTING_ENV_TEMP;
     public Biome biome = Biome.MEADOW;
-    /** The six-district city's district underfoot (milestone 13); null in every other world. */
+    /** The city district underfoot (milestone 13); null beyond the city plan and in the wilderness. */
     public UrbanDistrict district;
     /** The district last announced or started in; a crossing is announced off the boundary avenue. */
     private UrbanDistrict announcedDistrict;
-    /** The route place underfoot in a layout-ten city (milestone 14); NONE in every other world. */
+    /** The route place underfoot in a city (milestone 14); NONE in the wilderness. */
     public UrbanPlaces.Place place = UrbanPlaces.Place.NONE;
     private int placeX = Integer.MIN_VALUE, placeY, placeZ;
     public boolean exposedToSky = true;
@@ -536,12 +536,12 @@ public class Player extends Entity {
     }
 
     /**
-     * Follows the district underfoot in a six-district city and, on crossing into another one,
-     * logs what it means: its name and what to expect there. The district the player starts or
-     * loads in is noted silently, so only real transitions are announced. Every district
-     * boundary runs down an avenue's centre line, so the announcement waits until the player
-     * steps off the avenue on the new side; drifting back and forth across the centre line
-     * changes the HUD but logs nothing.
+     * Follows the district underfoot in a city and, on crossing into another one, logs what it
+     * means: its name and what to expect there. The district the player starts or loads in is
+     * noted silently, so only real transitions are announced. Every district boundary runs
+     * down an avenue's centre line, so the announcement waits until the player steps off the
+     * avenue on the new side; drifting back and forth across the centre line changes the HUD
+     * but logs nothing.
      */
     private void trackDistrict(Game g, int bx, int bz) {
         UrbanDistrict here = world.urban != null ? world.urban.districtAt(bx, bz) : null;
@@ -583,7 +583,7 @@ public class Player extends Entity {
     }
 
     /**
-     * The HUD's location line: the district in a six-district city, the climate biome elsewhere,
+     * The HUD's location line: the district in a city, the climate biome elsewhere,
      * then the route place underfoot when there is one.
      */
     public String locationLine() {
@@ -598,10 +598,10 @@ public class Player extends Entity {
     }
 
     /**
-     * Whether toxic fog sickens where the player stands, should it be about. In a six-district
-     * city the fog is the quarantine's own hazard: it drifts over the whole city but only sickens
-     * inside the cordon (milestone 13). Every other world: everywhere. The screen draws the fog as
-     * harmful only where this holds (milestone 22).
+     * Whether toxic fog sickens where the player stands, should it be about. In a city the fog is the
+     * quarantine's own hazard: it drifts over the whole city but only sickens inside the cordon
+     * (milestone 13); in the wilderness it sickens everywhere. The screen draws the fog as harmful only
+     * where this holds (milestone 22).
      */
     public boolean toxicFogHarmfulHere() {
         return district == null || district == UrbanDistrict.QUARANTINE;

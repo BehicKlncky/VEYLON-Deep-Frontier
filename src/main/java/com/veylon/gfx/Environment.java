@@ -153,7 +153,7 @@ public class Environment {
         };
 
         // ---- Fog ----
-        // A six-district city thickens it by district: canal mist, yard haze, quarantine murk.
+        // A city thickens it by district: canal mist, yard haze, quarantine murk.
         // Presentation only; perception and weather simulation are unchanged.
         float visibility = g.player.district == null ? 1f
                 : com.veylon.world.urban.DistrictRules.of(g.player.district).visibility();
@@ -164,7 +164,7 @@ public class Environment {
 
         // ---- Events ----
         boolean toxic = g.events.toxicFog();
-        // A six-district city's toxic fog sickens only inside the quarantine. Elsewhere it is drawn
+        // A city's toxic fog sickens only inside the quarantine. Elsewhere it is drawn
         // as the thin grey haze it is there; the sickly grade, its motes and the choking vignette
         // mark only the ground where it harms (urban milestone 22).
         boolean toxicHarm = toxic && g.player.toxicFogHarmfulHere();

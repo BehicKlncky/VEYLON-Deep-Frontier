@@ -9,7 +9,7 @@ import com.veylon.world.urban.BuildingPlan.Family;
 import com.veylon.world.urban.BuildingPlan.Fixture;
 
 /**
- * Where layout sixteen's city keeps the parts the old relay and a radio workstation need (urban
+ * Where the city keeps the parts the old relay and a radio workstation need (urban
  * milestone 20). Each kind has two independent kinds of source, spread over the districts, so no
  * one building, district or person is ever the only way to one:
  *
@@ -26,7 +26,7 @@ import com.veylon.world.urban.BuildingPlan.Fixture;
  * <p>The part is added to that container's single first roll, so it is found by searching like
  * anything else, is somebody's property where the building is held, and is never put back: a
  * container that was picked clean before the city fell rolls nothing, part included. Pure in the
- * frozen plans; nothing here touches a chunk or a ledger.
+ * building plans; nothing here touches a chunk or a ledger.
  */
 public final class CommsComponents {
 
@@ -62,7 +62,7 @@ public final class CommsComponents {
     }
 
     /**
-     * The part a planned container's first roll holds, or null. Only layout sixteen keeps any.
+     * The part a planned container's first roll holds, or null when it holds none.
      *
      * @param b a building plan, a transit station's included
      * @param f one of its container reservations

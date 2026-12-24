@@ -531,8 +531,8 @@ public class EntityManager {
         }
         if (g.world.isUrban()) {
             // Wildlife lands at surfaceHeight + 1, which in a city is a roof or a
-            // tree crown. Urban worlds spawn none until anchor-based encounters
-            // replace it (decision D-28).
+            // tree crown (decision D-28). A city's animals come from its planned
+            // encounter anchors instead (UrbanEncounterDirector).
             return;
         }
 

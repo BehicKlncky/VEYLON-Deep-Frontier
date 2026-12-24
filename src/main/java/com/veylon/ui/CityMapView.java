@@ -16,12 +16,11 @@ import static com.veylon.ui.HudLayout.Rect;
 import static com.veylon.ui.HudStyle.*;
 
 /**
- * Draws the city map of a layout-sixteen world (urban milestone 21) from {@link CityMap} and
- * {@link FloorSketch}: the ground plan of the streets around the survivor with the buildings they
- * entered named, their refuges, found sites and objectives, and beside it the journal and the
- * sketch of the storey underfoot. It uses the HUD's palette and type scale, opens and closes with
- * M or Escape like the wilderness map, and, like every other screen but the pause menu, leaves the
- * world running.
+ * Draws the city map (urban milestone 21) from {@link CityMap} and {@link FloorSketch}: the ground
+ * plan of the streets around the survivor with the buildings they entered named, their refuges,
+ * found sites and objectives, and beside it the journal and the sketch of the storey underfoot. It
+ * uses the HUD's palette and type scale, opens and closes with M or Escape like the wilderness
+ * map, and, like every other screen but the pause menu, leaves the world running.
  */
 final class CityMapView {
     private static final int UNSEEN = 0x0b1118, ROAD = 0x1c232a, PAVEMENT = 0x35404a, GREEN_GROUND = 0x2d4a33;

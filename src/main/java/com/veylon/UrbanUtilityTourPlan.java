@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Where the milestone-19 utility tour ({@code urban_utilities}) goes on a generator-18 world, read
- * from pure plans:
+ * Where the milestone-19 utility tour ({@code urban_utilities}) goes in the city, read from pure
+ * plans:
  * <ul>
  *   <li>the starter refuge, the first claimed refuge and home, and on its ground floor the
  *       workbench and the kitchen tap nearest it;</li>

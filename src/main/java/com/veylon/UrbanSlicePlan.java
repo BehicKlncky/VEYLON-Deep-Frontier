@@ -28,7 +28,7 @@ import static com.veylon.world.urban.BuildingFurnishing.containerUse;
 /**
  * The milestone-11 playable slice of a generated starter neighbourhood: the refuge, one
  * multi-floor apartment that hosts an encounter, the corner shop and the places the route
- * uses in them. It is derived from the frozen plan only; nothing here touches the world.
+ * uses in them. It is derived from the city's pure plans only; nothing here touches the world.
  */
 record UrbanSlicePlan(BuildingPlan refuge, BuildingPlan apartment, BuildingPlan shop, Vec3i home,
                       Fixture locker, Fixture kitchen, Fixture bathroom, Fixture upstairs,
@@ -52,7 +52,7 @@ record UrbanSlicePlan(BuildingPlan refuge, BuildingPlan apartment, BuildingPlan 
         }
         if (shop == null || apartments.isEmpty()) { throw new IllegalStateException("starter block lacks a shop or apartment"); }
         Vec3i court = refuge.approaches().getLast();
-        // Catalogue six (milestone 23) keeps only the farthest starter apartment's slots, which cannot be
+        // The starter block keeps only its farthest apartment's slots (milestone 23), which cannot be
         // admitted while the survivor stands inside it: the route searches the nearest other apartment and
         // meets the threat that comes from across the block, as DESIGN §3.1's first session does.
         BuildingPlan apartment = apartments.stream().min(Comparator

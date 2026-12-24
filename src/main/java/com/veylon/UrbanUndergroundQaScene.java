@@ -15,8 +15,8 @@ import java.util.Locale;
 import static org.lwjgl.glfw.GLFW.*;
 
 /**
- * The milestone-14 route tour ({@code VEYLON_SCENE=urban_underground}) on a generator-13 world
- * from {@code VEYLON_GENERATOR=urban-dev}, in either game mode.
+ * The milestone-14 route tour ({@code VEYLON_SCENE=urban_underground}) of the city, in either
+ * game mode.
  *
  * <p>Every leg is walked with ordinary controls (W, F, right click and mouse look through the
  * production input seam), from a staged pose at its start:

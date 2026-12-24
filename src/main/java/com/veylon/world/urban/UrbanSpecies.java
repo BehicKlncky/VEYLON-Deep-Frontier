@@ -2,8 +2,8 @@ package com.veylon.world.urban;
 
 /**
  * What lives at an encounter anchor, by a stable id the {@code urban.population} ledger stores
- * (urban milestone 15). Catalogues one to four hold only the Veilbound; catalogue five adds the
- * Breacher, the Veilmaw and three wildlife species.
+ * (urban milestone 15). {@link EncounterAnchors} plans the Veilbound at buildings and stations, the
+ * Breacher at a building's street door, the Veilmaw at growth sites and three wildlife species.
  *
  * <p>The ids are a save format: a new species appends an id and an existing one is never renamed.
  * The enum order is never saved. Which body plays a species is the entity layer's business: a

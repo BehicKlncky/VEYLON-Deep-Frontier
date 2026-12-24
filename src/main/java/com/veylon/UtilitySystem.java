@@ -17,9 +17,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The water and power of a layout-fifteen city's refuges (urban milestone 19), as the player works
- * them. The world's side, what is left, what was drawn and every device's state, is
- * {@link UrbanUtilities}.
+ * The water and power of a city's refuges (urban milestone 19), as the player
+ * works them. The world's side, what is left, what was drawn and every device's
+ * state, is {@link UrbanUtilities}.
  *
  * <h2>Taps</h2>
  *
@@ -89,7 +89,7 @@ final class UtilitySystem {
     void reset() {
     }
 
-    /** True in a world whose rules include refuge utilities: layout fifteen. */
+    /** True in a city: the wilderness has no refuge utilities. */
     static boolean applies(World w) {
         return w != null && w.urban != null;
     }
@@ -195,7 +195,7 @@ final class UtilitySystem {
     /**
      * F on a device: start or stop a generator, switch a lamp.
      *
-     * @return true when the cell is a device of a utility city, whatever came of it
+     * @return true when the cell is a device of a city, whatever came of it
      */
     boolean toggle(Vec3i pos) {
         if (!applies(game.world) || !UrbanUtilities.isDevice(game.world.getBlock(pos.x(), pos.y(), pos.z()))) {
@@ -224,7 +224,7 @@ final class UtilitySystem {
                         : d.powered() ? "The water purifier hums into work."
                         : "You switch the water purifier on, but nothing feeds it.");
             }
-            // Layout sixteen: the radio workstation (urban milestone 20).
+            // The radio workstation (urban milestone 20).
             case RADIO -> {
                 d.on = !d.on;
                 ledger().settle(game.world);
@@ -353,7 +353,7 @@ final class UtilitySystem {
     }
 
     /**
-     * The device the player aims at in a utility city, or null; an action registers a device block
+     * The device the player aims at in a city, or null; an action registers a device block
      * that has no record yet, a prompt only reads.
      */
     private Device aimed(boolean register) {
@@ -500,7 +500,7 @@ final class UtilitySystem {
             if (g.fuel < 1e-3f) { g.fuel = 0; }
             g.condition = Math.max(0f, g.condition - run / UrbanUtilities.WEAR_SECONDS);
             if (feedPurifiers(u, g, run)) { changed = true; }
-            // Layout sixteen: a radio on this generator transmits for the seconds it ran (urban milestone 20).
+            // A radio on this generator transmits for the seconds it ran (urban milestone 20).
             refuges.comms.broadcast(g, run, all);
             float x = g.pos.x() + .5f, y = g.pos.y() + .5f, z = g.pos.z() + .5f;
             if ((g.noiseTimer -= dt) <= 0) {
@@ -552,7 +552,7 @@ final class UtilitySystem {
             litres = Math.min(litres, p.condition / UrbanUtilities.FILTER_WEAR);
             p.untreated -= litres;
             p.clean += litres;
-            // Layout sixteen: water treated on a camp's wiring answers its mission (urban milestone 20).
+            // Water treated on a camp's wiring answers its mission (urban milestone 20).
             com.veylon.settlement.UrbanMissionBoard.onTreated(game, p.building, litres);
             p.condition = Math.max(0f, p.condition - litres * UrbanUtilities.FILTER_WEAR);
             if (p.condition <= LITRE_SLACK) {

@@ -15,7 +15,7 @@ import java.util.Comparator;
 import java.util.Locale;
 
 /**
- * Where the milestone-16 survivor tour ({@code urban_survivors}) goes on a generator-15 world: the
+ * Where the milestone-16 survivor tour ({@code urban_survivors}) goes in the city: the
  * camp and the hidden refuge nearest the spawn, read from their pure plans. For the camp, the leaf
  * of its unlatched rear door (the street door of a held building is locked) and the yard cell
  * outside it; for the refuge, its building's street approach, the basement hall in front of the

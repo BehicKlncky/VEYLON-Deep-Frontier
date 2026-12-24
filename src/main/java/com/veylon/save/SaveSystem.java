@@ -502,9 +502,9 @@ public final class SaveSystem {
             int generatorVersion = in.readInt();
             int checksum = in.readInt(); // compared once everything else has been read
             SaveSummary summary = SaveSummary.read(in);
-            // Checked before newWorld replaces anything. The version also fixes
-            // an urban world's layout revision, so geometry is never built under
-            // the wrong one; its content revision comes later, from urban.meta.
+            // Checked before newWorld replaces anything: the id says whether the
+            // world is the city or the wilderness. A city's content revision
+            // comes later, from urban.meta.
             if (!World.isSupportedGenerator(generatorVersion)) {
                 throw new IOException("unsupported world generator version " + generatorVersion);
             }

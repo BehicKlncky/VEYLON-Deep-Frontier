@@ -16,7 +16,7 @@ import com.veylon.world.urban.UrbanIds;
 import java.util.Locale;
 
 /**
- * Where the milestone-17 stronghold tour ({@code urban_strongholds}) goes on a generator-16 world:
+ * Where the milestone-17 stronghold tour ({@code urban_strongholds}) goes in the city:
  * the guarded stronghold and the raider yard nearest the spawn, read from their pure plans. For the
  * stronghold: the street in front of its gate, the porch cell its sign is read from, a yard cell
  * inside the gate, a street cell for a threat, and two courtyard doors with the cell inside and

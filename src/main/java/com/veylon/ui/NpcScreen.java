@@ -198,11 +198,11 @@ public class NpcScreen {
     }
 
     /**
-     * The numbered choices a survivor-site conversation offers, as shown: talk, aid and a gift
-     * for anyone; then a camp or stronghold trader's two offers, a medic's dressing, for hidden
+     * The numbered choices a survivor-site conversation offers, as shown: talk, aid and a gift for
+     * anyone; then a camp or stronghold trader's two offers, a medic's dressing, for hidden
      * civilians the word of a safe camp, or a stronghold gatekeeper's leave to come in; then a
-     * threat and an attack; to a stronghold, news of a raider yard the player has taken; and, in layout
-     * sixteen, the old radio relay ({@link com.veylon.settlement.UrbanComms}) and, on the key 0 (choice 10),
+     * threat and an attack; to a stronghold, news of a raider yard the player has taken; and the
+     * old radio relay ({@link com.veylon.settlement.UrbanComms}) and, on the key 0 (choice 10),
      * their missions ({@link com.veylon.settlement.UrbanMissionBoard}).
      */
     public java.util.List<String> siteOptions(Game g, Npc n) {
@@ -233,7 +233,7 @@ public class NpcScreen {
         if (site != null && site.stronghold() && com.veylon.settlement.CompoundAccess.unpaidYard(g) != null) {
             out.add("[8] Tell them the raider yard is taken");
         }
-        // Layout sixteen: the old relay, its rumour and its codes (urban milestone 20).
+        // The old relay, its rumour and its codes (urban milestone 20).
         String radio = com.veylon.settlement.UrbanComms.radioOption(g, n);
         if (radio != null) { out.add(radio); }
         String work = com.veylon.settlement.UrbanMissionBoard.missionOption(g, n);

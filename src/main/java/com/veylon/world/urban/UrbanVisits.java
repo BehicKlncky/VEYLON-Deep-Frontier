@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.TreeSet;
 
 /**
- * What the survivor has walked and entered of a layout-sixteen city (urban milestone 21): the
+ * What the survivor has walked and entered of the city (urban milestone 21): the
  * districts they have stood in and the buildings in whose rooms they have stood, by stable id. The
  * map labels these and nothing else. Planning or generating a place, seeing its roof from the
  * street or hearing of it never adds it, so a building nobody has entered stays an unnamed block.
@@ -126,8 +126,8 @@ public final class UrbanVisits {
     /**
      * Records what a body standing on a feet cell has walked and entered: its district whenever its
      * column is loaded, a building and the room only while it stands inside one of the building's
-     * rooms. Reads loaded columns and pure plans only, never creating a chunk; does nothing outside
-     * a layout-sixteen city.
+     * rooms. Reads loaded columns and pure plans only, never creating a chunk; does nothing in
+     * the wilderness.
      */
     public static void observe(World world, int x, int y, int z) {
         if (world.urban == null || !world.isColumnLoaded(x, z)) { return; }

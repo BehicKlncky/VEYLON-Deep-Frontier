@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Layout eleven's living sites in one planning region (urban milestone 15). A pure function of
+ * The living sites in one planning region (urban milestone 15). A pure function of
  * (seed, district plan), like every plan, so neighbours, chunk order and cache eviction never
  * change it.
  *

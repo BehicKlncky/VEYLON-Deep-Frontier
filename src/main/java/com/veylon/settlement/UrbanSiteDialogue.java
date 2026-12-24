@@ -225,16 +225,16 @@ public final class UrbanSiteDialogue {
         return "A fair trade.";
     }
 
-    /** Rations and clean waterskins a trader keeps back for each mouth its stash feeds (layout seventeen). */
+    /** Rations and clean waterskins a trader keeps back for each mouth its stash feeds. */
     public static final int RESERVE_PER_MOUTH = 1;
 
     /**
-     * What a trader will not sell of an item (urban milestone 23): in layout seventeen, a ration and a
-     * waterskin for everyone its stash feeds, its own people at home and the guests who moved in: what
-     * they eat and drink (a ration in eighteen hours, a skin in twelve) until their foraging, every six
-     * hours, brings more. A trade never takes the last of a camp's food or water, so buying cannot starve
-     * the people who sell; their foraging, not the player's purse, is what restocks them. Nothing is kept
-     * back of anything else, nor in an earlier city.
+     * What a trader will not sell of an item (urban milestone 23): a ration and a waterskin for
+     * everyone its stash feeds, its own people at home and the guests who moved in: what they eat and
+     * drink (a ration in eighteen hours, a skin in twelve) until their foraging, every six hours,
+     * brings more. A trade never takes the last of a camp's food or water, so buying cannot starve the
+     * people who sell; their foraging, not the player's purse, is what restocks them. Nothing is kept
+     * back of anything else.
      */
     static int keepsBack(Game g, UrbanSite s, ItemType item) {
         if (g.world.urban == null

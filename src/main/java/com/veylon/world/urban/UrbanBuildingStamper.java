@@ -4,7 +4,8 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 
 /**
- * Generator-seven chunk slices of whole, already validated furnished plans.
+ * Stamps one chunk's slice of the region's buildings from whole, already validated plans, after
+ * laying the finished materials of the streets around them.
  * Parcels own their footprint only: the proposal's paving halo is clearance
  * context, never an instruction to overwrite a neighbouring parcel or street.
  */

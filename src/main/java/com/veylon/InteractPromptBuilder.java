@@ -58,17 +58,17 @@ final class InteractPromptBuilder {
      */
     void update() {
         genericToolHint = false;
-        // Layout fourteen: what the use button does with a fortification item in hand (milestone 18).
+        // What the use button does with a fortification item in hand (milestone 18).
         game.interactPrompt = Fortification.prompt(game, game.player.selected());
         if (game.interactPrompt != null) {
             return;
         }
-        // Layout sixteen: what the use button does with a part at the relay (milestone 20).
+        // What the use button does with a part at the relay (milestone 20).
         game.interactPrompt = game.refuges.comms.rightClickPrompt(game.player.selected());
         if (game.interactPrompt != null) {
             return;
         }
-        // Layout fifteen: what the use button does with fuel, parts or water at a device (milestone 19).
+        // What the use button does with fuel, parts or water at a device (milestone 19).
         game.interactPrompt = game.refuges.utilities.rightClickPrompt(game.player.selected());
         if (game.interactPrompt != null) {
             return;
@@ -85,7 +85,7 @@ final class InteractPromptBuilder {
     }
 
     /**
-     * Layout fourteen (milestone 18): what taking the aimed piece apart would give, after the door's
+     * What taking the aimed piece apart would give (milestone 18), after the door's
      * or the block's own line. A generic tool hint gives way to it; an F action keeps its line and
      * the dismantle follows in short, so the HUD's one line still shows what the piece gives. A
      * piece that a standing break carries away learns that crouching takes it apart.
@@ -109,7 +109,7 @@ final class InteractPromptBuilder {
             return game.interactPrompt != null;
         } else if (game.interactPrompt != null && com.veylon.world.Fixtures.isContainer(t)
                 && com.veylon.ui.CityMap.applies(game.world)) {
-            // Layout sixteen: a container's line says what searching costs; crouching shows what it yields (urban 21).
+            // In a city a container's line says what searching costs; crouching shows what it yields (urban 21).
             return true;
         } else {
             game.interactPrompt = (game.interactPrompt == null ? "[LMB] Hold to carry it away" : game.interactPrompt)
@@ -220,7 +220,7 @@ final class InteractPromptBuilder {
             case CRATE, SHELF, CABINET, LOCKER -> {
                 var stores = world.settlementAt(targetX, targetZ);
                 boolean crate = game.targetHit.type() == BlockType.CRATE;
-                // Layout sixteen: what the container is, whose, and what searching it costs (urban 21).
+                // In a city: what the container is, whose, and what searching it costs (urban 21).
                 String city = game.crates.containerPrompt(new Vec3i(targetX, targetY, targetZ));
                 game.interactPrompt = city != null ? city : stores != null && !stores.cleared && !stores.occupied
                         ? "[F] Open " + (stores.hostile() ? "enemy" : "restricted")
@@ -239,7 +239,7 @@ final class InteractPromptBuilder {
             case DRYING_RACK -> game.interactPrompt = rackPrompt(
                     new Vec3i(targetX, targetY, targetZ));
             case RAIN_COLLECTOR -> {
-                // Layout fifteen: a planned basin is a tap on its building's pipes (milestone 19).
+                // A planned basin is a tap on its building's pipes (milestone 19).
                 String tap = game.refuges.utilities.tapPrompt(new Vec3i(targetX, targetY, targetZ));
                 float liters = world.collectorWater.getOrDefault(
                         new Vec3i(targetX, targetY, targetZ), 0f);
@@ -310,7 +310,7 @@ final class InteractPromptBuilder {
             default -> {
             }
         }
-        // Layout fourteen: a bed claims a refuge or chooses home (urban milestone 18).
+        // In a city a bed claims a refuge or chooses home (urban milestone 18).
         if (game.targetHit.type() == BlockType.BEDROLL || game.targetHit.type() == BlockType.CAMP_BED) {
             String refuge = game.refuges.bedPrompt(new Vec3i(targetX, targetY, targetZ));
             if (refuge != null) {
@@ -416,7 +416,7 @@ final class InteractPromptBuilder {
         World world = game.world;
         var plan = world.urban == null ? null : world.urban.buildingAt(x, z);
         String text = plan == null ? null : com.veylon.world.urban.CivicCatalogue.signText(world.seed, plan);
-        // Layout thirteen: a compound's gate sign stands over its gate post, outside every parcel.
+        // A compound's gate sign stands over its gate post, outside every parcel.
         if (plan == null && world.urban != null) { text = world.urban.compoundSignAt(x, z); }
         return text == null ? "A weathered sign; the paint is unreadable" : "Sign: \"" + text + "\"";
     }
