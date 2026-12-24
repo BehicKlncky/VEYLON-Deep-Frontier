@@ -27,9 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ShippedSourcesTest {
 
-    /** How QA classes are named: scenes, harness, tours and their plans, captures, plan reports. */
+    /** How QA classes are named: scenes, harness, tours and their plans, captures, plan and playtest reports. */
     private static final Pattern QA_NAME = Pattern.compile(
-            "Qa|(Tour|Slice|Catalogue)Plan$|Scene$|Showcase$|Captures$|Diagnostics$|^Benchmark");
+            "Qa|(Tour|Slice|Catalogue)Plan$|Scene$|Showcase$|Captures$|Diagnostics$|^Benchmark|^PlaytestReport");
     /** The seam itself: what the game knows of the QA tools when there are none. */
     private static final String SEAM = "QaTools";
 
