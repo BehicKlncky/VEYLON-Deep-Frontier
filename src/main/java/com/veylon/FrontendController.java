@@ -102,7 +102,7 @@ final class FrontendController {
             case TITLE -> applyTitle(game.titleScreen.update(game));
             case TITLE_NEW_WORLD -> applyNewFrontier(game.newFrontierScreen.update(game));
             case TITLE_SLOTS -> applySlots(slotPicker.update(game));
-            case TITLE_AUTOSAVE_OPTIONS -> updateAutosave();
+            case TITLE_AUTOSAVE_OPTIONS -> applyTitleAutosave(autosaveOptions.update(game));
             case TITLE_CONTROLS_OPTIONS -> applyTitleControls(controlsOptions.update(game));
             case TITLE_OPTIONS -> updateOptions(dt);
             case TITLE_AUDIO_OPTIONS -> updateAudio();
@@ -129,7 +129,7 @@ final class FrontendController {
                 game.appState = Game.AppState.TITLE_AUDIO_OPTIONS;
             }
             case AUTOSAVE -> {
-                autosaveOptions.open(game.saves.autosave().settings());
+                autosaveOptions.open(game.saves.autosave().settings(), game.saves.playtest().settings());
                 game.appState = Game.AppState.TITLE_AUTOSAVE_OPTIONS;
             }
             case CONTROLS -> {
@@ -254,14 +254,33 @@ final class FrontendController {
     }
 
     /** The title's autosave options; APPLY writes them for the next launch too. */
-    private void updateAutosave() {
-        AutosaveOptionsScreen.Action result = autosaveOptions.update(game);
+    void applyTitleAutosave(AutosaveOptionsScreen.Action result) {
         if (result == AutosaveOptionsScreen.Action.NONE) return;
         if (result == AutosaveOptionsScreen.Action.APPLY) {
-            game.saves.autosave().settings().save();
-            game.titleScreen.notice("Autosave settings applied.");
+            boolean journal = autosaveOptions.journalChanged(game.saves.playtest().settings());
+            if (!keepAutosaveOptions()) return;
+            game.titleScreen.notice(journal ? "Autosave and journal settings applied." : "Autosave settings applied.");
         }
         game.appState = Game.AppState.TITLE;
+    }
+
+    /**
+     * Writes the autosave options and puts the playtest journal's switch into effect. The journal's
+     * choice is stored only when its row was changed, so a session it was turned on for from outside
+     * stores nothing the player did not choose.
+     *
+     * @return false when the journal is on and cannot be written here: the screen stays and says so
+     */
+    private boolean keepAutosaveOptions() {
+        var autosave = game.saves.autosave().settings();
+        var journal = game.saves.playtest().settings();
+        autosave.save();
+        if (autosaveOptions.journalChanged(journal)) {
+            journal.save();
+        }
+        if (game.saves.playtest().apply()) return true;
+        autosaveOptions.stay(autosave, journal);
+        return false;
     }
 
     /** The title's controls screen: APPLY writes the mouse settings for the next launch too. */
@@ -293,7 +312,7 @@ final class FrontendController {
 
     /** [A] in the pause menu opens the autosave options over the paused world. */
     void openPauseAutosave() {
-        autosaveOptions.open(game.saves.autosave().settings());
+        autosaveOptions.open(game.saves.autosave().settings(), game.saves.playtest().settings());
         game.uiMode = Game.UiMode.AUTOSAVE_OPTIONS;
     }
 
@@ -341,9 +360,12 @@ final class FrontendController {
 
     /** The pause menu's autosave options, which return to PAUSE. */
     void updatePauseAutosave() {
-        AutosaveOptionsScreen.Action result = autosaveOptions.update(game);
+        applyPauseAutosave(autosaveOptions.update(game));
+    }
+
+    void applyPauseAutosave(AutosaveOptionsScreen.Action result) {
         if (result == AutosaveOptionsScreen.Action.NONE) return;
-        if (result == AutosaveOptionsScreen.Action.APPLY) game.saves.autosave().settings().save();
+        if (result == AutosaveOptionsScreen.Action.APPLY && !keepAutosaveOptions()) return;
         game.uiMode = Game.UiMode.PAUSE;
     }
 
