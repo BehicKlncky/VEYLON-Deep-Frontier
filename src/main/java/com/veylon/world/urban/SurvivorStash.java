@@ -26,7 +26,6 @@ public final class SurvivorStash {
 
     /** The planned contents of a site's stash container, or null when the container is no site's stash. */
     public static Inventory supplies(World world, BuildingPlan building, BuildingPlan.Fixture fixture) {
-        if (world.urban == null) { return null; }
         SurvivorSites.Site site = SurvivorSites.owner(world.urban, building.id());
         if (site == null) { return null; }
         int index = site.stash().indexOf(fixture.position());

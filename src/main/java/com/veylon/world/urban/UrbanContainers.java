@@ -149,7 +149,7 @@ public final class UrbanContainers {
 
     /** Reserve all required identities before a block mutation. At the cap, fail closed without moving anything. */
     public boolean changing(World world, Vec3i position, BlockType old, BlockType replacement) {
-        if (!manages(world) || !world.urban.contentRevisionResolved()) { return true; }
+        if (!world.urban.contentRevisionResolved()) { return true; }
         Entry prior = at(position);
         Planned plan = Fixtures.isContainer(old) && prior == null ? planned(world,position) : null;
         boolean newTombstone = plan != null && !entries.containsKey(plan.fixture.id());
@@ -177,7 +177,6 @@ public final class UrbanContainers {
      */
     public static boolean survivorOwned(World world, Planned plan) {
         if (plan.building.survivorOwned(plan.fixture)) { return true; }
-        if (world.urban == null) { return false; }
         SurvivorSites.Site site = SurvivorSites.owner(world.urban, plan.building.id());
         if (site != null && site.kind().compound()) { return true; }
         return site != null && site.kind() == SurvivorSites.Kind.REFUGE
