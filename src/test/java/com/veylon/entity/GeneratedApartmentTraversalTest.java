@@ -17,11 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class GeneratedApartmentTraversalTest {
     @Test
     void generatedStairsAreWalkableBothWaysInEveryFrontageAndGameMode() {
-        walkGenerated(World.GEN_URBAN_ECONOMY);
-    }
-
-    private static void walkGenerated(int generator) {
-        World world = new World(20260731, generator);
+        World world = new World(20260731, World.GEN_URBAN_ECONOMY);
         world.urban.resolveContentRevision();
         for (ParcelPlan.Side side : ParcelPlan.Side.values()) {
             BuildingPlan plan = world.urban.regionPlan(0, 0).parcels().stream()

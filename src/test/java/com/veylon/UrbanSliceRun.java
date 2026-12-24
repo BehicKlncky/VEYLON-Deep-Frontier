@@ -17,11 +17,7 @@ final class UrbanSliceRun {
     double time;
 
     UrbanSliceRun(long seed, GameMode mode) {
-        this(seed, mode, World.GEN_URBAN_ECONOMY);
-    }
-
-    UrbanSliceRun(long seed, GameMode mode, int generator) {
-        game.newWorld(seed, true, generator, mode);
+        game.newWorld(seed, true, World.GEN_URBAN_ECONOMY, mode);
         game.appState = Game.AppState.PLAYING;
         scenes = new UrbanQaScenes(game);
         router = new HotkeyRouter(game);

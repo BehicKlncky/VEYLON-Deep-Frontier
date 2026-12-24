@@ -21,19 +21,19 @@ import static org.lwjgl.stb.STBTruetype.*;
  */
 class UrbanFirstSessionHintsTest {
 
-    private static Game fresh(int generator, GameMode mode) {
+    private static Game fresh(GameMode mode) {
         Game g = new Game();
-        g.newWorld(SurvivorWorldArena.SEED, true, generator, mode);
+        g.newWorld(SurvivorWorldArena.SEED, true, World.GEN_URBAN_ECONOMY, mode);
         return g;
     }
 
     @Test
     void aNewCityGreetsEachModeWithItsOwnShortLines() {
-        List<String> survival = fresh(World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL).eventLog.all();
+        List<String> survival = fresh(GameMode.SURVIVAL).eventLog.all();
         for (String hint : WorldBootstrap.CITY_HINTS) {
             assertTrue(survival.stream().anyMatch(l -> l.endsWith(hint)), "missing: " + hint + " in " + survival);
         }
-        List<String> creative = fresh(World.GEN_URBAN_ECONOMY, GameMode.CREATIVE).eventLog.all();
+        List<String> creative = fresh(GameMode.CREATIVE).eventLog.all();
         for (String hint : WorldBootstrap.CITY_CREATIVE_HINTS) {
             assertTrue(creative.stream().anyMatch(l -> l.endsWith(hint)), "missing: " + hint);
         }

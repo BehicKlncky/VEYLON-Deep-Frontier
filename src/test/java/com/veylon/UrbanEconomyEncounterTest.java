@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * design seeds.
  */
 class UrbanEconomyEncounterTest {
-    private static World city(long seed, int generator) {
-        World w = new World(seed, generator);
+    private static World city(long seed) {
+        World w = new World(seed, World.GEN_URBAN_ECONOMY);
         w.urban.resolveContentRevision();
         return w;
     }
@@ -36,7 +36,7 @@ class UrbanEconomyEncounterTest {
     @Test
     void theStarterBlockHoldsOneApartmentsTwoSlotsFarFromTheRefugeDoor() {
         for (long seed : UrbanStarterProgressionTest.SEEDS) {
-            World w = city(seed, World.GEN_URBAN_ECONOMY);
+            World w = city(seed);
             List<EncounterAnchors.Anchor> slots = starter(w);
             Vec3i door = UrbanStarterSite.of(w.urban).refuge().approaches().getLast();
             double nearest = Double.MAX_VALUE;

@@ -38,20 +38,9 @@ class UrbanSliceRouteTest {
     @TempDir Path directory;
 
     /**
-     * The loop completes on the lean supplies the survival economy (milestone 23) leaves in the
-     * starter block.
+     * The loop completes in both modes, on the lean supplies the survival economy (milestone 23)
+     * leaves in the starter block.
      */
-    @Test
-    void theSliceLoopCompletesOnTheStarterBlocksLeanSupplies() {
-        for (long seed : SLICE_SEEDS) {
-            UrbanSliceRun run = new UrbanSliceRun(seed, GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY).play();
-            assertTrue(run.slice().passed(), "seed=" + seed);
-            assertEquals(World.GEN_URBAN_ECONOMY, run.game.world.generatorVersion);
-            assertEquals(com.veylon.world.urban.UrbanRevision.ECONOMY_CONTENT, run.game.world.urban.contentRevision());
-            assertTrue(run.game.player.inventory.count(ItemType.IRON_SPEAR) >= 1, "the first upgrade seed=" + seed);
-        }
-    }
-
     @Test
     void frozenSeedsPlayTheScavengeRiskReturnLoopInSurvivalAndCreative() {
         for (GameMode mode : GameMode.values()) {
@@ -60,6 +49,8 @@ class UrbanSliceRouteTest {
                 Game g = run.game;
                 String context = "seed=" + seed + " mode=" + mode;
                 assertTrue(run.slice().passed(), context);
+                assertEquals(World.GEN_URBAN_ECONOMY, g.world.generatorVersion, context);
+                assertEquals(com.veylon.world.urban.UrbanRevision.ECONOMY_CONTENT, g.world.urban.contentRevision(), context);
                 assertFalse(run.slice().defeated().isEmpty(), "an infected was handled " + context);
                 for (long id : run.slice().defeated()) {
                     assertTrue(g.entities.encounters.resident(id).dead(), context);

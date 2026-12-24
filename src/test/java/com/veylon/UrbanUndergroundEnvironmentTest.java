@@ -2,7 +2,6 @@ package com.veylon;
 
 import com.veylon.engine.AudioEnvironment;
 import com.veylon.util.Vec3i;
-import com.veylon.world.World;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.RouteCatalogue;
 import com.veylon.world.urban.TransitNetwork;
@@ -26,7 +25,7 @@ class UrbanUndergroundEnvironmentTest {
 
     @Test
     void stationsAndTunnelsAreDarkRoofedShallowUnderground() {
-        Game g = UrbanDiscoveryTest.game(World.GEN_URBAN_ECONOMY);
+        Game g = UrbanDiscoveryTest.game();
         TransitStation station = g.world.urban.segment(true, 0, 0).station();
         Vec3i platform = station.plan().floors().getFirst().landing();
         observe(g, platform);
@@ -44,7 +43,7 @@ class UrbanUndergroundEnvironmentTest {
 
     @Test
     void aBasementIsShelteredStoneARoofIsOpenAndTheBulkheadKeepsRainOutOfTheStairs() {
-        Game g = UrbanDiscoveryTest.game(World.GEN_URBAN_ECONOMY);
+        Game g = UrbanDiscoveryTest.game();
         RouteCatalogue.Corridor c = g.world.urban.routes(0, 0).corridors().getFirst();
         BuildingPlan plan = g.world.urban.buildingAt(c.west().first().x(), c.west().first().z());
         observe(g, c.west().firstInside());

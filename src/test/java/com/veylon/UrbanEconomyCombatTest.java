@@ -1,13 +1,11 @@
 package com.veylon;
 
-import com.veylon.engine.AudioManager;
 import com.veylon.entity.GameMode;
 import com.veylon.entity.Npc;
 import com.veylon.item.ItemStack;
 import com.veylon.item.ItemType;
 import com.veylon.settlement.NpcArchetype;
 import com.veylon.util.Vec3i;
-import com.veylon.world.World;
 import com.veylon.world.urban.UrbanStarterSite;
 import org.junit.jupiter.api.Test;
 
@@ -28,8 +26,8 @@ class UrbanEconomyCombatTest {
     /** Damage the survivor takes holding ground against one Veilbound, swinging whenever the cooldown allows. */
     private record Bout(float damageTaken, float seconds, boolean killed, int blows) { }
 
-    private static Bout fight(int generator, ItemType weapon) {
-        Game g = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL, generator, new AudioManager());
+    private static Bout fight(ItemType weapon) {
+        Game g = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL);
         Vec3i cell = UrbanStarterSite.of(g.world.urban).collector().offset(3, 0, 0);
         SurvivorWorldArena.standAt(g, cell);
         g.time.totalMinutes = Math.floor(g.time.totalMinutes / 1440) * 1440 + 12 * 60; // noon: it sees the survivor
@@ -57,8 +55,8 @@ class UrbanEconomyCombatTest {
 
     @Test
     void aRainOfBlowsCannotLockAVeilboundInPainButTheSpearStillWins() {
-        Bout guardedTool = fight(World.GEN_URBAN_ECONOMY, ItemType.IRON_PICKAXE);
-        Bout guardedSpear = fight(World.GEN_URBAN_ECONOMY, ItemType.IRON_SPEAR);
+        Bout guardedTool = fight(ItemType.IRON_PICKAXE);
+        Bout guardedSpear = fight(ItemType.IRON_SPEAR);
         System.out.println("[economy-combat] pry tool: " + guardedTool);
         System.out.println("[economy-combat] reinforced spear: " + guardedSpear);
         assertTrue(guardedTool.killed() && guardedSpear.killed(), "every bout ends with the body down");

@@ -1,6 +1,5 @@
 package com.veylon;
 
-import com.veylon.engine.AudioManager;
 import com.veylon.entity.GameMode;
 import com.veylon.item.CraftingSystem;
 import com.veylon.item.ItemStack;
@@ -8,7 +7,6 @@ import com.veylon.item.ItemType;
 import com.veylon.item.Recipe;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.ParcelPlan;
 import com.veylon.world.urban.SalvageTable;
@@ -34,8 +32,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class UrbanEconomySalvageTest {
     private static final long SEED = 20_260_731L;
 
-    private static Game session(int generator) {
-        return SurvivorWorldArena.session(SEED, GameMode.SURVIVAL, generator, new AudioManager());
+    private static Game session() {
+        return SurvivorWorldArena.session(SEED, GameMode.SURVIVAL);
     }
 
     /** An open courtyard cell of the starter block, beside its rain collector. */
@@ -48,7 +46,7 @@ class UrbanEconomySalvageTest {
 
     @Test
     void nothingBuiltPutDownAndTakenApartGivesBackMoreThanItsRecipeSpent() {
-        Game g = session(World.GEN_URBAN_ECONOMY);
+        Game g = session();
         Vec3i cell = courtyard(g);
         List<String> checked = new ArrayList<>();
         for (Recipe recipe : CraftingSystem.recipesFor(g.world)) {
@@ -96,7 +94,7 @@ class UrbanEconomySalvageTest {
 
     @Test
     void aWornPieceComesApartUnderAnyHoldAndOnlyASoundOneIsCarriedAwayWhole() {
-        Game g = session(World.GEN_URBAN_ECONOMY);
+        Game g = session();
         BuildingPlan.Fixture worn = table(g, SalvageTable.Condition.WORN);
         BuildingPlan.Fixture sound = table(g, SalvageTable.Condition.SOUND);
         g.player.crouching = false;

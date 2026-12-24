@@ -1,10 +1,8 @@
 package com.veylon;
 
-import com.veylon.engine.AudioManager;
 import com.veylon.entity.GameMode;
 import com.veylon.qa.RuntimeBudgetSnapshot;
 import com.veylon.util.Vec3i;
-import com.veylon.world.World;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.StreetNetwork;
 import com.veylon.world.urban.SurvivorSites;
@@ -28,8 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * its rooms. Planning, generating and passing in the street add nothing, and the ledger is bounded.
  */
 class UrbanVisitsTest {
-    private static Game session(GameMode mode, int generator) {
-        return SurvivorWorldArena.session(SurvivorWorldArena.SEED, mode, generator, new AudioManager());
+    private static Game session(GameMode mode) {
+        return SurvivorWorldArena.session(SurvivorWorldArena.SEED, mode);
     }
 
     private static void tick(Game g) {
@@ -39,7 +37,7 @@ class UrbanVisitsTest {
     @ParameterizedTest
     @EnumSource(value = GameMode.class, names = {"SURVIVAL", "CREATIVE"})
     void aFreshCityKnowsOnlyTheRefugeItWakesInAndItsDistrict(GameMode mode) {
-        Game g = session(mode, World.GEN_URBAN_ECONOMY);
+        Game g = session(mode);
         UrbanVisits visits = g.world.urban.visits;
         assertEquals(0, visits.buildingCount(), "generating the spawn's chunks enters nothing");
         tick(g);
@@ -49,7 +47,7 @@ class UrbanVisitsTest {
 
     @Test
     void theStreetWalksTheDistrictButEntersNoBuildingAndARoomEntersItsOwn() {
-        Game g = session(GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY);
+        Game g = session(GameMode.SURVIVAL);
         tick(g);
         UrbanVisits visits = g.world.urban.visits;
         SurvivorSites.Site camp = SurvivorWorldArena.nearest(g, SurvivorSites.Kind.CAMP);
@@ -73,14 +71,14 @@ class UrbanVisitsTest {
 
     @Test
     void anUnloadedColumnRecordsNothing() {
-        Game g = session(GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY);
+        Game g = session(GameMode.SURVIVAL);
         UrbanVisits.observe(g.world, 50_000, 41, 50_000);
         assertEquals(0, g.world.urban.visits.districtCount(), "nothing is read from an unloaded column");
     }
 
     @Test
     void theLedgerIsBoundedAndRestoreRefusesWhatItCannotHold() {
-        Game g = session(GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY);
+        Game g = session(GameMode.SURVIVAL);
         UrbanVisits visits = g.world.urban.visits;
         List<Long> districts = new ArrayList<>(), buildings = new ArrayList<>();
         for (int i = 0; i < UrbanVisits.MAX_DISTRICTS; i++) { districts.add(UrbanIds.district(i, 7)); }

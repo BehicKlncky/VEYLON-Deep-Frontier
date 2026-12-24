@@ -22,9 +22,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class UrbanDiscoveryTest {
     private static final long SEED = 20260731L;
 
-    static Game game(int generator) {
+    static Game game() {
         Game g = new Game();
-        g.newWorld(SEED, true, generator, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         g.entities.npcs.clear();
         return g;
     }
@@ -43,7 +43,7 @@ class UrbanDiscoveryTest {
 
     @Test
     void aStationIsFoundOnlyWhenTheSurvivorStandsInIt() {
-        Game g = game(World.GEN_URBAN_ECONOMY);
+        Game g = game();
         assertEquals(0, g.world.urban.discovery.size(), "nothing is known at the start");
         TransitStation station = g.world.urban.segment(true, 0, 0).station();
         standAt(g, station.plan().approaches().getFirst());
@@ -63,7 +63,7 @@ class UrbanDiscoveryTest {
 
     @Test
     void aHiddenCellarIsFoundBySlidingItsPanelAsideNotByWalkingPast() {
-        Game g = game(World.GEN_URBAN_ECONOMY);
+        Game g = game();
         RouteCatalogue routes = g.world.urban.routes(0, 0);
         var parcel = g.world.urban.regionPlan(0, 0).parcel(routes.hiddenCellar());
         BuildingPlan plan = g.world.urban.buildingAt(parcel.x0(), parcel.z0());
@@ -90,7 +90,7 @@ class UrbanDiscoveryTest {
 
     @Test
     void tunnelsServicePassagesAndRoofsAreNamedButRecordNothing() {
-        Game g = game(World.GEN_URBAN_ECONOMY);
+        Game g = game();
         TransitNetwork.Segment s = g.world.urban.segment(true, 0, 0);
         int a = s.station().low() - 3;
         standAt(g, new Vec3i(-2, TransitNetwork.FEET_Y, a));
