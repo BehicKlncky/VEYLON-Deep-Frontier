@@ -20,7 +20,7 @@ public record SuperblockPlan(int index, int i, int j, Kind kind,
         COURTYARD_HOUSING,
         /** Two rows of shop parcels back to back along a through service alley. */
         SHOP_ROW,
-        /** Lawn, crossing paths and trees; at most one park or plaza per region. */
+        /** Lawn, crossing paths and trees; residential and civic districts, or a subdivision fallback. */
         PARK,
         /** A paved square with planted trees; commercial, civic and quarantine districts. */
         PLAZA,

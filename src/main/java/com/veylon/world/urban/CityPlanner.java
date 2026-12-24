@@ -163,6 +163,18 @@ public final class CityPlanner {
         return !ringDepths(depth).isEmpty() && !ringSides(width).isEmpty();
     }
 
+    /**
+     * The most superblocks a region of a district plans without parcels: one park, plaza or fenced
+     * square in the residential, commercial and quarantine districts; two yards, two canal basins, or
+     * a square and a park in the others. A subdivision fallback opens one more.
+     */
+    static int maxOpenSuperblocks(UrbanDistrict district) {
+        return switch (district) {
+            case RESIDENTIAL, COMMERCIAL, QUARANTINE -> 1;
+            case INDUSTRIAL, FLOODED, CIVIC -> 2;
+        };
+    }
+
     static int shopsPerRow(int width) {
         return (width + ParcelPlan.MAX_SIDE - 1) / ParcelPlan.MAX_SIDE;
     }

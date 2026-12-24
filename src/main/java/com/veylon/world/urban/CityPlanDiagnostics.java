@@ -460,11 +460,8 @@ public final class CityPlanDiagnostics {
                     case YARD -> yards++;
                 }
             }
-            // A residential or commercial region has at most one park or plaza, the other districts
-            // at most two open superblocks (canals, yards, or a square and a park). The limit is two
-            // for every region.
             int open = parks + plazas + canals + yards;
-            int limit = 2 + plan.fallbackSuperblocks();
+            int limit = CityPlanner.maxOpenSuperblocks(plan.district) + plan.fallbackSuperblocks();
             if (open > limit) {
                 parcelRules++;
                 note("%d open superblocks; this region allows %d", open, limit);

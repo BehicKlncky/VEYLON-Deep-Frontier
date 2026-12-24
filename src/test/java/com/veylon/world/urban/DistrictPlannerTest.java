@@ -2,8 +2,10 @@ package com.veylon.world.urban;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -91,6 +93,39 @@ class DistrictPlannerTest {
         assertEquals(4, report.seamsChecked());
         assertTrue(report.parcels() > 0, report.summary());
         inspected.merge(report.district(), 1, Integer::sum);
+    }
+
+    @Test
+    void theDiagnosticsHoldEachDistrictToItsOwnOpenSuperblocks() {
+        Map<UrbanDistrict, Integer> limits = Map.of(UrbanDistrict.RESIDENTIAL, 1, UrbanDistrict.COMMERCIAL, 1,
+                UrbanDistrict.INDUSTRIAL, 2, UrbanDistrict.FLOODED, 2, UrbanDistrict.CIVIC, 2, UrbanDistrict.QUARANTINE, 1);
+        for (UrbanDistrict district : UrbanDistrict.values()) {
+            DistrictPlan plan = first(district);
+            int limit = limits.get(district);
+            assertEquals(List.of(), openNotes(withOpenSuperblocks(plan, limit)), district + " allows " + limit);
+            assertEquals(List.of((limit + 1) + " open superblocks; this region allows " + limit),
+                    openNotes(withOpenSuperblocks(plan, limit + 1)), district.id);
+        }
+    }
+
+    private static List<String> openNotes(DistrictPlan plan) {
+        return CityPlanDiagnostics.inspect(plan, null, null, null, null).messages().stream()
+                .filter(m -> m.contains("open superblocks")).toList();
+    }
+
+    /** A copy of a plan with housing blocks relabelled as parks until it has so many open superblocks. */
+    private static DistrictPlan withOpenSuperblocks(DistrictPlan plan, int open) {
+        List<SuperblockPlan> blocks = new ArrayList<>(plan.superblocks());
+        int missing = open - (int) blocks.stream().filter(b -> !b.hasParcels()).count();
+        for (int i = 0; i < blocks.size() && missing > 0; i++) {
+            SuperblockPlan b = blocks.get(i);
+            if (b.kind() == SuperblockPlan.Kind.COURTYARD_HOUSING) {
+                blocks.set(i, new SuperblockPlan(b.index(), b.i(), b.j(), SuperblockPlan.Kind.PARK, b.bounds(), b.bounds()));
+                missing--;
+            }
+        }
+        assertEquals(0, missing);
+        return copy(plan, blocks, overlays(plan));
     }
 
     @Test
@@ -304,22 +339,36 @@ class DistrictPlannerTest {
 
     /** A copy of a plan with one overlay cell replaced. */
     private static DistrictPlan withOverlay(DistrictPlan plan, int x, int z, UrbanOverlay overlay) {
+        byte[] overlays = overlays(plan);
+        overlays[(z - plan.originZ()) * SIZE + (x - plan.originX())] = overlay.code;
+        return copy(plan, plan.superblocks(), overlays);
+    }
+
+    private static byte[] overlays(DistrictPlan plan) {
+        byte[] overlays = new byte[SIZE * SIZE];
+        for (int lz = 0; lz < SIZE; lz++) {
+            for (int lx = 0; lx < SIZE; lx++) {
+                overlays[lz * SIZE + lx] = plan.overlayAt(plan.originX() + lx, plan.originZ() + lz).code;
+            }
+        }
+        return overlays;
+    }
+
+    /** A copy of a plan with other superblock records and overlays. */
+    private static DistrictPlan copy(DistrictPlan plan, List<SuperblockPlan> superblocks, byte[] overlays) {
         byte[] surfaces = new byte[SIZE * SIZE];
         byte[] parcels = new byte[SIZE * SIZE];
-        byte[] overlays = new byte[SIZE * SIZE];
         for (int lz = 0; lz < SIZE; lz++) {
             for (int lx = 0; lx < SIZE; lx++) {
                 int wx = plan.originX() + lx, wz = plan.originZ() + lz, c = lz * SIZE + lx;
                 surfaces[c] = plan.surfaceAt(wx, wz).code;
                 parcels[c] = (byte) plan.parcelIndexAt(wx, wz);
-                overlays[c] = plan.overlayAt(wx, wz).code;
             }
         }
-        overlays[(z - plan.originZ()) * SIZE + (x - plan.originX())] = overlay.code;
         int[] northSouth = {plan.northSouthLine(1), plan.northSouthLine(2), plan.northSouthLine(3)};
         int[] eastWest = {plan.eastWestLine(1), plan.eastWestLine(2), plan.eastWestLine(3)};
         return new DistrictPlan(plan.seed, plan.rx, plan.rz, plan.district, northSouth, eastWest,
-                plan.superblocks(), plan.parcels(), plan.trees(), surfaces, parcels, plan.refuge(), plan.spawnAnchor(),
+                superblocks, plan.parcels(), plan.trees(), surfaces, parcels, plan.refuge(), plan.spawnAnchor(),
                 plan.overlapConflicts(), plan.fallbackSuperblocks(), overlays);
     }
 }
