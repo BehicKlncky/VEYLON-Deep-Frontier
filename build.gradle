@@ -427,6 +427,10 @@ if (isMacOs) {
         from('CHANGELOG.md') {
             into 'Veylon'
         }
+        // The guide for playtesters, at the path README links to.
+        from('docs/PLAYTESTING.md') {
+            into 'Veylon/docs'
+        }
         from('LICENSE.md') {
             into 'Veylon'
         }

@@ -13,7 +13,8 @@ All notable user-facing changes to VEYLON: Deep Frontier are recorded here.
   water every morning, to `playtest/journal.txt` beside the saves. The files hold no name
   and no path, take 3 MB at most, and stay on your computer: the game sends nothing.
 - [A guide for playtesters](docs/PLAYTESTING.md): how to switch the journal on, where the
-  file is, what to send, and the questions the next balance changes depend on.
+  file is, what to send, and the questions the next balance changes depend on. The Windows
+  download contains it, in its `docs` folder.
 
 ### Changed
 
