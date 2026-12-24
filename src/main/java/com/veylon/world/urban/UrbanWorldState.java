@@ -120,7 +120,7 @@ public final class UrbanWorldState {
     }
 
     /**
-     * @throws IllegalStateException while a load has not yet restored the revision
+     * @throws IllegalStateException while a load has not yet checked the save's revision
      */
     public int contentRevision() {
         if (contentRevision == UNRESOLVED) {

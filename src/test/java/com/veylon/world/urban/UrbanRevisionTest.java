@@ -35,7 +35,7 @@ class UrbanRevisionTest {
         UrbanWorldState state = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
         assertFalse(state.contentRevisionResolved());
         assertThrows(IllegalStateException.class, state::contentRevision,
-                "content must not be rolled against a revision a load is about to replace");
+                "content must not be rolled for a save that may still be refused");
 
         state.resolveContentRevision();
         assertEquals(UrbanRevision.ECONOMY_CONTENT, state.contentRevision());

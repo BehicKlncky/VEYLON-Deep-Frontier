@@ -55,7 +55,8 @@ final class WorldBootstrap {
 
     /**
      * @param fresh true for a new world; false when a save load will restore
-     *        the persisted state, including an urban world's content revision
+     *        the persisted state and, once it has checked a city's saved content
+     *        revision, resolve it
      */
     void newWorld(long seed, boolean fresh, int generatorVersion, GameMode initialMode) {
         java.util.Objects.requireNonNull(initialMode, "initialMode");

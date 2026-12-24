@@ -17,8 +17,8 @@ package com.veylon.world.urban;
  *
  * <p>The <b>content</b> number covers what is rolled rather than stamped: loot, encounter and trade
  * tables. It never shapes geometry. The city's is {@value #ECONOMY_CONTENT}: a new world records it
- * before any chunk generates, saves keep it in the {@code urban.meta} section, and a load restores it
- * from there once it has checked it.
+ * before any chunk generates, saves keep it in the {@code urban.meta} section, and a load refuses any
+ * other.
  *
  * <p>The hash inputs that were once revisions are fixed domains now, in {@link UrbanDomains}.
  */

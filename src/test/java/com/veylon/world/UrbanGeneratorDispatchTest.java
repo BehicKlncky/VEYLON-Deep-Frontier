@@ -49,7 +49,7 @@ class UrbanGeneratorDispatchTest {
         assertNotNull(city.urban);
         assertEquals(UrbanRevision.LAYOUT_ECONOMY, city.urban.layoutRevision());
         assertFalse(city.urban.contentRevisionResolved(),
-                "a bare World does not know which content revision a caller will restore");
+                "a bare World leaves its content revision to its caller to resolve");
     }
 
     @Test
