@@ -8,8 +8,8 @@ Resume at the first milestone below that is not complete.
 | --- | --- | --- |
 | 01 Retirement audit and plan | Complete (documentation only) | `6fb68a2` |
 | 02 One wilderness generator | Complete | `a0b6244`, `cb81cbb`, `4007e02`, `b77012d`, `5c28eed`, `e1cbfd9`, `cf9629b`, `dddc5c3` |
-| 03 One city generator | Complete | `1ffe8d0` to `b3b4444` (66 commits, listed in its section), the records commit |
-| 04 World kinds and generation pins | Not started | |
+| 03 One city generator | Complete | `1ffe8d0` to `b3b4444` (66 commits, listed in its section), `14cc31d` |
+| 04 World kinds and generation pins | Complete | `a4f41be`, `33935fd`, `3d4e593`, `68b35c2`, the records commit |
 | 05 QA tooling out of the shipped game | Not started | |
 | 06 Smooth travel and faster saves | Not started | |
 | 07 Playtest kit | Not started | |
@@ -719,7 +719,7 @@ builds (05 and 08).
 | `f50d2c9` | test(urban): start city sessions through the arena's short form |
 | `341b841` | refactor(urban): remove unread leftovers older than 0.9.2 |
 | `b3b4444` | docs(urban): state the slice's apartment and the census bounds as they are |
-| the records commit | docs(roadmap): record milestone 03 of 0.9.2 |
+| `14cc31d` | docs(roadmap): record milestone 03 of 0.9.2 |
 
 No commit carries a co-author line. At the owner's request they are pushed to `origin/main`.
 
@@ -738,3 +738,123 @@ No commit carries a co-author line. At the owner's request they are pushed to `o
 04 gives the two worlds a kind instead of a generator number and turns the pins into current-version
 regression pins (DESIGN §6). 04 must record this records commit's hash in the table above.
 `generation.*`, `enums` and `layout.*` stay at the values above; only `loadable` may move.
+
+## Milestone 04 — World kinds and generation pins
+
+**Status:** complete on 2026-12-24. **Base:** `main` at `14cc31d`, milestone 03's records commit,
+equal to the remote `main`.
+
+### What was done
+
+1. **Two kinds instead of numbers** (`a4f41be`). `world/WorldKind.java` names the two worlds, `CITY`
+   and `WILDERNESS`, and is the one place that maps them to the ids a save's header keeps, 20 and 3,
+   and back (`storedId`, `ofStoredId`). Callers make a world of a kind (`new World(seed, kind)`,
+   `Game.newWorld(seed, fresh, kind, mode)`) and ask `World.kind` or `World.isUrban()` which one it
+   is. The five generator constants, `isUrbanGenerator`, `isSupportedGenerator` and
+   `World.generatorVersion` are gone, and `UrbanWorldState`, which is the city's own, takes only the
+   seed.
+2. **The frontend carries the kind.** NEW FRONTIER's tabs, the slot picker and the pause menu's
+   world line take a `WorldKind`; `FrontendController.generatorFor`, which translated between a flag
+   and a generator number, is gone. No text a player reads changed.
+3. **Refusals.** A save that names any other id is refused before the live world is touched, as
+   before; the diagnostic says "no world has the stored id 12" where it said "unsupported world
+   generator version 12". The player still reads the same line about a damaged save. A missing kind
+   is refused before the reset.
+4. **QA output.** Runs print `world=city` or `world=wilderness` where they printed `generator=20` or
+   `generator=3`. `VEYLON_GENERATOR` and its values stay (D-15).
+5. **The pins are the current version's** (`33935fd`). `WorldGeneratorFingerprintTest` holds one
+   table for each world, sixteen kinds for the city and two for the wilderness, and both fail with
+   one message: a change that was not meant to alter the output is a bug; one that was re-records
+   the pins and, once a release has shipped the current epoch, raises it, which `SaveEpochGuardTest`
+   demands. No recorded value changed.
+6. **Budgets** (`3d4e593`). `OrchestratorSizeTest` holds `World` for the first time (920 lines; 863
+   now) and `WorldGenerator` (1,200; 1,135) and `SaveSystem` (1,300; 1,227) near the size the
+   retirement left them.
+7. **Documents** (`68b35c2`). ARCHITECTURE names the kinds in world creation, the header, the guard
+   and the extension points; DEVELOPING gains [What a world
+   generates](../../DEVELOPING.md#what-a-world-generates), the steps for changing what a world
+   makes; the save skill and the changelog follow.
+
+### Where this differs from the plan
+
+- **`loadable` was recorded again**, as D-12 allows: it digests "3 wilderness 20 city(17/7/4)" now,
+  the ids with the kinds they name, instead of the ids alone.
+- **`UrbanGeneratorDispatchTest` became `WorldKindTest`**: which numbers dispatch where is no longer
+  a question; that the two ids are 20 and 3, that every other id names no world and that each kind
+  makes its own world still is.
+- The city's constant layout number (17) stays in `UrbanWorldState.layoutRevision()`, which
+  `urban.meta` writes and checks; it is a save byte (D-10), not a way to ask for a world.
+
+### Identity (D-12)
+
+`enums`, `generation.city`, `generation.wilderness`, `layout.city` and `layout.wilderness` keep the
+values of milestone 03's table on every commit; `loadable` went from `45da348e` to `3058e7fa`. All
+eighteen pins pass unchanged. The comparison of milestone 03 (`build/v092-m03c/diff/compare.sh`) ran
+on this milestone's code beside 0.9.1's: four cities and four wildernesses, every digest equal.
+
+### Native evidence
+
+Seed 20261127, 1280 × 720, on `3d4e593`'s tree, each case in its own data directory
+`build/qa/v092-m04-<case>` that also held a genuine 0.9.0 save as `saves/veylon.sav`
+(`build/v092-m04/native.sh`; summary in `build/v092-m04-native/summary.txt`). The route is 0.9.1's
+release scenario played with real keys: a world from NEW FRONTIER on a typed seed in slot 1, an
+autosave, a second world on an offered seed in slot 2 saved with F5, both loaded, the older save
+refused; then a second launch that loads both slots, and a third in a copy that damages slot 2 and
+restores its backup.
+
+| Case | Route / relaunch / restore | Captures |
+| --- | --- | --- |
+| City, Survival | 39 / 11 / 9 s | 21 + 4 + 3 |
+| City, Creative | 35 / 11 / 9 s | 21 + 4 + 3 |
+| Wilderness, Survival | 31 / 11 / 9 s | 20 + 4 + 3 |
+| Wilderness, Creative | 30 / 11 / 8 s | 20 + 4 + 3 |
+
+All twelve launches exited 0 with `pass=true`, `glGetError=0` and `khrErrors=0`, and
+`saves/veylon.sav` kept its bytes in every directory. The routes check `World.kind`, the mode, the
+seed and the slot themselves; the captures of the slot picker and the pause menu name the world as
+before.
+
+### Changed paths
+
+- Production: 34 files, +231 −229. New: `world/WorldKind.java`. `World` went from 909 lines to 863.
+- Tests: 229 files, +992 −960, nearly all of them `World.GEN_CAVE_IDENTITIES` and
+  `World.GEN_URBAN_ECONOMY` becoming a `WorldKind`. New: `WorldKindTest`, from
+  `UrbanGeneratorDispatchTest`.
+- Documents: `docs/ARCHITECTURE.md`, `docs/DEVELOPING.md`, the save skill, `CHANGELOG.md`, this
+  file.
+- Ignored by Git: the evidence and scripts in `build/v092-m04/` and `build/v092-m04-native/`, the
+  data directories `build/qa/v092-m04-*` and the pack's status line for 04.
+
+### Validation
+
+| Revision | Check | Result |
+| --- | --- | --- |
+| `a4f41be` | `./gradlew.bat build --console=plain` | BUILD SUCCESSFUL in 5m 44s: 2,475 tests in 345 classes, 2 skipped (both need symbolic links, which this host refuses); Javadoc and doclint passed |
+| `33935fd` | `SaveEpochGuardTest`, `WorldGeneratorFingerprintTest`, `ChunkMesherFingerprintTest`, `WorldSeedDeterminismTest`, `RoofOpeningFallbackTest`, `WorldKindTest` | 22 tests passed |
+| `3d4e593` | `OrchestratorSizeTest`, `SaveEpochGuardTest`, `WorldGeneratorFingerprintTest`, `WorldKindTest` | 15 tests passed |
+| `3d4e593` | `build/v092-m03c/diff/compare.sh`, the comparison with 0.9.1 above | 8 worlds equal |
+| `68b35c2` | `./gradlew.bat build --console=plain` | BUILD SUCCESSFUL in 6m 5s: 2,474 tests in 345 classes, 2 skipped as above; the pins' three test methods became two |
+| `68b35c2` | every relative link and anchor of the repository's Markdown files; `git diff --check` | 258 checked, 0 broken; clean |
+
+### Commits
+
+| Commit | Subject |
+| --- | --- |
+| `a4f41be` | refactor(world): name the two worlds instead of numbering their generators |
+| `33935fd` | test(world): say what to do when a generation pin moves |
+| `3d4e593` | test(qa): hold the world classes and SaveSystem near their new size |
+| `68b35c2` | docs(world): describe the two world kinds and how to change what one makes |
+| the records commit | docs(roadmap): record milestone 04 of 0.9.2 |
+
+No commit carries a co-author line. At the owner's request they are pushed to `origin/main`.
+
+### Limitations and pending gates
+
+- **Q-01 is still open** (DESIGN §11): a build of `main` refuses 0.9.1's saves.
+- The urban records and the plans before 0.9.2 name the retired constants; they are history and say
+  so.
+
+### Next: milestone 05
+
+05 moves the QA tooling out of the shipped classes (DESIGN §7). It must record this records commit's
+hash in the table above. Generation, the save layout and the guard's six inputs stay as they are.
