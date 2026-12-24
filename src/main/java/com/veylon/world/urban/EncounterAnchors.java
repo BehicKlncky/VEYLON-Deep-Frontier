@@ -65,7 +65,6 @@ public final class EncounterAnchors {
         for (ParcelPlan parcel : world.urban.regionPlan(0, 0).parcels()) {
             if (!UrbanStarterSite.isNeighbour(parcel) || parcel.use() != ParcelPlan.Use.RESIDENTIAL) { continue; }
             BuildingPlan plan = world.urban.buildingAt(parcel.x0(), parcel.z0());
-            if (plan == null || plan.variant() == BuildingPlan.Variant.OCCUPIED) { continue; }
             Vec3i street = plan.approaches().getFirst();
             long dx = street.x() - door.x(), dz = street.z() - door.z(), distance = dx * dx + dz * dz;
             if (distance > bestDistance) {
@@ -78,7 +77,6 @@ public final class EncounterAnchors {
 
     /** A walk-up's two slots: the street approach and the first ground-floor living room or kitchen. */
     private static List<Anchor> walkUp(BuildingPlan plan) {
-        if (plan.variant() == BuildingPlan.Variant.OCCUPIED) { return List.of(); }
         for (var floor : plan.floors()) {
             if (floor.index() != 0) { continue; }
             for (var room : floor.rooms()) {
@@ -163,8 +161,8 @@ public final class EncounterAnchors {
                 if (parcel.use() == ParcelPlan.Use.RESIDENTIAL) { buildings--; }
                 continue;
             }
-            if (parcel.use() != ParcelPlan.Use.REFUGE && claims.variant(parcel,
-                    DistrictCatalogue.expectedVariant(seed, district, parcel)) != BuildingPlan.Variant.OCCUPIED) {
+            if (claims.variant(parcel, DistrictCatalogue.expectedVariant(seed, district, parcel))
+                    != BuildingPlan.Variant.OCCUPIED) {
                 candidates.add(parcel);
             }
         }

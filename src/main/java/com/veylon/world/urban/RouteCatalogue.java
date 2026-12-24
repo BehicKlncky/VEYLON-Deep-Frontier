@@ -125,7 +125,7 @@ public final class RouteCatalogue {
         this.district = district;
         this.claims = claims;
         for (ParcelPlan parcel : district.parcels()) {
-            if (!UrbanStarterSite.isNeighbour(parcel) && parcel.use() != ParcelPlan.Use.REFUGE) {
+            if (!UrbanStarterSite.isNeighbour(parcel)) {
                 expect.put(parcel.index(), expect(seed, district, parcel, claims));
             }
         }
@@ -155,7 +155,7 @@ public final class RouteCatalogue {
      * The template-seven facts of a non-starter parcel: family, storeys, basement and variant, with a
      * compound's claim on the variant.
      */
-    public static Expect expect(long seed, DistrictPlan district, ParcelPlan parcel, CompoundClaims claims) {
+    private static Expect expect(long seed, DistrictPlan district, ParcelPlan parcel, CompoundClaims claims) {
         Family family = DistrictCatalogue.family(seed, district, parcel);
         int storeys = family.walkUp() ? Math.min(family == Family.SHOP ? 2 : BuildingTemplates.MAX_STOREYS,
                 parcel.maxStoreys()) : CivicTemplates.envelope(family).storeys(parcel);

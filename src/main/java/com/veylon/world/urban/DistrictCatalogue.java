@@ -40,7 +40,7 @@ public final class DistrictCatalogue {
 
     /** The family a parcel carries. */
     public static Family family(long seed, DistrictPlan district, ParcelPlan parcel) {
-        if (UrbanStarterSite.isNeighbour(parcel) || parcel.use() == ParcelPlan.Use.REFUGE) {
+        if (UrbanStarterSite.isNeighbour(parcel)) {
             return walkUp(parcel);
         }
         Family wanted = switch (parcel.use()) {
@@ -134,17 +134,15 @@ public final class DistrictCatalogue {
     }
 
     /**
-     * The variant a parcel's building is planned with, without planning it: what encounter
-     * selection needs for every parcel of a region. The finite repair may still replace a
+     * The variant a parcel's building is planned with, without planning it: what the route
+     * catalogue and encounter selection need for every parcel outside the starter superblock,
+     * whose buildings {@link BuildingPlanner} plans intact. The finite repair may still replace a
      * failing candidate with an intact one, never with a held one.
      */
     public static Variant expectedVariant(long seed, DistrictPlan district, ParcelPlan parcel) {
         Family family = family(seed, district, parcel);
         if (!family.walkUp()) {
             return variant(seed, district, parcel);
-        }
-        if (UrbanStarterSite.isNeighbour(parcel)) {
-            return Variant.INTACT; // as BuildingPlanner builds the starter superblock
         }
         int[] weights = weights(district.district);
         return weights != null ? roll(seed, parcel, weights)

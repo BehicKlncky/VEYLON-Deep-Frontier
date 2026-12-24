@@ -146,7 +146,7 @@ public final class EcologySites {
         List<SuperblockPlan> candidates = new ArrayList<>();
         for (SuperblockPlan sb : plan.superblocks()) {
             Rect interior = growthInterior(sb);
-            if (!starter(plan, sb) && interior != null && width(interior) >= MIN_INTERIOR && depth(interior) >= MIN_INTERIOR) {
+            if (interior != null && width(interior) >= MIN_INTERIOR && depth(interior) >= MIN_INTERIOR) {
                 candidates.add(sb);
             }
         }

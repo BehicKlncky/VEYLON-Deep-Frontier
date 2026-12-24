@@ -125,16 +125,14 @@ public final class CompoundClaims {
                 continue;
             }
             int clinics = 0, apartments = 0, score = 0;
-            boolean ordinary = true;
             for (ParcelPlan p : ring) {
-                if (UrbanStarterSite.isNeighbour(p) || p.use() == ParcelPlan.Use.REFUGE) { ordinary = false; }
                 Family f = DistrictCatalogue.family(seed, district, p);
                 if (f == Family.CLINIC) { clinics++; }
                 if (f == Family.APARTMENT) { apartments++; }
                 if (f == Family.SCHOOL) { score |= 2; }
                 if (f == Family.SECURITY) { score |= 1; }
             }
-            if (!ordinary || clinics == 0 || apartments == 0) { continue; }
+            if (clinics == 0 || apartments == 0) { continue; }
             long key = UrbanHash.mix(seed, DOMAIN, UrbanSalts.COMPOUND_STRONGHOLD, district.rx, district.rz, block.index());
             if (best == null || score > bestScore || score == bestScore && Long.compareUnsigned(key, bestKey) < 0) {
                 List<Integer> members = new ArrayList<>();
