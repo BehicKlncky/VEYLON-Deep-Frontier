@@ -58,12 +58,15 @@ jobs:
 
   macos:
     name: macOS Apple Silicon
-    # A hosted macOS runner is slower and scarcer, so it checks what is about to reach main, a
-    # weekly schedule and manual runs rather than every push.
+    # A hosted macOS runner is slower and scarcer, so it checks what is about to reach main, the
+    # push that prepares a release, a weekly schedule and manual runs rather than every push. A
+    # release's tag builds and publishes on every platform at once, so its macOS build is tried first.
     if: >-
       github.event_name == 'schedule' ||
       github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && github.base_ref == 'main')
+      (github.event_name == 'pull_request' && github.base_ref == 'main') ||
+      (github.event_name == 'push' &&
+      contains(join(github.event.commits.*.message, ' '), 'chore(release): prepare v'))
     runs-on: macos-15
     timeout-minutes: 45
     steps:

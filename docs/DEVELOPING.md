@@ -56,9 +56,11 @@ On Windows use `.\gradlew.bat`. Tests need no display or GPU — they construct
 - The calibrated `performanceTest`, `rainPerformanceTest` and
   `cityPerformanceTest` stay in one worker each.
 - `.github/workflows/verify.yml` runs `build` on Windows x64 for every push and
-  pull request. It runs on macOS arm64 for pull requests to `main`, once a week
-  and on demand. It uploads the test reports when a run fails. Release packages
-  still come from `release-build.yml`.
+  pull request. It runs on macOS arm64 for pull requests to `main`, for a push
+  that holds a `chore(release): prepare v…` commit, once a week and on demand. It
+  uploads the test reports when a run fails. Release packages still come from
+  `release-build.yml`, which a tag starts on all three platforms at once, so wait
+  for the verify run of the release preparation before you push the tag.
 
 ### QA and capture runs
 
