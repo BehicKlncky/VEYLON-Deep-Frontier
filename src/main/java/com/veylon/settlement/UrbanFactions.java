@@ -28,9 +28,4 @@ public final class UrbanFactions {
             default -> HumanFaction.displayName(id);
         };
     }
-
-    /** True for a side that attacks strangers on sight whatever they have done. */
-    public static boolean innatelyHostile(String id) {
-        return WRECKERS.equals(id);
-    }
 }

@@ -1,6 +1,5 @@
 package com.veylon;
 
-import com.veylon.entity.GameMode;
 import com.veylon.entity.Npc;
 import com.veylon.item.Inventory;
 import com.veylon.item.ItemStack;
@@ -803,10 +802,4 @@ final class UrbanSurvivorQaScene extends UrbanPeopleScene {
 
         @Override boolean threatsInterrupt() { return false; }
     }
-
-    // ------------------------------------------------------------------
-    // Helpers
-    // ------------------------------------------------------------------
-
-    boolean survival() { return game.gameMode() == GameMode.SURVIVAL; }
 }

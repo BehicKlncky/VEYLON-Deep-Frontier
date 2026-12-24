@@ -47,7 +47,6 @@ final class UrbanAtmosphereQaScene extends UrbanRouteScene {
     @Override protected double deadline() { return DEADLINE_SECONDS; }
 
     boolean passed() { return passed; }
-    UrbanAtmosphereTourPlan plan() { return plan; }
     List<String> views() { return views; }
     java.util.Map<String, String> prompts() { return prompts; }
 

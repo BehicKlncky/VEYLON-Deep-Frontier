@@ -118,13 +118,13 @@ class UrbanEconomyRouteTest {
         deeds.add("every mission the camp gave failed: " + given.stream().map(m -> m.kind.name()).toList());
 
         // C2 without anyone's help: the module forced out of a security post's armoury, the cells and the cable.
-        UrbanCommsTest.Source module = UrbanCommsTest.source(g, BuildingPlan.Family.SECURITY, ContainerUse.ARMORY_LOCKER, false);
+        UrbanCommsTest.Source module = UrbanCommsTest.source(g, BuildingPlan.Family.SECURITY, ContainerUse.ARMORY_LOCKER);
         forceTheLockOf(g, module);
         UrbanCommsTest.take(g, module);
-        UrbanCommsTest.Source cells = UrbanCommsTest.source(g, BuildingPlan.Family.WAREHOUSE, ContainerUse.TOOL_CHEST, false);
+        UrbanCommsTest.Source cells = UrbanCommsTest.source(g, BuildingPlan.Family.WAREHOUSE, ContainerUse.TOOL_CHEST);
         clearThreats(g, cells.f().target());
         UrbanCommsTest.take(g, cells);
-        UrbanCommsTest.Source cable = UrbanCommsTest.source(g, BuildingPlan.Family.OFFICE, ContainerUse.UTILITY_LOCKER, false);
+        UrbanCommsTest.Source cable = UrbanCommsTest.source(g, BuildingPlan.Family.OFFICE, ContainerUse.UTILITY_LOCKER);
         clearThreats(g, cable.f().target());
         UrbanCommsTest.take(g, cable);
         assertEquals(3, ledger.comms.partsRecovered(), "every kind of part, none of them given");

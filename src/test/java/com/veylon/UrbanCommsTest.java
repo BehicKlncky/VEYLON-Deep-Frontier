@@ -97,10 +97,10 @@ class UrbanCommsTest {
     @Test
     void eachPartLiesInTheFirstRollOfItsRealSourcesAndIsRecoveredWhenTaken() {
         Game g = session(GameMode.SURVIVAL);
-        Source module = source(g, BuildingPlan.Family.SECURITY, BuildingFurnishing.ContainerUse.ARMORY_LOCKER, false);
-        Source cells = source(g, BuildingPlan.Family.WAREHOUSE, BuildingFurnishing.ContainerUse.TOOL_CHEST, false);
-        Source clinic = source(g, BuildingPlan.Family.CLINIC, BuildingFurnishing.ContainerUse.UTILITY_LOCKER, false);
-        Source cable = source(g, BuildingPlan.Family.OFFICE, BuildingFurnishing.ContainerUse.UTILITY_LOCKER, false);
+        Source module = source(g, BuildingPlan.Family.SECURITY, BuildingFurnishing.ContainerUse.ARMORY_LOCKER);
+        Source cells = source(g, BuildingPlan.Family.WAREHOUSE, BuildingFurnishing.ContainerUse.TOOL_CHEST);
+        Source clinic = source(g, BuildingPlan.Family.CLINIC, BuildingFurnishing.ContainerUse.UTILITY_LOCKER);
+        Source cable = source(g, BuildingPlan.Family.OFFICE, BuildingFurnishing.ContainerUse.UTILITY_LOCKER);
         assertEquals(CommsComponents.Kind.TRANSMITTER, CommsComponents.sourceOf(g.world.urban, module.b, module.f));
         assertEquals(CommsComponents.Kind.CELLS, CommsComponents.sourceOf(g.world.urban, cells.b, cells.f));
         assertEquals(CommsComponents.Kind.CELLS, CommsComponents.sourceOf(g.world.urban, clinic.b, clinic.f));
@@ -214,10 +214,10 @@ class UrbanCommsTest {
     }
 
     /**
-     * The first container of a use in the unheld, not picked-clean building of a family nearest the
-     * spawn, outside every compound.
+     * The first container of a use below the roof, in the unheld, not picked-clean building of a
+     * family nearest the spawn, outside every compound.
      */
-    static Source source(Game g, BuildingPlan.Family family, BuildingFurnishing.ContainerUse use, boolean roof) {
+    static Source source(Game g, BuildingPlan.Family family, BuildingFurnishing.ContainerUse use) {
         Source best = null;
         double bestD = Double.MAX_VALUE;
         for (int rz = -2; rz <= 2; rz++) {
@@ -231,7 +231,7 @@ class UrbanCommsTest {
                     }
                     for (BuildingPlan.Fixture f : b.fixtures()) {
                         if (f.kind() != BuildingPlan.FixtureKind.CONTAINER || BuildingFurnishing.containerUse(b, f) != use
-                                || (UrbanIds.floorIndex(f.id()) == b.storeys()) != roof
+                                || UrbanIds.floorIndex(f.id()) == b.storeys()
                                 || CommsComponents.sourceOf(g.world.urban, b, f) == null) {
                             continue;
                         }

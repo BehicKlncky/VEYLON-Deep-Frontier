@@ -55,7 +55,7 @@ public final class UrbanSiteDirector {
     /** Set when {@code urban.compounds} is read; a city's save without it fails to load. */
     public boolean compoundsRestored;
     /** Diagnostics of the last slow tick. */
-    public int lastSteps, lastActivated;
+    public int lastSteps;
     /** Presentation: seconds to the next sound from hiding people, and how many were made. */
     private float noiseTimer = NOISE_PERIOD / 3f;
     private int noises;
@@ -78,7 +78,7 @@ public final class UrbanSiteDirector {
     public void reset() {
         restored = false;
         compoundsRestored = false;
-        lastSteps = lastActivated = 0;
+        lastSteps = 0;
         noiseTimer = NOISE_PERIOD / 3f;
         noises = 0;
     }
@@ -139,7 +139,7 @@ public final class UrbanSiteDirector {
     // ---- the slow tick -----------------------------------------------------------------------
 
     public void slowTick(Game g, float dt) {
-        lastSteps = lastActivated = 0;
+        lastSteps = 0;
         if (!manages(g.world) || g.player == null || !g.world.urban.contentRevisionResolved()) { return; }
         registerNear(g);
         List<UrbanSite> all = sites(g.world);
@@ -305,7 +305,6 @@ public final class UrbanSiteDirector {
             n.isTrader = r.role == SurvivorSites.Role.TRADER;
             n.yaw = (r.slot * 97 + (int) (s.id & 0xff)) % 360;
             r.live = n;
-            lastActivated++;
         }
     }
 

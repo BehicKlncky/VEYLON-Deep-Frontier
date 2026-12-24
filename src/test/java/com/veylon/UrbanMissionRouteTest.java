@@ -136,9 +136,9 @@ class UrbanMissionRouteTest {
 
         // C2: the other parts from the warehouse and an office.
         UrbanCommsTest.Source cells = UrbanCommsTest.source(g, BuildingPlan.Family.WAREHOUSE,
-                BuildingFurnishing.ContainerUse.TOOL_CHEST, false);
+                BuildingFurnishing.ContainerUse.TOOL_CHEST);
         UrbanCommsTest.Source cable = UrbanCommsTest.source(g, BuildingPlan.Family.OFFICE,
-                BuildingFurnishing.ContainerUse.UTILITY_LOCKER, false);
+                BuildingFurnishing.ContainerUse.UTILITY_LOCKER);
         clearThreats(g, cells.f().target());
         UrbanCommsTest.take(g, cells);
         clearThreats(g, cable.f().target());

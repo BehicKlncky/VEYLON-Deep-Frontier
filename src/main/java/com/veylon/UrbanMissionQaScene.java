@@ -73,7 +73,6 @@ final class UrbanMissionQaScene extends UrbanPeopleScene {
     @Override protected double deadline() { return DEADLINE_SECONDS; }
 
     boolean passed() { return passed; }
-    UrbanMissionTourPlan plan() { return plan; }
 
     /** Plans the tour on the current generated world and stages the kit; no block is changed. */
     void stage() {

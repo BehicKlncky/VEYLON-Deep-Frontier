@@ -56,7 +56,6 @@ final class UrbanBootstrap {
     /** Only loaded street/ground-floor cells, bounded to 4,225 candidates, never roof-height search. */
     static boolean restoreRespawn(Game game) {
         var urban = game.world.urban;
-        if (urban == null) { return false; }
         // Wake at home, the claimed refuge last slept in, before the starter refuge.
         if (game.refuges.restoreRespawn()) { return true; }
         Vec3i anchor = urban.refugeAnchor;
