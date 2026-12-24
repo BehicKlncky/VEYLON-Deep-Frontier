@@ -948,7 +948,12 @@ final class QaHarness {
         setWeatherNow(WeatherSystem.Weather.CLEAR);
         clearStagedEntities();
 
-        Creature.CreatureType[] types = Creature.CreatureType.values();
+        // The recorded lineup, one pose each: a species added to the game does not join it.
+        Creature.CreatureType[] types = {
+                Creature.CreatureType.DEER, Creature.CreatureType.WOLF,
+                Creature.CreatureType.BIRD, Creature.CreatureType.HARE,
+                Creature.CreatureType.THORNHORN, Creature.CreatureType.STALKER
+        };
         Creature.CreatureState[] poses = {
                 Creature.CreatureState.WANDER, Creature.CreatureState.STALK,
                 Creature.CreatureState.WANDER, Creature.CreatureState.GRAZE,
