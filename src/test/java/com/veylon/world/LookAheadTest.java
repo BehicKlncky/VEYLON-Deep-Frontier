@@ -1,0 +1,186 @@
+package com.veylon.world;
+
+import com.sun.management.ThreadMXBean;
+import org.junit.jupiter.api.Test;
+
+import java.lang.management.ManagementFactory;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.BiConsumer;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * The look-ahead queue by itself, with work that is only numbers: it knows no city. Time is a clock
+ * the test turns, so every frame is the same on any host.
+ */
+class LookAheadTest {
+    private long now;
+    /** What asking the clock costs: a whole frame's budget lets one unit run, nothing lets all. */
+    private long tick = LookAhead.FRAME_NANOS;
+    private final LookAhead ahead = new LookAhead(() -> now += tick);
+    private int asked;
+
+    /** Work that notes what it plans and holds it for ever, or until it is told to forget. */
+    private final class Numbers implements LookAhead.Kind {
+        final Set<Long> done = new HashSet<>();
+        final List<Long> order = new ArrayList<>();
+        final Set<Long> failing = new HashSet<>(), opening = new HashSet<>();
+        int tried;
+
+        @Override public boolean ready(long key) { return done.contains(key); }
+
+        @Override public boolean plan(long key) {
+            tried++;
+            if (failing.contains(key)) { throw new IllegalStateException("no plan for " + key); }
+            done.add(key);
+            order.add(key);
+            return opening.contains(key);
+        }
+    }
+
+    private final Numbers numbers = new Numbers();
+
+    private void wishes(BiConsumer<TravelWindow, LookAhead> wish) {
+        ahead.begin(List.of((window, queue) -> {
+            asked++;
+            wish.accept(window, queue);
+        }));
+    }
+
+    private void stand() { ahead.frame(8, 8, 7); }
+
+    @Test
+    void theMostUrgentGoesFirstEqualOnesAsOfferedAndOneUnitAFrameAtLeast() {
+        wishes((w, q) -> {
+            for (long key : new long[]{50, 30, 31, 10, 32}) { q.offer(numbers, key, (int) (key / 10)); }
+        });
+        for (int left = 4; left >= 0; left--) {
+            stand();
+            assertEquals(left, ahead.queued(), "a budget long spent still lets one unit start");
+        }
+        assertEquals(List.of(10L, 30L, 31L, 32L, 50L), numbers.order);
+        stand();
+        assertEquals(1, asked, "a player who stands is asked about once");
+    }
+
+    @Test
+    void aFrameStartsUnitsUntilItsBudgetIsSpentAndNeverCutsOneShort() {
+        tick = LookAhead.FRAME_NANOS / 4;
+        wishes((w, q) -> { for (long key = 0; key < 10; key++) { q.offer(numbers, key, 0); } });
+        stand();
+        assertEquals(4, numbers.order.size(), "started at 0, 1/4, 1/2 and 3/4 of the budget");
+        stand();
+        assertEquals(8, numbers.order.size());
+        stand();
+        assertEquals(10, numbers.order.size());
+    }
+
+    @Test
+    void whatSomebodyPlannedMeanwhileIsNotPlannedAgainAndCostsNoUnit() {
+        wishes((w, q) -> { for (long key = 0; key < 5; key++) { q.offer(numbers, key, 0); } });
+        stand();
+        numbers.done.addAll(List.of(1L, 2L, 3L));
+        stand();
+        assertEquals(List.of(0L, 4L), numbers.order);
+        assertEquals(0, ahead.queued());
+    }
+
+    @Test
+    void aUnitThatOpensMoreHasTheSourcesAskedAgain() {
+        numbers.opening.add(1L);
+        wishes((w, q) -> {
+            q.offer(numbers, 1, 5);
+            if (numbers.ready(1)) { q.offer(numbers, 2, 0); }
+            q.offer(numbers, 3, 9);
+        });
+        for (int i = 0; i < 3; i++) { stand(); }
+        assertEquals(List.of(1L, 2L, 3L), numbers.order, "what became nameable took its place by priority");
+        assertEquals(2, asked);
+    }
+
+    @Test
+    void aUnitThatThrowsEndsNoFrameIsNotTriedAgainAndLeavesTheThrowingToWhoeverNeedsIt() {
+        numbers.failing.add(1L);
+        wishes((w, q) -> { for (long key = 0; key < 3; key++) { q.offer(numbers, key, 0); } });
+        for (int i = 0; i < 10; i++) { ahead.frame(8 + 16 * i, 8, 7); }
+        assertEquals(List.of(0L, 2L), numbers.order);
+        assertEquals(3, numbers.tried, "once each, though the sources offered it in every chunk");
+        assertTrue(asked >= 10);
+        ahead.begin(List.of((w, q) -> q.offer(numbers, 1, 0)));
+        stand();
+        assertEquals(4, numbers.tried, "another world may try it");
+    }
+
+    @Test
+    void theFailuresRememberedAreBounded() {
+        for (long key = 0; key < 3 * LookAhead.MAX_REFUSED; key++) { numbers.failing.add(key); }
+        wishes((w, q) -> { for (long key = 0; key < 3 * LookAhead.MAX_REFUSED; key++) { q.offer(numbers, key, 0); } });
+        for (int i = 0; i < 1_000; i++) { stand(); }
+        assertEquals(0, ahead.queued(), "every one was tried and dropped");
+        assertEquals(3 * LookAhead.MAX_REFUSED, numbers.tried);
+    }
+
+    @Test
+    void theQueueStopsAtItsCapKeepsTheMostUrgentAndComesBackForTheRest() {
+        int offered = 3 * LookAhead.MAX_QUEUED;
+        wishes((w, q) -> {
+            for (long key = 0; key < offered; key++) {
+                q.offer(numbers, key, (int) (offered - key));
+                assertTrue(q.queued() <= LookAhead.MAX_QUEUED);
+            }
+        });
+        stand();
+        assertEquals(LookAhead.MAX_QUEUED - 1, ahead.queued());
+        for (int i = 1; i < offered; i++) { stand(); }
+        assertEquals(offered, numbers.order.size(), "one unit a frame, none lost");
+        for (int i = 0; i < offered; i++) { assertEquals(offered - 1L - i, numbers.order.get(i), "in the order of need"); }
+        stand();
+        assertEquals(3, asked, "asked again only when the queue was empty");
+    }
+
+    @Test
+    void aWindowThatWantsMoreThanTheCachesHoldDoesNotPlanForEver() {
+        LookAhead.Kind forgetful = new LookAhead.Kind() {
+            @Override public boolean ready(long key) { return false; }
+            @Override public boolean plan(long key) { numbers.tried++; return false; }
+        };
+        wishes((w, q) -> { for (long key = 0; key < 2 * LookAhead.MAX_QUEUED; key++) { q.offer(forgetful, key, 0); } });
+        for (int i = 0; i < 20 * LookAhead.MAX_QUEUED; i++) { stand(); }
+        assertEquals(0, ahead.queued());
+        assertTrue(numbers.tried <= 6 * LookAhead.MAX_QUEUED, "it gave up: " + numbers.tried);
+    }
+
+    @Test
+    void aJumpDropsWhatTheWayWantedAndAsksWhereThePlayerIsNow() {
+        wishes((w, q) -> { for (long key = 0; key < 9; key++) { q.offer(numbers, w.centreX() * 100L + key, 0); } });
+        stand();
+        assertEquals(8, ahead.queued());
+        ahead.frame(1_000, 8, 7);
+        assertEquals(8, ahead.queued());
+        assertEquals(List.of(0L, 99_200L), numbers.order, "nothing more of the place left behind");
+        ahead.begin(List.of());
+        assertEquals(0, ahead.queued(), "another world starts empty");
+        stand();
+        assertEquals(2, numbers.order.size(), "and one without sources plans nothing");
+    }
+
+    @Test
+    void anIdleFrameAllocatesNothingAndAsksNobody() {
+        wishes((w, q) -> { for (long key = 0; key < 20; key++) { q.offer(numbers, key, 0); } });
+        ThreadMXBean bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        long thread = Thread.currentThread().threadId(), before = 0;
+        int frames = 30_000;
+        for (int i = -5_000; i < frames; i++) {
+            if (i == 0) { before = bean.getThreadAllocatedBytes(thread); }
+            // On the spot and back and forth inside a chunk, too little to tell a heading.
+            ahead.frame(8 + (i & 3) * .5f, 8, 7);
+        }
+        long allocated = bean.getThreadAllocatedBytes(thread) - before;
+        assertEquals(1, asked);
+        assertTrue(allocated < 4_096, frames + " idle frames allocated " + allocated + " bytes");
+    }
+}
