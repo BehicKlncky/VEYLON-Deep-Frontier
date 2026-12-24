@@ -15,29 +15,26 @@ import java.util.Locale;
  */
 public enum UrbanDistrict {
     /** Reclaimed residential: walk-ups around courtyards, corner shops; the starter district. */
-    RESIDENTIAL(1, "residential", true),
+    RESIDENTIAL(1, "residential"),
     /** Commercial downtown: shop rows and offices along service alleys, plazas. */
-    COMMERCIAL(2, "commercial", true),
+    COMMERCIAL(2, "commercial"),
     /** Industrial yards: warehouses, workshops, fenced service roads. */
-    INDUSTRIAL(3, "industrial", false),
+    INDUSTRIAL(3, "industrial"),
     /** Flooded neighbourhoods: standing water, canals, raised walkways. */
-    FLOODED(4, "flooded", false),
+    FLOODED(4, "flooded"),
     /** Civic and medical precinct: clinic, school, security site, squares. */
-    CIVIC(5, "civic", false),
+    CIVIC(5, "civic"),
     /** Quarantine and alien growth: cordoned blocks behind checkpoints. */
-    QUARANTINE(6, "quarantine", false);
+    QUARANTINE(6, "quarantine");
 
     /** Stable numeric code; never the ordinal. */
     public final int code;
     /** Stable text id for logs and diagnostics. */
     public final String id;
-    /** True for the two districts {@link CityPlanner} plans by its street-network rules alone. */
-    public final boolean plannedInStreetLayout;
 
-    UrbanDistrict(int code, String id, boolean plannedInStreetLayout) {
+    UrbanDistrict(int code, String id) {
         this.code = code;
         this.id = id;
-        this.plannedInStreetLayout = plannedInStreetLayout;
     }
 
     /**

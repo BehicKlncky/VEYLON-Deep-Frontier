@@ -19,8 +19,6 @@ public final class UrbanSalts {
     /** An infected body's first heading and the pick of {@link EncounterAnchors#selected}. */
     public static final long ENCOUNTERS = 0x5645_494c_504f_5055L;
 
-    /** Unused: a retired generator's district identities. The city draws them with {@link #DISTRICT_MAP}. */
-    public static final long DISTRICT = 0x5644_4953_5452_4943L;
     /** Offset of a north-south local street line from its nominal position. */
     public static final long LINE_JITTER_X = 0x564c_494e_455f_5821L;
     /** Offset of an east-west local street line from its nominal position. */
@@ -61,18 +59,12 @@ public final class UrbanSalts {
     public static final long LOOT_PRESENCE = 0x564c_4f4f_545f_5052L;
     public static final long LOOT_COUNT = 0x564c_4f4f_545f_434eL;
     public static final long LOOT_CONDITION = 0x564c_4f4f_545f_4344L;
-    /** Unused: a retired generator's commercial families. The city draws them with {@link #DISTRICT_FAMILY}. */
-    public static final long CIVIC_FAMILY = 0x5643_4956_4641_4d49L;
-    /** Unused: a retired generator's school and security sites. The city draws them with {@link #DISTRICT_SITE}. */
-    public static final long CIVIC_SITE = 0x5643_4956_5349_5445L;
     /** Abandonment variant of a commercial or civic building where its district weights none. */
     public static final long CIVIC_VARIANT = 0x5643_4956_5641_5249L;
     /** Whether a school or office block has a first basement. */
     public static final long CIVIC_BASEMENT = 0x5643_4956_4241_5345L;
     /** The name painted on a frontage sign; presentation only. */
     public static final long CIVIC_NAME = 0x5643_4956_4e41_4d45L;
-    /** Unused: a retired generator's specialist threats. The city draws them with {@link #DISTRICT_THREATS}. */
-    public static final long CIVIC_ENCOUNTERS = 0x5643_4956_454e_434fL;
 
     // The six districts (milestone 13). The street lattice and the subdivisions use the salts
     // above; only district decisions use these.

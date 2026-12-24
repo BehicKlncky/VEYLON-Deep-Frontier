@@ -20,11 +20,6 @@ import java.util.List;
  * contents.
  */
 public final class BuildingFurnishing {
-    public static final int MAX_ROOM_FIXTURES = 6;
-    public static final int MAX_ROOM_CONTAINERS = 3;
-    public static final int MIN_FLAT_CONTAINERS = 3;
-    public static final int MAX_FLAT_CONTAINERS = 6;
-
     /** Derived plan metadata, never persisted as an enum ordinal. */
     public enum ContainerUse {
         KITCHEN_CABINET, FRIDGE, PANTRY_SHELF, BATHROOM_CABINET, WARDROBE,

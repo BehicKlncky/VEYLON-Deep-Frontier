@@ -679,8 +679,7 @@ storage, varied floors, sparse clutter, broken partition panels and restrained
 growth. Search reservations have derived room/container functions and stable
 ids; no inventory or loot is generated. Corner shops also have
 real rooms. The same production validator checks all playable room cells,
-interaction targets and reversible stairs after furnishings; budgets remain six
-fixtures/three containers per room and three to six containers per flat.
+interaction targets and reversible stairs after furnishings.
 
 `BuildingStairShapes` overlays template 2 to produce template 3. It changes only
 the skeleton's full-block stair cells: four two-wide directional cells per

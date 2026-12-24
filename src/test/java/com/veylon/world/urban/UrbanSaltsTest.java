@@ -37,13 +37,13 @@ class UrbanSaltsTest {
 
     @Test
     void theDerivationIsPureAndEveryInputMatters() {
-        long base = UrbanHash.mix(7L, 2, UrbanSalts.DISTRICT, 1, 2, 3);
-        assertEquals(base, UrbanHash.mix(7L, 2, UrbanSalts.DISTRICT, 1, 2, 3));
-        assertNotEquals(base, UrbanHash.mix(8L, 2, UrbanSalts.DISTRICT, 1, 2, 3), "seed");
-        assertNotEquals(base, UrbanHash.mix(7L, 3, UrbanSalts.DISTRICT, 1, 2, 3), "domain");
-        assertNotEquals(base, UrbanHash.mix(7L, 2, UrbanSalts.TREE, 1, 2, 3), "salt");
-        assertNotEquals(base, UrbanHash.mix(7L, 2, UrbanSalts.DISTRICT, 2, 1, 3), "coordinate order");
-        assertNotEquals(base, UrbanHash.mix(7L, 2, UrbanSalts.DISTRICT, 1, 2, 4), "last coordinate");
+        long base = UrbanHash.mix(7L, 2, UrbanSalts.TREE, 1, 2, 3);
+        assertEquals(base, UrbanHash.mix(7L, 2, UrbanSalts.TREE, 1, 2, 3));
+        assertNotEquals(base, UrbanHash.mix(8L, 2, UrbanSalts.TREE, 1, 2, 3), "seed");
+        assertNotEquals(base, UrbanHash.mix(7L, 3, UrbanSalts.TREE, 1, 2, 3), "domain");
+        assertNotEquals(base, UrbanHash.mix(7L, 2, UrbanSalts.DISTRICT_KINDS, 1, 2, 3), "salt");
+        assertNotEquals(base, UrbanHash.mix(7L, 2, UrbanSalts.TREE, 2, 1, 3), "coordinate order");
+        assertNotEquals(base, UrbanHash.mix(7L, 2, UrbanSalts.TREE, 1, 2, 4), "last coordinate");
         for (int i = 0; i < 2_000; i++) {
             double unit = UrbanHash.unit(i, 2, UrbanSalts.TREE, i, -i, 0);
             assertTrue(unit >= 0 && unit < 1);
