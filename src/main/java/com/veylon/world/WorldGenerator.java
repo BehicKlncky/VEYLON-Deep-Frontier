@@ -67,6 +67,17 @@ public class WorldGenerator {
     private final ColumnMemo.OfInt heightMemo = new ColumnMemo.OfInt();
     private final ColumnMemo.OfDouble mountainMemo = new ColumnMemo.OfDouble();
     private final ColumnMemo.OfBiome biomeMemo = new ColumnMemo.OfBiome();
+    /**
+     * The cave mouths of the regions last asked for, one slot each. Every chunk asks two or three
+     * times, and a region without flat dry ground searches itself whole for the answer.
+     */
+    private final CaveMouth[] caveMouths = new CaveMouth[CAVE_MOUTHS_PER_SIDE * CAVE_MOUTHS_PER_SIDE];
+
+    /** A region's cave mouth, kept with the region it belongs to. */
+    private record CaveMouth(int rx, int rz, Vec3i at) { }
+
+    /** Neighbouring regions kept at once along each axis; 384 blocks each, more than a view crosses. */
+    private static final int CAVE_MOUTHS_PER_SIDE = 4;
 
     public WorldGenerator(World world, long seed) {
         this.world = world;
@@ -82,6 +93,17 @@ public class WorldGenerator {
         tunnelNoiseB = new Noise(seed + 808);
         warpNoise = new Noise(seed + 909);
         chamberNoise = new Noise(seed + 1010);
+    }
+
+    /** The region's cave mouth ({@link com.veylon.settlement.SettlementPlanner#caveEntrance}), kept while its slot is. */
+    Vec3i caveMouth(int rx, int rz) {
+        int slot = Math.floorMod(rx, CAVE_MOUTHS_PER_SIDE) + CAVE_MOUTHS_PER_SIDE * Math.floorMod(rz, CAVE_MOUTHS_PER_SIDE);
+        CaveMouth kept = caveMouths[slot];
+        if (kept == null || kept.rx != rx || kept.rz != rz) {
+            kept = new CaveMouth(rx, rz, com.veylon.settlement.SettlementPlanner.caveEntrance(seed, this, rx, rz));
+            caveMouths[slot] = kept;
+        }
+        return kept.at;
     }
 
     /** Derived terrain identity; names are stable but the enum is never serialized. */
@@ -582,8 +604,7 @@ public class WorldGenerator {
                 && Math.abs(z - settlement.center.z()) <= settlement.radius + 8) {
             return;
         }
-        Vec3i mouth = com.veylon.settlement.SettlementPlanner.caveEntrance(
-                seed, this, rx, rz);
+        Vec3i mouth = caveMouth(rx, rz);
         if (Math.abs(x - mouth.x()) <= com.veylon.settlement.SettlementPlanner.CAVE_RESERVATION_RADIUS
                 && Math.abs(z - mouth.z()) <= com.veylon.settlement.SettlementPlanner.CAVE_RESERVATION_RADIUS) {
             return;
@@ -849,7 +870,7 @@ public class WorldGenerator {
     private void placeUndergroundPoiSlices(Chunk c, int baseX, int baseZ) {
         int rx = com.veylon.settlement.SettlementPlanner.regionOfChunk(c.cx);
         int rz = com.veylon.settlement.SettlementPlanner.regionOfChunk(c.cz);
-        Vec3i mouth = com.veylon.settlement.SettlementPlanner.caveEntrance(seed, this, rx, rz);
+        Vec3i mouth = caveMouth(rx, rz);
         for (UndergroundPoiPlan plan : undergroundPoiPlansForRegion(rx, rz)) {
             carveUndergroundChamberSlice(c, baseX, baseZ, plan);
             carvePoiConnectorSlice(c, baseX, baseZ, mouth, plan);
@@ -1016,7 +1037,7 @@ public class WorldGenerator {
     private void carveCaveEntranceSlice(Chunk c, int baseX, int baseZ) {
         int rx = com.veylon.settlement.SettlementPlanner.regionOfChunk(c.cx);
         int rz = com.veylon.settlement.SettlementPlanner.regionOfChunk(c.cz);
-        Vec3i mouth = com.veylon.settlement.SettlementPlanner.caveEntrance(seed, this, rx, rz);
+        Vec3i mouth = caveMouth(rx, rz);
         if (mouth.x() + 3 < baseX || mouth.x() - 3 >= baseX + Chunk.SX
                 || mouth.z() + 3 < baseZ || mouth.z() - 3 >= baseZ + Chunk.SZ) {
             return;

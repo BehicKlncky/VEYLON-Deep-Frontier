@@ -13,6 +13,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Deep-frontier cave generation: determinism, depth zones, lake protection. */
@@ -307,6 +308,21 @@ class DeepCaveGenTest {
         }
         if (seen.add(cell)) {
             open.addLast(cell);
+        }
+    }
+
+    @Test
+    void theKeptCaveMouthOfARegionIsThePlannersWhateverWasAskedBefore() {
+        for (long seed : new long[]{SEED, 7L, -4242L}) {
+            WorldGenerator kept = new World(seed, WorldKind.WILDERNESS).generator;
+            WorldGenerator plain = new World(seed, WorldKind.WILDERNESS).generator;
+            // More regions than are kept, forth and back, each asked twice as a chunk does.
+            for (int i = 0; i < 2 * 169; i++) {
+                int n = i < 169 ? i : 2 * 169 - 1 - i, rx = n % 13 - 6, rz = n / 13 - 6;
+                Vec3i expected = SettlementPlanner.caveEntrance(seed, plain, rx, rz);
+                assertEquals(expected, kept.caveMouth(rx, rz), "seed " + seed + " region " + rx + "," + rz);
+                assertSame(kept.caveMouth(rx, rz), kept.caveMouth(rx, rz), "the second answer is the first");
+            }
         }
     }
 }
