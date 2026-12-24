@@ -30,7 +30,7 @@ import java.util.List;
  * nothing on courtyard walkways, passages, alleys, park paths or causeways, nothing in the
  * starter superblock, and no water, duckboard or contamination inside an avenue band. Solid
  * overlays (fences, kegs) only stand on open squares and yards or on the avenue centre line,
- * always leaving gaps. {@link CityPlanDiagnostics} re-checks all of it.
+ * always leaving gaps. {@code CityPlanDiagnostics}, in the QA source set, re-checks all of it.
  */
 final class DistrictOverlays {
 
