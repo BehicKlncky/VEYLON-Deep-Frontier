@@ -671,7 +671,7 @@ The audit (`UrbanEconomyAuditTest`) holds the "never needs" column: no recipe of
 
 ### 16.5 What tests guarantee and what only a person can judge
 
-Deterministic, re-run in every build: the bands of §16.2, the starter guarantees, reachability and the no-tree, no-ore audit, conservation (no salvage, trade or reward loop pays twice), and the multi-day route. Subjective, pending the human playtest (D-80): whether scarcity feels tense rather than tedious, whether one building a day is the right rhythm, whether the starter block's threat is fair, whether the long band scan is a fair cost for refusing cooperation, and how many real days the objective takes.
+Deterministic, re-run in every build: the bands of §16.2, the starter guarantees, reachability and the no-tree, no-ore audit, conservation (no salvage, trade or reward loop pays twice), and the multi-day route. Subjective, pending the human playtest (D-80): whether scarcity feels tense rather than tedious, whether one building a day is the right rhythm, whether the starter block's threat is fair, whether the long band scan is a fair cost for refusing cooperation, and how many real days the objective takes. Since 0.9.2 [the playtest guide](../PLAYTESTING.md) puts these questions to testers, and the playtest journal they may switch on records the searches, supplies, harm and relay stages that go with the answers.
 
 ### 16.6 Findings left to later packages
 

@@ -171,6 +171,13 @@ saves of its own **save epoch**: saves written by 0.9.0 and earlier releases are
 refused with a message and left untouched, and need a new world (see
 [Save format](#save-format)).
 
+## Playtesting
+
+You can help balance the game by playing it. [The playtest guide](docs/PLAYTESTING.md) says
+how to switch on the **playtest journal**, a plain-text record of what happened in your
+world, where to find it and what to send. The journal is off until you switch it on under
+**AUTOSAVE**, it stays in a `playtest` folder beside your `saves`, and the game sends nothing.
+
 ## Build & distribute
 
 The native dependencies and self-contained app-image are selected for the current
@@ -288,7 +295,7 @@ java --enable-native-access=ALL-UNNAMED -Xmx2G -jar build\libs\veylon-0.9.1-all.
 | `MMB` (Creative) | **Pick the block you are looking at** |
 | `O` (paused) | Graphics options |
 | `V` (title or paused) | Audio options: live sliders, Apply/F5 saves, Back/Esc restores |
-| `A` (title or paused) | Autosave options: on or off, and every 5, 10, 15 or 30 minutes of play; Apply/F5 keeps them, Back/Esc restores |
+| `A` (title or paused) | Autosave options: on or off, and every 5, 10, 15 or 30 minutes of play; and the **playtest journal**, on or off (see [Playtesting](#playtesting)). Apply/F5 keeps them, Back/Esc restores |
 | `C` (title or paused) | Controls: mouse sensitivity from 10% to 300% (100% is the turn of earlier releases) and invert mouse Y; Apply/F5 keeps them for the next launch, Back/Esc restores |
 | `R` (paused) | **Return to the title**: `Enter` saves into the world's slot first, `N` returns without saving and leaves the slot as it was, `Esc` stays |
 | `Q` (paused) | Quit the game |

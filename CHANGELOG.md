@@ -4,6 +4,17 @@ All notable user-facing changes to VEYLON: Deep Frontier are recorded here.
 
 ## [Unreleased]
 
+### Added
+
+- A playtest journal for players who want to help balance the game, off until you switch
+  it on. The AUTOSAVE options, on the title and in the pause menu, have a new row,
+  Playtest journal. While it is on, the game writes a plain-text line for each search,
+  sleep, death, refuge, mission and relay step, for what hurt you, and for your food and
+  water every morning, to `playtest/journal.txt` beside the saves. The files hold no name
+  and no path, take 3 MB at most, and stay on your computer: the game sends nothing.
+- [A guide for playtesters](docs/PLAYTESTING.md): how to switch the journal on, where the
+  file is, what to send, and the questions the next balance changes depend on.
+
 ### Changed
 
 - Saves carry save epoch 2, since this version retires world generators that no new
