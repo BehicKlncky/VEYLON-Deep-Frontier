@@ -485,8 +485,8 @@ public final class PlaytestJournal {
     // ------------------------------------------------------------------
 
     /**
-     * The player died; called before anything of the death is cleared. A player who could not be
-     * woken dies again without having lived, which is not another death.
+     * The player died; called before anything of the death is cleared. Only a player who has woken
+     * since the last one can die another death.
      */
     void died() {
         if (!writing() || dead) {

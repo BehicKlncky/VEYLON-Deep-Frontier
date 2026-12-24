@@ -1,5 +1,6 @@
 package com.veylon;
 
+import com.veylon.world.Chunk;
 import com.veylon.world.World;
 import com.veylon.world.urban.UrbanWorldState;
 import com.veylon.world.urban.UrbanStarterSite;
@@ -20,6 +21,12 @@ final class UrbanBootstrap {
 
     /** Chunks generated around the spawn before the first frame. */
     private static final int SPAWN_RADIUS_CHUNKS = 5;
+
+    /** The feet of anyone on a ground floor or a street. */
+    private static final int GROUND_FLOOR = 41;
+    /** How far round the starter refuge a respawn looks for an open ground-floor cell. */
+    private static final int RESPAWN_RADIUS = 32;
+    private static final int RESPAWN_CELLS = (2 * RESPAWN_RADIUS + 1) * (2 * RESPAWN_RADIUS + 1);
 
     private UrbanBootstrap() {
     }
@@ -50,35 +57,52 @@ final class UrbanBootstrap {
     }
 
     static boolean safe(World world, Vec3i p) {
-        return p.y() == 41 && world.isColumnLoaded(p.x(), p.z())
-                && world.getBlock(p.x(), p.y() - 1, p.z()).solid
-                && !VoxelClearance.collides(world, p.x() + .5f, p.y() + .05f, p.z() + .5f, .6f, 1.8f, true);
+        return p.y() == GROUND_FLOOR && world.isColumnLoaded(p.x(), p.z()) && standable(world, p.x(), p.y(), p.z());
     }
 
-    /** Only loaded street/ground-floor cells, bounded to 4,225 candidates, never roof-height search. */
-    static boolean restoreRespawn(Game game) {
+    private static boolean standable(World world, int x, int y, int z) {
+        return world.getBlock(x, y - 1, z).solid
+                && !VoxelClearance.collides(world, x + .5f, y + .05f, z + .5f, .6f, 1.8f, true);
+    }
+
+    /**
+     * Stands the respawn at home, else on the loaded street or ground-floor cell nearest the starter
+     * refuge, one of at most {@value #RESPAWN_CELLS}. When every one of those is built over, the
+     * survivor wakes above the blocks: a search that gave up would leave them dead for good.
+     */
+    static void restoreRespawn(Game game) {
         var urban = game.world.urban;
         // Wake at home, the claimed refuge last slept in, before the starter refuge.
-        if (game.refuges.restoreRespawn()) { return true; }
+        if (game.refuges.restoreRespawn()) { return; }
         Vec3i anchor = urban.refugeAnchor;
         if (anchor == null) {
             int[] column = urban.spawnColumn();
-            anchor = new Vec3i(column[0], 41, column[1]);
+            anchor = new Vec3i(column[0], GROUND_FLOOR, column[1]);
         }
         game.world.ensureChunks(anchor.x(), anchor.z(), 2, 10_000);
-        for (int r = 0; r <= 32; r++) {
+        Vec3i cell = nearest(game.world, anchor, GROUND_FLOOR, GROUND_FLOOR);
+        if (cell == null) {
+            cell = nearest(game.world, anchor, GROUND_FLOOR + 1, Chunk.SY);
+            game.log("The ground floor is blocked. You wake above it.");
+        }
+        if (cell == null) { cell = anchor; } // no floor at all in the whole area: wake, and fall to what is left
+        game.spawnPos.set(cell.x() + .5f, cell.y() + .05f, cell.z() + .5f);
+    }
+
+    /** The first standable cell from y0 up to y1, in the loaded column nearest the anchor that has one. */
+    private static Vec3i nearest(World world, Vec3i anchor, int y0, int y1) {
+        for (int r = 0; r <= RESPAWN_RADIUS; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != r) { continue; }
-                    Vec3i p = anchor.offset(dx, 0, dz);
-                    if (safe(game.world, p)) {
-                        game.spawnPos.set(p.x() + .5f, p.y() + .05f, p.z() + .5f);
-                        return true;
+                    int x = anchor.x() + dx, z = anchor.z() + dz;
+                    if (!world.isColumnLoaded(x, z)) { continue; }
+                    for (int y = y0; y <= y1; y++) {
+                        if (standable(world, x, y, z)) { return new Vec3i(x, y, z); }
                     }
                 }
             }
         }
-        game.log("No safe loaded ground-floor respawn remains near the refuge.");
-        return false;
+        return null;
     }
 }

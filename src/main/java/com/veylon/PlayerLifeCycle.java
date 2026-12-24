@@ -130,7 +130,7 @@ final class PlayerLifeCycle {
             return;
         }
         if (game.world.urban != null) {
-            if (!UrbanBootstrap.restoreRespawn(game)) { return; }
+            UrbanBootstrap.restoreRespawn(game);
             game.log("You return to the city refuge. Your carried supplies remain with you.");
         } else {
             game.log("You died. The frontier reclaims you... (respawned at the crash site)");

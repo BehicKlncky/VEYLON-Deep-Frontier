@@ -314,7 +314,7 @@ class PlaytestJournalTest {
         g.player.thirst = 51;
         harm(g, HarmSource.PEOPLE, NpcArchetype.SCAVENGER, 150);
         journal.died();
-        journal.died(); // woken nowhere, so dead again without having lived
+        journal.died(); // dead still, without having lived in between
         g.player.pos.set(12.5f, 41f, 30.5f);
         journal.respawned();
         journal.respawned();
