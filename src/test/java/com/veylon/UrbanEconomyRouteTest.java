@@ -12,6 +12,7 @@ import com.veylon.ui.CraftingScreen;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingFurnishing;
 import com.veylon.world.urban.BuildingFurnishing.ContainerUse;
 import com.veylon.world.urban.BuildingPlan;
@@ -44,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The acceptance route of urban milestone 23 on the generated design city of seed 20260731 under the
- * survival economy (generator 20, content revision 4, Survival): the first upgrade after one trip out of
+ * survival economy (content revision 4, Survival): the first upgrade after one trip out of
  * a refuge that cannot fund it, a camp's rumour and missions, then a setback the route chooses on
  * purpose (stealing from that camp until it turns hostile, so every mission it gave fails), and the
  * long-term objective completed anyway without anyone's help: the relay's codes replaced by the long
@@ -206,7 +207,7 @@ class UrbanEconomyRouteTest {
                 ItemType.SULFUR, ItemType.SALTPETER)) {
             assertEquals(0, count(g, wild), "no " + wild);
         }
-        World fresh = new World(SEED, World.GEN_URBAN_ECONOMY);
+        World fresh = new World(SEED, WorldKind.CITY);
         for (Vec3i p : g.world.changedBlocks.keySet()) {
             fresh.getOrCreateChunk(Math.floorDiv(p.x(), 16), Math.floorDiv(p.z(), 16));
             BlockType was = fresh.getBlock(p.x(), p.y(), p.z());

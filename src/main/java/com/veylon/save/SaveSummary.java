@@ -3,6 +3,7 @@ package com.veylon.save;
 import com.veylon.Game;
 import com.veylon.entity.GameMode;
 import com.veylon.simulation.TimeConstants;
+import com.veylon.world.WorldKind;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -29,7 +30,7 @@ import java.util.Objects;
  * UTF    place           where the survivor stood, at most {@value #MAX_PLACE} characters
  * </pre>
  *
- * <p>The world kind follows from the header's generator. The mode, the mark and the clock repeat
+ * <p>The world's kind is in the header. The mode, the mark and the clock repeat
  * what the body holds, and a load refuses a save whose summary disagrees with it; the play time is
  * kept here alone. The place and the version are words for the player and decide nothing.
  *
@@ -146,10 +147,10 @@ public record SaveSummary(long savedAt, String version, double playSeconds, Game
      * built, and at most the file's own length is read, in bounded pieces.
      *
      * @param problem   why the file would not load, or null when it is intact
-     * @param generator the world generator the header names; 0 unless intact
+     * @param kind      the world the header names; null unless intact
      * @param summary   the file's summary; null unless intact
      */
-    public record Inspection(LoadResult problem, int generator, SaveSummary summary) {
+    public record Inspection(LoadResult problem, WorldKind kind, SaveSummary summary) {
         /** True when the header, the summary and the checksum all read as this build writes them. */
         public boolean intact() {
             return problem == null;
@@ -161,38 +162,38 @@ public record SaveSummary(long savedAt, String version, double playSeconds, Game
         long size;
         try {
             if (!Files.exists(file)) {
-                return new Inspection(new LoadResult(LoadResult.Outcome.NO_SAVE, "no save at " + file), 0, null);
+                return new Inspection(new LoadResult(LoadResult.Outcome.NO_SAVE, "no save at " + file), null, null);
             }
             size = Files.size(file);
         } catch (IOException | SecurityException unreadable) {
-            return new Inspection(new LoadResult(LoadResult.Outcome.UNREADABLE, unreadable.toString()), 0, null);
+            return new Inspection(new LoadResult(LoadResult.Outcome.UNREADABLE, unreadable.toString()), null, null);
         }
         if (size > SaveSystem.MAX_SAVE_BYTES) {
-            return new Inspection(LoadResult.damaged("save exceeds " + SaveSystem.MAX_SAVE_BYTES + " bytes"), 0, null);
+            return new Inspection(LoadResult.damaged("save exceeds " + SaveSystem.MAX_SAVE_BYTES + " bytes"), null, null);
         }
         try (InputStream raw = Files.newInputStream(file)) {
             byte[] start = raw.readNBytes((int) Math.min(size, MAX_PREFIX));
             LoadResult refused = SaveHeader.refusal(start);
             if (refused != null) {
-                return new Inspection(refused, 0, null);
+                return new Inspection(refused, null, null);
             }
             DataInputStream in = new DataInputStream(new ByteArrayInputStream(start));
             SaveHeader.skipChecked(in);
             in.readLong();
-            int generator = in.readInt();
+            WorldKind kind = WorldKind.ofStoredId(in.readInt()); // refusal() has refused any other id
             if (start.length < SaveChecksum.OFFSET + SaveChecksum.LENGTH + Integer.BYTES) {
                 throw new IOException("the file ends before its save summary");
             }
             int stored = in.readInt();
             SaveSummary summary = read(in);
             if (SaveChecksum.of(start, raw) != stored) {
-                return new Inspection(LoadResult.damaged("the checksum does not match the file"), 0, null);
+                return new Inspection(LoadResult.damaged("the checksum does not match the file"), null, null);
             }
-            return new Inspection(null, generator, summary);
+            return new Inspection(null, kind, summary);
         } catch (IOException damaged) {
-            return new Inspection(LoadResult.damaged(damaged.toString()), 0, null);
+            return new Inspection(LoadResult.damaged(damaged.toString()), null, null);
         } catch (SecurityException unreadable) {
-            return new Inspection(new LoadResult(LoadResult.Outcome.UNREADABLE, unreadable.toString()), 0, null);
+            return new Inspection(new LoadResult(LoadResult.Outcome.UNREADABLE, unreadable.toString()), null, null);
         }
     }
 

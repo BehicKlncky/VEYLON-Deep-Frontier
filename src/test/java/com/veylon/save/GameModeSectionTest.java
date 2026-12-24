@@ -4,6 +4,7 @@ import com.veylon.Game;
 import com.veylon.entity.GameMode;
 import com.veylon.entity.Player;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -46,7 +47,7 @@ class GameModeSectionTest {
     @Test
     void aSaveWithoutTheSectionIsRefusedAndKeepsTheLiveMode() throws Exception {
         Game original = new Game();
-        original.newWorld(20260910, true, World.GEN_CAVE_IDENTITIES);
+        original.newWorld(20260910, true, WorldKind.WILDERNESS);
         Path save = directory.resolve("without-mode.sav");
         assertTrue(SaveSystem.save(original, save));
         Files.write(save, CreativeSaveSections.replace(Files.readAllBytes(save), GameModeSection.ID, null));
@@ -60,11 +61,11 @@ class GameModeSectionTest {
     @Test
     void actualCreativeSaveRestoresModeMarkAndFlightOverALiveWorld() {
         Game original = new Game();
-        original.newWorld(20260910, true, World.GEN_CAVE_IDENTITIES, GameMode.CREATIVE);
+        original.newWorld(20260910, true, WorldKind.WILDERNESS, GameMode.CREATIVE);
         original.player.abilities.setFlying(true);
         Path save = directory.resolve("creative.sav");
         assertTrue(SaveSystem.save(original, save));
-        original.newWorld(4422, true, World.GEN_CAVE_IDENTITIES);
+        original.newWorld(4422, true, WorldKind.WILDERNESS);
         assertTrue(SaveSystem.load(original, save), "R15: real Creative save must load successfully");
         assertEquals(GameMode.CREATIVE, original.gameMode());
         assertTrue(original.creativeMarked() && original.player.abilities.flying());
@@ -73,7 +74,7 @@ class GameModeSectionTest {
     @Test
     void malformedSectionsFailBeforeChangingTheLiveWorld() throws Exception {
         Game game = new Game();
-        game.newWorld(20260910, true, World.GEN_CAVE_IDENTITIES, GameMode.CREATIVE);
+        game.newWorld(20260910, true, WorldKind.WILDERNESS, GameMode.CREATIVE);
         Path save = directory.resolve("malformed-mode.sav");
         assertTrue(SaveSystem.save(game, save));
         byte[] validSave = Files.readAllBytes(save);
@@ -99,7 +100,7 @@ class GameModeSectionTest {
 
     private static Game minimalGame() {
         Game game = new Game();
-        game.world = new World(1, World.GEN_CAVE_IDENTITIES);
+        game.world = new World(1, WorldKind.WILDERNESS);
         game.player = new Player(game.world);
         return game;
     }

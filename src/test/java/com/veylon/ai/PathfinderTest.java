@@ -4,6 +4,7 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -21,7 +22,7 @@ class PathfinderTest {
      * generated before any is flattened, so no neighbour's trees reach into the arena.
      */
     private World flatWorld() {
-        World w = new World(555L, World.GEN_CAVE_IDENTITIES);
+        World w = new World(555L, WorldKind.WILDERNESS);
         for (int cx = -1; cx <= 1; cx++) {
             for (int cz = -1; cz <= 1; cz++) {
                 w.getOrCreateChunk(cx, cz);
@@ -203,7 +204,7 @@ class PathfinderTest {
     }
 
     private World snakeMaze(int rows) {
-        World world = new World(556L, World.GEN_CAVE_IDENTITIES);
+        World world = new World(556L, WorldKind.WILDERNESS);
         for (int cx = -1; cx <= 2; cx++) {
             for (int cz = -1; cz <= 2; cz++) {
                 world.getOrCreateChunk(cx, cz);

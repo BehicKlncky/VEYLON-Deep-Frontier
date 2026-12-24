@@ -10,6 +10,7 @@ import com.veylon.item.Station;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.CommsComponents;
 import com.veylon.world.urban.EncounterAnchors;
@@ -44,7 +45,7 @@ class UrbanEconomyAuditTest {
             ItemType.HERB);
 
     private static World city(long seed) {
-        World w = new World(seed, World.GEN_URBAN_ECONOMY);
+        World w = new World(seed, WorldKind.CITY);
         w.urban.resolveContentRevision();
         return w;
     }

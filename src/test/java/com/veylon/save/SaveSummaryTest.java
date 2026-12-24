@@ -3,6 +3,7 @@ package com.veylon.save;
 import com.veylon.Game;
 import com.veylon.entity.GameMode;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -33,7 +34,7 @@ class SaveSummaryTest {
     @Test
     void aCitySaveSaysWhatItIsWithoutBeingLoaded() throws IOException {
         Game game = new Game();
-        game.newWorld(20_261_120L, true, World.DEFAULT_NEW_WORLD_GENERATOR);
+        game.newWorld(20_261_120L, true, WorldKind.DEFAULT);
         game.saves.restorePlayTime(3_725);
         game.time.totalMinutes += 3 * 24 * 60 + 5 * 60 + 20;
         long before = System.currentTimeMillis();
@@ -43,7 +44,7 @@ class SaveSummaryTest {
 
         SaveSummary.Inspection seen = SaveSummary.inspect(file);
         assertTrue(seen.intact(), () -> "an intact save: " + seen.problem());
-        assertEquals(World.DEFAULT_NEW_WORLD_GENERATOR, seen.generator(), "the world kind follows from the header");
+        assertEquals(WorldKind.DEFAULT, seen.kind(), "the header names the world");
         SaveSummary summary = seen.summary();
         assertEquals(GameMode.SURVIVAL, summary.mode());
         assertFalse(summary.creativeMarked());
@@ -61,13 +62,13 @@ class SaveSummaryTest {
     @Test
     void aCreativeWildernessSaveNamesItsModeMarkAndBiome() throws IOException {
         Game game = new Game();
-        game.newWorld(20_261_121L, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.CREATIVE);
+        game.newWorld(20_261_121L, true, WorldKind.WILDERNESS, GameMode.CREATIVE);
         Path file = directory.resolve("wild.sav");
         assertTrue(SaveSystem.save(game, file));
 
         SaveSummary.Inspection seen = SaveSummary.inspect(file);
         assertTrue(seen.intact(), () -> String.valueOf(seen.problem()));
-        assertEquals(World.WILDERNESS_NEW_WORLD_GENERATOR, seen.generator());
+        assertEquals(WorldKind.WILDERNESS, seen.kind());
         assertEquals(GameMode.CREATIVE, seen.summary().mode());
         assertTrue(seen.summary().creativeMarked(), "a Creative world is always marked");
         int x = (int) Math.floor(game.player.pos.x), z = (int) Math.floor(game.player.pos.z);
@@ -78,7 +79,7 @@ class SaveSummaryTest {
     @Test
     void thePlayTimeTravelsWithTheSaveAndANewWorldStartsAtNone() throws IOException {
         Game game = new Game();
-        game.newWorld(20_261_122L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(20_261_122L, true, WorldKind.WILDERNESS);
         game.saves.restorePlayTime(812.5);
         Path file = directory.resolve("played.sav");
         assertTrue(SaveSystem.save(game, file));
@@ -86,14 +87,14 @@ class SaveSummaryTest {
         Game loaded = new Game();
         assertTrue(SaveSystem.load(loaded, file));
         assertEquals(812.5, loaded.saves.playSeconds(), 1e-9, "the load restores the summary's play time");
-        loaded.newWorld(20_261_123L, true, World.GEN_CAVE_IDENTITIES);
+        loaded.newWorld(20_261_123L, true, WorldKind.WILDERNESS);
         assertEquals(0, loaded.saves.playSeconds(), "and a new world starts its own count");
     }
 
     @Test
     void aByteChangedAfterTheWriteIsDamagedToThePickerAndToALoad() throws IOException {
         Game game = new Game();
-        game.newWorld(20_261_124L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(20_261_124L, true, WorldKind.WILDERNESS);
         Path file = directory.resolve("whole.sav");
         assertTrue(SaveSystem.save(game, file));
         byte[] whole = Files.readAllBytes(file);
@@ -106,10 +107,11 @@ class SaveSummaryTest {
         SaveSummary.Inspection seen = SaveSummary.inspect(damaged);
         assertFalse(seen.intact(), "the picker sees the change");
         assertEquals(LoadResult.Outcome.DAMAGED, seen.problem().outcome());
+        assertNull(seen.kind(), "only an intact save names its world");
         assertNull(seen.summary());
 
         Game live = new Game();
-        live.newWorld(20_261_125L, true, World.GEN_CAVE_IDENTITIES);
+        live.newWorld(20_261_125L, true, WorldKind.WILDERNESS);
         World kept = live.world;
         LoadResult result = SaveSystem.open(live, damaged);
         assertEquals(LoadResult.Outcome.DAMAGED, result.outcome(), "and so does a load");
@@ -124,7 +126,7 @@ class SaveSummaryTest {
     @Test
     void aSummaryThatDisagreesWithTheSaveIsRefused() throws IOException {
         Game game = new Game();
-        game.newWorld(20_261_126L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(20_261_126L, true, WorldKind.WILDERNESS);
         Path creative = directory.resolve("creative-summary.sav");
         assertTrue(SaveSystem.save(game, creative, SaveSystem.MAX_SAVE_BYTES, new SaveSummary(0L, "test", 0,
                 GameMode.CREATIVE, true, game.time.totalMinutes, "")));
@@ -205,7 +207,7 @@ class SaveSummaryTest {
 
     private byte[] savedBytes(long seed) throws IOException {
         Game game = new Game();
-        game.newWorld(seed, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(seed, true, WorldKind.WILDERNESS);
         Path file = directory.resolve("saved-" + seed + ".sav");
         assertTrue(SaveSystem.save(game, file));
         byte[] bytes = Files.readAllBytes(file);

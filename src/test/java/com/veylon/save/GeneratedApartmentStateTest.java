@@ -8,6 +8,7 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.FixtureStates;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.BuildingPlanDiagnostics;
 import com.veylon.world.urban.ParcelPlan;
@@ -26,7 +27,7 @@ class GeneratedApartmentStateTest {
     @Test
     void savedUnlockOpenDoorBreaksAndDestroyedFurnitureOverrideGeneratedDefaults() {
         Game original = new Game();
-        original.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        original.newWorld(20260731, true, WorldKind.CITY, GameMode.SURVIVAL);
         BuildingPlan plan = occupied(original.world);
         ParcelPlan p = plan.parcel();
         original.world.ensureChunks((p.x0() + p.x1()) / 2, (p.z0() + p.z1()) / 2, 2, 100);
@@ -59,7 +60,7 @@ class GeneratedApartmentStateTest {
         Path save = directory.resolve("generated-apartment.sav");
         assertTrue(SaveSystem.save(original, save));
         Game loaded = new Game();
-        loaded.newWorld(7, true, World.GEN_URBAN_ECONOMY, GameMode.CREATIVE);
+        loaded.newWorld(7, true, WorldKind.CITY, GameMode.CREATIVE);
         assertTrue(SaveSystem.load(loaded, save));
         assertEquals(GameMode.SURVIVAL, loaded.gameMode());
         assertEquals(UrbanRevision.LAYOUT_ECONOMY, loaded.world.urban.layoutRevision());
@@ -76,7 +77,7 @@ class GeneratedApartmentStateTest {
         assertFalse(loaded.world.crateContents.containsKey(cabinet));
 
         // Fresh chunk recreation with the restored deltas, in reverse parcel order.
-        World regenerated = new World(loaded.world.seed, loaded.world.generatorVersion);
+        World regenerated = new World(loaded.world.seed, loaded.world.kind);
         regenerated.changedBlocks.putAll(loaded.world.changedBlocks);
         loaded.world.fixtures.forEach((at, state) -> regenerated.restoreFixtureState(at, state));
         for (int cz = Math.floorDiv(p.z1(), 16); cz >= Math.floorDiv(p.z0(), 16); cz--) {

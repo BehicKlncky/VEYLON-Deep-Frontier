@@ -2,6 +2,7 @@ package com.veylon.entity;
 
 import com.veylon.world.BlockType;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -9,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ShapedStairBodyTest {
     @Test
     void aFallenBodyRestsOnTheLowTreadAndProjectionDoesNotPushItIntoTheMissingCube() {
-        World world = new World(7, World.GEN_URBAN_ECONOMY);
+        World world = new World(7, WorldKind.CITY);
         world.getOrCreateChunk(0, 0);
         clear(world);
         world.setBlock(8, 50, 8, BlockType.STAIRS_EAST, true);

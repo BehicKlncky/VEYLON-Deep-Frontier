@@ -13,7 +13,7 @@ import com.veylon.world.urban.VehicleSites;
 import java.util.function.Predicate;
 
 /**
- * Generated city worlds (generator 20) for the milestone-18 tests: the starter superblock's abandoned
+ * Generated city worlds for the milestone-18 tests: the starter superblock's abandoned
  * apartments and their furniture, the wreck nearest the spawn, and the production commands for
  * holding the attack button on a piece. Only the player's pose, aim and kit are staged.
  */

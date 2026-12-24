@@ -12,7 +12,7 @@ import com.veylon.ui.PresentationOverlay;
 import com.veylon.ui.ReturnToTitlePrompt;
 import com.veylon.ui.SlotPickerScreen;
 import com.veylon.ui.TitleScreen;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -64,11 +64,11 @@ final class FrontendController {
     /**
      * This session's new world: the one NEW FRONTIER opens on and staged frontend captures build.
      * The city unless the {@code VEYLON_GENERATOR} QA selector says otherwise
-     * ({@code AutomatedRunDriver.configuredGenerator}).
+     * ({@code AutomatedRunDriver.configuredWorld}).
      */
-    int newWorldGenerator = World.DEFAULT_NEW_WORLD_GENERATOR;
-    /** The generator chosen on the new-frontier screen; transient, consumed by one load. */
-    private int chosenGenerator = World.DEFAULT_NEW_WORLD_GENERATOR;
+    WorldKind newWorldKind = WorldKind.DEFAULT;
+    /** The world chosen on the new-frontier screen; transient, consumed by one load. */
+    private WorldKind chosenKind = WorldKind.DEFAULT;
     /**
      * The seeds NEW FRONTIER offers (0.9.1 milestone 06): new ones every time, unless
      * {@code VEYLON_SEED} names the session's ({@code QaHarness.configuredSeed}).
@@ -139,7 +139,7 @@ final class FrontendController {
 
     /** Opens the worldless choice of world, mode and seed on this session's world and a seed it offers. */
     void openNewFrontier() {
-        game.newFrontierScreen.open(World.isUrbanGenerator(newWorldGenerator), seeds.opening());
+        game.newFrontierScreen.open(newWorldKind, seeds.opening());
         game.appState = Game.AppState.TITLE_NEW_WORLD;
     }
 
@@ -202,17 +202,6 @@ final class FrontendController {
     }
 
     /**
-     * The generator a choice on the new-frontier screen builds: the session's own world for its kind,
-     * the other kind's default otherwise.
-     */
-    int generatorFor(boolean city) {
-        if (city == World.isUrbanGenerator(newWorldGenerator)) {
-            return newWorldGenerator;
-        }
-        return city ? World.DEFAULT_NEW_WORLD_GENERATOR : World.WILDERNESS_NEW_WORLD_GENERATOR;
-    }
-
-    /**
      * START carries the chosen world, mode and seed to the slot picker, whose choice begins the
      * two-frame loading; REROLL offers another seed; BACK creates nothing.
      */
@@ -220,7 +209,7 @@ final class FrontendController {
         switch (action) {
             case START -> {
                 newWorldMode = game.newFrontierScreen.selectedMode();
-                chosenGenerator = generatorFor(game.newFrontierScreen.showsCity());
+                chosenKind = game.newFrontierScreen.selectedKind();
                 chosenSeed = game.newFrontierScreen.seed();
                 openSlots(SlotPickerScreen.Purpose.NEW);
             }
@@ -361,8 +350,8 @@ final class FrontendController {
         if (loadRequest == LoadRequest.RESTORE_BACKUP) {
             return "Restoring the backup...";
         }
-        int generator = loadRequest == LoadRequest.NEW_GAME ? chosenGenerator : newWorldGenerator;
-        return World.isUrbanGenerator(generator) ? "Mapping the abandoned city..."
+        WorldKind kind = loadRequest == LoadRequest.NEW_GAME ? chosenKind : newWorldKind;
+        return kind == WorldKind.CITY ? "Mapping the abandoned city..."
                 : "Mapping atmosphere and terrain...";
     }
 
@@ -409,7 +398,7 @@ final class FrontendController {
         } else if (request == LoadRequest.RESTORE_BACKUP) {
             result = game.saves.restore(requestedSlot, requestedBackup);
         } else {
-            game.newWorld(chosenSeed, true, chosenGenerator, newWorldMode);
+            game.newWorld(chosenSeed, true, chosenKind, newWorldMode);
             // The world plays on if its first save fails; F5 can try again.
             if (!game.saves.startIn(requestedSlot)) {
                 game.log(SaveSession.saveFailedLine(requestedSlot));
@@ -418,7 +407,7 @@ final class FrontendController {
         }
         loadRequest = null;
         newWorldMode = GameMode.SURVIVAL;
-        chosenGenerator = newWorldGenerator;
+        chosenKind = newWorldKind;
         if (result.loaded()) {
             game.appState = Game.AppState.PLAYING;
             game.closeScreens();
@@ -474,7 +463,7 @@ final class FrontendController {
      * {@code -creative} suffix stages the world in Creative; {@code slots} and
      * {@code slots-new} open the slot picker on the data directory's slots as they
      * are, to load and to start a new world, and change no file. Staged worlds use the
-     * session's new-world generator, so the development selector applies to them too.
+     * session's new world, so the {@code VEYLON_GENERATOR} selector applies to them too.
      */
     void openForQa(String screen) {
         GameMode qaMode = screen.endsWith("-creative") ? GameMode.CREATIVE : GameMode.SURVIVAL;
@@ -501,7 +490,7 @@ final class FrontendController {
                 openSlots(SlotPickerScreen.Purpose.NEW);
             }
             case "pause", "pause-creative", "gamemode", "gamemode-creative" -> {
-                game.newWorld(game.sessionSeed, true, newWorldGenerator, qaMode);
+                game.newWorld(game.sessionSeed, true, newWorldKind, qaMode);
                 game.appState = Game.AppState.PLAYING;
                 game.uiMode = Game.UiMode.PAUSE;
                 if (screen.startsWith("gamemode")) {
@@ -509,17 +498,17 @@ final class FrontendController {
                 }
             }
             case "worldcontrols", "worldcontrols-held" -> {
-                game.newWorld(game.sessionSeed, true, newWorldGenerator, GameMode.CREATIVE);
+                game.newWorld(game.sessionSeed, true, newWorldKind, GameMode.CREATIVE);
                 game.appState = Game.AppState.PLAYING;
                 game.creativeQa.openWorldControlsForQa(screen);
             }
             case "catalog", "catalog-tools", "catalog-search", "catalog-inventory" -> {
-                game.newWorld(game.sessionSeed, true, newWorldGenerator, GameMode.CREATIVE);
+                game.newWorld(game.sessionSeed, true, newWorldKind, GameMode.CREATIVE);
                 game.appState = Game.AppState.PLAYING;
                 game.creativeQa.openCatalogForQa(screen);
             }
             case "death", "victory", "victory-creative" -> {
-                game.newWorld(game.sessionSeed, true, newWorldGenerator, qaMode);
+                game.newWorld(game.sessionSeed, true, newWorldKind, qaMode);
                 game.appState = "death".equals(screen)
                         ? Game.AppState.DEATH : Game.AppState.VICTORY;
                 game.deathTimer = 30f;

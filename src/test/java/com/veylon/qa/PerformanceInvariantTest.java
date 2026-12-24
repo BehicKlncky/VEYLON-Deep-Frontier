@@ -13,7 +13,7 @@ import com.veylon.settlement.SettlementType;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -88,7 +88,7 @@ class PerformanceInvariantTest {
 
     private static Game game(long seed) {
         Game game = new Game();
-        game.newWorld(seed, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(seed, true, WorldKind.WILDERNESS);
         game.entities.creatures.clear();
         game.entities.npcs.clear();
         return game;

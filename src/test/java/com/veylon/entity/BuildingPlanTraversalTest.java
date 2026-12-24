@@ -4,6 +4,7 @@ import com.veylon.ai.Pathfinder;
 import com.veylon.util.Vec3i;
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.BuildingTemplates;
 import com.veylon.world.urban.ParcelPlan;
@@ -23,7 +24,7 @@ class BuildingPlanTraversalTest {
     void playerWalksEverySwitchbackUpAndBackInSurvivalAndCreativeWithoutJumping() {
         for (GameMode mode : GameMode.values()) {
             for (ParcelPlan.Side side : ParcelPlan.Side.values()) {
-                World world = new World(20260731, World.GEN_URBAN_ECONOMY);
+                World world = new World(20260731, WorldKind.CITY);
                 ParcelPlan parcel = world.urban.regionPlan(0, 0).parcels().stream()
                         .filter(p -> p.frontage() == side)
                         .max(Comparator.comparingInt(ParcelPlan::maxStoreys)).orElseThrow();

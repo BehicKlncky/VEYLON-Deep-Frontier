@@ -3,6 +3,7 @@ package com.veylon.world.urban;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -19,13 +20,13 @@ class UrbanBlockLightTest {
 
     @Test
     void aTorchLightsItsOwnSideOfAWallAndNotTheOther() {
-        World city = staged(new World(SEED, World.GEN_URBAN_ECONOMY));
+        World city = staged(new World(SEED, WorldKind.CITY));
         float open = city.blockLight(-4, Y, 0), behind = city.blockLight(4, Y, 0);
         assertTrue(open > .3f, "four cells away in the open the torch still lights: " + open);
         assertEquals(0f, behind, "the cell behind the wall is dark");
         assertTrue(city.blockLight(1, Y, 0) > open, "the torch's own side of the wall is lit");
 
-        World wilderness = staged(new World(SEED, World.GEN_CAVE_IDENTITIES));
+        World wilderness = staged(new World(SEED, WorldKind.WILDERNESS));
         assertEquals(wilderness.blockLight(-4, Y, 0), wilderness.blockLight(4, Y, 0), 1e-6f,
                 "outside a city light still falls off through walls, unchanged");
         assertEquals(open, wilderness.blockLight(-4, Y, 0), 1e-6f, "the falloff itself is unchanged");
@@ -33,7 +34,7 @@ class UrbanBlockLightTest {
 
     @Test
     void doorwaysOpenLeavesAndGlassLetLightThroughAndClosedDoorsDoNot() {
-        World city = staged(new World(SEED, World.GEN_URBAN_ECONOMY));
+        World city = staged(new World(SEED, WorldKind.CITY));
         float open = city.blockLight(-4, Y, 0);
         city.setBlock(2, Y, 0, BlockType.AIR, false);
         assertEquals(open, city.blockLight(4, Y, 0), 1e-6f, "a doorway in line with the torch lets it through");
@@ -48,7 +49,7 @@ class UrbanBlockLightTest {
 
     @Test
     void aRayCannotSqueezeBetweenTwoBlocksThatMeetAtAnEdge() {
-        World city = new World(SEED, World.GEN_URBAN_ECONOMY);
+        World city = new World(SEED, WorldKind.CITY);
         load(city);
         city.setBlock(1, Y, 0, BlockType.CONCRETE, false);
         city.setBlock(0, Y, 1, BlockType.CONCRETE, false);

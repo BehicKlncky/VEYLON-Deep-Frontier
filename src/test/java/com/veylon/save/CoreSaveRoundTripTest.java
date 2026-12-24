@@ -5,7 +5,7 @@ import com.veylon.settlement.NpcArchetype;
 import com.veylon.settlement.Settlement;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -33,8 +33,8 @@ class CoreSaveRoundTripTest {
     void theCoreBodyRoundTripsSettlementsFactionsAndGenerator(@TempDir Path dir) {
         Path save = dir.resolve("core.sav");
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES);
-        assertEquals(World.GEN_CAVE_IDENTITIES, g.world.generatorVersion);
+        g.newWorld(SEED, true, WorldKind.WILDERNESS);
+        assertEquals(WorldKind.WILDERNESS, g.world.kind);
 
         // Force-plan a hostile settlement and mutate capture/resident state.
         Settlement hostile = null;
@@ -96,8 +96,8 @@ class CoreSaveRoundTripTest {
 
         Game g2 = new Game();
         assertTrue(SaveSystem.load(g2, save));
-        assertEquals(World.GEN_CAVE_IDENTITIES, g2.world.generatorVersion,
-                "generator version survives");
+        assertEquals(WorldKind.WILDERNESS, g2.world.kind,
+                "the world's kind survives");
         Settlement restored = g2.world.settlements.get(hostileId);
         assertNotNull(restored, "settlement must be re-registered on load");
         assertTrue(restored.cleared, "cleared state survives reload");
@@ -146,7 +146,7 @@ class CoreSaveRoundTripTest {
     void aSaveCutBeforeItsExtensionTailIsRefused(@TempDir Path dir) throws IOException {
         Path save = dir.resolve("cut.sav");
         Game original = new Game();
-        original.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES);
+        original.newWorld(SEED, true, WorldKind.WILDERNESS);
         Vec3i fuse = new Vec3i(40, 44, 40);
         original.world.getOrCreateChunk(Math.floorDiv(fuse.x(), 16), Math.floorDiv(fuse.z(), 16));
         original.world.setBlock(fuse.x(), fuse.y(), fuse.z(), BlockType.POWDER_KEG, true);
@@ -171,7 +171,7 @@ class CoreSaveRoundTripTest {
             throws IOException {
         Path save = dir.resolve("corrupt-id.sav");
         Game original = new Game();
-        original.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES);
+        original.newWorld(SEED, true, WorldKind.WILDERNESS);
         var npc = original.entities.spawnNpc(original.world, "CorruptMe", 8, 40, 8);
         npc.archetype = NpcArchetype.POWDERMAN;
         assertTrue(SaveSystem.save(original, save));
@@ -195,7 +195,7 @@ class CoreSaveRoundTripTest {
             throws IOException {
         Path save = dir.resolve("corrupt-faction.sav");
         Game original = new Game();
-        original.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES);
+        original.newWorld(SEED, true, WorldKind.WILDERNESS);
         original.world.factionReputation.put(
                 com.veylon.settlement.HumanFaction.HEADHUNTERS, -12f);
         assertTrue(SaveSystem.save(original, save));

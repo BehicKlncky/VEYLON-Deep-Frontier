@@ -82,7 +82,7 @@ final class UrbanUtilityQaScene extends UrbanPeopleScene {
         inv.add(ItemType.SPARE_PARTS, SPARE_FOR_REPAIR);
         inv.add(ItemType.FIBER, UrbanUtilities.FILTER_FIBRE);
         inv.add(ItemType.WATERSKIN_EMPTY, SKINS);
-        System.out.println("[urban-utilities] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion
+        System.out.println("[urban-utilities] stage seed=" + game.world.seed + " world=" + game.world.kind.label()
                 + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT)
                 + " evidence=walked-legs(W,F,C,1-9,LeftCtrl,LMB,RMB,F5,F9,mouse-look); screen-commands(craft);"
                 + " staged-poses-between-legs,staged-clock(forward),staged-infected(a-veilbound),"

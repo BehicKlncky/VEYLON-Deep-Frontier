@@ -66,7 +66,7 @@ final class UrbanOnboardingQaScene extends UrbanPeopleScene {
         if (!game.player.abilities.invulnerable()) {
             game.player.inventory.set(5, new ItemStack(ItemType.IRON_SPEAR, 1));
         }
-        System.out.println("[urban-onboarding] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion
+        System.out.println("[urban-onboarding] stage seed=" + game.world.seed + " world=" + game.world.kind.label()
                 + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT)
                 + " evidence=walked-legs(W,F,M,Esc,0-9,F5,F9,mouse-look); screen-commands(conversation);"
                 + " staged-poses(locked-door,camp),staged-clock(forward),staged-weather(fog),staged-kit(spear-in-survival);"

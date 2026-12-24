@@ -4,7 +4,7 @@ import com.veylon.entity.Affliction;
 import com.veylon.entity.GameMode;
 import com.veylon.simulation.EventSystem;
 import com.veylon.world.Biome;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.DistrictMap;
 import com.veylon.world.urban.DistrictPlan;
 import com.veylon.world.urban.DistrictRules;
@@ -124,7 +124,7 @@ class UrbanDistrictPresenceTest {
         assertTrue(env.fogEnd <= 40f && env.gradeTint.z < 0.7f, "the sickly murk where it harms: " + env.fogEnd);
 
         Game wild = new Game();
-        wild.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
+        wild.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         wild.events.active.add(new EventSystem.ActiveEvent(EventSystem.EventType.TOXIC_FOG, 10_000, 1));
         wild.player.tickNeeds(wild, 0.05f);
         env.update(wild, 0.05f);
@@ -135,7 +135,7 @@ class UrbanDistrictPresenceTest {
     @Test
     void theWildernessKeepsItsBiomeLineAndNoDistrict() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         g.player.tickNeeds(g, 0.05f);
         assertNull(g.player.district);
         assertEquals("Biome / " + g.player.biome.displayName, g.player.locationLine());
@@ -144,7 +144,7 @@ class UrbanDistrictPresenceTest {
 
     private static Game district() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, WorldKind.CITY, GameMode.SURVIVAL);
         return g;
     }
 

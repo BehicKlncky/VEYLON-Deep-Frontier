@@ -9,6 +9,7 @@ import com.veylon.simulation.ShelterSystem;
 import com.veylon.simulation.WeatherSystem;
 import com.veylon.util.Vec3i;
 import com.veylon.world.*;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -127,7 +128,7 @@ class UrbanStarterProgressionTest {
         }
         creative.player.hurtPhysical(creative, 1000, true);
         assertFalse(creative.player.dead); assertTrue(creative.player.abilities.invulnerable());
-        assertSame(CraftingSystem.RECIPES, CraftingSystem.recipesFor(new World(7, World.GEN_CAVE_IDENTITIES)));
+        assertSame(CraftingSystem.RECIPES, CraftingSystem.recipesFor(new World(7, WorldKind.WILDERNESS)));
         assertSame(UrbanCrafting.RECIPES, CraftingSystem.recipesFor(survival.world));
         for (Recipe recipe : UrbanCrafting.RECIPES) {
             for (ItemType ingredient : recipe.ingredients.keySet()) {
@@ -274,7 +275,7 @@ class UrbanStarterProgressionTest {
     }
 
     static Game session(long seed, GameMode mode) {
-        Game g = new Game(); g.newWorld(seed, true, World.GEN_URBAN_ECONOMY, mode);
+        Game g = new Game(); g.newWorld(seed, true, WorldKind.CITY, mode);
         g.appState = Game.AppState.PLAYING; g.player.onGround = true;
         return g;
     }

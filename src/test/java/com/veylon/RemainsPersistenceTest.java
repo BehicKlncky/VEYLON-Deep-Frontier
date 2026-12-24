@@ -12,7 +12,7 @@ import com.veylon.save.SaveSystem;
 import com.veylon.simulation.SimulationScheduler;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -196,7 +196,7 @@ class RemainsPersistenceTest {
 
     private static Game arena() {
         Game game = new Game();
-        game.newWorld(777L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(777L, true, WorldKind.WILDERNESS);
         for (int cx = 18; cx <= 21; cx++) {
             for (int cz = 18; cz <= 21; cz++) {
                 Chunk c = game.world.getOrCreateChunk(cx, cz);

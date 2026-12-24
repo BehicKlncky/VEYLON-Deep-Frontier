@@ -63,7 +63,7 @@ final class UrbanDistrictQaScene extends UrbanRouteScene {
         plan = UrbanDistrictTourPlan.of(game.world);
         Inventory inv = game.player.inventory;
         inv.set(7, new ItemStack(ItemType.IRON_SPEAR, 1));
-        System.out.println("[urban-districts] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion
+        System.out.println("[urban-districts] stage seed=" + game.world.seed + " world=" + game.world.kind.label()
                 + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT)
                 + " evidence=walked-transition(W,mouse-look); staged-poses-between-stops,staged-clock-and-weather,"
                 + "staged-kit(spear); generated-geometry; normal-simulation");

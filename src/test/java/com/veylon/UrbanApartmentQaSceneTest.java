@@ -10,6 +10,7 @@ import com.veylon.world.Fixtures;
 import com.veylon.world.VoxelAccess;
 import com.veylon.world.VoxelClearance;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.AccessibilityValidator;
 import org.junit.jupiter.api.Test;
@@ -212,7 +213,7 @@ class UrbanApartmentQaSceneTest {
 
     private static Game game(long seed) {
         Game game = new Game();
-        game.world = new World(seed, World.GEN_URBAN_ECONOMY);
+        game.world = new World(seed, WorldKind.CITY);
         game.world.urban.resolveContentRevision();
         game.player = new Player(game.world);
         return game;

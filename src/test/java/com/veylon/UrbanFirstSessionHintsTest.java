@@ -3,7 +3,7 @@ package com.veylon;
 import com.veylon.entity.GameMode;
 import com.veylon.gfx.ResourceManager;
 import com.veylon.ui.HudLayout;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.stb.STBTTFontinfo;
 
@@ -23,7 +23,7 @@ class UrbanFirstSessionHintsTest {
 
     private static Game fresh(GameMode mode) {
         Game g = new Game();
-        g.newWorld(SurvivorWorldArena.SEED, true, World.GEN_URBAN_ECONOMY, mode);
+        g.newWorld(SurvivorWorldArena.SEED, true, WorldKind.CITY, mode);
         return g;
     }
 
@@ -73,12 +73,12 @@ class UrbanFirstSessionHintsTest {
     void newFrontierDescribesTheWorldTheSessionMakes() {
         Game game = new Game();
         game.frontend.openNewFrontier();
-        assertTrue(game.newFrontierScreen.showsCity(), "an ordinary session's new world is the city");
-        game.frontend.newWorldGenerator = World.WILDERNESS_NEW_WORLD_GENERATOR;
+        assertSame(WorldKind.CITY, game.newFrontierScreen.selectedKind(), "an ordinary session's new world is the city");
+        game.frontend.newWorldKind = WorldKind.WILDERNESS;
         game.frontend.openNewFrontier();
-        assertFalse(game.newFrontierScreen.showsCity(), "a wilderness session opens on the wilderness");
-        game.frontend.newWorldGenerator = World.GEN_URBAN_ECONOMY;
+        assertSame(WorldKind.WILDERNESS, game.newFrontierScreen.selectedKind(), "a wilderness session opens on the wilderness");
+        game.frontend.newWorldKind = WorldKind.CITY;
         game.frontend.openNewFrontier();
-        assertTrue(game.newFrontierScreen.showsCity());
+        assertSame(WorldKind.CITY, game.newFrontierScreen.selectedKind());
     }
 }

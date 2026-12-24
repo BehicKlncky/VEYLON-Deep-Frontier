@@ -54,7 +54,7 @@ class UrbanEcologyGenerationTest {
 
     @Test
     void theNodeAndItsCarpetAreStampedFromThePlanInAnyChunkOrder() {
-        World a = new World(SEED, World.GEN_URBAN_ECONOMY);
+        World a = new World(SEED, WorldKind.CITY);
         Found found = firstSite(a);
         EcologySites.GrowthSite site = found.site();
         List<int[]> forward = square();
@@ -71,7 +71,7 @@ class UrbanEcologyGenerationTest {
         }
         // Reverse and shuffled orders stamp the same blocks.
         for (long shuffle : new long[]{-1, 11, 12}) {
-            World b = new World(SEED, World.GEN_URBAN_ECONOMY);
+            World b = new World(SEED, WorldKind.CITY);
             List<int[]> order = new ArrayList<>(forward);
             if (shuffle < 0) { Collections.reverse(order); } else { Collections.shuffle(order, new Random(shuffle)); }
             generate(b, site.node(), order);
@@ -87,7 +87,7 @@ class UrbanEcologyGenerationTest {
 
     @Test
     void theCourtyardIsStillWalkedAroundTheNode() {
-        World w = new World(SEED, World.GEN_URBAN_ECONOMY);
+        World w = new World(SEED, WorldKind.CITY);
         Found found = firstSite(w);
         EcologySites.GrowthSite site = found.site();
         generate(w, site.node(), square());

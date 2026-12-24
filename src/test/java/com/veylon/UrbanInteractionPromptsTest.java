@@ -8,7 +8,7 @@ import com.veylon.item.UrbanCrafting;
 import com.veylon.ui.HudLayout;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.ParcelPlan;
 import com.veylon.world.urban.SalvageTable;
@@ -64,7 +64,7 @@ class UrbanInteractionPromptsTest {
         assertEquals(ItemNames.PRY_TOOL, ItemNames.of(repair.result, true), "the recipe makes what it says");
 
         Game legacy = new Game();
-        legacy.newWorld(SurvivorWorldArena.SEED, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
+        legacy.newWorld(SurvivorWorldArena.SEED, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         Vec3i ore = new Vec3i((int) legacy.player.pos.x + 2, (int) legacy.player.pos.y, (int) legacy.player.pos.z);
         legacy.world.setBlock(ore.x(), ore.y(), ore.z(), BlockType.IRON_ORE, true);
         legacy.player.inventory.clear();

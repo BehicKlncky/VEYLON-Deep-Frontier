@@ -5,6 +5,7 @@ import com.veylon.item.Inventory;
 import com.veylon.item.ItemType;
 import com.veylon.save.SaveSystem;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
@@ -21,7 +22,7 @@ class ContextualLootGenerationTest {
     @Test
     void generatedNecessitiesHaveSeveralReachableRoomSourcesAndWeaponsStaySecured() {
         for (long seed : new long[]{20260731,7,-4242}) {
-            World world=new World(seed,World.GEN_URBAN_ECONOMY);
+            World world=new World(seed,WorldKind.CITY);
             Map<ItemType,EnumSet<BuildingFurnishing.ContainerUse>> sources=new EnumMap<>(ItemType.class);
             int specialist=0;
             for (var parcel : world.urban.regionPlan(0,0).parcels()) {
@@ -52,8 +53,8 @@ class ContextualLootGenerationTest {
 
     @Test
     void boundarySpanningBuildingLootAndIdsDoNotDependOnChunkOrSearchOrder() {
-        World forward=new World(20260731,World.GEN_URBAN_ECONOMY);
-        World reverse=new World(20260731,World.GEN_URBAN_ECONOMY);
+        World forward=new World(20260731,WorldKind.CITY);
+        World reverse=new World(20260731,WorldKind.CITY);
         forward.urban.resolveContentRevision(); reverse.urban.resolveContentRevision();
         var parcel=forward.urban.regionPlan(0,0).parcels().stream().filter(p -> Math.floorDiv(p.x0(),16)!=Math.floorDiv(p.x1(),16)
                 && forward.urban.buildingAt(p.x0(),p.z0()).variant()==BuildingPlan.Variant.INTACT).findFirst().orElseThrow();

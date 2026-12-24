@@ -35,7 +35,7 @@ class UrbanCivicGenerationTest {
         for (long[] r : regions) {
             long seed = r[0];
             int rx = (int) r[1], rz = (int) r[2];
-            World world = new World(seed, World.GEN_URBAN_ECONOMY);
+            World world = new World(seed, WorldKind.CITY);
             DistrictPlan district = world.urban.regionPlan(rx, rz);
             // A complete 16 x 16-chunk region, so no boundary parcel's rooms are omitted.
             for (int cz = rz * 16; cz < rz * 16 + 16; cz++) {
@@ -91,7 +91,7 @@ class UrbanCivicGenerationTest {
                 ordered.sort(Comparator.<int[]>comparingInt(c -> Math.max(Math.abs(c[0] - x0 - 2),
                         Math.abs(c[1] - z0 - 2))).thenComparingDouble(c -> Math.atan2(c[1] - z0 - 2, c[0] - x0 - 2)));
             }
-            World world = new World(seed, World.GEN_URBAN_ECONOMY);
+            World world = new World(seed, WorldKind.CITY);
             for (int[] c : ordered) { world.getOrCreateChunk(c[0], c[1]); }
             assertEquals(0, world.pendingGenerationEditCount());
             if (reference != null) {

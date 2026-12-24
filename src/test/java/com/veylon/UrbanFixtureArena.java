@@ -6,11 +6,11 @@ import com.veylon.item.ItemStack;
 import com.veylon.item.ItemType;
 import com.veylon.util.Vec3i;
 import com.veylon.world.Raycaster;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.joml.Vector3f;
 
 /**
- * A city world (generator 20) with {@link FixtureShowcase} built near the spawn,
+ * A city world with {@link FixtureShowcase} built near the spawn,
  * written as saved edits, as the player would build it, for the package-04
  * fixture tests. It drives the production commands: real movement, the F-key
  * sweep, the break command, the deposit and the targeting raycast.
@@ -34,7 +34,7 @@ public final class UrbanFixtureArena {
     }
 
     public static UrbanFixtureArena create(Game game, GameMode mode) {
-        game.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, mode);
+        game.newWorld(SEED, true, WorldKind.CITY, mode);
         game.entities.creatures.clear();
         game.entities.npcs.clear();
         game.player.inventory.clear();

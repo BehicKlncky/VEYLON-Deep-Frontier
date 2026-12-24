@@ -6,6 +6,7 @@ import com.veylon.item.Inventory;
 import com.veylon.save.SaveSystem;
 import com.veylon.util.Vec3i;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.DistrictMap;
 import com.veylon.world.urban.DistrictPlan;
@@ -36,7 +37,7 @@ class UrbanStationTest {
 
     private static Game underground(long seed) {
         Game g = new Game();
-        g.newWorld(seed, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        g.newWorld(seed, true, WorldKind.CITY, GameMode.SURVIVAL);
         return g;
     }
 
@@ -124,6 +125,6 @@ class UrbanStationTest {
         assertTrue(SaveSystem.save(g, file));
         Game loaded = new Game();
         assertTrue(SaveSystem.load(loaded, file), "a save with a station's resident loads");
-        assertNotNull(loaded.entities.encounters.resident(platform.id()));
+        assertNotNull(loaded.entities.encounters.resident(platform.id()), "the platform's resident is saved with it");
     }
 }

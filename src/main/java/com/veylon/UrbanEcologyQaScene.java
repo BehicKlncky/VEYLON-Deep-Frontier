@@ -85,7 +85,7 @@ final class UrbanEcologyQaScene extends UrbanRouteScene {
         inv.set(7, new ItemStack(ItemType.IRON_SPEAR, 1));
         inv.set(6, new ItemStack(ItemType.TORCH, 4));
         game.fire.setRandomSeed(game.world.seed);
-        System.out.println("[urban-ecology] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion
+        System.out.println("[urban-ecology] stage seed=" + game.world.seed + " world=" + game.world.kind.label()
                 + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT)
                 + " evidence=walked-legs(W,S,crouch,F,F5,F9,right-click,mouse-look); staged-admission(production-gate),"
                 + "staged-poses-between-legs,staged-clock,staged-fire-seed,staged-kit(spear,torches); generated-geometry;"

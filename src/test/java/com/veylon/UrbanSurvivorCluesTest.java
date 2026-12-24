@@ -6,7 +6,7 @@ import com.veylon.entity.GameMode;
 import com.veylon.settlement.UrbanSite;
 import com.veylon.settlement.UrbanSiteDirector;
 import com.veylon.util.Vec3i;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.SurvivorSites;
 import com.veylon.world.urban.UrbanPlaces.Place;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,7 +31,7 @@ class UrbanSurvivorCluesTest {
     @EnumSource(value = GameMode.class, names = {"SURVIVAL", "CREATIVE"})
     void peopleHidingInARefugeCanBeHeardNearItsPanelButHearingFindsNothing(GameMode mode) {
         Ears ears = new Ears();
-        Game g = session(SEED, mode, World.GEN_URBAN_ECONOMY, ears);
+        Game g = session(SEED, mode, WorldKind.CITY, ears);
         ears.game = g;
         SurvivorSites.Site refuge = nearest(g, SurvivorSites.Kind.REFUGE), camp = nearest(g, SurvivorSites.Kind.CAMP);
 

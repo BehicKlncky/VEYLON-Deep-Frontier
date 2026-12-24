@@ -1,7 +1,7 @@
 package com.veylon;
 
 import com.veylon.entity.GameMode;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -20,7 +20,7 @@ class UrbanPerformanceQaSceneTest {
     @Test
     void theTourReportsEveryLegOnTheDesignSeed() {
         Game game = new Game();
-        game.newWorld(SurvivorWorldArena.SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        game.newWorld(SurvivorWorldArena.SEED, true, WorldKind.CITY, GameMode.SURVIVAL);
         game.appState = Game.AppState.PLAYING;
         UrbanQaScenes scenes = new UrbanQaScenes(game);
         HotkeyRouter router = new HotkeyRouter(game);
@@ -54,7 +54,7 @@ class UrbanPerformanceQaSceneTest {
     @Test
     void theTourRefusesTheWilderness() {
         Game game = new Game();
-        game.newWorld(7, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
+        game.newWorld(7, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         assertThrows(IllegalStateException.class, () -> new UrbanQaScenes(game).stage("urban_performance"));
     }
 }

@@ -52,6 +52,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.Raycaster;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.joml.Vector3f;
 
 import java.util.Set;
@@ -405,9 +406,9 @@ public class Game implements SimulationScheduler.Ticks, World.BlockListener {
     // World setup
     // ------------------------------------------------------------------
 
-    /** A Survival world of the named generator; every caller names the world it builds. */
-    public void newWorld(long seed, boolean fresh, int generatorVersion) {
-        newWorld(seed, fresh, generatorVersion, GameMode.SURVIVAL);
+    /** A Survival world of the named kind; every caller names the world it builds. */
+    public void newWorld(long seed, boolean fresh, WorldKind kind) {
+        newWorld(seed, fresh, kind, GameMode.SURVIVAL);
     }
 
     /**
@@ -415,8 +416,8 @@ public class Game implements SimulationScheduler.Ticks, World.BlockListener {
      * loading and by the QA harness. See {@link WorldBootstrap} for the reset
      * ordering it guarantees and the tests that pin it.
      */
-    public void newWorld(long seed, boolean fresh, int generatorVersion, GameMode mode) {
-        bootstrap.newWorld(seed, fresh, generatorVersion, mode);
+    public void newWorld(long seed, boolean fresh, WorldKind kind, GameMode mode) {
+        bootstrap.newWorld(seed, fresh, kind, mode);
     }
 
     public GameMode gameMode() { return gameModes.mode(); }

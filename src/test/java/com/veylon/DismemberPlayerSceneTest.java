@@ -6,7 +6,7 @@ import com.veylon.entity.GameMode;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -59,7 +59,7 @@ class DismemberPlayerSceneTest {
 
     private static Game arena(GameMode mode) {
         Game game = new Game();
-        game.newWorld(20_261_126L, true, World.GEN_CAVE_IDENTITIES, mode);
+        game.newWorld(20_261_126L, true, WorldKind.WILDERNESS, mode);
         for (int cx = 18; cx <= 21; cx++) {
             for (int cz = 18; cz <= 21; cz++) {
                 Chunk c = game.world.getOrCreateChunk(cx, cz);

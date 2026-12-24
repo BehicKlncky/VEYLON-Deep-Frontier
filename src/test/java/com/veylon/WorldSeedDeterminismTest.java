@@ -2,7 +2,7 @@ package com.veylon;
 
 import com.veylon.entity.GameMode;
 import com.veylon.simulation.SimulationScheduler;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
@@ -37,14 +37,14 @@ class WorldSeedDeterminismTest {
     @Test
     void everySimulationRandomIsSeededByNewWorld() throws Exception {
         Game a = new Game();
-        a.newWorld(12345L, true, World.GEN_CAVE_IDENTITIES);
+        a.newWorld(12345L, true, WorldKind.WILDERNESS);
         Game b = new Game();
-        b.newWorld(12345L, true, World.GEN_CAVE_IDENTITIES);
+        b.newWorld(12345L, true, WorldKind.WILDERNESS);
 
         // Burn a different world through the second instance's generators, then
         // rebuild the original seed. Anything still unseeded will have diverged.
-        b.newWorld(999L, true, World.GEN_CAVE_IDENTITIES);
-        b.newWorld(12345L, true, World.GEN_CAVE_IDENTITIES);
+        b.newWorld(999L, true, WorldKind.WILDERNESS);
+        b.newWorld(12345L, true, WorldKind.WILDERNESS);
 
         List<String> diverged = new ArrayList<>();
         for (Field f : simulationRandomFields(a)) {
@@ -115,13 +115,13 @@ class WorldSeedDeterminismTest {
         // The city takes the same reset and reseed as every world and adds no random stream of its
         // own that could carry state across: its plans are pure derivations, not streams (decision
         // D-38).
-        int city = World.GEN_URBAN_ECONOMY;
+        WorldKind city = WorldKind.CITY;
         String first = simulate(20260716L, null, city);
         String afterWilderness = simulate(20260716L, 20260716L, city);
         assertEquals(first, afterWilderness,
                 "the city must not inherit RNG state from a wilderness world before it");
-        assertNotEquals(first, simulate(20260716L, null, World.GEN_CAVE_IDENTITIES),
-                "the fingerprint must see which generator built the world");
+        assertNotEquals(first, simulate(20260716L, null, WorldKind.WILDERNESS),
+                "the fingerprint must see which kind of world was built");
     }
 
     @Test
@@ -139,21 +139,21 @@ class WorldSeedDeterminismTest {
      * randomness feeds into.
      */
     private static String simulate(long seed, Long warmupSeed) {
-        return simulate(seed, warmupSeed, World.GEN_CAVE_IDENTITIES);
+        return simulate(seed, warmupSeed, WorldKind.WILDERNESS);
     }
 
-    /** As above, building the measured world with {@code generator}; the warm-up is the wilderness. */
-    private static String simulate(long seed, Long warmupSeed, int generator) {
+    /** As above, building the measured world as {@code kind}; the warm-up is the wilderness. */
+    private static String simulate(long seed, Long warmupSeed, WorldKind kind) {
         Game game = new Game();
         if (warmupSeed != null) {
-            game.newWorld(warmupSeed, true, World.GEN_CAVE_IDENTITIES);
+            game.newWorld(warmupSeed, true, WorldKind.WILDERNESS);
             for (int i = 0; i < 40; i++) {
                 game.fastTick(SimulationScheduler.FAST_DT);
             }
             game.mediumTick(SimulationScheduler.MEDIUM_DT);
             game.slowTick(SimulationScheduler.SLOW_DT);
         }
-        game.newWorld(seed, true, generator, GameMode.SURVIVAL);
+        game.newWorld(seed, true, kind, GameMode.SURVIVAL);
         for (int i = 0; i < 60; i++) {
             game.fastTick(SimulationScheduler.FAST_DT);
         }

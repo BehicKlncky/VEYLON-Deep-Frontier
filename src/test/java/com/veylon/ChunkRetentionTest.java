@@ -8,6 +8,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.Fixtures;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -141,7 +142,7 @@ class ChunkRetentionTest {
     @Test
     void theWildernessKeepsEveryChunkItGenerates() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES, GameMode.CREATIVE);
+        g.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.CREATIVE);
         assertFalse(g.world.evictsChunks());
         assertThrows(IllegalStateException.class, () -> g.world.unloadChunk(0, 0));
         for (int i = 0; i < 40; i++) { g.world.ensureChunks(i * 256, 0, 6, 10_000); }
@@ -156,7 +157,7 @@ class ChunkRetentionTest {
 
     private static Game city(GameMode mode) {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, mode);
+        g.newWorld(SEED, true, WorldKind.CITY, mode);
         g.appState = Game.AppState.PLAYING;
         return g;
     }

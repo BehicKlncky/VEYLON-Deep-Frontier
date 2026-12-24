@@ -62,7 +62,7 @@ final class UrbanAtmosphereQaScene extends UrbanRouteScene {
             throw new IllegalStateException("urban_atmosphere needs the city, not the wilderness");
         }
         plan = UrbanAtmosphereTourPlan.of(game.world);
-        System.out.println("[urban-atmosphere] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion
+        System.out.println("[urban-atmosphere] stage seed=" + game.world.seed + " world=" + game.world.kind.label()
                 + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT)
                 + " evidence=staged-poses,staged-clock-and-weather; generated-geometry; normal-simulation"
                 + " apartment=" + plan.building());

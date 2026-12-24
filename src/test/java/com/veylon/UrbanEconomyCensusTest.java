@@ -8,6 +8,7 @@ import com.veylon.item.Recipe;
 import com.veylon.item.UrbanCrafting;
 import com.veylon.simulation.TimeConstants;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingFurnishing;
 import com.veylon.world.urban.BuildingFurnishing.ContainerUse;
 import com.veylon.world.urban.BuildingPlan;
@@ -32,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The survival economy's supply bands (urban milestone 23, DESIGN §16) on the six design seeds of the
- * city (generator 20, content revision 4), read through the production first-touch roll
+ * city (content revision 4), read through the production first-touch roll
  * ({@link UrbanContainers#firstRoll}) without touching a ledger or generating a chunk.
  *
  * <p>Bands, not snapshots. A tuning change inside a band keeps these green; a change that breaks the
@@ -101,7 +102,7 @@ class UrbanEconomyCensusTest {
     }
 
     private static World city(long seed) {
-        World w = new World(seed, World.GEN_URBAN_ECONOMY);
+        World w = new World(seed, WorldKind.CITY);
         w.urban.resolveContentRevision();
         return w;
     }

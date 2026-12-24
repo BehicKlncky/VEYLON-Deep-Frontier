@@ -31,6 +31,7 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import java.lang.management.ManagementFactory;
@@ -84,7 +85,7 @@ class RuntimeBoundsTest {
     @Test
     void highChurnRuntimeCollectionsHitTheirCapsThenExpireWithoutGrowth() {
         Game game = new Game();
-        game.newWorld(20260716L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(20260716L, true, WorldKind.WILDERNESS);
         game.entities.creatures.clear();
         game.entities.npcs.clear();
         game.noise.reset();
@@ -330,7 +331,7 @@ class RuntimeBoundsTest {
     @Test
     void streamingAcrossManyUrbanRegionsKeepsThePlanCacheAndQueuesBounded() {
         Game game = new Game();
-        game.newWorld(20260716L, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260716L, true, WorldKind.CITY, com.veylon.entity.GameMode.SURVIVAL);
         // A diagonal walk through thirty regions, streaming chunks as a player would.
         for (int region = 0; region < 30; region++) {
             int x = region * 256 + 120;
@@ -351,7 +352,7 @@ class RuntimeBoundsTest {
     @Test
     void buildingPlanCacheEvictsAndRebuildsIdenticallyWithoutGeneratingChunksOrState() {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260731, true, WorldKind.CITY, com.veylon.entity.GameMode.SURVIVAL);
         var firstParcel = game.world.urban.regionPlan(0, 0).refuge();
         var first = game.world.urban.buildingAt(firstParcel.x0(), firstParcel.z0());
         int chunks = game.world.loadedCount();
@@ -376,7 +377,7 @@ class RuntimeBoundsTest {
     @Test
     void routeCataloguesAndTransitSegmentsStopAtTheirCaps() {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260731, true, WorldKind.CITY, com.veylon.entity.GameMode.SURVIVAL);
         var urban = game.world.urban;
         int chunks = game.world.loadedCount();
         // Pure queries along one candidate avenue and across a row of regions: more segments and
@@ -399,7 +400,7 @@ class RuntimeBoundsTest {
     void survivorSitePlansStopAtTheirCap() {
         // The compounds live in the same site plans, and their claims in the route catalogues.
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260731, true, WorldKind.CITY, com.veylon.entity.GameMode.SURVIVAL);
         var urban = game.world.urban;
         int chunks = game.world.loadedCount();
         // Pure site plans across more regions than the cache holds, generating nothing.
@@ -418,7 +419,7 @@ class RuntimeBoundsTest {
     @Test
     void vehiclePlansStopAtTheirCap() {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260731, true, WorldKind.CITY, com.veylon.entity.GameMode.SURVIVAL);
         var urban = game.world.urban;
         int chunks = game.world.loadedCount();
         int cap = com.veylon.world.urban.UrbanWorldState.MAX_REGION_PLANS;
@@ -437,7 +438,7 @@ class RuntimeBoundsTest {
     @Test
     void threatBudgetsStopAtTheirCapAndRebuildIdentically() {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260731, true, WorldKind.CITY, com.veylon.entity.GameMode.SURVIVAL);
         var urban = game.world.urban;
         int chunks = game.world.loadedCount();
         int cap = com.veylon.world.urban.UrbanWorldState.MAX_REGION_PLANS;
@@ -452,7 +453,7 @@ class RuntimeBoundsTest {
             assertTrue(snapshot.withinHardLimits(), snapshot.occupancySummary());
         }
         assertEquals(cap, RuntimeBudgetSnapshot.capture(game).urbanThreatBudgets());
-        World fresh = new World(20260731, World.GEN_URBAN_ECONOMY);
+        World fresh = new World(20260731, WorldKind.CITY);
         var parcels = urban.regionPlan(0, 1).parcels();
         for (int p = 0; p < parcels.size(); p++) {
             assertEquals(first.get(p), com.veylon.world.urban.EncounterAnchors.forParcel(game.world, parcels.get(p)),
@@ -468,7 +469,7 @@ class RuntimeBoundsTest {
     @Test
     void fortificationLedgersStopAtTheirCaps() {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260731, true, WorldKind.CITY, com.veylon.entity.GameMode.SURVIVAL);
         var f = game.world.urban.fortifications;
         int damaged = com.veylon.world.urban.UrbanFortifications.MAX_DAMAGED;
         // Far from anything generated: the ledger never loads a chunk to remember a cell.
@@ -501,7 +502,7 @@ class RuntimeBoundsTest {
     @Test
     void refugeClaimsStopAtThree() {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260731, true, WorldKind.CITY, com.veylon.entity.GameMode.SURVIVAL);
         var refuges = game.world.urban.refuges;
         assertEquals(1, refuges.size(), "the starter refuge is the first claim");
         var neighbour = com.veylon.RefugeWorldArena.neighbour(game);
@@ -625,7 +626,7 @@ class RuntimeBoundsTest {
     @Test
     void ecologyPlansAndCityCreaturesStopAtTheirCaps() {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260731, true, WorldKind.CITY, com.veylon.entity.GameMode.SURVIVAL);
         var urban = game.world.urban;
         int chunks = game.world.loadedCount();
         // Pure ecology queries across more regions than the cache holds, generating nothing.
@@ -653,7 +654,7 @@ class RuntimeBoundsTest {
     @Test
     void residentsOpeningManyDoorsKeepTheirSwingShutTimersBounded() {
         Game game = new Game();
-        game.newWorld(20260716L, true, World.GEN_URBAN_ECONOMY, com.veylon.entity.GameMode.SURVIVAL);
+        game.newWorld(20260716L, true, WorldKind.CITY, com.veylon.entity.GameMode.SURVIVAL);
         game.world.ensureChunks(10, 7, 1, 100);
         int doors = 0;
         for (int x = 0; x < 20; x++) {
@@ -676,7 +677,7 @@ class RuntimeBoundsTest {
     @Test
     void repeatedPathQueriesStayBudgetedAndNeverLoadChunks() {
         Game game = new Game();
-        game.newWorld(-1234567L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(-1234567L, true, WorldKind.WILDERNESS);
         int loaded = game.world.loadedCount();
         int sx = (int) Math.floor(game.player.pos.x);
         int sy = (int) Math.floor(game.player.pos.y);
@@ -706,7 +707,7 @@ class RuntimeBoundsTest {
     }
 
     private static World generate(long seed, List<int[]> chunks) {
-        World world = new World(seed, World.GEN_CAVE_IDENTITIES);
+        World world = new World(seed, WorldKind.WILDERNESS);
         for (int[] chunk : chunks) {
             world.getOrCreateChunk(chunk[0], chunk[1]);
         }
@@ -916,7 +917,7 @@ class RuntimeBoundsTest {
      */
     private static Game flatArena(long seed) {
         Game game = new Game();
-        game.newWorld(seed, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(seed, true, WorldKind.WILDERNESS);
         for (int cx = 18; cx <= 21; cx++) {
             for (int cz = 18; cz <= 21; cz++) {
                 Chunk c = game.world.getOrCreateChunk(cx, cz);

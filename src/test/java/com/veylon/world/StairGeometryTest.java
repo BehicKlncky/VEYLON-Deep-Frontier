@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class StairGeometryTest {
     @Test
     void treadsSupportAtHalfAndFullHeightAndTargetTheActualFaceInAllFourDirections() {
-        World world = new World(7, World.GEN_URBAN_ECONOMY);
+        World world = new World(7, WorldKind.CITY);
         world.getOrCreateChunk(0, 0);
         // Clear the cells the test builds in: the city stands there, where the bare datum held only air.
         for (int x = 3; x <= 13; x++) {

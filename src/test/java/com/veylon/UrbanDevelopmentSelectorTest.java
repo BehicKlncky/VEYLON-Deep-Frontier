@@ -1,23 +1,28 @@
 package com.veylon;
 
 import com.veylon.entity.GameMode;
+import com.veylon.entity.Npc;
+import com.veylon.entity.Player;
 import com.veylon.save.SaveSlots;
 import com.veylon.ui.NewFrontierScreen;
 import com.veylon.ui.SlotPickerScreen;
 import com.veylon.ui.TitleScreen;
 import com.veylon.world.BlockType;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.UrbanDatum;
 import com.veylon.world.urban.UrbanRevision;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -37,58 +42,54 @@ class UrbanDevelopmentSelectorTest {
 
     @Test
     void unsetSelectsTheOrdinaryDefault() {
-        assertEquals(World.DEFAULT_NEW_WORLD_GENERATOR,
-                AutomatedRunDriver.configuredGenerator(null, false));
-        assertEquals(World.DEFAULT_NEW_WORLD_GENERATOR,
-                AutomatedRunDriver.configuredGenerator("  ", false));
+        assertEquals(WorldKind.DEFAULT, AutomatedRunDriver.configuredWorld(null, false));
+        assertEquals(WorldKind.DEFAULT, AutomatedRunDriver.configuredWorld("  ", false));
     }
 
     @Test
     void wildernessSelectsTheLegacyWorldAnywhere() {
-        assertEquals(World.WILDERNESS_NEW_WORLD_GENERATOR,
-                AutomatedRunDriver.configuredGenerator("wilderness", false),
+        assertEquals(WorldKind.WILDERNESS,
+                AutomatedRunDriver.configuredWorld("wilderness", false),
                 "the wilderness is an ordinary world a player can choose, so it needs no isolation");
-        assertEquals(World.GEN_CAVE_IDENTITIES, AutomatedRunDriver.configuredGenerator(" Wilderness ", true));
+        assertEquals(WorldKind.WILDERNESS, AutomatedRunDriver.configuredWorld(" Wilderness ", true));
     }
 
     @Test
     void scenesPlayTheWorldTheyWereMadeForAndCityScenesOnlyFromAnIsolatedDirectory() {
-        int city = World.DEFAULT_NEW_WORLD_GENERATOR;
-        assertEquals(city, AutomatedRunDriver.sceneGenerator("urban_slice", null, city, true));
-        assertEquals(city, AutomatedRunDriver.sceneGenerator("Save_Audit", null, city, true));
+        WorldKind city = WorldKind.DEFAULT;
+        assertEquals(city, AutomatedRunDriver.sceneWorld("urban_slice", null, city, true));
+        assertEquals(city, AutomatedRunDriver.sceneWorld("Save_Audit", null, city, true));
         for (String scene : new String[]{"urban_missions", "save_audit", "urban_apartments_manual"}) {
             IllegalStateException unsafe = assertThrows(IllegalStateException.class,
-                    () -> AutomatedRunDriver.sceneGenerator(scene, null, city, false), scene);
+                    () -> AutomatedRunDriver.sceneWorld(scene, null, city, false), scene);
             assertTrue(unsafe.getMessage().contains("veylon.dataDir"), unsafe.getMessage());
         }
-        assertEquals(World.WILDERNESS_NEW_WORLD_GENERATOR,
-                AutomatedRunDriver.sceneGenerator("urban_slice", "wilderness",
-                        World.WILDERNESS_NEW_WORLD_GENERATOR, false),
+        assertEquals(WorldKind.WILDERNESS,
+                AutomatedRunDriver.sceneWorld("urban_slice", "wilderness", WorldKind.WILDERNESS, false),
                 "a city scene on the wilderness saves nothing of a city; it reports itself inactive");
-        assertEquals(World.WILDERNESS_NEW_WORLD_GENERATOR,
-                AutomatedRunDriver.sceneGenerator("day", null, city, false),
+        assertEquals(WorldKind.WILDERNESS,
+                AutomatedRunDriver.sceneWorld("day", null, city, false),
                 "a wilderness scene keeps its world when no selector names one");
-        assertEquals(World.WILDERNESS_NEW_WORLD_GENERATOR,
-                AutomatedRunDriver.sceneGenerator("hud_showcase", "", city, false));
-        assertEquals(city, AutomatedRunDriver.sceneGenerator("day", "urban-dev", city, true),
+        assertEquals(WorldKind.WILDERNESS,
+                AutomatedRunDriver.sceneWorld("hud_showcase", "", city, false));
+        assertEquals(city, AutomatedRunDriver.sceneWorld("day", "urban-dev", city, true),
                 "a selector that names a world wins");
-        assertEquals(city, AutomatedRunDriver.sceneGenerator(null, null, city, false),
+        assertEquals(city, AutomatedRunDriver.sceneWorld(null, null, city, false),
                 "smoke and timed captures play the session's world");
     }
 
     @Test
     void urbanDevSelectsTheCityOnlyWithAnIsolatedDataDirectory() {
-        assertEquals(World.GEN_URBAN_ECONOMY, AutomatedRunDriver.configuredGenerator("urban-dev", true),
+        assertEquals(WorldKind.CITY, AutomatedRunDriver.configuredWorld("urban-dev", true),
                 "urban-dev is an alias of the city");
-        assertEquals(World.GEN_URBAN_ECONOMY,
-                AutomatedRunDriver.configuredGenerator(" Urban-Dev ", true));
+        assertEquals(WorldKind.CITY, AutomatedRunDriver.configuredWorld(" Urban-Dev ", true));
 
         IllegalStateException unsafe = assertThrows(IllegalStateException.class,
-                () -> AutomatedRunDriver.configuredGenerator("urban-dev", false));
+                () -> AutomatedRunDriver.configuredWorld("urban-dev", false));
         assertTrue(unsafe.getMessage().contains("veylon.dataDir"), unsafe.getMessage());
         for (String invalid : new String[]{"urban", "4", "legacy", "urban-dev2"}) {
             assertThrows(IllegalArgumentException.class,
-                    () -> AutomatedRunDriver.configuredGenerator(invalid, true), invalid);
+                    () -> AutomatedRunDriver.configuredWorld(invalid, true), invalid);
         }
     }
 
@@ -97,11 +98,11 @@ class UrbanDevelopmentSelectorTest {
         Game game = new Game();
         game.frontend.seeds = NewWorldSeeds.fixed(SEED);
         game.saves.useSlots(new SaveSlots(temporary.resolve("slots")));
-        game.frontend.newWorldGenerator = AutomatedRunDriver.configuredGenerator("urban-dev", true);
+        game.frontend.newWorldKind = AutomatedRunDriver.configuredWorld("urban-dev", true);
 
         startNewFrontier(game);
 
-        assertEquals(World.GEN_URBAN_ECONOMY, game.world.generatorVersion);
+        assertEquals(WorldKind.CITY, game.world.kind);
         assertEquals(GameMode.SURVIVAL, game.gameMode());
         assertEquals(UrbanRevision.ECONOMY_CONTENT, game.world.urban.contentRevision());
         assertEquals(UrbanDatum.STREET_Y + 1.05f, game.player.pos.y, 1e-4f,
@@ -130,14 +131,14 @@ class UrbanDevelopmentSelectorTest {
     @Test
     void theCityHonoursTheChosenMode() {
         Game creative = new Game();
-        creative.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.CREATIVE);
+        creative.newWorld(SEED, true, WorldKind.CITY, GameMode.CREATIVE);
         assertEquals(GameMode.CREATIVE, creative.gameMode());
         assertTrue(creative.player.abilities.invulnerable());
         assertTrue(creative.world.isUrban());
         assertTrue(creative.entities.npcs.isEmpty());
 
         Game survival = new Game();
-        survival.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        survival.newWorld(SEED, true, WorldKind.CITY, GameMode.SURVIVAL);
         assertFalse(survival.player.abilities.invulnerable());
         assertEquals(survival.spawnPos, creative.spawnPos, "mode does not move the spawn");
     }
@@ -148,7 +149,7 @@ class UrbanDevelopmentSelectorTest {
         city.frontend.seeds = NewWorldSeeds.fixed(SEED);
         city.saves.useSlots(new SaveSlots(temporary.resolve("slots")));
         startNewFrontier(city);
-        assertEquals(World.GEN_URBAN_ECONOMY, city.world.generatorVersion, "the default is the city");
+        assertEquals(WorldKind.CITY, city.world.kind, "the default is the city");
         assertEquals(UrbanRevision.ECONOMY_CONTENT, city.world.urban.contentRevision());
         assertEquals(com.veylon.world.urban.ParcelPlan.Use.REFUGE, city.world.urban.parcelAt((int) Math.floor(city.player.pos.x),
                 (int) Math.floor(city.player.pos.z)).use(), "the survivor wakes in the starter refuge");
@@ -158,54 +159,61 @@ class UrbanDevelopmentSelectorTest {
         wild.saves.useSlots(new SaveSlots(temporary.resolve("slots")));
         wild.frontend.applyTitle(TitleScreen.Action.NEW_GAME);
         assertEquals("Mapping the abandoned city...", wild.frontend.loadingDetail(), "the city is on offer first");
-        wild.newFrontierScreen.open(false); // what W does on the screen (ModeSelectionRoutingTest)
+        wild.newFrontierScreen.open(WorldKind.WILDERNESS); // what W does on the screen (ModeSelectionRoutingTest)
         wild.frontend.applyNewFrontier(NewFrontierScreen.Action.START);
         wild.frontend.applySlots(SlotPickerScreen.Action.CHOOSE);
         assertEquals("Mapping atmosphere and terrain...", wild.frontend.loadingDetail());
         assertTrue(wild.frontend.performLoad());
-        assertEquals(World.WILDERNESS_NEW_WORLD_GENERATOR, wild.world.generatorVersion);
+        assertEquals(WorldKind.WILDERNESS, wild.world.kind);
         assertNull(wild.world.urban);
         assertNotNull(wild.world.campPos, "the legacy crash camp is still raised");
         assertFalse(wild.entities.npcs.isEmpty());
 
         wild.frontend.returnToTitle();
         startNewFrontier(wild);
-        assertEquals(World.DEFAULT_NEW_WORLD_GENERATOR, wild.world.generatorVersion,
+        assertEquals(WorldKind.DEFAULT, wild.world.kind,
                 "the wilderness choice does not carry into the next new frontier");
     }
 
     @Test
-    void stagedFrontendCapturesUseTheSessionGenerator() {
+    void stagedFrontendCapturesUseTheSessionsWorld() {
         Game urban = new Game();
         urban.sessionSeed = SEED;
-        urban.frontend.newWorldGenerator = World.GEN_URBAN_ECONOMY;
+        urban.frontend.newWorldKind = WorldKind.CITY;
         urban.frontend.openForQa("pause");
-        assertEquals(World.GEN_URBAN_ECONOMY, urban.world.generatorVersion,
+        assertEquals(WorldKind.CITY, urban.world.kind,
                 "VEYLON_FRONTEND staging must not silently fall back to the default");
         assertEquals(Game.UiMode.PAUSE, urban.uiMode);
 
         Game ordinary = new Game();
         ordinary.sessionSeed = SEED;
         ordinary.frontend.openForQa("pause-creative");
-        assertEquals(World.DEFAULT_NEW_WORLD_GENERATOR, ordinary.world.generatorVersion);
+        assertEquals(WorldKind.DEFAULT, ordinary.world.kind);
         assertTrue(ordinary.world.isUrban(), "an ordinary staged capture shows the city");
         assertEquals(GameMode.CREATIVE, ordinary.gameMode());
 
         Game wild = new Game();
         wild.sessionSeed = SEED;
-        wild.frontend.newWorldGenerator = AutomatedRunDriver.configuredGenerator("wilderness", false);
+        wild.frontend.newWorldKind = AutomatedRunDriver.configuredWorld("wilderness", false);
         wild.frontend.openForQa("pause");
-        assertEquals(World.WILDERNESS_NEW_WORLD_GENERATOR, wild.world.generatorVersion);
+        assertEquals(WorldKind.WILDERNESS, wild.world.kind);
     }
 
     @Test
-    void anUnsupportedGeneratorIsRefusedBeforeTheLiveWorldIsTouched() {
+    void aNullKindIsRefusedBeforeTheLiveWorldIsTouched() {
         Game game = new Game();
-        game.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(SEED, true, WorldKind.WILDERNESS);
         World live = game.world;
-        assertThrows(IllegalArgumentException.class,
-                () -> game.newWorld(SEED, true, World.MAX_SUPPORTED_GENERATOR + 1, GameMode.SURVIVAL));
-        assertEquals(live, game.world);
+        Player player = game.player;
+        List<Npc> camp = List.copyOf(game.entities.npcs);
+        assertFalse(camp.isEmpty(), "fixture: the camp has residents");
+        int loaded = live.loadedCount();
+        assertThrows(NullPointerException.class, () -> game.newWorld(SEED + 1, true, null, GameMode.CREATIVE));
+        assertSame(live, game.world);
+        assertSame(player, game.player);
+        assertEquals(camp, game.entities.npcs, "nothing was cleared");
+        assertEquals(loaded, live.loadedCount());
+        assertEquals(GameMode.SURVIVAL, game.gameMode());
     }
 
     /** NEW FRONTIER, START, and the slot picker's choice of the first empty slot. */

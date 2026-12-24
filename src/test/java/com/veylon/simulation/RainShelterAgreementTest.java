@@ -7,7 +7,7 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.RackBatch;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,7 +33,7 @@ class RainShelterAgreementTest {
     @BeforeEach
     void setUp() {
         g = new Game();
-        g.newWorld(777L, true, World.GEN_CAVE_IDENTITIES);
+        g.newWorld(777L, true, WorldKind.WILDERNESS);
         // A private flat arena far from spawn structures, its ground at y = 39.
         for (int cx = 18; cx <= 22; cx++) {
             for (int cz = 18; cz <= 21; cz++) {

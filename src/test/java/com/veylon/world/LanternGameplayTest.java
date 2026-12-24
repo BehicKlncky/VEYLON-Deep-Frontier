@@ -137,7 +137,7 @@ class LanternGameplayTest {
 
     private static Game newGame(long seed) {
         Game game = new Game();
-        game.newWorld(seed, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(seed, true, WorldKind.WILDERNESS);
         return game;
     }
 

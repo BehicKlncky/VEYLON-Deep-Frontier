@@ -2,7 +2,6 @@ package com.veylon.world.urban;
 
 import com.veylon.world.BlockType;
 import com.veylon.world.VoxelAccess;
-import com.veylon.world.World;
 import com.veylon.world.urban.BuildingPlan.Family;
 import com.veylon.world.urban.BuildingPlan.Fixture;
 import com.veylon.world.urban.BuildingPlan.FixtureKind;
@@ -22,7 +21,7 @@ class BuildingFurnishingTest {
 
     @Test
     void generatedProofRefusesUnloadedColumnsBeforeReadingTheirAir() {
-        UrbanWorldState city = new UrbanWorldState(7, World.GEN_URBAN_ECONOMY);
+        UrbanWorldState city = new UrbanWorldState(7);
         DistrictPlan district = city.regionPlan(0, 0);
         BuildingPlan plan = city.buildingAt(district.refuge().x0(), district.refuge().z0());
         VoxelAccess unloaded = new VoxelAccess() {
@@ -41,7 +40,7 @@ class BuildingFurnishingTest {
 
     @Test
     void generatedProofAllowsNeighbourCellsInTheHaloWhileProposalOwnershipStaysStrict() {
-        UrbanWorldState city = new UrbanWorldState(7, World.GEN_URBAN_ECONOMY);
+        UrbanWorldState city = new UrbanWorldState(7);
         DistrictPlan district = city.regionPlan(0, 0);
         BuildingPlan plan = city.buildingAt(district.refuge().x0(), district.refuge().z0());
         PlanVolume volume = plan.voxels();
@@ -98,7 +97,7 @@ class BuildingFurnishingTest {
         EnumSet<ParcelPlan.Use> uses = EnumSet.noneOf(ParcelPlan.Use.class);
         EnumSet<Function> functions = EnumSet.noneOf(Function.class);
         for (long seed : BuildingPlannerTest.SEEDS) {
-            UrbanWorldState city = new UrbanWorldState(seed, World.GEN_URBAN_ECONOMY);
+            UrbanWorldState city = new UrbanWorldState(seed);
             for (int[] coordinate : new int[][]{{0, 0}, {-1, -1}, {1, -1}, {-1, 1}, {2, 3}, {-3, -2},
                     {4096, -4096}, {-4097, 4095}}) {
                 DistrictPlan district = city.regionPlan(coordinate[0], coordinate[1]);

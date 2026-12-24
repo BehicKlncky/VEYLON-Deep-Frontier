@@ -1,6 +1,6 @@
 package com.veylon.save;
 
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
@@ -18,7 +18,7 @@ import java.io.IOException;
  * int  format     {@value #FORMAT}: the layout of everything after the header
  * int  epoch      {@value #EPOCH}: the save epoch of the build that wrote the file
  * long seed
- * int  generator  a version {@link World#isSupportedGenerator} accepts
+ * int  world      the {@link WorldKind#storedId} of the world saved here
  * </pre>
  *
  * <p>The magic, the format and the epoch keep these offsets in every later format, so any build
@@ -41,19 +41,19 @@ public final class SaveHeader {
      * (0.9.2 D-11).
      */
     public static final int EPOCH = 2;
-    /** Bytes from the start of the file to the end of the generator id. */
+    /** Bytes from the start of the file to the end of the world's stored id. */
     public static final int LENGTH = 4 + 4 + 4 + 8 + 4;
 
     private SaveHeader() {
     }
 
     /** Writes the header of a save of this build. */
-    static void write(DataOutputStream out, long seed, int generator) throws IOException {
+    static void write(DataOutputStream out, long seed, WorldKind kind) throws IOException {
         out.writeInt(MAGIC);
         out.writeInt(FORMAT);
         out.writeInt(EPOCH);
         out.writeLong(seed);
-        out.writeInt(generator);
+        out.writeInt(kind.storedId);
     }
 
     /**
@@ -107,15 +107,20 @@ public final class SaveHeader {
                 return LoadResult.damaged("the file ends inside the save header (" + bytes.length + " bytes)");
             }
             in.readLong();
-            int generator = in.readInt();
-            if (!World.isSupportedGenerator(generator)) {
-                return LoadResult.damaged("unsupported world generator version " + generator);
+            int storedId = in.readInt();
+            if (WorldKind.ofStoredId(storedId) == null) {
+                return LoadResult.damaged(noWorld(storedId));
             }
             return null;
         } catch (IOException impossible) {
             // Every read above is bounded by the length checks before it.
             throw new IllegalStateException(impossible);
         }
+    }
+
+    /** Why a save naming {@code storedId} is refused, here and by the core reader. */
+    static String noWorld(int storedId) {
+        return "no world has the stored id " + storedId;
     }
 
     /**

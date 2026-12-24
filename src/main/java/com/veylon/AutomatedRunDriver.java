@@ -7,7 +7,7 @@ import com.veylon.save.SaveSlots;
 import com.veylon.simulation.WeatherSystem;
 import com.veylon.util.AppPaths;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 
 import java.util.ArrayDeque;
 import java.util.Locale;
@@ -99,15 +99,15 @@ final class AutomatedRunDriver {
         // Decided before any scene stages, since a scene may need to know.
         game.saves.autosave().startSession(automated, System.getenv("VEYLON_AUTOSAVE"));
         String selector = System.getenv("VEYLON_GENERATOR");
-        int generator = configuredGenerator(selector, AppPaths.isolatedFromPlayerData());
-        game.frontend.newWorldGenerator = generator;
+        WorldKind kind = configuredWorld(selector, AppPaths.isolatedFromPlayerData());
+        game.frontend.newWorldKind = kind;
 
         sceneSession = automated && !frontendQa;
         if (sceneSession) {
-            generator = sceneGenerator(scene, selector, generator, AppPaths.isolatedFromPlayerData());
+            kind = sceneWorld(scene, selector, kind, AppPaths.isolatedFromPlayerData());
         }
         if (sceneSession) {
-            game.newWorld(game.sessionSeed, true, generator,
+            game.newWorld(game.sessionSeed, true, kind,
                     UrbanApartmentQaScene.manualNavigation(scene) ? GameMode.SURVIVAL
                             : configuredGameMode(System.getenv("VEYLON_GAME_MODE")));
             game.qa.applyBenchmarkScene(scene);
@@ -168,13 +168,13 @@ final class AutomatedRunDriver {
      *
      * @param isolatedDataDirectory {@link AppPaths#isolatedFromPlayerData()}
      */
-    static int configuredGenerator(String configured, boolean isolatedDataDirectory) {
+    static WorldKind configuredWorld(String configured, boolean isolatedDataDirectory) {
         if (configured == null || configured.isBlank()) {
-            return World.DEFAULT_NEW_WORLD_GENERATOR;
+            return WorldKind.DEFAULT;
         }
         String value = configured.trim().toLowerCase(Locale.ROOT);
         if (WILDERNESS_GENERATOR.equals(value)) {
-            return World.WILDERNESS_NEW_WORLD_GENERATOR;
+            return WorldKind.WILDERNESS;
         }
         if (!URBAN_DEVELOPMENT_GENERATOR.equals(value)) {
             throw new IllegalArgumentException("VEYLON_GENERATOR must be " + WILDERNESS_GENERATOR + ", "
@@ -185,7 +185,7 @@ final class AutomatedRunDriver {
                     + " needs an isolated data directory so it cannot replace a real save: run"
                     + " with -Dveylon.dataDir=<dir> (Gradle: -PveylonDataDir=build/qa/<name>)");
         }
-        return World.GEN_URBAN_ECONOMY;
+        return WorldKind.CITY;
     }
 
     /**
@@ -194,21 +194,22 @@ final class AutomatedRunDriver {
      * ordinary slot path, as they always did behind {@code urban-dev}. Every other scene was made
      * for the wilderness and keeps it unless {@code VEYLON_GENERATOR} names a world.
      *
-     * @param generator the session's world from {@link #configuredGenerator}
+     * @param sessionWorld the session's world from {@link #configuredWorld}
      */
-    static int sceneGenerator(String scene, String selector, int generator, boolean isolatedDataDirectory) {
+    static WorldKind sceneWorld(String scene, String selector, WorldKind sessionWorld,
+                                boolean isolatedDataDirectory) {
         if (scene == null || scene.isBlank()) {
-            return generator;
+            return sessionWorld;
         }
         String name = scene.trim().toLowerCase(Locale.ROOT);
         if (name.startsWith("urban_") || name.equals("save_audit")) {
-            if (World.isUrbanGenerator(generator) && !isolatedDataDirectory) {
+            if (sessionWorld == WorldKind.CITY && !isolatedDataDirectory) {
                 throw new IllegalStateException("VEYLON_SCENE=" + name + " plays a city and saves into the"
                         + " slot: run with -Dveylon.dataDir=<dir> (Gradle: -PveylonDataDir=build/qa/<name>)");
             }
-            return generator;
+            return sessionWorld;
         }
-        return selector == null || selector.isBlank() ? World.WILDERNESS_NEW_WORLD_GENERATOR : generator;
+        return selector == null || selector.isBlank() ? WorldKind.WILDERNESS : sessionWorld;
     }
 
     /** {@code VEYLON_SHOT="5,10"} captures the framebuffer at those elapsed seconds. */

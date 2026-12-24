@@ -37,8 +37,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The acceptance route of urban milestone 20 on the generated design city of seed 20260731 (the
- * city, generator 20, Survival): the long-term objective advanced from the first rumour to the city's
+ * The acceptance route of urban milestone 20 on the generated design city of seed 20260731
+ * (Survival): the long-term objective advanced from the first rumour to the city's
  * answer through urban exploration, survivors, salvage and repairs alone, with no tree felled and no
  * ore mined, and with two missions on the way that matter: one that genuinely visits a hidden refuge
  * behind its loose panel and one through a stronghold's guarded access.

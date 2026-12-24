@@ -2,7 +2,7 @@ package com.veylon;
 
 import com.veylon.entity.GameMode;
 import com.veylon.save.SaveSlots;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -23,7 +23,7 @@ class AutosaveQaSceneTest {
     private Game city(GameMode mode) {
         Game game = new Game();
         game.saves.useSlots(new SaveSlots(dir.resolve("saves")));
-        game.newWorld(SEED, true, World.DEFAULT_NEW_WORLD_GENERATOR, mode);
+        game.newWorld(SEED, true, WorldKind.DEFAULT, mode);
         game.appState = Game.AppState.PLAYING;
         return game;
     }

@@ -12,6 +12,7 @@ import com.veylon.util.AppPaths;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.UrbanRevision;
 import org.junit.jupiter.api.Test;
 
@@ -159,7 +160,7 @@ class GameLoopIntegrationTest {
     @Test
     void newWorldClearsSimulationQueuesAndPlayerActionState() {
         Game game = new Game();
-        game.newWorld(4242L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(4242L, true, WorldKind.WILDERNESS);
 
         // Dirty every category of cross-world state the reset is meant to clear.
         game.entities.encounters.restored = true;
@@ -215,7 +216,7 @@ class GameLoopIntegrationTest {
         game.targetHit = new com.veylon.world.Raycaster.Hit(fx, fy, fz, 0, 1, 0, 1, BlockType.LOG);
         game.mine(0.01f);
         assertTrue(game.blockActions.creativeBreakRemaining() > 0, "precondition: Creative break timer is active");
-        game.newWorld(4242L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(4242L, true, WorldKind.WILDERNESS);
         assertEquals(0, game.blockActions.creativeBreakRemaining(), "R19: Creative break timing resets with the world");
         assertFalse(game.entities.encounters.restored);
         assertEquals(0, game.entities.encounters.lastSpawns);
@@ -313,7 +314,7 @@ class GameLoopIntegrationTest {
     @Test
     void meleeCooldownDoesNotCarryIntoTheNextWorld() {
         Game game = new Game();
-        game.newWorld(7717L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(7717L, true, WorldKind.WILDERNESS);
 
         // Land a swing so the melee cooldown is genuinely running, and confirm
         // it is: a second immediate swing must be refused.
@@ -322,7 +323,7 @@ class GameLoopIntegrationTest {
         assertFalse(game.performPlayerAttack(wolfInReach(game)),
                 "precondition: the melee cooldown blocks an immediate second swing");
 
-        game.newWorld(7717L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(7717L, true, WorldKind.WILDERNESS);
 
         assertTrue(game.performPlayerAttack(wolfInReach(game)),
                 "the first swing in a new world must not be eaten by the previous world's cooldown");
@@ -340,14 +341,14 @@ class GameLoopIntegrationTest {
     @Test
     void twoWorldsFromTheSameSeedAgreeOnSpawnAndTerrain() {
         Game first = new Game();
-        first.newWorld(31337L, true, World.GEN_CAVE_IDENTITIES);
+        first.newWorld(31337L, true, WorldKind.WILDERNESS);
         Game second = new Game();
-        second.newWorld(31337L, true, World.GEN_CAVE_IDENTITIES);
+        second.newWorld(31337L, true, WorldKind.WILDERNESS);
 
         assertEquals(first.player.pos.x, second.player.pos.x, 1e-4f);
         assertEquals(first.player.pos.y, second.player.pos.y, 1e-4f);
         assertEquals(first.player.pos.z, second.player.pos.z, 1e-4f);
-        assertEquals(first.world.generatorVersion, second.world.generatorVersion);
+        assertEquals(first.world.kind, second.world.kind);
         for (int dx = -24; dx <= 24; dx += 8) {
             for (int dz = -24; dz <= 24; dz += 8) {
                 int x = (int) first.player.pos.x + dx;
@@ -363,7 +364,7 @@ class GameLoopIntegrationTest {
     @Test
     void aSaveLoadCycleThroughTheRealGameLoopKeepsNeedsInventoryAndWorldEdits() {
         Game game = new Game();
-        game.newWorld(90210L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(90210L, true, WorldKind.WILDERNESS);
 
         // Make the world and the player distinguishable from a fresh start.
         int bx = (int) game.player.pos.x + 2;
@@ -416,7 +417,7 @@ class GameLoopIntegrationTest {
     @Test
     void loadingOverALiveWorldReplacesItRatherThanMerging() {
         Game game = new Game();
-        game.newWorld(555L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(555L, true, WorldKind.WILDERNESS);
         int markX = (int) game.player.pos.x + 4;
         int markZ = (int) game.player.pos.z + 4;
         int markY = game.world.surfaceHeight(markX, markZ) + 1;
@@ -431,7 +432,7 @@ class GameLoopIntegrationTest {
         assertTrue(SaveSystem.save(game, savePath));
 
         // A second, different world in the same Game instance, then load back.
-        game.newWorld(556L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(556L, true, WorldKind.WILDERNESS);
         assertNotNull(game.world);
         game.entities.spawnCreature(game.world, com.veylon.entity.Creature.CreatureType.WOLF,
                 game.player.pos.x + 3, game.player.pos.y, game.player.pos.z);
@@ -465,13 +466,13 @@ class GameLoopIntegrationTest {
         // position) and the city's state lives inside it; new worlds and loads
         // over a live world, in both directions, must start clean of the other.
         Game game = new Game();
-        game.newWorld(777L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(777L, true, WorldKind.WILDERNESS);
         assertNotNull(game.faction.campPos, "precondition: the legacy camp is raised");
         assertFalse(game.entities.npcs.isEmpty(), "precondition: the camp has residents");
         Path legacySave = AppPaths.dataDirectory().resolve("build/qa/game-loop-legacy.dat");
         assertTrue(SaveSystem.save(game, legacySave));
 
-        game.newWorld(778L, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        game.newWorld(778L, true, WorldKind.CITY, GameMode.SURVIVAL);
         assertUrbanFoundationOnly(game);
         Path urbanSave = AppPaths.dataDirectory().resolve("build/qa/game-loop-urban.dat");
         assertTrue(SaveSystem.save(game, urbanSave));
@@ -479,7 +480,7 @@ class GameLoopIntegrationTest {
         game.world.fixtures.set(5, 41, 5, com.veylon.world.FixtureStates.LOCK_KEYED);
         game.world.fixtures.transitTimers().put(new com.veylon.util.Vec3i(5, 41, 5), 3f);
 
-        game.newWorld(777L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(777L, true, WorldKind.WILDERNESS);
         assertNull(game.world.urban, "the wilderness carries no urban state");
         assertNotNull(game.faction.campPos);
         assertTrue(game.world.fixtures.isEmpty(), "no fixture state carried over");
@@ -490,7 +491,7 @@ class GameLoopIntegrationTest {
 
         assertTrue(SaveSystem.load(game, legacySave), "a wilderness load over a live city");
         assertNull(game.world.urban);
-        assertEquals(World.GEN_CAVE_IDENTITIES, game.world.generatorVersion);
+        assertEquals(WorldKind.WILDERNESS, game.world.kind);
         assertNotNull(game.faction.campPos, "the wilderness load raises its own camp again");
     }
 
@@ -498,17 +499,17 @@ class GameLoopIntegrationTest {
     void whatASurvivorDiscoveredBelongsToItsOwnWorld() {
         // Milestone 14: stations and hidden cellars found in one world never follow the player.
         Game game = new Game();
-        game.newWorld(779L, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        game.newWorld(779L, true, WorldKind.CITY, GameMode.SURVIVAL);
         long station = game.world.urban.segment(true, 0, 0).station().id();
         assertTrue(game.world.urban.discovery.discover(station));
         Path found = AppPaths.dataDirectory().resolve("build/qa/game-loop-discovery.dat");
         assertTrue(SaveSystem.save(game, found));
-        game.newWorld(779L, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        game.newWorld(779L, true, WorldKind.CITY, GameMode.SURVIVAL);
         assertEquals(0, game.world.urban.discovery.size(), "a new world has found nothing");
         assertEquals(com.veylon.world.urban.UrbanPlaces.Place.NONE, game.player.place);
         assertTrue(SaveSystem.load(game, found));
         assertTrue(game.world.urban.discovery.discovered(station), "a load brings back its own world's finds");
-        game.newWorld(780L, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        game.newWorld(780L, true, WorldKind.CITY, GameMode.SURVIVAL);
         assertFalse(game.world.urban.discovery.discovered(station));
     }
 

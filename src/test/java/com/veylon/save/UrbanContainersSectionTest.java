@@ -7,6 +7,7 @@ import com.veylon.item.ItemType;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.LootTables;
 import com.veylon.world.urban.UrbanContainers;
@@ -32,14 +33,14 @@ class UrbanContainersSectionTest {
         Inventory inventory=original.world.crateContents.get(f.position());
         inventory.get(0).freshness=123;
         Path save=directory.resolve("search.sav"); assertTrue(SaveSystem.save(original,save));
-        Game loaded=new Game(); loaded.newWorld(7,true,World.GEN_CAVE_IDENTITIES);
+        Game loaded=new Game(); loaded.newWorld(7,true,WorldKind.WILDERNESS);
         assertTrue(SaveSystem.load(loaded,save));
         assertEquals(.75f,loaded.world.urban.containers.byId(entry.id).progress);
         assertEquals(UrbanContainers.State.SEARCHING,loaded.world.urban.containers.byId(entry.id).state);
         assertEquals(123,loaded.world.crateContents.get(f.position()).get(0).freshness);
         assertEquals(1,loaded.world.crateContents.size());
         assertArrayEquals(UrbanContainersSection.write(original),UrbanContainersSection.write(loaded));
-        loaded.newWorld(8,true,World.GEN_URBAN_ECONOMY);
+        loaded.newWorld(8,true,WorldKind.CITY);
         assertEquals(0,loaded.world.urban.containers.size());
         assertTrue(loaded.world.crateContents.isEmpty());
     }

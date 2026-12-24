@@ -194,7 +194,7 @@ public final class BuildingPlanDiagnostics {
     /** Headless diagnostic command; prints the city's plans, never creates a World or accesses a save slot. */
     public static void main(String[] args) {
         for (long seed : new long[]{20260731, -4242, 7}) {
-            UrbanWorldState urban = new UrbanWorldState(seed, com.veylon.world.World.GEN_URBAN_ECONOMY);
+            UrbanWorldState urban = new UrbanWorldState(seed);
             DistrictPlan district = urban.regionPlan(0, 0);
             for (ParcelPlan.Use use : new ParcelPlan.Use[]{ParcelPlan.Use.REFUGE, ParcelPlan.Use.COMMERCIAL}) {
                 ParcelPlan parcel = district.parcels().stream().filter(p -> p.use() == use).findFirst().orElseThrow();
@@ -205,7 +205,7 @@ public final class BuildingPlanDiagnostics {
                         result.validation().summary(), floor(plan, 0));
             }
         }
-        UrbanWorldState city = new UrbanWorldState(20260731, com.veylon.world.World.GEN_URBAN_ECONOMY);
+        UrbanWorldState city = new UrbanWorldState(20260731);
         ParcelPlan refuge = city.regionPlan(0, 0).refuge();
         BuildingPlan good = city.buildingAt(refuge.x0(), refuge.z0());
         var departure = good.stairs().getFirst().route().getFirst();

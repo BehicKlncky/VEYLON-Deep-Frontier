@@ -22,7 +22,7 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Poi;
 import com.veylon.world.RackBatch;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -48,8 +48,8 @@ import java.util.zip.CheckedOutputStream;
 
 /**
  * Binary save format {@value SaveHeader#FORMAT}. After the {@link SaveHeader} (magic, format,
- * epoch, seed and world-generator version), the {@link SaveChecksum} of the whole file and the
- * {@link SaveSummary} the slot picker reads, it stores every delta from the generated world
+ * epoch, seed and the stored id of the {@link WorldKind}), the {@link SaveChecksum} of the whole
+ * file and the {@link SaveSummary} the slot picker reads, it stores every delta from the generated world
  * (changed blocks, structures, item state, equipment, afflictions, blueprints, racks,
  * collectors, POI discovery, beacon progress, faction quests/upgrades, NPCs, creatures,
  * carcasses, weather, time, active events), the settlements (alignment, stocks, capture,
@@ -183,7 +183,7 @@ public final class SaveSystem {
                     StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING);
                  DataOutputStream out = new DataOutputStream(new BufferedOutputStream(
                          new CheckedOutputStream(Channels.newOutputStream(channel), checksum)))) {
-                SaveHeader.write(out, g.world.seed, g.world.generatorVersion);
+                SaveHeader.write(out, g.world.seed, g.world.kind);
                 out.writeInt(0); // the checksum, written in its place once everything else is on disk
                 written.write(out);
                 out.writeDouble(g.time.totalMinutes);
@@ -495,16 +495,17 @@ public final class SaveSystem {
         try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {
             SaveHeader.skipChecked(in);
             long seed = in.readLong();
-            int generatorVersion = in.readInt();
+            int storedId = in.readInt();
             int checksum = in.readInt(); // compared once everything else has been read
             SaveSummary summary = SaveSummary.read(in);
             // Checked before newWorld replaces anything: the id says whether the
             // world is the city or the wilderness. A city's content revision
             // comes later, from urban.meta.
-            if (!World.isSupportedGenerator(generatorVersion)) {
-                throw new IOException("unsupported world generator version " + generatorVersion);
+            WorldKind kind = WorldKind.ofStoredId(storedId);
+            if (kind == null) {
+                throw new IOException(SaveHeader.noWorld(storedId));
             }
-            g.newWorld(seed, false, generatorVersion);
+            g.newWorld(seed, false, kind);
             g.saves.restorePlayTime(summary.playSeconds());
 
             g.time.totalMinutes = in.readDouble();

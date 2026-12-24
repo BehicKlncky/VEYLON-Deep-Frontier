@@ -14,6 +14,7 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.FixtureStates;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.BuildingPlan.FixtureKind;
 import com.veylon.world.urban.CompoundSites;
@@ -32,7 +33,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The integrated urban fixture of package 25: one city (generator 20, seed 20260731,
+ * The integrated urban fixture of package 25: one city (seed 20260731,
  * Survival) carrying every kind of irreversible fact a city records, each made through the game's
  * own commands. In the abandoned flat beside the starter refuge: a cupboard searched and partly
  * emptied, a search left half done, a container broken open, a door opened, another barred and
@@ -50,7 +51,6 @@ import java.util.Locale;
  */
 public final class IntegratedCityFixture {
     public static final long SEED = 20_260_731L;
-    public static final int GENERATOR = World.GEN_URBAN_ECONOMY;
 
     /** Where each fact lives: stable ids from the plans, and cells. */
     public record Facts(long flat, Vec3i looted, long lootedId, Vec3i interrupted, long interruptedId,
@@ -84,8 +84,8 @@ public final class IntegratedCityFixture {
      * {@link #session()} or by NEW FRONTIER's defaults (urban milestone 26).
      */
     public static Built build(Game g) {
-        if (g.world.seed != SEED || g.world.generatorVersion != GENERATOR) {
-            throw new IllegalArgumentException("the fixture needs seed " + SEED + " on generator " + GENERATOR);
+        if (g.world.seed != SEED || g.world.kind != WorldKind.CITY) {
+            throw new IllegalArgumentException("the fixture needs the city of seed " + SEED);
         }
         BuildingPlan flat = RefugeWorldArena.neighbour(g);
         g.player.inventory.add(ItemType.IRON_PICKAXE, 1);

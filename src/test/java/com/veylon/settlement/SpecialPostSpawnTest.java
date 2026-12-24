@@ -6,7 +6,7 @@ import com.veylon.entity.GameMode;
 import com.veylon.entity.Npc;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,7 +26,7 @@ class SpecialPostSpawnTest {
     @Test
     void aGeneratedCagesCaptiveStandsOnItsFloorClearOfTheRoofAndStrugglesWhenItBurns() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES, GameMode.CREATIVE); // nobody fights a Creative visitor
+        g.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.CREATIVE); // nobody fights a Creative visitor
         Settlement fort = hostileSettlement(g, true, false);
         assertNotNull(fort, "a generated hostile settlement with a captive");
         Npc captive = activate(g, fort, NpcArchetype.CAPTIVE);
@@ -66,7 +66,7 @@ class SpecialPostSpawnTest {
     @Test
     void aKeepsLeaderStandsOnTheTopFloorOfItsPost() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES, GameMode.CREATIVE);
+        g.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.CREATIVE);
         Settlement keep = hostileSettlement(g, false, true);
         assertNotNull(keep, "a generated hostile settlement with a keep");
         Npc leader = activate(g, keep, null);

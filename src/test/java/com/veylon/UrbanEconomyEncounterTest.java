@@ -2,6 +2,7 @@ package com.veylon;
 
 import com.veylon.util.Vec3i;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.EncounterAnchors;
 import com.veylon.world.urban.ParcelPlan;
 import com.veylon.world.urban.UrbanStarterSite;
@@ -20,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class UrbanEconomyEncounterTest {
     private static World city(long seed) {
-        World w = new World(seed, World.GEN_URBAN_ECONOMY);
+        World w = new World(seed, WorldKind.CITY);
         w.urban.resolveContentRevision();
         return w;
     }

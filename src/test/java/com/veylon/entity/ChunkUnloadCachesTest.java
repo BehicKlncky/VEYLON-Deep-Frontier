@@ -2,6 +2,7 @@ package com.veylon.entity;
 
 import com.veylon.engine.RainCollision;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -17,7 +18,7 @@ class ChunkUnloadCachesTest {
 
     @Test
     void droppedChunksAreNeverAnsweredFromACachedReference() {
-        World w = new World(20260731L, World.GEN_URBAN_ECONOMY);
+        World w = new World(20260731L, WorldKind.CITY);
         w.ensureChunks(88, 88, 2, 10_000);
         float x = 88.5f, z = 88.5f;
         RagdollCollision body = new RagdollCollision();

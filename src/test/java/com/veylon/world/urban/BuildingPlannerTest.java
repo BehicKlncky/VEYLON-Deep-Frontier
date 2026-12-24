@@ -3,6 +3,7 @@ package com.veylon.world.urban;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan.Family;
 import com.veylon.world.urban.BuildingPlan.Variant;
 import org.junit.jupiter.api.Test;
@@ -56,7 +57,7 @@ class BuildingPlannerTest {
     void everyParcelInTheCitySeedRegionMatrixFitsItsNeighboursAndApproachRoutes() {
         int checked = 0, repaired = 0;
         for (long seed : SEEDS) {
-            UrbanWorldState city = new UrbanWorldState(seed, World.GEN_URBAN_ECONOMY);
+            UrbanWorldState city = new UrbanWorldState(seed);
             for (int[] coordinate : new int[][]{{0, 0}, {-1, -1}, {1, -1}, {-1, 1}, {2, 3}, {-3, -2},
                     {4096, -4096}, {-4097, 4095}}) {
                 DistrictPlan district = city.regionPlan(coordinate[0], coordinate[1]);
@@ -77,8 +78,8 @@ class BuildingPlannerTest {
 
     @Test
     void productionPlanningAndChunkQueriesArePureUnderShuffledRegionAccess() {
-        UrbanWorldState a = new UrbanWorldState(SEEDS[0], World.GEN_URBAN_ECONOMY);
-        UrbanWorldState b = new UrbanWorldState(SEEDS[0], World.GEN_URBAN_ECONOMY);
+        UrbanWorldState a = new UrbanWorldState(SEEDS[0]);
+        UrbanWorldState b = new UrbanWorldState(SEEDS[0]);
         List<ParcelPlan> parcels = new ArrayList<>();
         for (int[] region : new int[][]{{0, 0}, {-1, -1}, {2, 3}}) {
             parcels.addAll(a.regionPlan(region[0], region[1]).parcels().subList(0, 6));
@@ -90,7 +91,7 @@ class BuildingPlannerTest {
             DistrictPlan district = a.regionPlan(UrbanIds.regionX(p.id()), UrbanIds.regionZ(p.id()));
             assertTrue(AccessibilityValidator.inspect(planned, district).ok());
         }
-        World world = new World(SEEDS[0], World.GEN_URBAN_ECONOMY);
+        World world = new World(SEEDS[0], WorldKind.CITY);
         ParcelPlan p = world.urban.regionPlan(0, 0).parcels().getFirst();
         BuildingPlan before = world.urban.buildingAt(p.x0(), p.z0());
         assertEquals(0, world.loadedCount());
@@ -104,8 +105,8 @@ class BuildingPlannerTest {
     @Test
     void proposedBlocksAndReservationsMatchAfterReversedAndShuffledChunkAndRegionAccess() {
         for (long seed : SEEDS) {
-            World forward = new World(seed, World.GEN_URBAN_ECONOMY);
-            World shuffled = new World(seed, World.GEN_URBAN_ECONOMY);
+            World forward = new World(seed, WorldKind.CITY);
+            World shuffled = new World(seed, WorldKind.CITY);
             List<ParcelPlan> parcels = new ArrayList<>();
             LinkedHashSet<Vec3i> chunks = new LinkedHashSet<>();
             for (int[] r : new int[][]{{0, 0}, {-1, -1}, {2, 3}, {4096, -4096}}) {

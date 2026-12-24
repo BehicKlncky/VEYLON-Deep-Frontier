@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Generated city worlds (generator 20) for the milestone-19 tests: the refuge city of the
+ * Generated city worlds for the milestone-19 tests: the refuge city of the
  * milestone-18 arena under the rules of refuge utilities. Only the player's pose, aim and kit are
  * staged.
  */

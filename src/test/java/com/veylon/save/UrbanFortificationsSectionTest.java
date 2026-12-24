@@ -7,6 +7,7 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.FixtureStates;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.UrbanFortifications;
 import org.junit.jupiter.api.Test;
@@ -87,7 +88,7 @@ class UrbanFortificationsSectionTest {
     @Test
     void theSectionInTheWildernessIsRejected() throws IOException {
         Game wild = com.veylon.SurvivorWorldArena.session(RefugeWorldArena.SEED, GameMode.SURVIVAL,
-                World.WILDERNESS_NEW_WORLD_GENERATOR, new com.veylon.engine.AudioManager());
+                WorldKind.WILDERNESS, new com.veylon.engine.AudioManager());
         assertFalse(UrbanFortificationsSection.manages(wild), "no fortification rules outside the city");
         Path file = directory.resolve("wild.sav");
         assertTrue(SaveSystem.save(wild, file));

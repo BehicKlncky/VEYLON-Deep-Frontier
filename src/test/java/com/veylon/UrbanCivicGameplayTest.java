@@ -9,7 +9,7 @@ import com.veylon.save.SaveSystem;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Raycaster;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.BuildingPlan.Family;
 import com.veylon.world.urban.BuildingPlan.Fixture;
@@ -192,7 +192,7 @@ class UrbanCivicGameplayTest {
 
     static Game session(GameMode mode) {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, mode);
+        g.newWorld(SEED, true, WorldKind.CITY, mode);
         g.appState = Game.AppState.PLAYING;
         g.noise.reset();
         return g;

@@ -14,7 +14,7 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.Raycaster;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.ParcelPlan;
 import org.junit.jupiter.api.Test;
@@ -28,7 +28,7 @@ import static org.lwjgl.glfw.GLFW.*;
 
 /**
  * Urban milestone 26, the final acceptance on the default new-world path. NEW FRONTIER's defaults
- * (the abandoned city, Survival) build exactly the world every generator-20 route test plays, so
+ * (the abandoned city, Survival) build exactly the world every city route test plays, so
  * the multi-day economy route, the integrated save audit and the slice routes hold on the path a
  * player takes. On that path: package 25's integrated city (an apartment searched, an infected and
  * an alien killed, a camp's mission done for hidden civilians, a raider yard taken and a stronghold
@@ -47,7 +47,7 @@ class DefaultCityAcceptanceTest {
     void newFrontiersDefaultsBuildTheWorldEveryCityRouteTestPlays() {
         Game front = newFrontier(SEED, directory.resolve("slots"));
         Game direct = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL);
-        assertEquals(World.GEN_URBAN_ECONOMY, front.world.generatorVersion, "the default is the city");
+        assertEquals(WorldKind.CITY, front.world.kind, "the default is the city");
         assertEquals(GameMode.SURVIVAL, front.gameMode(), "Survival is the default mode");
         assertEquals(direct.world.urban.contentRevision(), front.world.urban.contentRevision());
         assertEquals(direct.spawnPos, front.spawnPos, "the same refuge bed");
@@ -88,7 +88,7 @@ class DefaultCityAcceptanceTest {
         assertEquals("Restoring your frontier...", g.frontend.loadingDetail());
         assertTrue(g.frontend.performLoad(), "LOAD FRONTIER restores it");
         assertEquals(Game.AppState.PLAYING, g.appState);
-        assertEquals(World.GEN_URBAN_ECONOMY, g.world.generatorVersion);
+        assertEquals(WorldKind.CITY, g.world.kind);
         assertEquals(saved, IntegratedCityFixture.describe(g, built.facts()), "every fact, as it was saved");
         assertEquals(durable, SaveAuditQaScene.durable(g), "and everything a save must hold");
 
@@ -159,7 +159,7 @@ class DefaultCityAcceptanceTest {
     @Test
     void creativeOnTheDefaultCityFliesBuildsFreeAndRulesTheClockAndTheSky() {
         Game g = newFrontier(SEED, directory.resolve("slots"), GLFW_KEY_C);
-        assertEquals(World.DEFAULT_NEW_WORLD_GENERATOR, g.world.generatorVersion);
+        assertEquals(WorldKind.DEFAULT, g.world.kind);
         assertEquals(GameMode.CREATIVE, g.gameMode());
         assertTrue(g.creativeMarked());
         g.player.hurt(1000f, false);
@@ -219,7 +219,7 @@ class DefaultCityAcceptanceTest {
         g.frontend.seeds = NewWorldSeeds.fixed(seed);
         g.saves.useSlots(new SaveSlots(slots));
         g.frontend.applyTitle(TitleScreen.Action.NEW_GAME);
-        assertTrue(g.newFrontierScreen.showsCity(), "NEW FRONTIER opens on the city");
+        assertSame(WorldKind.CITY, g.newFrontierScreen.selectedKind(), "NEW FRONTIER opens on the city");
         for (int key : keys) {
             press(g, key);
         }

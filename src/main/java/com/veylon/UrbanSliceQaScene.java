@@ -93,7 +93,7 @@ final class UrbanSliceQaScene extends UrbanRouteScene {
         }
         plan = UrbanSlicePlan.of(game.world);
         gameMinutesAtStart = (float) game.time.totalMinutes;
-        System.out.println("[urban-slice] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion
+        System.out.println("[urban-slice] stage seed=" + game.world.seed + " world=" + game.world.kind.label()
                 + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT)
                 + " refuge=" + plan.refuge().id() + " apartment=" + plan.apartment().id() + " shop=" + plan.shop().id()
                 + " home=" + plan.home() + " evidence=input-seam(W,Ctrl,F,C,1-9,F5,F9,LMB,RMB);"

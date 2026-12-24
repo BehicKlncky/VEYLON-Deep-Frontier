@@ -3,7 +3,7 @@ package com.veylon;
 import com.veylon.entity.GameMode;
 import com.veylon.ui.Hud;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -38,7 +38,7 @@ class HudTargetLabelTest {
     /** A survivor on their feet in the wilderness, aiming level at a stone two blocks north. */
     private static Game aimingAtStone(GameMode mode) {
         Game g = new Game();
-        g.newWorld(SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR, mode);
+        g.newWorld(SEED, true, WorldKind.WILDERNESS, mode);
         g.appState = Game.AppState.PLAYING;
         play(g, 1f);
         assertTrue(g.player.onGround, "the survivor stands");

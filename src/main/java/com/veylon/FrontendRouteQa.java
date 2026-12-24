@@ -14,7 +14,7 @@ import com.veylon.ui.SlotPickerScreen;
 import com.veylon.util.AppPaths;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.WorldSeed;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.ParcelPlan;
@@ -317,7 +317,7 @@ final class FrontendRouteQa {
         step("new frontier again", await(() -> game.appState == Game.AppState.TITLE_NEW_WORLD, 3));
         step("W", press(GLFW_KEY_W));
         step("C", press(GLFW_KEY_C));
-        step("a Creative wilderness chosen", await(() -> !game.newFrontierScreen.showsCity()
+        step("a Creative wilderness chosen", await(() -> game.newFrontierScreen.selectedKind() == WorldKind.WILDERNESS
                 && game.newFrontierScreen.selectedMode() == GameMode.CREATIVE, 2));
         step("Enter", press(GLFW_KEY_ENTER));
         step("the picker on slot 2", await(() -> picking(SlotPickerScreen.Purpose.NEW)
@@ -608,7 +608,7 @@ final class FrontendRouteQa {
         if (!game.saves.autosave().permitted()) {
             throw new IllegalStateException(ROUTE_RELEASE + " needs VEYLON_AUTOSAVE=on: automation does not autosave otherwise");
         }
-        boolean city = World.isUrbanGenerator(game.frontend.newWorldGenerator);
+        WorldKind kind = game.frontend.newWorldKind;
         long seedA = WorldSeed.of(RELEASE_SEED);
         long[] seedB = {0};
         String older = new LoadResult(LoadResult.Outcome.OLDER_VERSION, "").message();
@@ -619,13 +619,13 @@ final class FrontendRouteQa {
         step("autosave is on", check(() -> game.saves.autosave().settings().enabled));
         step("title", wait(1.5));
         step("title capture", capture("01-title"));
-        newFrontier("A", city);
+        newFrontier("A");
         typeSeed("A", RELEASE_SEED);
         step("the words make the seed", check(() -> game.newFrontierScreen.seed() == seedA));
         step("typed settle", wait(0.6));
         step("typed capture", capture("02-new-frontier-typed"));
-        startIn(1, city, () -> seedA, "03-world-a");
-        if (city) {
+        startIn(1, kind, () -> seedA, "03-world-a");
+        if (kind == WorldKind.CITY) {
             search("04-search");
         }
         sleepAndAutosave("slot1");
@@ -636,9 +636,9 @@ final class FrontendRouteQa {
         leaveWithoutSaving("world A");
         step("slot 1 keeps the autosave", check(() -> "Slot 1 keeps its last save.".equals(game.titleScreen.notice())
                 && !kept("slot1.sha256").isEmpty() && hash(slots().current(1)).equals(kept("slot1.sha256"))));
-        newFrontier("B", city);
+        newFrontier("B");
         step("take the offered seed", run(() -> seedB[0] = game.newFrontierScreen.seed()));
-        startIn(2, city, () -> seedB[0], "09-world-b");
+        startIn(2, kind, () -> seedB[0], "09-world-b");
         step("walk", hold(GLFW_KEY_W, 2.5));
         step("stand", wait(0.6));
         step("M", press(GLFW_KEY_M));
@@ -779,10 +779,10 @@ final class FrontendRouteQa {
     }
 
     /** N, NEW FRONTIER on the session's world kind, and C for a Creative session. */
-    private void newFrontier(String label, boolean city) {
+    private void newFrontier(String label) {
         step("N " + label, press(GLFW_KEY_N));
         step("new frontier " + label, await(() -> game.appState == Game.AppState.TITLE_NEW_WORLD, 3));
-        step("on the session's world " + label, check(() -> game.newFrontierScreen.showsCity() == city));
+        step("on the session's world " + label, check(() -> game.newFrontierScreen.selectedKind() == game.frontend.newWorldKind));
         if (mode == GameMode.CREATIVE) {
             step("C " + label, press(GLFW_KEY_C));
             step("Creative " + label, await(() -> game.newFrontierScreen.selectedMode() == GameMode.CREATIVE, 1));
@@ -790,15 +790,14 @@ final class FrontendRouteQa {
     }
 
     /** Enter, the picker on {@code slot} as the first empty one, Enter: the world starts and is saved there. */
-    private void startIn(int slot, boolean city, LongSupplier seed, String label) {
+    private void startIn(int slot, WorldKind kind, LongSupplier seed, String label) {
         step("Enter to slot " + slot, press(GLFW_KEY_ENTER));
         step("the picker on slot " + slot, await(() -> picking(SlotPickerScreen.Purpose.NEW)
                 && game.frontend.slotPicker.selected() == slot, 3));
         step("Enter starts in slot " + slot, press(GLFW_KEY_ENTER));
         step("loading into slot " + slot, await(() -> game.appState == Game.AppState.LOADING, 2));
         step("playing in slot " + slot, await(() -> game.appState == Game.AppState.PLAYING, 90));
-        step("the world of slot " + slot, check(() -> game.world.isUrban() == city
-                && game.world.generatorVersion == (city ? World.DEFAULT_NEW_WORLD_GENERATOR : World.WILDERNESS_NEW_WORLD_GENERATOR)
+        step("the world of slot " + slot, check(() -> game.world.kind == kind
                 && game.gameMode() == mode && game.world.seed == seed.getAsLong() && game.saves.activeSlot() == slot
                 && slots().describe(slot).state() == SaveSlots.State.READY));
         step("meshes in slot " + slot, wait(3.0));
@@ -1050,14 +1049,14 @@ final class FrontendRouteQa {
         step("title capture", capture("01-title"));
         step("N", press(GLFW_KEY_N));
         step("new frontier", await(() -> game.appState == Game.AppState.TITLE_NEW_WORLD, 3));
-        step("opens on the city", check(() -> game.newFrontierScreen.showsCity()));
+        step("opens on the city", check(() -> game.newFrontierScreen.selectedKind() == WorldKind.CITY));
         step("settle", wait(0.5));
         step("city capture", capture("02-new-city"));
         step("W", press(GLFW_KEY_W));
-        step("wilderness", await(() -> !game.newFrontierScreen.showsCity(), 1));
+        step("wilderness", await(() -> game.newFrontierScreen.selectedKind() == WorldKind.WILDERNESS, 1));
         step("wilderness capture", capture("03-new-wilderness"));
         step("W again", press(GLFW_KEY_W));
-        step("back on the city", await(() -> game.newFrontierScreen.showsCity(), 1));
+        step("back on the city", await(() -> game.newFrontierScreen.selectedKind() == WorldKind.CITY, 1));
         if (mode == GameMode.CREATIVE) {
             step("C", press(GLFW_KEY_C));
             step("Creative chosen", await(() -> game.newFrontierScreen.selectedMode() == GameMode.CREATIVE, 1));
@@ -1072,8 +1071,8 @@ final class FrontendRouteQa {
         step("loading", await(() -> game.appState == Game.AppState.LOADING, 2));
         step("loading capture", capture("06-loading"));
         step("playing", await(() -> game.appState == Game.AppState.PLAYING, 90));
-        step("the default world is the city", check(() -> game.world.generatorVersion == World.DEFAULT_NEW_WORLD_GENERATOR
-                && game.world.isUrban() && game.gameMode() == mode && inRefuge()));
+        step("the default world is the city", check(() -> game.world.kind == WorldKind.CITY
+                && game.gameMode() == mode && inRefuge()));
         step("saved into slot 1 at once", check(() -> game.saves.activeSlot() == 1
                 && slots().describe(1).state() == SaveSlots.State.READY));
         step("meshes", wait(3.0));
@@ -1399,7 +1398,7 @@ final class FrontendRouteQa {
         if (launch.startsWith("release")) {
             ControlSettings read = ControlSettings.loadOrDefaults();
             System.out.println("[frontend-route] release world="
-                    + (World.isUrbanGenerator(game.frontend.newWorldGenerator) ? "city" : "wilderness")
+                    + game.frontend.newWorldKind.label()
                     + " typed='" + RELEASE_SEED + "'=" + WorldSeed.of(RELEASE_SEED) + " slots=" + states()
                     + " slot1 sha256=" + hash(slots().current(1)) + " slot2 sha256=" + hash(slots().current(2))
                     + " slot2 backup-1 sha256=" + hash(slots().backup(2, 1))
@@ -1423,7 +1422,7 @@ final class FrontendRouteQa {
             default -> "N,W,C,Enter,Enter,9,RMB,Esc,W-held,M,Esc,F5,Enter|Space,F9,O,V,Q";
         };
         System.out.println("[frontend-route] launch=" + launch + " pass=" + failures.isEmpty()
-                + " failures=" + failures + " generator=" + (game.world == null ? -1 : game.world.generatorVersion)
+                + " failures=" + failures + " world=" + (game.world == null ? "none" : game.world.kind.label())
                 + " mode=" + (game.world == null ? mode : game.gameMode()).name().toLowerCase(Locale.ROOT)
                 + " slot=" + game.saves.activeSlot() + " evidence=keys(" + keys + ")"
                 + " glErrors=" + game.window.glErrorCount() + " khrErrors=" + game.window.glDebugErrorCount());

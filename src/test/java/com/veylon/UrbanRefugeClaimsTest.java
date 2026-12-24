@@ -9,7 +9,7 @@ import com.veylon.settlement.Settlement;
 import com.veylon.settlement.UrbanSite;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.DistrictPlan;
 import com.veylon.world.urban.ParcelPlan;
@@ -259,7 +259,7 @@ class UrbanRefugeClaimsTest {
 
         // A pending give-up is forgotten with its world: the same storey in a new world asks again.
         pressBed(g, bed(b, 1), true);
-        g.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, WorldKind.CITY, GameMode.SURVIVAL);
         BuildingPlan again = neighbour(g);
         pressBed(g, bed(again, 1), true);
         assertEquals(2, g.world.urban.refuges.size(), "claimed anew");

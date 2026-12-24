@@ -3,7 +3,7 @@ package com.veylon.simulation;
 import com.veylon.Game;
 import com.veylon.entity.GameMode;
 import com.veylon.simulation.EventSystem.EventType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumSet;
@@ -28,7 +28,7 @@ class UrbanSurfaceSpawnGateTest {
     @Test
     void theCitySpawnsOnlyItsPlannedWildlifeAndRollsNoSurfacePlacedEvent() {
         Game g = new Game();
-        g.newWorld(4_242L, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        g.newWorld(4_242L, true, WorldKind.CITY, GameMode.SURVIVAL);
         assertTrue(g.entities.creatures.isEmpty(), "bootstrap populated a city with wildlife");
         for (int i = 0; i < 300; i++) {
             g.entities.slowTick(g);
@@ -54,7 +54,7 @@ class UrbanSurfaceSpawnGateTest {
         // No shower starts in a city, but one that is already active there, as a load
         // would restore it, must not carve the street.
         Game g = new Game();
-        g.newWorld(4_242L, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        g.newWorld(4_242L, true, WorldKind.CITY, GameMode.SURVIVAL);
         g.events.active.add(new EventSystem.ActiveEvent(EventType.METEOR_SHOWER, 90f, 1f));
         for (int i = 0; i < 12; i++) {
             g.events.slowTick(g, 10f);
@@ -63,7 +63,7 @@ class UrbanSurfaceSpawnGateTest {
         assertEquals(0, g.fire.count(), "and lit no impact fire");
 
         Game legacy = new Game();
-        legacy.newWorld(4_242L, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
+        legacy.newWorld(4_242L, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         legacy.events.active.add(new EventSystem.ActiveEvent(EventType.METEOR_SHOWER, 90f, 1f));
         for (int i = 0; i < 12; i++) {
             legacy.events.slowTick(legacy, 10f);
@@ -74,7 +74,7 @@ class UrbanSurfaceSpawnGateTest {
     @Test
     void theWildernessStillRollsTheGatedEvents() {
         Game g = new Game();
-        g.newWorld(4_242L, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
+        g.newWorld(4_242L, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         Set<EventType> rolled = roll(g);
         // The two gated rungs whose only other condition is "not already active".
         assertTrue(rolled.containsAll(EnumSet.of(EventType.PREDATOR_MIGRATION,
@@ -93,7 +93,7 @@ class UrbanSurfaceSpawnGateTest {
         assertEquals(logged, g.eventLog.all().size(), "no camp-medicine message in a city without a camp");
 
         Game legacy = new Game();
-        legacy.newWorld(4_242L, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
+        legacy.newWorld(4_242L, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         var resident = legacy.entities.npcs.stream().filter(n -> !n.isTrader && !n.raider).findFirst().orElseThrow();
         illness().effect().apply(legacy.events, legacy);
         assertTrue(resident.sick, "legacy camp residents still fall ill");

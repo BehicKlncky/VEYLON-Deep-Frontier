@@ -7,6 +7,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.FixtureGeometry;
 import com.veylon.world.Raycaster;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.ParcelPlan;
 import org.joml.Vector3f;
@@ -20,7 +21,7 @@ class GeneratedEntranceGeometryTest {
     void generatedEntranceLeavesRestAtBothOuterJambsInEveryFrontageAndMode() {
         for (GameMode mode : GameMode.values()) {
             Game game = new Game();
-            game.world = new World(20260731, World.GEN_URBAN_ECONOMY);
+            game.world = new World(20260731, WorldKind.CITY);
             game.world.urban.resolveContentRevision();
             game.player = new Player(game.world);
             game.restoreGameMode(mode, mode == GameMode.CREATIVE, false);
@@ -148,7 +149,7 @@ class GeneratedEntranceGeometryTest {
 
     /** A city chunk with the cells these tests build in cleared: the city stands where the datum held air. */
     private static World clearedCity() {
-        World world = new World(7, World.GEN_URBAN_ECONOMY);
+        World world = new World(7, WorldKind.CITY);
         world.getOrCreateChunk(0, 0);
         for (int x = 5; x <= 11; x++) {
             for (int z = 5; z <= 11; z++) {

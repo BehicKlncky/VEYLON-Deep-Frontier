@@ -8,6 +8,7 @@ import com.veylon.entity.GameMode;
 import com.veylon.settlement.UrbanComms;
 import com.veylon.settlement.UrbanSite;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.CommsComponents;
 import com.veylon.world.urban.CompoundSites;
 import com.veylon.world.urban.SurvivorSites;
@@ -122,7 +123,7 @@ class UrbanMissionsSectionTest {
 
     @Test
     void theSectionInTheWildernessIsRejected() throws IOException {
-        Game wild = SurvivorWorldArena.session(SurvivorWorldArena.SEED, GameMode.SURVIVAL, World.WILDERNESS_NEW_WORLD_GENERATOR,
+        Game wild = SurvivorWorldArena.session(SurvivorWorldArena.SEED, GameMode.SURVIVAL, WorldKind.WILDERNESS,
                 new AudioManager());
         assertFalse(UrbanMissionsSection.manages(wild), "no missions outside the city");
         Path file = directory.resolve("wild.sav");

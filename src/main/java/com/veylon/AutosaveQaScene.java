@@ -87,7 +87,7 @@ final class AutosaveQaScene extends UrbanPeopleScene {
         inv.set(7, new ItemStack(ItemType.IRON_SPEAR, 1));
         inv.add(ItemType.DRIED_BERRY, 6);
         inv.add(ItemType.WATERSKIN_CLEAN, 2);
-        System.out.println("[urban-autosave] stage seed=" + world.seed + " generator=" + world.generatorVersion
+        System.out.println("[urban-autosave] stage seed=" + world.seed + " world=" + world.kind.label()
                 + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT) + " slot=1 interval="
                 + game.saves.autosave().settings().intervalMinutes() + "min flat=" + flat.template() + " bed="
                 + bed.position() + " evidence=walked(W,F,LeftCtrl,Esc,F9,mouse-look);"

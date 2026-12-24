@@ -3,7 +3,7 @@ package com.veylon;
 import com.veylon.entity.GameMode;
 import com.veylon.save.SaveSlots;
 import com.veylon.save.SaveSystem;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -28,16 +28,16 @@ class SaveAuditQaSceneTest {
     void theIntegratedCityIsLoadedWalkedOpenedSavedAndLoadedAgain() throws Exception {
         IntegratedCityFixture.Built built = IntegratedCityFixture.build();
         SaveAuditQaScene tour = play(bytesOf(built.game()), directory.resolve("city"));
-        assertEquals(IntegratedCityFixture.GENERATOR, tour.durable().isEmpty() ? -1 : generatorOf(tour));
+        assertEquals("city", worldOf(tour));
     }
 
     @Test
     void wildernessWorldsInBothModesAreLoadedWalkedOpenedSavedAndLoadedAgain() throws Exception {
         for (GameMode mode : GameMode.values()) {
             Game world = new Game();
-            world.newWorld(81_081_928L, true, World.GEN_CAVE_IDENTITIES, mode);
+            world.newWorld(81_081_928L, true, WorldKind.WILDERNESS, mode);
             SaveAuditQaScene tour = play(bytesOf(world), directory.resolve(mode.id));
-            assertEquals(World.GEN_CAVE_IDENTITIES, generatorOf(tour), mode.name());
+            assertEquals("wilderness", worldOf(tour), mode.name());
         }
     }
 
@@ -45,7 +45,7 @@ class SaveAuditQaSceneTest {
     void theTourRefusesAnEmptySlot() {
         Game game = new Game();
         game.saves.useSlots(new SaveSlots(directory.resolve("empty")));
-        game.newWorld(7, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(7, true, WorldKind.WILDERNESS);
         assertThrows(IllegalStateException.class, () -> new UrbanQaScenes(game).stage("save_audit"));
     }
 
@@ -55,7 +55,7 @@ class SaveAuditQaSceneTest {
         Files.write(slots.current(1), save);
         Game game = new Game();
         game.saves.useSlots(slots);
-        game.newWorld(4_242L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(4_242L, true, WorldKind.WILDERNESS);
         game.appState = Game.AppState.PLAYING;
         UrbanQaScenes scenes = new UrbanQaScenes(game);
         HotkeyRouter router = new HotkeyRouter(game);
@@ -78,9 +78,10 @@ class SaveAuditQaSceneTest {
         return tour;
     }
 
-    private static int generatorOf(SaveAuditQaScene tour) {
+    /** The world the tour's facts name first. */
+    private static String worldOf(SaveAuditQaScene tour) {
         String world = tour.durable().getFirst();
-        return Integer.parseInt(world.substring(world.indexOf("generator=") + 10, world.indexOf(" mode=")));
+        return world.substring(world.indexOf("world=") + 6, world.indexOf(" seed="));
     }
 
     /** A save of {@code game} written by this build, as its bytes. */

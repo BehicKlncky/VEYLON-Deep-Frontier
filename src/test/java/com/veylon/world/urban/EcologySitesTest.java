@@ -2,6 +2,7 @@ package com.veylon.world.urban;
 
 import com.veylon.util.Vec3i;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -24,7 +25,7 @@ class EcologySitesTest {
     void growthSitesLieOnlyInTheQuarantineOnOpenGroundClearOfBuildingsAndRoutes() {
         int sites = 0;
         for (long seed : SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_ECONOMY);
+            World w = new World(seed, WorldKind.CITY);
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
                     DistrictPlan plan = w.urban.regionPlan(rx, rz);
@@ -70,7 +71,7 @@ class EcologySitesTest {
     void wildlifeKeepsToParksCourtyardsCanalsAndRoofsOutsideTheQuarantineAndStarter() {
         int parks = 0, roofs = 0, courtyards = 0, canals = 0;
         for (long seed : SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_ECONOMY);
+            World w = new World(seed, WorldKind.CITY);
             Set<Long> ids = new HashSet<>();
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
@@ -137,8 +138,8 @@ class EcologySitesTest {
     @Test
     void theEcologyPlanIsTheSameWhateverOrderItIsQueriedIn() {
         for (long seed : SEEDS) {
-            World a = new World(seed, World.GEN_URBAN_ECONOMY);
-            World b = new World(seed, World.GEN_URBAN_ECONOMY);
+            World a = new World(seed, WorldKind.CITY);
+            World b = new World(seed, WorldKind.CITY);
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
                     b.urban.ecology(rx, rz); // b plans in ascending order, evicting as it goes
@@ -159,7 +160,7 @@ class EcologySitesTest {
     void breachersHoldOnlyStreetDoorsAndTheQuarantineBudgetCountsItsVeilmaws() {
         int breachers = 0;
         for (long seed : SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_ECONOMY);
+            World w = new World(seed, WorldKind.CITY);
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
                     DistrictPlan plan = w.urban.regionPlan(rx, rz);

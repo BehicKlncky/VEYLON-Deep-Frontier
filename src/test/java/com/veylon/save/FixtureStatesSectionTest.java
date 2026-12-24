@@ -9,6 +9,7 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.FixtureStates;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -59,7 +60,7 @@ class FixtureStatesSectionTest {
 
         Path save = save(g, "fixtures.sav");
         Game loaded = new Game();
-        loaded.newWorld(1L, true, World.GEN_CAVE_IDENTITIES);
+        loaded.newWorld(1L, true, WorldKind.WILDERNESS);
         assertTrue(SaveSystem.load(loaded, save), "loads over a live world (with the rehearsal)");
         World w = loaded.world;
 
@@ -133,7 +134,7 @@ class FixtureStatesSectionTest {
                 () -> CreativeSaveSections.replace(untouched, FixtureStatesSection.ID, null),
                 "doors built but never touched need no state");
         Game legacy = new Game();
-        legacy.newWorld(77L, true, World.GEN_CAVE_IDENTITIES);
+        legacy.newWorld(77L, true, WorldKind.WILDERNESS);
         byte[] legacyBytes = Files.readAllBytes(save(legacy, "legacy.sav"));
         assertThrows(IOException.class,
                 () -> CreativeSaveSections.replace(legacyBytes, FixtureStatesSection.ID, null),
@@ -207,7 +208,7 @@ class FixtureStatesSectionTest {
                 entry(x, y, z, FixtureStates.OPEN)));
 
         Game live = new Game();
-        live.newWorld(99L, true, World.GEN_CAVE_IDENTITIES);
+        live.newWorld(99L, true, WorldKind.WILDERNESS);
         World liveWorld = live.world;
         Player livePlayer = live.player;
         for (Map.Entry<String, byte[]> e : damaged.entrySet()) {

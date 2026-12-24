@@ -71,7 +71,7 @@ final class UrbanEconomyQaScene extends UrbanPeopleScene {
             throw new IllegalStateException("urban_economy needs the city, not the wilderness");
         }
         plan = plan(game.world);
-        System.out.println("[urban-economy] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion
+        System.out.println("[urban-economy] stage seed=" + game.world.seed + " world=" + game.world.kind.label()
                 + " content=" + game.world.urban.contentRevision() + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT)
                 + " refuge=" + UrbanIds.format(plan.refuge().id()) + " flat=" + UrbanIds.format(plan.flat().id())
                 + " evidence=input-seam(W,F,C,1-9,RMB,F5,F9); screen-commands(crate-transfers,craft); real-time-days;"

@@ -1,6 +1,6 @@
 package com.veylon;
 
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,7 +14,7 @@ class SavePlayTimeTest {
     @Test
     void onlyFramesThatAdvanceTheWorldCountAsPlay() {
         Game game = new Game();
-        game.newWorld(20_261_130L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(20_261_130L, true, WorldKind.WILDERNESS);
         game.appState = Game.AppState.PLAYING;
         assertEquals(0, game.saves.playSeconds(), "a new world is unplayed");
 

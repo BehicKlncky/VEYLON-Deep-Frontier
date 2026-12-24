@@ -10,6 +10,7 @@ import com.veylon.ui.NpcScreen;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -34,12 +35,12 @@ class FortressGameplayIntegrationTest {
     @Test
     void everyRequiredSeedBuildsDeterministicGatePosternAlarmPrisonMagazineAndCommandRoutes() {
         for (long seed : REQUIRED_SEEDS) {
-            World firstWorld = new World(seed, World.GEN_CAVE_IDENTITIES);
+            World firstWorld = new World(seed, WorldKind.WILDERNESS);
             Settlement first = findFortress(firstWorld, true);
             assertNotNull(first, "hostile fortress for seed " + seed);
             SettlementBuilder.Layout layout = firstWorld.layoutFor(first);
 
-            World secondWorld = new World(seed, World.GEN_CAVE_IDENTITIES);
+            World secondWorld = new World(seed, WorldKind.WILDERNESS);
             Settlement second = secondWorld.settlementForRegion(first.regionX, first.regionZ);
             assertNotNull(second);
             SettlementBuilder.Layout repeated = secondWorld.layoutFor(second);
@@ -100,7 +101,7 @@ class FortressGameplayIntegrationTest {
         boolean coveredNegativeWorldCoordinates = false;
         for (long seed : REQUIRED_SEEDS) {
             Game game = new Game();
-            game.newWorld(seed, true, World.GEN_CAVE_IDENTITIES);
+            game.newWorld(seed, true, WorldKind.WILDERNESS);
             Settlement fortress = findFortress(game.world, true);
             assertNotNull(fortress, "hostile fortress for seed " + seed);
             SettlementBuilder.Layout layout = game.world.layoutFor(fortress);
@@ -212,7 +213,7 @@ class FortressGameplayIntegrationTest {
     void providerTargetedCaptureQuestCompletesThroughRescueMeleeAlarmAndCampfireThenPersists(
             @TempDir Path dir) {
         Game game = new Game();
-        game.newWorld(20_260_716L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(20_260_716L, true, WorldKind.WILDERNESS);
         Settlement fortress = findFortress(game.world, true);
         assertNotNull(fortress);
         SettlementBuilder.Layout layout = game.world.layoutFor(fortress);
@@ -323,7 +324,7 @@ class FortressGameplayIntegrationTest {
     void placedAndIgnitedKegFuseSurvivesSaveThenBreachesGeneratedHostileGate(
             @TempDir Path dir) {
         Game game = new Game();
-        game.newWorld(987_654_321L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(987_654_321L, true, WorldKind.WILDERNESS);
         Settlement fortress = findFortress(game.world, true);
         assertNotNull(fortress);
         game.world.layoutFor(fortress);

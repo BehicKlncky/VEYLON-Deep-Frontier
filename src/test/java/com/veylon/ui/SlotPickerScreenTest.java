@@ -6,7 +6,7 @@ import com.veylon.gfx.ResourceManager;
 import com.veylon.save.LoadResult;
 import com.veylon.save.SaveSlots;
 import com.veylon.save.SaveSummary;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.stb.STBTTFontinfo;
 
@@ -152,8 +152,8 @@ class SlotPickerScreenTest {
     @Test
     void theWordsNameTheWorldTheModeTheTimeAndTheBuild() {
         SaveSummary marked = new SaveSummary(SAVED_AT, "0.9.1", 3_900, GameMode.SURVIVAL, true, 4_800, "Ashgrove");
-        assertEquals("The abandoned city · Survival, a Creative world", SlotPickerScreen.worldLine(World.DEFAULT_NEW_WORLD_GENERATOR, marked));
-        assertEquals("The wilderness · Survival, a Creative world", SlotPickerScreen.worldLine(World.WILDERNESS_NEW_WORLD_GENERATOR, marked));
+        assertEquals("The abandoned city · Survival, a Creative world", SlotPickerScreen.worldLine(WorldKind.DEFAULT, marked));
+        assertEquals("The wilderness · Survival, a Creative world", SlotPickerScreen.worldLine(WorldKind.WILDERNESS, marked));
         assertEquals("Day 4, 08:00 · played 1 h 05 min", SlotPickerScreen.timeLine(marked));
         assertEquals("Saved 20 Nov 2026, 14:32 · VEYLON 0.9.1, save epoch 2", SlotPickerScreen.savedLine(marked, UTC));
         SaveSummary development = new SaveSummary(SAVED_AT, "development", 0, GameMode.CREATIVE, true, 480, "");
@@ -242,7 +242,7 @@ class SlotPickerScreenTest {
         SaveSummary summary = new SaveSummary(savedAt, "0.9.1", 3_900, GameMode.SURVIVAL, false,
                 3 * 24 * 60 + 13 * 60 + 20, "Ashgrove · Apartment · floor 2 · your refuge");
         return new SaveSlots.Slot(n, SaveSlots.State.READY,
-                new SaveSummary.Inspection(null, World.DEFAULT_NEW_WORLD_GENERATOR, summary), true, null);
+                new SaveSummary.Inspection(null, WorldKind.DEFAULT, summary), true, null);
     }
 
     /** The longest card a ready slot draws: a marked world, many hours and a long place. */
@@ -250,25 +250,25 @@ class SlotPickerScreenTest {
         SaveSummary summary = new SaveSummary(SAVED_AT, "0.10.0-development", 4_000_000, GameMode.SURVIVAL, true,
                 9_999 * 24 * 60, "Reclaimed residential · Apartment block · floor 11 of 12 · survivor camp");
         return new SaveSlots.Slot(n, SaveSlots.State.READY,
-                new SaveSummary.Inspection(null, World.DEFAULT_NEW_WORLD_GENERATOR, summary), true, null);
+                new SaveSummary.Inspection(null, WorldKind.DEFAULT, summary), true, null);
     }
 
     private static SaveSlots.Slot empty(int n) {
         return new SaveSlots.Slot(n, SaveSlots.State.EMPTY,
-                new SaveSummary.Inspection(new LoadResult(LoadResult.Outcome.NO_SAVE, ""), 0, null), false, null);
+                new SaveSummary.Inspection(new LoadResult(LoadResult.Outcome.NO_SAVE, ""), null, null), false, null);
     }
 
     private static SaveSlots.Slot older(int n) {
         return new SaveSlots.Slot(n, SaveSlots.State.OTHER_VERSION,
-                new SaveSummary.Inspection(new LoadResult(LoadResult.Outcome.OLDER_VERSION, ""), 0, null), true, null);
+                new SaveSummary.Inspection(new LoadResult(LoadResult.Outcome.OLDER_VERSION, ""), null, null), true, null);
     }
 
     private static SaveSlots.Slot damaged(int n, boolean withBackup) {
         SaveSummary backup = new SaveSummary(SAVED_AT, "0.9.1", 720, GameMode.CREATIVE, true, 24 * 60 + 6 * 60, "Pine Forest");
         return new SaveSlots.Slot(n, SaveSlots.State.DAMAGED,
-                new SaveSummary.Inspection(new LoadResult(LoadResult.Outcome.DAMAGED, ""), 0, null), true,
+                new SaveSummary.Inspection(new LoadResult(LoadResult.Outcome.DAMAGED, ""), null, null), true,
                 withBackup ? new SaveSlots.Backup(1,
-                        new SaveSummary.Inspection(null, World.WILDERNESS_NEW_WORLD_GENERATOR, backup)) : null);
+                        new SaveSummary.Inspection(null, WorldKind.WILDERNESS, backup)) : null);
     }
 
     private static SlotPickerScreen.Action press(SlotPickerScreen picker, Input input, int... keys) {

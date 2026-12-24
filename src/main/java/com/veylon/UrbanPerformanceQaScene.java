@@ -72,7 +72,7 @@ final class UrbanPerformanceQaScene extends UrbanRouteScene {
         int streetZ = origin.eastWestLine(1);
         Vec3i streetStart = new Vec3i(-60, game.world.urban.groundY(-60, streetZ) + 1, streetZ);
         var s = game.renderer.settings;
-        System.out.println("[urban-performance] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion
+        System.out.println("[urban-performance] stage seed=" + game.world.seed + " world=" + game.world.kind.label()
                 + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT)
                 + " evidence=staged-poses,staged-pace,staged-safety; generated-geometry; normal-simulation"
                 + String.format(Locale.ROOT, " uptimeMs=%d heapMaxMiB=%.0f", ManagementFactory.getRuntimeMXBean().getUptime(),

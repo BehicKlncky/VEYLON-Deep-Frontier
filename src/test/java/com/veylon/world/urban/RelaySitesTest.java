@@ -6,6 +6,7 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -30,7 +31,7 @@ class RelaySitesTest {
     @Test
     void everyDesignSeedHasOneRelayOnAnUnheldPrecinctRoof() {
         for (long seed : SEEDS) {
-            World world = new World(seed, World.GEN_URBAN_ECONOMY);
+            World world = new World(seed, WorldKind.CITY);
             RelaySites.Site r = world.urban.relay();
             String context = "seed " + seed + ": " + r;
             assertNotNull(r, "seed " + seed + " has a relay");
@@ -61,7 +62,7 @@ class RelaySitesTest {
             assertEquals(RelaySites.MAST, r.mast().size());
             for (int h = 0; h < RelaySites.MAST; h++) { assertEquals(r.relay().offset(0, h + 1, 0), r.mast().get(h)); }
             // Pure: a fresh world, after plan caches churned elsewhere, plans the same relay.
-            World again = new World(seed, World.GEN_URBAN_ECONOMY);
+            World again = new World(seed, WorldKind.CITY);
             for (int rz = -4; rz <= 4; rz++) {
                 for (int rx = -4; rx <= 4; rx++) { again.urban.regionPlan(rx, rz); }
             }
@@ -75,8 +76,8 @@ class RelaySitesTest {
     @Test
     void theMastIsStampedInAnyChunkOrderAndItsRoofStaysWalkable() {
         for (long seed : new long[]{SEEDS[0], SEEDS[1], SEEDS[2]}) {
-            World forward = new World(seed, World.GEN_URBAN_ECONOMY);
-            World backward = new World(seed, World.GEN_URBAN_ECONOMY);
+            World forward = new World(seed, WorldKind.CITY);
+            World backward = new World(seed, WorldKind.CITY);
             RelaySites.Site r = forward.urban.relay();
             BuildingPlan b = forward.urban.buildingById(r.building());
             List<int[]> chunks = chunksUnder(b);

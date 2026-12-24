@@ -2,7 +2,7 @@ package com.veylon.ui;
 
 import com.veylon.Game;
 import com.veylon.entity.GameMode;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,7 +14,7 @@ class HudVitalsTest {
     @Test
     void anOverkillDeathShowsNoHealthBelowZeroWhileHealthItselfStaysTheDeathTest() {
         Game game = new Game();
-        game.newWorld(20261126L, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
+        game.newWorld(20261126L, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         // The native route's kill: one 1,000-damage hit through the player's damage gate.
         game.player.hurt(1000f, false);
         assertTrue(game.player.dead, "the hit kills");

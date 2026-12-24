@@ -12,6 +12,7 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.UrbanStarterSite;
 import org.junit.jupiter.api.BeforeAll;
@@ -134,7 +135,7 @@ class UrbanIntegratedSaveTest {
         SurvivorWorldArena.run(other, 4f);
         other.closeScreens();
         Game legacy = new Game();
-        legacy.newWorld(4_242L, true, World.GEN_CAVE_IDENTITIES);
+        legacy.newWorld(4_242L, true, WorldKind.WILDERNESS);
         legacy.player.inventory.add(ItemType.IRON_INGOT, 3);
 
         for (Game live : List.of(same, other, legacy)) {
@@ -195,7 +196,7 @@ class UrbanIntegratedSaveTest {
     void aNewWorldAfterTheIntegratedCityInheritsNothing() throws Exception {
         for (long seed : new long[]{IntegratedCityFixture.SEED, IntegratedCityFixture.SEED + 1}) {
             Game g = load(saved);
-            g.newWorld(seed, true, IntegratedCityFixture.GENERATOR, GameMode.SURVIVAL);
+            g.newWorld(seed, true, WorldKind.CITY, GameMode.SURVIVAL);
             Game pristine = IntegratedCityFixture.sessionOf(seed);
             assertEquals(ledgers(pristine), ledgers(g), "seed " + seed);
             assertEquals(IntegratedCityFixture.describe(pristine, facts), IntegratedCityFixture.describe(g, facts));
@@ -392,7 +393,7 @@ class UrbanIntegratedSaveTest {
     static List<String> coreDigest(Game g) {
         List<String> out = new ArrayList<>();
         World w = g.world;
-        out.add("seed=" + w.seed + " generator=" + w.generatorVersion + " minutes=" + g.time.totalMinutes);
+        out.add("seed=" + w.seed + " world=" + w.kind.label() + " minutes=" + g.time.totalMinutes);
         out.add("weather=" + g.weather.current + ">" + g.weather.next + " " + g.weather.blend + " " + g.weather.changeTimer);
         Player p = g.player;
         out.add("player " + p.pos + " " + p.health + " " + p.hunger + " " + p.thirst + " " + p.stamina + " " + p.bodyTemp

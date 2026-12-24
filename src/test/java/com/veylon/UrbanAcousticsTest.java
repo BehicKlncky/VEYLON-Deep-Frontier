@@ -4,7 +4,7 @@ import com.veylon.engine.AudioEnvironment.Zone;
 import com.veylon.entity.GameMode;
 import com.veylon.simulation.WeatherSystem.Weather;
 import com.veylon.util.Vec3i;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.TransitNetwork;
 import com.veylon.world.urban.TransitStation;
@@ -27,7 +27,7 @@ class UrbanAcousticsTest {
     @BeforeAll
     static void city() {
         game = new Game();
-        game.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.CREATIVE);
+        game.newWorld(SEED, true, WorldKind.CITY, GameMode.CREATIVE);
         game.appState = Game.AppState.PLAYING;
         plan = UrbanAtmosphereTourPlan.of(game.world);
     }

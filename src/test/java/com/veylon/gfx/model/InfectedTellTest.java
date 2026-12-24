@@ -5,6 +5,7 @@ import com.veylon.entity.Npc;
 import com.veylon.entity.Player;
 import com.veylon.settlement.NpcArchetype;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -17,7 +18,7 @@ class InfectedTellTest {
     @Test
     void theVeilGlowsAtRestAndBrightensThroughAStrikesWindup() {
         Game game = new Game();
-        game.world = new World(7L, World.GEN_URBAN_ECONOMY);
+        game.world = new World(7L, WorldKind.CITY);
         game.player = new Player(game.world);
         for (NpcArchetype archetype : new NpcArchetype[]{NpcArchetype.VEILBOUND, NpcArchetype.BREACHER}) {
             Npc n = game.entities.spawnNpc(game.world, archetype.name(), 0, 41, 0);

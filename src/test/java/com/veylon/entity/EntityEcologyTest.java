@@ -6,6 +6,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Poi;
 import com.veylon.world.World;
 import com.veylon.world.WorldGenerator;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -176,7 +177,7 @@ class EntityEcologyTest {
 
     @Test
     void generatedGloomstalkerNestContainsVisibleBoneEvidence() {
-        World world = new World(987654321L, World.GEN_CAVE_IDENTITIES);
+        World world = new World(987654321L, WorldKind.WILDERNESS);
         Poi nest = null;
         for (int radius = 0; radius <= 10 && nest == null; radius++) {
             for (int cx = -radius; cx <= radius && nest == null; cx++) {
@@ -208,7 +209,7 @@ class EntityEcologyTest {
     @Test
     void generatedRootCaveDenSpawnsItsWolfUnderground() {
         Game game = new Game();
-        game.newWorld(20260716L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(20260716L, true, WorldKind.WILDERNESS);
         Poi den = null;
         for (int radius = 0; radius <= 8 && den == null; radius++) {
             for (int cx = -radius; cx <= radius && den == null; cx++) {
@@ -256,7 +257,7 @@ class EntityEcologyTest {
 
     private static Game darkCavern(long seed, int radius) {
         Game g = new Game();
-        g.newWorld(seed, true, World.GEN_CAVE_IDENTITIES);
+        g.newWorld(seed, true, WorldKind.WILDERNESS);
         g.entities.creatures.clear();
         g.world.pois.clear();
         loadChunks(g, CAVERN.x() - radius, CAVERN.x() + radius,

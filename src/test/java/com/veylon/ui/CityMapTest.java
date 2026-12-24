@@ -8,7 +8,7 @@ import com.veylon.settlement.UrbanMissionBoard;
 import com.veylon.settlement.UrbanSite;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingFurnishing;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.DistrictCatalogue;
@@ -170,7 +170,7 @@ class CityMapTest {
     @Test
     void theWildernessKeepsItsMapAndNoScreenOfTheMapPausesTheWorld() {
         Game legacy = new Game();
-        legacy.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
+        legacy.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         assertFalse(CityMap.applies(legacy.world));
         for (Game.UiMode mode : new Game.UiMode[]{Game.UiMode.MAP, Game.UiMode.CRATE, Game.UiMode.NPC,
                 Game.UiMode.INVENTORY, Game.UiMode.CRAFTING}) {

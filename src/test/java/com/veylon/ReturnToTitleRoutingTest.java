@@ -8,6 +8,7 @@ import com.veylon.ui.TitleScreen;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -134,7 +135,7 @@ class ReturnToTitleRoutingTest {
     void aWorldInNoSlotSaysWhereSavingPutsIt() {
         Game g = new Game();
         g.saves.useSlots(slots);
-        g.newWorld(SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR); // as a QA scene builds one
+        g.newWorld(SEED, true, WorldKind.WILDERNESS); // as a QA scene builds one
         g.appState = Game.AppState.PLAYING;
         ask(g);
         assertEquals("This world is in no slot yet: saving puts it in slot 1.", g.frontend.returnPrompt.unsavedLine());

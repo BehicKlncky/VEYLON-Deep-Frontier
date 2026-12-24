@@ -3,7 +3,7 @@ package com.veylon;
 import com.veylon.entity.GameMode;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.RouteCatalogue;
 import com.veylon.world.urban.TransitNetwork;
@@ -24,7 +24,7 @@ class UrbanDiscoveryTest {
 
     static Game game() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, WorldKind.CITY, GameMode.SURVIVAL);
         g.entities.npcs.clear();
         return g;
     }

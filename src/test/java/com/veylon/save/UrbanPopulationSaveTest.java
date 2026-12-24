@@ -4,7 +4,7 @@ import com.veylon.Game;
 import com.veylon.UrbanEncounterArena;
 import com.veylon.entity.GameMode;
 import com.veylon.entity.UrbanEncounterDirector;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.EncounterAnchors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -125,9 +125,9 @@ class UrbanPopulationSaveTest {
 
     @Test void theWildernessRemainsEncounterFreeAndRefusesAPopulationSection() throws Exception {
         Game g = new Game(); Path save = directory.resolve("wild.sav");
-        g.newWorld(7, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
+        g.newWorld(7, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         assertTrue(SaveSystem.save(g, save)); assertTrue(SaveSystem.load(g, save));
-        assertEquals(World.WILDERNESS_NEW_WORLD_GENERATOR, g.world.generatorVersion);
+        assertEquals(WorldKind.WILDERNESS, g.world.kind);
         assertFalse(UrbanEncounterDirector.manages(g.world));
         g.entities.encounters.slowTick(g); assertEquals(0, g.entities.encounters.size());
         byte[] unexpected = CreativeSaveSections.append(Files.readAllBytes(save), UrbanPopulationSection.ID,

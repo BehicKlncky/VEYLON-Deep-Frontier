@@ -6,6 +6,7 @@ import com.veylon.item.ItemType;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -46,7 +47,7 @@ class SaveEpochRefusalTest {
     @BeforeEach
     void writeASaveOfAnotherWorld() throws IOException {
         Game other = new Game();
-        other.newWorld(FOREIGN_SEED, true, World.GEN_CAVE_IDENTITIES);
+        other.newWorld(FOREIGN_SEED, true, WorldKind.WILDERNESS);
         Path file = directory.resolve("written.sav");
         assertTrue(SaveSystem.save(other, file), "precondition: this build saves");
         written = Files.readAllBytes(file);
@@ -60,7 +61,7 @@ class SaveEpochRefusalTest {
             assertEquals(4, header.readInt(), "format 4 is the first with an epoch");
             assertEquals(SaveHeader.EPOCH, header.readInt(), "the build's epoch");
             assertEquals(FOREIGN_SEED, header.readLong());
-            assertEquals(World.GEN_CAVE_IDENTITIES, header.readInt());
+            assertEquals(WorldKind.WILDERNESS.storedId, header.readInt(), "the world's stored id");
         }
         assertEquals(2, SaveHeader.EPOCH, "0.9.1 shipped epoch 1; 0.9.2 retires generators, so it opens epoch 2");
         Live live = new Live();
@@ -168,7 +169,7 @@ class SaveEpochRefusalTest {
         final Map<Vec3i, Byte> edits;
 
         Live() {
-            game.newWorld(LIVE_SEED, true, World.GEN_CAVE_IDENTITIES);
+            game.newWorld(LIVE_SEED, true, WorldKind.WILDERNESS);
             world = game.world;
             player = game.player;
             edited = new Vec3i((int) Math.floor(player.pos.x) + 2, (int) Math.floor(player.pos.y) + 3,

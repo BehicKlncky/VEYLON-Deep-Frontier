@@ -8,6 +8,7 @@ import com.veylon.world.Fixtures;
 import com.veylon.world.VoxelAccess;
 import com.veylon.world.VoxelClearance;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -31,7 +32,7 @@ class CompoundSitesTest {
     void everyCivicRegionNearTheSpawnHoldsAGuardedStrongholdOfSixHeldBuildings() {
         int strongholds = 0;
         for (long seed : DESIGN_SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_ECONOMY);
+            World w = new World(seed, WorldKind.CITY);
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
                     DistrictPlan plan = w.urban.regionPlan(rx, rz);
@@ -81,7 +82,7 @@ class CompoundSitesTest {
     @Test
     void exactlyOneRaiderYardLiesWithinThreeRegionsOfTheSpawnInTheReservedIndustrialRegion() {
         for (long seed : DESIGN_SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_ECONOMY);
+            World w = new World(seed, WorldKind.CITY);
             int yards = 0;
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
@@ -116,7 +117,7 @@ class CompoundSitesTest {
     @Test
     void campsAndEncountersNeverClaimACompoundsBuildings() {
         for (long seed : DESIGN_SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_ECONOMY);
+            World w = new World(seed, WorldKind.CITY);
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
                     SurvivorSites sites = w.urban.sites(rx, rz);
@@ -140,7 +141,7 @@ class CompoundSitesTest {
     @Test
     void compoundsAreTheSameWhateverOrderTheCityIsPlannedIn() {
         for (long seed : new long[]{DESIGN_SEEDS[0], DESIGN_SEEDS[2]}) {
-            World a = new World(seed, World.GEN_URBAN_ECONOMY), b = new World(seed, World.GEN_URBAN_ECONOMY);
+            World a = new World(seed, WorldKind.CITY), b = new World(seed, WorldKind.CITY);
             List<String> forward = new ArrayList<>(), backward = new ArrayList<>();
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) { forward.add(String.valueOf(a.urban.sites(rx, rz).compounds())); }
@@ -154,7 +155,7 @@ class CompoundSitesTest {
 
     @Test
     void aGeneratedStrongholdIsWalledButForItsLockedGate() {
-        World w = new World(DESIGN_SEEDS[0], World.GEN_URBAN_ECONOMY);
+        World w = new World(DESIGN_SEEDS[0], WorldKind.CITY);
         CompoundSites.Compound c = nearest(w, SurvivorSites.Kind.STRONGHOLD);
         generate(w, c);
         checkStamped(w, c, BlockType.CONCRETE);
@@ -184,7 +185,7 @@ class CompoundSitesTest {
 
     @Test
     void aGeneratedRaiderYardLetsTheBackWayInWithItsGateShut() {
-        World w = new World(DESIGN_SEEDS[0], World.GEN_URBAN_ECONOMY);
+        World w = new World(DESIGN_SEEDS[0], WorldKind.CITY);
         CompoundSites.Compound c = nearest(w, SurvivorSites.Kind.RAIDERS);
         generate(w, c);
         checkStamped(w, c, BlockType.RUBBLE);
@@ -220,7 +221,7 @@ class CompoundSitesTest {
 
     @Test
     void stampedCompoundsAreTheSameInAnyChunkOrder() {
-        World a = new World(DESIGN_SEEDS[2], World.GEN_URBAN_ECONOMY), b = new World(DESIGN_SEEDS[2], World.GEN_URBAN_ECONOMY);
+        World a = new World(DESIGN_SEEDS[2], WorldKind.CITY), b = new World(DESIGN_SEEDS[2], WorldKind.CITY);
         for (SurvivorSites.Kind kind : new SurvivorSites.Kind[]{SurvivorSites.Kind.STRONGHOLD, SurvivorSites.Kind.RAIDERS}) {
             CompoundSites.Compound c = nearest(a, kind);
             List<int[]> chunks = chunksOf(c);
@@ -364,7 +365,7 @@ class CompoundSitesTest {
     @Test
     void theStandingCheckIsTheSharedOne() {
         // The compound's open-ground cells are what the voxel clearance stands bodies on.
-        World w = new World(DESIGN_SEEDS[0], World.GEN_URBAN_ECONOMY);
+        World w = new World(DESIGN_SEEDS[0], WorldKind.CITY);
         CompoundSites.Compound c = nearest(w, SurvivorSites.Kind.STRONGHOLD);
         generate(w, c);
         for (Vec3i p : c.patrol()) { assertTrue(VoxelClearance.standable(w, p.x(), p.y(), p.z()), "patrol " + p); }

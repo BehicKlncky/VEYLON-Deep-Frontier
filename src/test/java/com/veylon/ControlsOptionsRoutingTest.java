@@ -4,7 +4,7 @@ import com.veylon.input.ControlSettings;
 import com.veylon.save.SaveSlots;
 import com.veylon.ui.ControlsOptionsScreen;
 import com.veylon.ui.TitleScreen;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -49,7 +49,7 @@ class ControlsOptionsRoutingTest {
     void cInThePauseMenuOpensThemOverThePausedWorldAndChangesNothingOnTheWay() {
         Game g = new Game();
         g.saves.useSlots(new SaveSlots(dir.resolve("saves")));
-        g.newWorld(20_261_120L, true, World.WILDERNESS_NEW_WORLD_GENERATOR);
+        g.newWorld(20_261_120L, true, WorldKind.WILDERNESS);
         g.appState = Game.AppState.PLAYING;
         g.uiMode = Game.UiMode.PAUSE;
         press(g, GLFW_KEY_C);

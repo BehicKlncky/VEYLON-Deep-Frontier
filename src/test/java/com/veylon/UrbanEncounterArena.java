@@ -2,7 +2,7 @@ package com.veylon;
 
 import com.veylon.entity.GameMode;
 import com.veylon.entity.Npc;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.EncounterAnchors;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,7 +11,7 @@ import java.util.List;
 public final class UrbanEncounterArena {
     private UrbanEncounterArena() { }
     public static Game session(long seed) {
-        Game g = new Game(); g.newWorld(seed, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        Game g = new Game(); g.newWorld(seed, true, WorldKind.CITY, GameMode.SURVIVAL);
         return g;
     }
     public static List<EncounterAnchors.Anchor> anchors(Game g) {

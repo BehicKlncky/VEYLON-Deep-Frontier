@@ -106,7 +106,7 @@ final class UrbanRefugeQaScene extends UrbanPeopleScene {
         if (!survival()) { // Creative salvage takes nothing: the materials it would have given are staged
             UrbanRefugeTourPlan.materials().forEach(inv::add);
         }
-        System.out.println("[urban-refuge] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion
+        System.out.println("[urban-refuge] stage seed=" + game.world.seed + " world=" + game.world.kind.label()
                 + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT)
                 + " evidence=walked-legs(W,F,C,Esc,LeftCtrl,LMB,RMB,F5,F9,mouse-look);"
                 + " screen-commands(crate-transfers,craft); staged-poses-between-legs,staged-clock(forward),"

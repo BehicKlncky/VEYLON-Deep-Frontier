@@ -20,7 +20,7 @@ class ChunkMesherFingerprintTest {
     void cityChunksTessellateExactlyAsRecorded() {
         MaterialRegistry.initCatalog();
         try {
-            World w = new World(20260731L, World.GEN_URBAN_ECONOMY);
+            World w = new World(20260731L, WorldKind.CITY);
             for (int cx = -2; cx <= 6; cx++) {
                 for (int cz = -2; cz <= 6; cz++) { w.getOrCreateChunk(cx, cz); }
             }

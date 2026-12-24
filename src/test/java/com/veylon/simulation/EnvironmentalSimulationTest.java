@@ -4,6 +4,7 @@ import com.veylon.Game;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -70,7 +71,7 @@ class EnvironmentalSimulationTest {
 
     @Test
     void roofAndWallsProduceIndoorShelterCoverage() {
-        World world = new World(1005L, World.GEN_CAVE_IDENTITIES);
+        World world = new World(1005L, WorldKind.WILDERNESS);
         Chunk chunk = world.getOrCreateChunk(0, 0);
         for (int x = 0; x < Chunk.SX; x++) {
             for (int z = 0; z < Chunk.SZ; z++) {
@@ -131,7 +132,7 @@ class EnvironmentalSimulationTest {
 
     private static Game game(long seed) {
         Game game = new Game();
-        game.newWorld(seed, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(seed, true, WorldKind.WILDERNESS);
         game.entities.creatures.clear();
         game.entities.npcs.clear();
         return game;

@@ -519,7 +519,7 @@ final class QaHarness {
     private String deterministicFortressSnapshot() {
         Settlement settlement = nearestPlannedFortress();
         if (game.world.isUrban()) {
-            return "{available=false,generator=urban}";
+            return "{available=false,world=city}";
         }
         if (settlement == null) {
             return "{available=false,searchRadiusRegions=" + FORTRESS_SEARCH_RADIUS_REGIONS + "}";

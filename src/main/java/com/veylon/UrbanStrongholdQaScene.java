@@ -103,7 +103,7 @@ final class UrbanStrongholdQaScene extends UrbanPeopleScene {
         inv.add(ItemType.MEDICINE, 1);
         inv.add(ItemType.DRIED_BERRY, 6);
         inv.add(ItemType.WATERSKIN_CLEAN, 2);
-        System.out.println("[urban-strongholds] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion
+        System.out.println("[urban-strongholds] stage seed=" + game.world.seed + " world=" + game.world.kind.label()
                 + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT)
                 + " evidence=walked-legs(W,F,Esc,LeftCtrl,F5,F9,mouse-look); conversation-choices(NpcScreen.performSiteChoice);"
                 + " staged-poses-between-legs,staged-clock(forward),staged-infected(one,at-the-gate),"

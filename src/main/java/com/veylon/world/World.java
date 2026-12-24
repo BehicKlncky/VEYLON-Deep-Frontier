@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 public class World implements VoxelAccess {
@@ -29,36 +30,11 @@ public class World implements VoxelAccess {
             {1, 0}, {-1, 0}, {0, 1}, {0, -1}
     };
 
-    /**
-     * The wilderness: release 0.3.0's generator, with distinct Root/Basalt cave identities. The
-     * terrain before it (1) and its development predecessor (2) were retired in 0.9.2.
-     */
-    public static final int GEN_CAVE_IDENTITIES = 3;
-    /**
-     * The city: the abandoned city of {@link com.veylon.world.urban.CityPlanner}, its buildings,
-     * routes and sites, under the rules of the survival economy. Its stored id is the generator urban
-     * milestone 23 introduced; the development generators 4–19 before it were retired in 0.9.2, and
-     * a world or a save naming one is refused.
-     */
-    public static final int GEN_URBAN_ECONOMY = 20;
-    /**
-     * The generator of every ordinary new world: the abandoned city since the urban rollout
-     * (urban milestone 26). Saved worlds keep the generator they were made with.
-     */
-    public static final int DEFAULT_NEW_WORLD_GENERATOR = GEN_URBAN_ECONOMY;
-    /**
-     * The wilderness NEW FRONTIER still offers beside the city, labelled as the legacy world: the
-     * generator every release from 0.3.0 to 0.8.1 gave its new worlds.
-     */
-    public static final int WILDERNESS_NEW_WORLD_GENERATOR = GEN_CAVE_IDENTITIES;
-    /** The highest generator version a save may name; a load rejects anything above it. */
-    public static final int MAX_SUPPORTED_GENERATOR = GEN_URBAN_ECONOMY;
-
     public final long seed;
-    /** The generator this world was made with, which its save's header names. */
-    public final int generatorVersion;
+    /** Which of the two worlds this is; its save's header keeps the kind's stored id. */
+    public final WorldKind kind;
     public final WorldGenerator generator;
-    /** The city's state; present exactly when the generator is the city. */
+    /** The city's state; present exactly when this is the city. */
     public final UrbanWorldState urban;
     private final ChunkMap chunks = new ChunkMap();
     private final ChunkBlockEdits blockEdits = new ChunkBlockEdits();
@@ -118,40 +94,18 @@ public class World implements VoxelAccess {
     public BlockListener listener;
     public Vec3i campPos;
 
-    /**
-     * @throws IllegalArgumentException for a generator version this build cannot build
-     */
-    public World(long seed, int generatorVersion) {
-        if (!isSupportedGenerator(generatorVersion)) {
-            throw new IllegalArgumentException("unsupported world generator version "
-                    + generatorVersion);
-        }
+    public World(long seed, WorldKind kind) {
         this.seed = seed;
-        this.generatorVersion = generatorVersion;
-        this.urban = isUrbanGenerator(generatorVersion)
-                ? new UrbanWorldState(seed, generatorVersion) : null;
+        this.kind = Objects.requireNonNull(kind, "kind");
+        this.urban = kind == WorldKind.CITY ? new UrbanWorldState(seed) : null;
         this.generator = new WorldGenerator(this, seed);
     }
 
-    // Generator gates. Each names its versions explicitly rather than comparing
-    // with >= or <, so a newer generator inherits nothing by accident. The
-    // wilderness's features (deep caves, underground POIs, cave mouths,
-    // settlements, fumaroles and the Gloomstalker depths) ask whether a world is
-    // a city instead: the city gets none of them (decision D-02).
-
-    /** True for every generator version this build can build and load: the wilderness and the city. */
-    public static boolean isSupportedGenerator(int version) {
-        return version == GEN_CAVE_IDENTITIES || isUrbanGenerator(version);
-    }
-
     /**
-     * True for the city alone. The urban development layouts 4–19 were retired in 0.9.2: a world
-     * or a save naming one is refused.
+     * True for the city. The wilderness's features (deep caves, underground POIs, cave mouths,
+     * settlements, fumaroles and the Gloomstalker depths) ask this too: the city gets none of them
+     * (decision D-02).
      */
-    public static boolean isUrbanGenerator(int version) {
-        return version == GEN_URBAN_ECONOMY;
-    }
-
     public boolean isUrban() {
         return urban != null;
     }
@@ -706,7 +660,7 @@ public class World implements VoxelAccess {
      */
     public boolean unloadChunk(int cx, int cz) {
         if (!evictsChunks()) {
-            throw new IllegalStateException("generator " + generatorVersion + " keeps every chunk it generates");
+            throw new IllegalStateException("the wilderness keeps every chunk it generates");
         }
         Chunk c = chunks.remove(key(cx, cz));
         if (c == null) {

@@ -4,7 +4,7 @@ import com.veylon.engine.BlockFireFaces;
 import com.veylon.simulation.WeatherSystem;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
@@ -95,7 +95,7 @@ class BlockFireVisibilityTest {
     /** A flat stone arena far from spawn, its ground at y = 40, under a clear dusk sky. */
     private static Game arena() {
         Game game = new Game();
-        game.newWorld(777L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(777L, true, WorldKind.WILDERNESS);
         for (int cx = 18; cx <= 21; cx++) {
             for (int cz = 18; cz <= 21; cz++) {
                 Chunk c = game.world.getOrCreateChunk(cx, cz);

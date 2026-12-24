@@ -1,6 +1,5 @@
 package com.veylon.world.urban;
 
-import com.veylon.world.World;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumSet;
@@ -208,8 +207,8 @@ class CityPlannerTest {
     @Test
     void identitiesDoNotDependOnPlanningOrderOrCacheEviction() {
         long seed = SEEDS[1];
-        UrbanWorldState forward = new UrbanWorldState(seed, World.GEN_URBAN_ECONOMY);
-        UrbanWorldState churned = new UrbanWorldState(seed, World.GEN_URBAN_ECONOMY);
+        UrbanWorldState forward = new UrbanWorldState(seed);
+        UrbanWorldState churned = new UrbanWorldState(seed);
         DistrictPlan first = forward.regionPlan(-1, 1);
         // Plan the region, then forty others, evicting everything more than
         // once, then ask again: the second answer is a rebuild, not the cached one.

@@ -2,7 +2,7 @@ package com.veylon;
 
 import com.veylon.entity.GameMode;
 import com.veylon.world.Chunk;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -19,7 +19,7 @@ class ChunkStreamingScheduleTest {
     @Test
     void theRendererTakesOnlyFinishedNeighbourhoodsNearestFirst() {
         Game g = new Game();
-        g.newWorld(20260731L, true, World.GEN_URBAN_ECONOMY, GameMode.CREATIVE);
+        g.newWorld(20260731L, true, WorldKind.CITY, GameMode.CREATIVE);
         int r = g.renderer.renderRadius();
         int pcx = Math.floorDiv((int) g.player.pos.x, 16), pcz = Math.floorDiv((int) g.player.pos.z, 16);
         g.world.ensureChunks((int) g.player.pos.x, (int) g.player.pos.z, r, 10_000); // the render window, not the ring

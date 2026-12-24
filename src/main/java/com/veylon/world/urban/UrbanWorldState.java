@@ -92,13 +92,7 @@ public final class UrbanWorldState {
     public com.veylon.util.Vec3i refugeAnchor;
     public boolean refugeSectionRestored;
 
-    /**
-     * @throws IllegalArgumentException for a generator that is not the city
-     */
-    public UrbanWorldState(long seed, int generatorVersion) {
-        if (!com.veylon.world.World.isUrbanGenerator(generatorVersion)) {
-            throw new IllegalArgumentException("generator " + generatorVersion + " is not the city");
-        }
+    public UrbanWorldState(long seed) {
         this.seed = seed;
         this.regionPlans = new BoundedPlanCache<>(MAX_REGION_PLANS);
         this.buildingPlans = new BoundedPlanCache<>(MAX_BUILDING_PLANS);

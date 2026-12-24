@@ -1,7 +1,7 @@
 package com.veylon;
 
 import com.veylon.entity.GameMode;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.UrbanStarterSite;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,7 @@ class ContainerCloseKeyRoutingTest {
     @Test
     void fClosesAFacedContainerWithoutReopeningItInTheSameFrame() {
         Game g = new Game();
-        g.newWorld(7, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        g.newWorld(7, true, WorldKind.CITY, GameMode.SURVIVAL);
         g.appState = Game.AppState.PLAYING;
         HotkeyRouter router = new HotkeyRouter(g);
         BuildingPlan.Fixture cupboard = UrbanStarterSite.of(g.world.urban).refuge().fixtures().stream()

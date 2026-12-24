@@ -5,6 +5,7 @@ import com.veylon.combat.ExplosionSystem;
 import com.veylon.entity.GameMode;
 import com.veylon.util.Vec3i;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -45,7 +46,7 @@ class SaveSlotsTest {
     void aWorldAndAnEmptyFolder() {
         slots = new SaveSlots(folder);
         game = new Game();
-        game.newWorld(20_261_140L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(20_261_140L, true, WorldKind.WILDERNESS);
     }
 
     @Test
@@ -211,7 +212,7 @@ class SaveSlotsTest {
         byte[] current = read(slots.current(1)), backup = read(slots.backup(1, 1));
 
         Game live = new Game();
-        live.newWorld(20_261_141L, true, World.GEN_CAVE_IDENTITIES);
+        live.newWorld(20_261_141L, true, WorldKind.WILDERNESS);
         World kept = live.world;
         assertFalse(slots.restore(live, 1, 1).loaded());
         assertSame(kept, live.world, "the live world is kept");

@@ -9,7 +9,9 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 
+import java.util.Objects;
 import java.util.Random;
 
 /**
@@ -26,8 +28,8 @@ import java.util.Random;
  *   <li>reseed every generator that affects outcomes;</li>
  *   <li>construct {@link World} and {@link Player};</li>
  *   <li>clear entities, log, faction standing and player action state;</li>
- *   <li>generate around spawn, find dry land, raise the camp — or, in an
- *       urban world, stand the player in the starter refuge ({@link UrbanBootstrap}).</li>
+ *   <li>generate around spawn, find dry land, raise the camp — or, in the
+ *       city, stand the player in the starter refuge ({@link UrbanBootstrap}).</li>
  * </ol>
  *
  * <p>Steps 2 through 5 are pinned by
@@ -58,16 +60,13 @@ final class WorldBootstrap {
      *        the persisted state and, once it has checked a city's saved content
      *        revision, resolve it
      */
-    void newWorld(long seed, boolean fresh, int generatorVersion, GameMode initialMode) {
-        java.util.Objects.requireNonNull(initialMode, "initialMode");
-        if (!World.isSupportedGenerator(generatorVersion)) {
-            // Before the reset, so a bad request leaves the live world untouched.
-            throw new IllegalArgumentException("unsupported world generator version "
-                    + generatorVersion);
-        }
+    void newWorld(long seed, boolean fresh, WorldKind kind, GameMode initialMode) {
+        // Before the reset, so a bad request leaves the live world untouched.
+        Objects.requireNonNull(kind, "kind");
+        Objects.requireNonNull(initialMode, "initialMode");
         resetForNewWorld(seed);
         game.gameModes.reset(initialMode);
-        game.world = new World(seed, generatorVersion);
+        game.world = new World(seed, kind);
         if (fresh && game.world.isUrban()) {
             // Resolved before any chunk generates; a load does it once it has checked the saved one.
             game.world.urban.resolveContentRevision();

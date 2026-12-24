@@ -12,6 +12,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.ChunkMesher;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.DistrictMap;
 import com.veylon.world.urban.DistrictPlan;
@@ -39,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * What the dense city costs, part by part, measured through production entry points on the
- * city (generator 20, seed 20260731): world startup; planning, chunk generation, light
+ * city (seed 20260731): world startup; planning, chunk generation, light
  * lists and CPU meshing per chunk in each district; the streaming half of a frame at walking and
  * flight pace; the simulation half in an apartment, a basement, a transit platform, a stronghold
  * yard, a quarantine growth site and a storm with a building fire; and a long journey's retained
@@ -59,7 +60,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class UrbanCityPerformanceTest {
     static final long SEED = 20260731L;
-    static final int GENERATOR = World.GEN_URBAN_ECONOMY;
     static final float DT = 1f / 60f;
     /** Above every roof, mast and treetop of the city: flight never collides with a building. */
     static final float CRUISE_Y = 90f;
@@ -111,7 +111,7 @@ class UrbanCityPerformanceTest {
         Samples allGen = new Samples(), allMesh = new Samples();
         for (var entry : regions.entrySet()) {
             int rx = entry.getValue()[0], rz = entry.getValue()[1];
-            World w = new World(SEED, GENERATOR);
+            World w = new World(SEED, WorldKind.CITY);
             long t = System.nanoTime();
             DistrictPlan plan = w.urban.regionPlan(rx, rz);
             double regionMs = ms(t);
@@ -171,7 +171,7 @@ class UrbanCityPerformanceTest {
         assertTrue(allMesh.pct(0.95) < FRAME_MS, "city chunk tessellation p95 above a whole frame: " + allMesh);
 
         // What one retained city chunk costs the heap, arrays, light lists and object overhead together.
-        World w = new World(SEED, GENERATOR);
+        World w = new World(SEED, WorldKind.CITY);
         w.ensureChunks(8, 8, 2, 10_000); // plans first, so only chunks are counted below
         long before = heapAfterGc();
         int added = 0;
@@ -474,7 +474,7 @@ class UrbanCityPerformanceTest {
 
     static Game city(GameMode mode) {
         Game g = new Game();
-        g.newWorld(SEED, true, GENERATOR, mode);
+        g.newWorld(SEED, true, WorldKind.CITY, mode);
         g.appState = Game.AppState.PLAYING;
         return g;
     }

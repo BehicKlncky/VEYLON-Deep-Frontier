@@ -4,7 +4,7 @@ import com.veylon.entity.CombustionSource;
 import com.veylon.entity.Creature;
 import com.veylon.entity.GameMode;
 import com.veylon.save.SaveSlots;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.UrbanRefuges;
 import org.junit.jupiter.api.Test;
@@ -44,7 +44,7 @@ class AutosaveTest {
     private Game session(GameMode mode) {
         Game g = new Game();
         g.saves.useSlots(slots());
-        g.newWorld(SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR, mode);
+        g.newWorld(SEED, true, WorldKind.WILDERNESS, mode);
         g.appState = Game.AppState.PLAYING;
         g.saves.autosave().permit(true);
         assertTrue(g.saves.startIn(2), "the new world's first save");
@@ -387,7 +387,7 @@ class AutosaveTest {
     void aWorldInNoSlotIsNeverAutosaved() {
         Game g = new Game();
         g.saves.useSlots(slots());
-        g.newWorld(SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR);
+        g.newWorld(SEED, true, WorldKind.WILDERNESS);
         g.appState = Game.AppState.PLAYING;
         g.saves.autosave().permit(true);
         assertFalse(g.saves.bound());

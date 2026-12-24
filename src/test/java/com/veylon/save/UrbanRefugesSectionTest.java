@@ -3,7 +3,7 @@ package com.veylon.save;
 import com.veylon.Game;
 import com.veylon.entity.GameMode;
 import com.veylon.util.Vec3i;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
@@ -21,12 +21,12 @@ class UrbanRefugesSectionTest {
         var site = com.veylon.world.urban.UrbanStarterSite.of(g.world.urban);
         g.world.collectorWater.put(site.collector(), 0f); g.world.campfireFuel.put(site.fire(), 0f);
         Path save = directory.resolve("refuge.sav");
-        assertTrue(SaveSystem.save(g, save)); g.newWorld(42, true, World.GEN_CAVE_IDENTITIES);
+        assertTrue(SaveSystem.save(g, save)); g.newWorld(42, true, WorldKind.WILDERNESS);
         assertTrue(SaveSystem.load(g, save));
         assertEquals(anchor, g.world.urban.refugeAnchor);
         assertEquals(0f, g.world.collectorWater.get(site.collector()));
         assertEquals(0f, g.world.campfireFuel.get(site.fire()));
-        g.newWorld(7, false, World.GEN_URBAN_ECONOMY);
+        g.newWorld(7, false, WorldKind.CITY);
         assertNull(g.world.urban.refugeAnchor, "load bootstrap cannot claim or refill");
         assertTrue(g.world.collectorWater.isEmpty()); assertTrue(g.world.campfireFuel.isEmpty());
     }
@@ -45,7 +45,7 @@ class UrbanRefugesSectionTest {
         }
         Vec3i anchor = g.world.urban.refugeAnchor;
         assertEquals(41, anchor.y());
-        Game wilderness = new Game(); wilderness.newWorld(7, true, World.GEN_CAVE_IDENTITIES);
+        Game wilderness = new Game(); wilderness.newWorld(7, true, WorldKind.WILDERNESS);
         assertDoesNotThrow(() -> UrbanRefugesSection.finishLoad(wilderness));
         assertThrows(IOException.class, () -> UrbanRefugesSection.read(good, wilderness));
     }
@@ -66,7 +66,7 @@ class UrbanRefugesSectionTest {
     }
 
     private static Game session() {
-        Game g = new Game(); g.newWorld(7, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL); return g;
+        Game g = new Game(); g.newWorld(7, true, WorldKind.CITY, GameMode.SURVIVAL); return g;
     }
 
     /** The city with the starter claim and the neighbour's first-floor flat claimed as home. */

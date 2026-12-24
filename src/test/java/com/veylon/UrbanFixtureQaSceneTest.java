@@ -2,7 +2,7 @@ package com.veylon;
 
 import com.veylon.entity.GameMode;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,7 +19,7 @@ class UrbanFixtureQaSceneTest {
     @Test
     void theDayTimelineOpensShattersClosesAndWalksToTheRoof() {
         Game game = new Game();
-        game.newWorld(UrbanFixtureArena.SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        game.newWorld(UrbanFixtureArena.SEED, true, WorldKind.CITY, GameMode.SURVIVAL);
         UrbanFixtureQaScene scene = new UrbanFixtureQaScene(game);
         scene.stage("urban_fixtures");
         for (double t = 0; t < 34 && !scene.reported(); t += 1 / 60.0) {
@@ -42,7 +42,7 @@ class UrbanFixtureQaSceneTest {
     @Test
     void theNightVariantPinsTheHourAndLightsTheRooms() {
         Game game = new Game();
-        game.newWorld(UrbanFixtureArena.SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        game.newWorld(UrbanFixtureArena.SEED, true, WorldKind.CITY, GameMode.SURVIVAL);
         UrbanFixtureQaScene scene = new UrbanFixtureQaScene(game);
         scene.stage("urban_fixtures_night");
         for (double t = 0; t < 14; t += 1 / 60.0) {

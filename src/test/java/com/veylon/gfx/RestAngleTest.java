@@ -10,7 +10,7 @@ import com.veylon.gfx.model.ModelPart;
 import com.veylon.gfx.model.NpcModels;
 import com.veylon.item.ItemType;
 import com.veylon.settlement.NpcArchetype;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,7 @@ class RestAngleTest {
     @Test
     void slungGearHangsAtItsAngleThroughEveryPoseOfThePeopleWhoCarryIt() {
         Game game = new Game();
-        game.newWorld(20_261_126L, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
+        game.newWorld(20_261_126L, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         Npc archer = person(game, NpcArchetype.ARCHER);
         Npc powderman = person(game, NpcArchetype.POWDERMAN);
         Npc guard = person(game, NpcArchetype.GUARD);

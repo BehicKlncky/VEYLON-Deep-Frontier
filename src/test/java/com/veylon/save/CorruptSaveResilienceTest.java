@@ -9,6 +9,7 @@ import com.veylon.item.ItemType;
 import com.veylon.simulation.EventSystem;
 import com.veylon.util.Vec3i;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -181,7 +182,7 @@ class CorruptSaveResilienceTest {
     @Test
     void failedSaveKeepsTheLastCompleteFile(@TempDir Path dir) throws IOException {
         Game game = new Game();
-        game.newWorld(40_111L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(40_111L, true, WorldKind.WILDERNESS);
         Path save = dir.resolve("atomic.dat");
         assertTrue(SaveSystem.save(game, save));
         byte[] complete = Files.readAllBytes(save);
@@ -207,7 +208,7 @@ class CorruptSaveResilienceTest {
         Files.write(truncated, Arrays.copyOf(complete, complete.length - 1));
 
         Game target = new Game();
-        target.newWorld(91_337L, true, World.GEN_CAVE_IDENTITIES);
+        target.newWorld(91_337L, true, WorldKind.WILDERNESS);
         World liveWorld = target.world;
         var livePlayer = target.player;
         float liveHealth = target.player.health;
@@ -225,7 +226,7 @@ class CorruptSaveResilienceTest {
     @Test
     void aSnapshotNoLoadWouldAcceptIsNeverPublished(@TempDir Path dir) throws IOException {
         Game game = new Game();
-        game.newWorld(40_114L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(40_114L, true, WorldKind.WILDERNESS);
         Path save = dir.resolve("limit.dat");
         assertTrue(SaveSystem.save(game, save));
         byte[] complete = Files.readAllBytes(save);
@@ -253,7 +254,7 @@ class CorruptSaveResilienceTest {
     void aSnapshotLargerThanALoadReadsIsNeverPublished(@TempDir Path dir, @TempDir Path elsewhere)
             throws IOException {
         Game game = new Game();
-        game.newWorld(40_117L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(40_117L, true, WorldKind.WILDERNESS);
         Path slot = dir.resolve("slot.dat");
         assertTrue(SaveSystem.save(game, slot));
         byte[] last = Files.readAllBytes(slot);
@@ -293,7 +294,7 @@ class CorruptSaveResilienceTest {
             channel.write(java.nio.ByteBuffer.wrap(new byte[1]), SaveSystem.MAX_SAVE_BYTES);
         }
         Game target = new Game();
-        target.newWorld(91_339L, true, World.GEN_CAVE_IDENTITIES);
+        target.newWorld(91_339L, true, WorldKind.WILDERNESS);
         World liveWorld = target.world;
         assertFalse(SaveSystem.load(target, huge));
         assertSame(liveWorld, target.world, "refused before any world is replaced");
@@ -308,7 +309,7 @@ class CorruptSaveResilienceTest {
     @Test
     void aReplacementThatCannotHappenLeavesTheSlotAndNoTemporaryFile(@TempDir Path dir) throws IOException {
         Game game = new Game();
-        game.newWorld(40_116L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(40_116L, true, WorldKind.WILDERNESS);
         Path slot = dir.resolve("veylon.sav");
         Files.createDirectory(slot);
         Path inside = Files.write(slot.resolve("keep.txt"), new byte[]{1, 2, 3});
@@ -323,21 +324,21 @@ class CorruptSaveResilienceTest {
     }
 
     @Test
-    void unsupportedGeneratorVersionIsRejectedBeforeWorldReplacement(@TempDir Path dir)
+    void aStoredIdThatNamesNoWorldIsRejectedBeforeWorldReplacement(@TempDir Path dir)
             throws IOException {
         Path save = fixture(dir, 40_113L);
         Game target = new Game();
-        target.newWorld(91_338L, true, World.GEN_CAVE_IDENTITIES);
+        target.newWorld(91_338L, true, WorldKind.WILDERNESS);
         World liveWorld = target.world;
 
-        // A generator above the newest, and 1 and 2, which 0.9.2 retired: this build cannot
-        // build their worlds, so the header alone refuses them.
-        for (int generator : new int[]{World.MAX_SUPPORTED_GENERATOR + 1, 1, 2}) {
-            // The generator id ends the header: magic, format, epoch and seed come first.
-            Path named = corrupt(dir, save, SaveHeader.LENGTH - Integer.BYTES, generator);
+        // 21 never named a world; 1, 2 and 19 named generators 0.9.2 retired. The header alone
+        // refuses them.
+        for (int storedId : new int[]{21, 1, 2, 19}) {
+            // The stored id ends the header: magic, format, epoch and seed come first.
+            Path named = corrupt(dir, save, SaveHeader.LENGTH - Integer.BYTES, storedId);
             LoadResult result = SaveSystem.open(target, named);
-            assertEquals(LoadResult.Outcome.DAMAGED, result.outcome(), "generator " + generator);
-            assertEquals("unsupported world generator version " + generator, result.reason());
+            assertEquals(LoadResult.Outcome.DAMAGED, result.outcome(), "stored id " + storedId);
+            assertEquals("no world has the stored id " + storedId, result.reason());
             assertFalse(SaveSystem.load(target, named));
             assertSame(liveWorld, target.world);
         }
@@ -355,7 +356,7 @@ class CorruptSaveResilienceTest {
      */
     private static Path fixture(Path dir, long seed) {
         Game game = new Game();
-        game.newWorld(seed, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(seed, true, WorldKind.WILDERNESS);
         game.player.inventory.add(ItemType.IRON_INGOT, 3);
 
         game.world.changedBlocks.clear();

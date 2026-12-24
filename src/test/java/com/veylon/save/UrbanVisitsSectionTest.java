@@ -2,7 +2,7 @@ package com.veylon.save;
 
 import com.veylon.Game;
 import com.veylon.entity.GameMode;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.UrbanIds;
 import com.veylon.world.urban.UrbanVisits;
 import org.junit.jupiter.api.Test;
@@ -28,7 +28,7 @@ class UrbanVisitsSectionTest {
 
     private static Game city() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, WorldKind.CITY, GameMode.SURVIVAL);
         return g;
     }
 
@@ -114,7 +114,7 @@ class UrbanVisitsSectionTest {
     @Test
     void theWildernessRefusesTheSectionAndWritesNone() throws Exception {
         Game wild = new Game();
-        wild.newWorld(SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
+        wild.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         Path plain = directory.resolve("wild.sav");
         assertTrue(SaveSystem.save(wild, plain));
         byte[] saved = Files.readAllBytes(plain);

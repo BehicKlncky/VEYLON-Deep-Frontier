@@ -69,7 +69,7 @@ final class UrbanCatalogueQaScene extends UrbanRouteScene {
         Inventory inv = game.player.inventory;
         inv.set(7, new ItemStack(ItemType.IRON_SPEAR, 1));
         inv.set(8, new ItemStack(ItemType.IRON_PICKAXE, 1));
-        System.out.println("[urban-catalogue] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion
+        System.out.println("[urban-catalogue] stage seed=" + game.world.seed + " world=" + game.world.kind.label()
                 + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT)
                 + " evidence=staged-poses-between-buildings,staged-kit(spear,pry-tool);"
                 + " input-seam(W,F,1-9,LMB) inside buildings; generated-geometry; normal-simulation");

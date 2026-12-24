@@ -5,6 +5,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Fixtures;
 import com.veylon.world.VoxelClearance;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -28,7 +29,7 @@ class SurvivorSitesTest {
     void campsHoldTheGroundFloorOfAHeldWalkUpOutsideTheStarterAndTheQuarantine() {
         int camps = 0;
         for (long seed : DESIGN_SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_ECONOMY);
+            World w = new World(seed, WorldKind.CITY);
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
                     DistrictPlan plan = w.urban.regionPlan(rx, rz);
@@ -68,7 +69,7 @@ class SurvivorSitesTest {
     void hiddenRefugesShelterCiviliansInTheSealedCellarOutOfReachOfTheHall() {
         int refuges = 0;
         for (long seed : DESIGN_SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_ECONOMY);
+            World w = new World(seed, WorldKind.CITY);
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
                     SurvivorSites.Site refuge = w.urban.sites(rx, rz).refuge();
@@ -112,7 +113,7 @@ class SurvivorSitesTest {
     @Test
     void everyDesignSeedHasACampAndARefugeWithinTwoRegionsOfTheSpawn() {
         for (long seed : DESIGN_SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_ECONOMY);
+            World w = new World(seed, WorldKind.CITY);
             boolean camp = false, refuge = false;
             for (int rz = -2; rz <= 2; rz++) {
                 for (int rx = -2; rx <= 2; rx++) {
@@ -128,7 +129,7 @@ class SurvivorSitesTest {
     @Test
     void sitePlansArePureStableAndResolvableByTheirBuildingId() {
         for (long seed : new long[]{20_260_731L, -4_242L}) {
-            World a = new World(seed, World.GEN_URBAN_ECONOMY), b = new World(seed, World.GEN_URBAN_ECONOMY);
+            World a = new World(seed, WorldKind.CITY), b = new World(seed, WorldKind.CITY);
             List<SurvivorSites.Site> first = new ArrayList<>(), second = new ArrayList<>();
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {

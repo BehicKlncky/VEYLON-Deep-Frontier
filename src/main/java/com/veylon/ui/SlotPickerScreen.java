@@ -8,7 +8,7 @@ import com.veylon.save.SaveHeader;
 import com.veylon.save.SaveSlots;
 import com.veylon.save.SaveStamp;
 import com.veylon.save.SaveSummary;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -272,7 +272,7 @@ public final class SlotPickerScreen {
 
     private static String[] holds(SaveSlots.Slot slot, ZoneId zone) {
         return switch (slot.state()) {
-            case READY -> new String[]{"It holds: " + worldLine(slot.current().generator(), slot.summary()),
+            case READY -> new String[]{"It holds: " + worldLine(slot.current().kind(), slot.summary()),
                     timeLine(slot.summary()) + " · saved " + when(slot.summary().savedAt(), zone)};
             case OTHER_VERSION -> new String[]{"It holds a save from another version of VEYLON."};
             case DAMAGED -> new String[]{slot.currentExists() ? "It holds a damaged save."
@@ -284,7 +284,7 @@ public final class SlotPickerScreen {
     private static String[] restoring(SaveSlots.Slot slot, ZoneId zone) {
         SaveSummary backup = slot.backup().summary();
         return new String[]{"From its backup of " + when(backup.savedAt(), zone) + ":",
-                worldLine(slot.backup().inspection().generator(), backup) + " · " + timeLine(backup),
+                worldLine(slot.backup().inspection().kind(), backup) + " · " + timeLine(backup),
                 slot.currentExists() ? "The damaged save is set aside in the saves folder, not deleted."
                         : "The backup becomes the slot's save again."};
     }
@@ -292,7 +292,7 @@ public final class SlotPickerScreen {
     /** The lines a slot's card shows under its name. */
     public String[] lines(SaveSlots.Slot slot, ZoneId zone) {
         return switch (slot.state()) {
-            case READY -> new String[]{worldLine(slot.current().generator(), slot.summary()), timeLine(slot.summary()),
+            case READY -> new String[]{worldLine(slot.current().kind(), slot.summary()), timeLine(slot.summary()),
                     slot.summary().place(), savedLine(slot.summary(), zone)};
             case EMPTY -> new String[]{purpose == Purpose.NEW ? "A new world can start here." : "Nothing is saved here."};
             case OTHER_VERSION -> new String[]{slot.current().problem().message(), "The file is left as it is."};
@@ -307,7 +307,7 @@ public final class SlotPickerScreen {
         }
         SaveSummary backup = slot.backup().summary();
         return new String[]{what, "Its backup from " + when(backup.savedAt(), zone) + " can be restored with R:",
-                worldLine(slot.backup().inspection().generator(), backup) + " · " + timeLine(backup)};
+                worldLine(slot.backup().inspection().kind(), backup) + " · " + timeLine(backup)};
     }
 
     /** The tag at a card's right edge. */
@@ -320,9 +320,9 @@ public final class SlotPickerScreen {
         };
     }
 
-    /** "The abandoned city · Survival": the world kind from the generator, the mode and the mark. */
-    public static String worldLine(int generator, SaveSummary summary) {
-        String world = World.isUrbanGenerator(generator) ? "The abandoned city" : "The wilderness";
+    /** "The abandoned city · Survival": the world, the mode and the mark. */
+    public static String worldLine(WorldKind kind, SaveSummary summary) {
+        String world = kind == WorldKind.CITY ? "The abandoned city" : "The wilderness";
         String mode = summary.mode() == GameMode.CREATIVE ? "Creative"
                 : summary.creativeMarked() ? "Survival, a Creative world" : "Survival";
         return world + " · " + mode;

@@ -2,6 +2,7 @@ package com.veylon.world.urban;
 
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,7 +12,7 @@ class UrbanStarterGenerationTest {
     @Test
     void courtyardUtilityAndFurnishedStarterSlicesAreIndependentOfChunkOrder() {
         for (long seed : new long[]{20260731, -4242, 7, 0, 987654321, -9000000000000000000L}) {
-            World a = new World(seed, World.GEN_URBAN_ECONOMY), b = new World(seed, World.GEN_URBAN_ECONOMY);
+            World a = new World(seed, WorldKind.CITY), b = new World(seed, WorldKind.CITY);
             var site = UrbanStarterSite.of(a.urban); var court = a.urban.regionPlan(0, 0).superblock(5).bounds();
             var order = new ArrayList<int[]>();
             for (int cx = Math.floorDiv(court.x0() - 1, 16); cx <= Math.floorDiv(court.x1() + 1, 16); cx++) {

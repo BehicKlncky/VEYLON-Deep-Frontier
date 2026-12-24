@@ -3,6 +3,7 @@ package com.veylon.world.urban;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan.FixtureKind;
 import org.junit.jupiter.api.Test;
 
@@ -30,7 +31,7 @@ class RoofOpeningFallbackTest {
     @Test
     void theTwoParcelsThatCouldNotBePlannedPlanAsTheyWereMeantToBe() {
         for (Case c : CASES) {
-            World w = new World(c.seed(), World.GEN_URBAN_ECONOMY);
+            World w = new World(c.seed(), WorldKind.CITY);
             w.urban.resolveContentRevision();
             DistrictPlan district = w.urban.regionPlan(c.rx(), c.rz());
             RouteCatalogue routes = w.urban.routes(c.rx(), c.rz());
@@ -61,7 +62,7 @@ class RoofOpeningFallbackTest {
     @Test
     void theRoofNextDoorKeepsItsOpeningAndLooksOntoAWholeParapet() {
         for (Case c : CASES) {
-            World w = new World(c.seed(), World.GEN_URBAN_ECONOMY);
+            World w = new World(c.seed(), WorldKind.CITY);
             w.urban.resolveContentRevision();
             RouteCatalogue routes = w.urban.routes(c.rx(), c.rz());
             RouteCatalogue.Connector joint = routes.connectors().stream()
@@ -101,7 +102,7 @@ class RoofOpeningFallbackTest {
         List<String> found = new ArrayList<>();
         int openings = 0;
         for (long seed : seeds) {
-            World w = new World(seed, World.GEN_URBAN_ECONOMY);
+            World w = new World(seed, WorldKind.CITY);
             w.urban.resolveContentRevision();
             for (int rz = -3; rz <= 3; rz++) {
                 for (int rx = -3; rx <= 3; rx++) {

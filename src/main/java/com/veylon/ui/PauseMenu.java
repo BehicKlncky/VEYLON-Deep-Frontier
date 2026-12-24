@@ -3,6 +3,7 @@ package com.veylon.ui;
 import com.veylon.Game;
 import com.veylon.engine.UiRenderer;
 import com.veylon.entity.GameMode;
+import com.veylon.world.WorldKind;
 
 /** Escape menu with the world's game mode and a controls reference. */
 public class PauseMenu {
@@ -39,7 +40,7 @@ public class PauseMenu {
         boolean creative = g.gameMode() == GameMode.CREATIVE;
         ui.textCentered(w / 2f, y0 + 72, 1.2f, modeLabel(g.gameMode(), g.creativeMarked()),
                 creative ? 1f : 0.55f, creative ? 0.8f : 0.88f, creative ? 0.4f : 0.9f, 1f);
-        ui.textCentered(w / 2f, y0 + 94, 1.1f, worldLine(city, g.world.seed),
+        ui.textCentered(w / 2f, y0 + 94, 1.1f, worldLine(g.world.kind, g.world.seed),
                 city ? 0.90f : 0.80f, city ? 0.72f : 0.94f, city ? 0.42f : 0.95f, 1f);
 
         float oy = y0 + 102 + extra;
@@ -76,8 +77,8 @@ public class PauseMenu {
      * Under the mode: which world this is and its seed, so a player can share it (0.9.1 milestone 06,
      * B01). The names are NEW FRONTIER's working names until the canon's replace them (D-26).
      */
-    public static String worldLine(boolean city, long seed) {
-        return (city ? "The abandoned city" : "The wilderness") + "  /  seed " + seed;
+    public static String worldLine(WorldKind kind, long seed) {
+        return (kind == WorldKind.CITY ? "The abandoned city" : "The wilderness") + "  /  seed " + seed;
     }
 
     private static final String[] WILDERNESS = {

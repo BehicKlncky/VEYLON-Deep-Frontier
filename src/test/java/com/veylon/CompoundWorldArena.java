@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Generated city worlds (generator 20) for the milestone-17 tests: the planned stronghold and raider yard
+ * Generated city worlds for the milestone-17 tests: the planned stronghold and raider yard
  * nearest the spawn, and the production frame step. Only the player's pose, the clock and, where a
  * test says so, an infected body are staged; guards, gates, needs and storage go through the
  * game's own ticks and commands.

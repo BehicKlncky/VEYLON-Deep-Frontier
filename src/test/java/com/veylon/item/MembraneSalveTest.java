@@ -1,6 +1,7 @@
 package com.veylon.item;
 
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -14,7 +15,7 @@ class MembraneSalveTest {
 
     @Test
     void theCityWorksTwoPoulticesFromASacAndAFibreByHand() {
-        List<Recipe> recipes = CraftingSystem.recipesFor(new World(7, World.GEN_URBAN_ECONOMY));
+        List<Recipe> recipes = CraftingSystem.recipesFor(new World(7, WorldKind.CITY));
         Recipe salve = recipes.stream()
                 .filter(r -> r.ingredients.containsKey(ItemType.MEMBRANE_SAC))
                 .findFirst().orElseThrow();

@@ -1,7 +1,7 @@
 package com.veylon;
 
 import com.veylon.entity.GameMode;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.EncounterAnchors;
 import com.veylon.world.urban.UrbanSpecies;
 
@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * Generated city worlds (generator 20) for the milestone-15 population and save tests: the planned
+ * Generated city worlds for the milestone-15 population and save tests: the planned
  * anchors of every species near the spawn, and the production admission gate. Only the
  * observer's pose is staged.
  */
@@ -22,7 +22,7 @@ public final class EcologyWorldArena {
 
     public static Game session(long seed, GameMode mode) {
         Game g = new Game();
-        g.newWorld(seed, true, World.GEN_URBAN_ECONOMY, mode);
+        g.newWorld(seed, true, WorldKind.CITY, mode);
         return g;
     }
 

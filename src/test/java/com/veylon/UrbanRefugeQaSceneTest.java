@@ -2,7 +2,7 @@ package com.veylon;
 
 import com.veylon.entity.GameMode;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.RefugeExposure;
 import com.veylon.world.urban.UrbanRefuges;
@@ -20,7 +20,7 @@ class UrbanRefugeQaSceneTest {
     @EnumSource(value = GameMode.class, names = {"SURVIVAL", "CREATIVE"})
     void theTourSetsUpAHomeMeetsRealThreatsSleepsSafeAndIsRefusedTheCampsBed(GameMode mode) {
         Game game = new Game();
-        game.newWorld(RefugeWorldArena.SEED, true, World.GEN_URBAN_ECONOMY, mode);
+        game.newWorld(RefugeWorldArena.SEED, true, WorldKind.CITY, mode);
         game.appState = Game.AppState.PLAYING;
         UrbanQaScenes scenes = new UrbanQaScenes(game);
         HotkeyRouter router = new HotkeyRouter(game);
@@ -57,7 +57,7 @@ class UrbanRefugeQaSceneTest {
     @Test
     void theTourRefusesTheWilderness() {
         Game game = new Game();
-        game.newWorld(7, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
+        game.newWorld(7, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         assertThrows(IllegalStateException.class, () -> new UrbanQaScenes(game).stage("urban_refuge"));
     }
 }

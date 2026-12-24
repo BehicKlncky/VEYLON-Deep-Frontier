@@ -62,7 +62,7 @@ final class UrbanUndergroundQaScene extends UrbanRouteScene {
         Inventory inv = game.player.inventory;
         inv.set(7, new ItemStack(ItemType.IRON_SPEAR, 1));
         inv.set(6, new ItemStack(ItemType.TORCH, 4));
-        System.out.println("[urban-underground] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion
+        System.out.println("[urban-underground] stage seed=" + game.world.seed + " world=" + game.world.kind.label()
                 + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT)
                 + " evidence=walked-legs(W,F,right-click,mouse-look); staged-poses-between-legs,staged-clock,"
                 + "staged-kit(spear,torches); generated-geometry; normal-simulation");

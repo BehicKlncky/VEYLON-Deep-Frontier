@@ -6,6 +6,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.VoxelClearance;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -27,7 +28,7 @@ class VehicleSitesTest {
     @Test
     void wrecksStandInOneLaneOfALocalStreetClearOfCrossingsWaterHazardsLotsAndGates() {
         for (long seed : DESIGN_SEEDS) {
-            World w = new World(seed, World.GEN_URBAN_ECONOMY);
+            World w = new World(seed, WorldKind.CITY);
             int nearSpawn = 0;
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) {
@@ -85,7 +86,7 @@ class VehicleSitesTest {
     @Test
     void wrecksAreTheSameWhateverOrderTheCityIsPlannedIn() {
         for (long seed : new long[]{DESIGN_SEEDS[0], DESIGN_SEEDS[2]}) {
-            World a = new World(seed, World.GEN_URBAN_ECONOMY), b = new World(seed, World.GEN_URBAN_ECONOMY);
+            World a = new World(seed, WorldKind.CITY), b = new World(seed, WorldKind.CITY);
             List<String> forward = new ArrayList<>(), backward = new ArrayList<>();
             for (int rz = -RANGE; rz <= RANGE; rz++) {
                 for (int rx = -RANGE; rx <= RANGE; rx++) { forward.add(String.valueOf(a.urban.vehicles(rx, rz))); }
@@ -99,7 +100,7 @@ class VehicleSitesTest {
 
     @Test
     void aWreckHasAnEngineABodyAndACabinOverItsMiddle() {
-        World w = new World(DESIGN_SEEDS[0], World.GEN_URBAN_ECONOMY);
+        World w = new World(DESIGN_SEEDS[0], WorldKind.CITY);
         VehicleSites.Wreck wreck = nearest(w);
         List<Vec3i> cells = wreck.cells();
         assertEquals(12, cells.size(), "eight cells in the lower course and four in the cabin");
@@ -120,8 +121,8 @@ class VehicleSitesTest {
 
     @Test
     void aGeneratedWreckIsWholeInEveryChunkOrderAndTheStreetPastItStaysOpen() {
-        World forward = new World(DESIGN_SEEDS[1], World.GEN_URBAN_ECONOMY);
-        World backward = new World(DESIGN_SEEDS[1], World.GEN_URBAN_ECONOMY);
+        World forward = new World(DESIGN_SEEDS[1], WorldKind.CITY);
+        World backward = new World(DESIGN_SEEDS[1], WorldKind.CITY);
         VehicleSites.Wreck wreck = nearest(forward);
         List<long[]> chunks = chunksAround(wreck);
         for (long[] c : chunks) { forward.getOrCreateChunk((int) c[0], (int) c[1]); }

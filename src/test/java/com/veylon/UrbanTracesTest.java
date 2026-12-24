@@ -3,7 +3,7 @@ package com.veylon;
 import com.veylon.entity.GameMode;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.SurvivorSites;
 import com.veylon.world.urban.UrbanTraces;
@@ -109,7 +109,7 @@ class UrbanTracesTest {
 
     private static Game city() {
         Game game = new Game();
-        game.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.CREATIVE);
+        game.newWorld(SEED, true, WorldKind.CITY, GameMode.CREATIVE);
         return game;
     }
 }

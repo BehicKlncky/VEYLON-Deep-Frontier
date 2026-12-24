@@ -8,6 +8,7 @@ import com.veylon.world.Chunk;
 import com.veylon.world.Poi;
 import com.veylon.world.World;
 import com.veylon.world.WorldGenerator;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -172,7 +173,7 @@ class PlayerEnvironmentSystemTest {
 
     private static Game worldAt(long seed) {
         Game game = new Game();
-        game.newWorld(seed, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(seed, true, WorldKind.WILDERNESS);
         return game;
     }
 

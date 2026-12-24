@@ -3,7 +3,7 @@ package com.veylon;
 import com.veylon.entity.GameMode;
 import com.veylon.simulation.WeatherSystem;
 import com.veylon.world.Biome;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.UrbanDistrict;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +23,7 @@ class DayCurveQaSceneTest {
     @Test
     void inTheWildernessTheSceneReadsTheMeadowAtNoonAndBeforeDawn() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         DayCurveQaScene scene = play(g);
         assertEquals("meadow", scene.place());
         assertEquals(Biome.MEADOW, g.world.biomeAt(feetX(g), feetZ(g)));
@@ -33,7 +33,7 @@ class DayCurveQaSceneTest {
     @Test
     void inTheCityTheSceneReadsTheIndustrialYardsUnderTheSky() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.DEFAULT_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, WorldKind.DEFAULT, GameMode.SURVIVAL);
         DayCurveQaScene scene = play(g);
         assertEquals("industrial yards", scene.place());
         assertEquals(UrbanDistrict.INDUSTRIAL, g.world.urban.districtAt(feetX(g), feetZ(g)));

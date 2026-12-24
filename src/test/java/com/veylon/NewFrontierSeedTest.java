@@ -5,6 +5,7 @@ import com.veylon.ui.NewFrontierScreen;
 import com.veylon.ui.SlotPickerScreen;
 import com.veylon.ui.TitleScreen;
 import com.veylon.world.Chunk;
+import com.veylon.world.WorldKind;
 import com.veylon.world.WorldSeed;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -135,7 +136,7 @@ class NewFrontierSeedTest {
         }
         assertEquals("scwr", screen.typedSeed(), "S, C, W and R type letters");
         assertEquals(com.veylon.entity.GameMode.SURVIVAL, screen.selectedMode(), "instead of choosing the mode");
-        assertTrue(screen.showsCity(), "or the world");
+        assertSame(WorldKind.CITY, screen.selectedKind(), "or the world");
         assertEquals(WorldSeed.of("scwr"), screen.seed());
         assertEquals("These words make seed " + WorldSeed.of("scwr") + ".", screen.seedNote());
 

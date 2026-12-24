@@ -4,7 +4,7 @@ import com.veylon.Game;
 import com.veylon.entity.GameMode;
 import com.veylon.entity.Npc;
 import com.veylon.simulation.SimulationScheduler;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,7 +23,7 @@ class DeathBeforeDormancyTest {
     @Test
     void aResidentKilledJustBeforeTheirSettlementGoesDormantDiesOnceWithEverythingADeathBrings() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         Settlement village = peacefulSettlement(g);
         assertNotNull(village, "a generated settlement that does not fight the player");
         g.world.layoutFor(village);

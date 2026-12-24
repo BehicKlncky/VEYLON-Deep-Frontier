@@ -4,7 +4,7 @@ import com.veylon.entity.GameMode;
 import com.veylon.settlement.Settlement;
 import com.veylon.settlement.UrbanSite;
 import com.veylon.settlement.UrbanSiteDirector;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -19,7 +19,7 @@ class UrbanSurvivorQaSceneTest {
     @EnumSource(value = GameMode.class, names = {"SURVIVAL", "CREATIVE"})
     void theTourFindsHelpsMovesAndRevisitsTheSurvivors(GameMode mode) {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, mode);
+        game.newWorld(20260731, true, WorldKind.CITY, mode);
         game.appState = Game.AppState.PLAYING;
         UrbanQaScenes scenes = new UrbanQaScenes(game);
         HotkeyRouter router = new HotkeyRouter(game);
@@ -51,7 +51,7 @@ class UrbanSurvivorQaSceneTest {
     @Test
     void theTourRefusesTheWilderness() {
         Game game = new Game();
-        game.newWorld(7, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
+        game.newWorld(7, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         assertThrows(IllegalStateException.class, () -> new UrbanQaScenes(game).stage("urban_survivors"));
     }
 }

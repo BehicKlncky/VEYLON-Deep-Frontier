@@ -10,6 +10,7 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.UrbanIds;
 import com.veylon.world.urban.UrbanUtilities;
@@ -144,7 +145,7 @@ class UrbanUtilitiesSectionTest {
     @Test
     void theSectionInTheWildernessIsRejected() throws IOException {
         Game wild = SurvivorWorldArena.session(RefugeWorldArena.SEED, GameMode.SURVIVAL,
-                World.WILDERNESS_NEW_WORLD_GENERATOR, new com.veylon.engine.AudioManager());
+                WorldKind.WILDERNESS, new com.veylon.engine.AudioManager());
         assertFalse(UrbanUtilitiesSection.manages(wild), "no utility rules outside the city");
         Path file = directory.resolve("wild.sav");
         assertTrue(SaveSystem.save(wild, file));

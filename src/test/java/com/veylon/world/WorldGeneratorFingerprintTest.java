@@ -103,7 +103,7 @@ class WorldGeneratorFingerprintTest {
         List<String> moved = new ArrayList<>();
         for (Pin pin : CITY_PINS) {
             for (int i = 0; i < SEEDS.length; i++) {
-                long actual = pin.fingerprint().of(SEEDS[i], World.GEN_URBAN_ECONOMY);
+                long actual = pin.fingerprint().of(SEEDS[i], WorldKind.CITY);
                 if (actual != pin.recorded()[i]) {
                     moved.add(String.format("%s, seed %d: recorded 0x%016xL, generated 0x%016xL",
                             pin.kind(), SEEDS[i], pin.recorded()[i], actual));
@@ -111,10 +111,10 @@ class WorldGeneratorFingerprintTest {
             }
         }
         assertTrue(moved.isEmpty(), () -> """
-                The city (generator 20) changed:
+                The city changed:
                   %s
 
-                Generator 20 is what every new city world generates. A refactor or an
+                This is what every new city generates. A refactor or an
                 optimization must leave it bit-identical (0.9.2 D-02):
                 if the change was not meant to alter the city, it is a bug. A change meant to
                 alter it re-records these pins, and SaveEpochGuardTest decides whether the save
@@ -128,7 +128,7 @@ class WorldGeneratorFingerprintTest {
     /** A function of {@link WorldFingerprints}: a fingerprint of what a generator makes from a seed. */
     @FunctionalInterface
     private interface Fingerprint {
-        long of(long seed, int generatorVersion);
+        long of(long seed, WorldKind kind);
     }
 
     private static Pin pin(String kind, Fingerprint fingerprint, long... recorded) {
@@ -139,26 +139,26 @@ class WorldGeneratorFingerprintTest {
     void generatedTerrainMatchesTheRecordedFingerprint() {
         List<String> moved = new ArrayList<>();
         for (int i = 0; i < SEEDS.length; i++) {
-            long actual = WorldFingerprints.terrain(SEEDS[i], World.GEN_CAVE_IDENTITIES);
+            long actual = WorldFingerprints.terrain(SEEDS[i], WorldKind.WILDERNESS);
             if (actual != TERRAIN_FINGERPRINTS[i]) {
                 moved.add(String.format("seed %d: recorded 0x%016xL, generated 0x%016xL",
                         SEEDS[i], TERRAIN_FINGERPRINTS[i], actual));
             }
         }
         assertTrue(moved.isEmpty(), () -> """
-                Generator %d output changed for %d of %d seeds:
+                The %s changed for %d of %d seeds:
                   %s
 
                 Terrain is part of the save contract: saves re-derive it from the
-                seed plus the generator version they recorded, so this rewrites the
-                world under every existing save pinned to generator %d.
+                seed plus the world they recorded, so this rewrites the
+                world under every existing save of the %s.
 
                 If the change was not meant to alter output, it is a bug -- a
-                refactor or optimization must be bit-identical. Only the generators
-                new worlds use (3 and 20) may change on purpose: re-record their pins
-                and let SaveEpochGuardTest decide whether the save epoch must rise.""".formatted(
-                World.GEN_CAVE_IDENTITIES, moved.size(), SEEDS.length, String.join("\n  ", moved),
-                World.GEN_CAVE_IDENTITIES));
+                refactor or optimization must be bit-identical. A change meant to alter
+                the world re-records its pins and
+                lets SaveEpochGuardTest decide whether the save epoch must rise.""".formatted(
+                WorldKind.WILDERNESS, moved.size(), SEEDS.length, String.join("\n  ", moved),
+                WorldKind.WILDERNESS));
     }
 
     @Test
@@ -169,7 +169,7 @@ class WorldGeneratorFingerprintTest {
         // change there is attributed to the query rather than to the terrain.
         List<String> moved = new ArrayList<>();
         for (int i = 0; i < SEEDS.length; i++) {
-            long actual = WorldFingerprints.columnQueries(SEEDS[i], World.GEN_CAVE_IDENTITIES);
+            long actual = WorldFingerprints.columnQueries(SEEDS[i], WorldKind.WILDERNESS);
             if (actual != COLUMN_QUERY_FINGERPRINTS[i]) {
                 moved.add(String.format("seed %d: recorded 0x%016xL, generated 0x%016xL",
                         SEEDS[i], COLUMN_QUERY_FINGERPRINTS[i], actual));
@@ -182,7 +182,7 @@ class WorldGeneratorFingerprintTest {
     @Test
     void theFingerprintWouldNoticeASingleChangedBlock() {
         // A fingerprint that ignored most of the chunk would pass forever.
-        World world = new World(SEEDS[0], World.GEN_CAVE_IDENTITIES);
+        World world = new World(SEEDS[0], WorldKind.WILDERNESS);
         Chunk chunk = world.getOrCreateChunk(0, 0);
         long before = WorldFingerprints.chunk(chunk);
 

@@ -2,7 +2,7 @@ package com.veylon.settlement;
 
 import com.veylon.Game;
 import com.veylon.util.Vec3i;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -242,7 +242,7 @@ class DormantSettlementSimulationTest {
 
     private static Game world() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES);
+        g.newWorld(SEED, true, WorldKind.WILDERNESS);
         return g;
     }
 

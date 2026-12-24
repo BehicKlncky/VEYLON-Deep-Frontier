@@ -8,6 +8,7 @@ import com.veylon.save.SaveSystem;
 import com.veylon.ui.SlotPickerScreen;
 import com.veylon.ui.TitleScreen;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -70,7 +71,7 @@ class SaveRefusalRoutingTest {
         Files.write(slots.current(1), older);
         Game game = new Game();
         game.saves.useSlots(slots);
-        game.newWorld(20_261_121L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(20_261_121L, true, WorldKind.WILDERNESS);
         game.appState = Game.AppState.PLAYING;
         World live = game.world;
         var player = game.player;
@@ -107,7 +108,7 @@ class SaveRefusalRoutingTest {
     void f9OnAnEmptySlotSaysSo() {
         Game game = new Game();
         game.saves.useSlots(slots);
-        game.newWorld(20_261_122L, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(20_261_122L, true, WorldKind.WILDERNESS);
         game.appState = Game.AppState.PLAYING;
         game.input.onKey(GLFW_KEY_F9, GLFW_PRESS);
         new HotkeyRouter(game).update();
@@ -128,7 +129,7 @@ class SaveRefusalRoutingTest {
 
     private byte[] saveOf(long seed) throws Exception {
         Game game = new Game();
-        game.newWorld(seed, true, World.GEN_CAVE_IDENTITIES);
+        game.newWorld(seed, true, WorldKind.WILDERNESS);
         Path file = directory.resolve("written-" + seed + ".sav");
         assertTrue(SaveSystem.save(game, file));
         byte[] bytes = Files.readAllBytes(file);

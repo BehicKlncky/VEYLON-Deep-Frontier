@@ -8,7 +8,7 @@ import com.veylon.entity.GameMode;
 import com.veylon.item.ItemStack;
 import com.veylon.item.ItemType;
 import com.veylon.simulation.SimulationScheduler;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -107,7 +107,7 @@ class CarcassArrowsSaveTest {
      */
     private Game deerShotDead(int arrows) {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         g.entities.creatures.clear();
         g.entities.carcasses.clear();
         Creature deer = g.entities.spawnCreature(g.world, CreatureType.DEER,

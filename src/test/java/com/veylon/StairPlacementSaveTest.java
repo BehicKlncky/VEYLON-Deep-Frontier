@@ -7,7 +7,7 @@ import com.veylon.item.ItemType;
 import com.veylon.save.SaveSystem;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.UrbanRevision;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -22,7 +22,7 @@ class StairPlacementSaveTest {
     @Test
     void placementBreakReplacementAndProductionLoadRetainDirectionAndOneItemForm() {
         Game game = new Game();
-        game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        game.newWorld(20260731, true, WorldKind.CITY, GameMode.SURVIVAL);
         game.world.getOrCreateChunk(0, 0);
         game.player.pos.set(2.5f, 70, 2.5f);
         game.player.inventory.set(game.player.hotbarSel, new ItemStack(ItemType.STAIRS, 8));
@@ -43,9 +43,9 @@ class StairPlacementSaveTest {
         Path save = directory.resolve("stairs.sav");
         assertTrue(SaveSystem.save(game, save));
         Game loaded = new Game();
-        loaded.newWorld(1, true, World.GEN_URBAN_ECONOMY, GameMode.CREATIVE);
+        loaded.newWorld(1, true, WorldKind.CITY, GameMode.CREATIVE);
         assertTrue(SaveSystem.load(loaded, save));
-        assertEquals(World.GEN_URBAN_ECONOMY, loaded.world.generatorVersion);
+        assertEquals(WorldKind.CITY, loaded.world.kind);
         assertEquals(UrbanRevision.LAYOUT_ECONOMY, loaded.world.urban.layoutRevision());
         loaded.world.getOrCreateChunk(0, 0);
         assertSame(BlockType.STAIRS_EAST, loaded.world.getBlock(8, 70, 8));

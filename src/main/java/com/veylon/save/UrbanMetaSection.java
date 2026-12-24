@@ -47,8 +47,7 @@ final class UrbanMetaSection {
     static void read(byte[] payload, Game game) throws IOException {
         UrbanWorldState urban = game.world.urban;
         if (urban == null) {
-            throw new IOException("urban.meta section in a non-urban world (generator "
-                    + game.world.generatorVersion + ")");
+            throw new IOException("the wilderness holds no urban.meta section");
         }
         try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {
             int version = in.readInt();
@@ -77,7 +76,7 @@ final class UrbanMetaSection {
         }
     }
 
-    /** Refuses an urban save without the section. */
+    /** Refuses a city save without the section. */
     static void finishLoad(Game game) throws IOException {
         UrbanWorldState urban = game.world.urban;
         if (urban != null && !urban.contentRevisionResolved()) {

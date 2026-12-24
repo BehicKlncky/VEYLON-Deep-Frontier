@@ -3,6 +3,7 @@ package com.veylon.entity;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -191,7 +192,7 @@ class PlayerMovementSystemTest {
     }
 
     private static World flatWorld(int minCx, int maxCx, int minCz, int maxCz) {
-        World world = new World(991L, World.GEN_CAVE_IDENTITIES);
+        World world = new World(991L, WorldKind.WILDERNESS);
         // Generate every chunk before flattening any, so no neighbour's trees reach the arena.
         for (int cx = minCx; cx <= maxCx; cx++) {
             for (int cz = minCz; cz <= maxCz; cz++) {

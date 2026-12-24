@@ -10,7 +10,7 @@ import com.veylon.ui.NewFrontierScreen;
 import com.veylon.ui.PauseMenu;
 import com.veylon.ui.SlotPickerScreen;
 import com.veylon.ui.TitleScreen;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -67,19 +67,19 @@ class ModeSelectionRoutingTest {
         Game game = new Game();
         NewFrontierScreen screen = game.newFrontierScreen;
         screen.open();
-        assertTrue(screen.showsCity(), "26: the abandoned city is the new world");
+        assertSame(WorldKind.CITY, screen.selectedKind(), "26: the abandoned city is the new world");
         assertEquals(NewFrontierScreen.CITY_NOTE, screen.worldNote());
         press(game, screen, GLFW_KEY_C);
         assertEquals(NewFrontierScreen.Action.NONE, press(game, screen, GLFW_KEY_W));
-        assertFalse(screen.showsCity(), "26: W chooses the wilderness");
+        assertSame(WorldKind.WILDERNESS, screen.selectedKind(), "26: W chooses the wilderness");
         assertEquals(GameMode.CREATIVE, screen.selectedMode(), "the world key leaves the mode alone");
         assertEquals(NewFrontierScreen.WILDERNESS_NOTE, screen.worldNote());
         assertEquals("Hunger, weather, wounds and wildlife.", screen.description(GameMode.SURVIVAL)[0]);
         press(game, screen, GLFW_KEY_W);
-        assertTrue(screen.showsCity(), "W switches back");
+        assertSame(WorldKind.CITY, screen.selectedKind(), "W switches back");
         press(game, screen, GLFW_KEY_W);
         screen.open();
-        assertTrue(screen.showsCity(), "26: every opening returns to the city");
+        assertSame(WorldKind.CITY, screen.selectedKind(), "26: every opening returns to the city");
         assertEquals(GameMode.SURVIVAL, screen.selectedMode());
     }
 
@@ -87,8 +87,8 @@ class ModeSelectionRoutingTest {
     void startingCreativeBuildsACreativeWildernessWithTheSurvivalTerrainCampAndKit() throws Exception {
         Game creative = startFromNewFrontier(GLFW_KEY_W, GLFW_KEY_C);
         Game survival = startFromNewFrontier(GLFW_KEY_W, GLFW_KEY_S);
-        assertEquals(World.WILDERNESS_NEW_WORLD_GENERATOR, creative.world.generatorVersion, "26: W chose the wilderness");
-        assertEquals(World.WILDERNESS_NEW_WORLD_GENERATOR, survival.world.generatorVersion);
+        assertEquals(WorldKind.WILDERNESS, creative.world.kind, "26: W chose the wilderness");
+        assertEquals(WorldKind.WILDERNESS, survival.world.kind);
         assertEquals(Game.AppState.PLAYING, creative.appState, "R2: the load completes into play");
         assertEquals(GameMode.CREATIVE, creative.gameMode(), "R2: the chosen mode reaches the new world");
         assertTrue(creative.creativeMarked(), "R1: a Creative world starts marked");
@@ -119,8 +119,8 @@ class ModeSelectionRoutingTest {
     void startingCreativeBuildsACreativeCityWithTheSurvivalStreetsRefugeAndKit() throws Exception {
         Game creative = startFromNewFrontier(GLFW_KEY_C);
         Game survival = startFromNewFrontier(GLFW_KEY_S);
-        assertEquals(World.DEFAULT_NEW_WORLD_GENERATOR, creative.world.generatorVersion, "26: the city by default");
-        assertEquals(World.DEFAULT_NEW_WORLD_GENERATOR, survival.world.generatorVersion);
+        assertEquals(WorldKind.DEFAULT, creative.world.kind, "26: the city by default");
+        assertEquals(WorldKind.DEFAULT, survival.world.kind);
         assertEquals(GameMode.CREATIVE, creative.gameMode(), "R2: the chosen mode reaches the new city");
         assertTrue(creative.creativeMarked(), "R1: a Creative city starts marked");
         assertEquals(GameMode.SURVIVAL, survival.gameMode());
@@ -262,7 +262,7 @@ class ModeSelectionRoutingTest {
 
     private static Game playing(GameMode mode) {
         Game game = new Game();
-        game.newWorld(20260910L, true, World.GEN_CAVE_IDENTITIES, mode);
+        game.newWorld(20260910L, true, WorldKind.WILDERNESS, mode);
         game.appState = Game.AppState.PLAYING;
         return game;
     }

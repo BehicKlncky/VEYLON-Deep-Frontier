@@ -9,6 +9,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.FixtureStates;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.AccessibilityValidator;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.EncounterAnchors;
@@ -49,7 +50,7 @@ class UrbanSliceRouteTest {
                 Game g = run.game;
                 String context = "seed=" + seed + " mode=" + mode;
                 assertTrue(run.slice().passed(), context);
-                assertEquals(World.GEN_URBAN_ECONOMY, g.world.generatorVersion, context);
+                assertEquals(WorldKind.CITY, g.world.kind, context);
                 assertEquals(com.veylon.world.urban.UrbanRevision.ECONOMY_CONTENT, g.world.urban.contentRevision(), context);
                 assertFalse(run.slice().defeated().isEmpty(), "an infected was handled " + context);
                 for (long id : run.slice().defeated()) {
@@ -91,7 +92,7 @@ class UrbanSliceRouteTest {
     void theSliceNeighbourhoodIsGeneratedConnectedAndReachableOnEveryFrozenSeed() {
         for (long seed : SLICE_SEEDS) {
             Game g = new Game();
-            g.newWorld(seed, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+            g.newWorld(seed, true, WorldKind.CITY, GameMode.SURVIVAL);
             UrbanSlicePlan plan = UrbanSlicePlan.of(g.world);
             var site = UrbanStarterSite.of(g.world.urban);
             String context = "seed=" + seed;
@@ -155,7 +156,7 @@ class UrbanSliceRouteTest {
                 }
             }
             for (List<int[]> order : orders(chunks, seed)) {
-                World regenerated = new World(seed, loaded.world.generatorVersion);
+                World regenerated = new World(seed, loaded.world.kind);
                 regenerated.changedBlocks.putAll(loaded.world.changedBlocks);
                 loaded.world.fixtures.forEach(regenerated::restoreFixtureState);
                 for (int[] c : order) { regenerated.getOrCreateChunk(c[0], c[1]); }

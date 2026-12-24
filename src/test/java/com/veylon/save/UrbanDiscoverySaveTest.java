@@ -2,7 +2,7 @@ package com.veylon.save;
 
 import com.veylon.Game;
 import com.veylon.entity.GameMode;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.UrbanIds;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -27,7 +27,7 @@ class UrbanDiscoverySaveTest {
 
     private static Game underground() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, WorldKind.CITY, GameMode.SURVIVAL);
         return g;
     }
 
@@ -95,7 +95,7 @@ class UrbanDiscoverySaveTest {
             assertSame(world, g.world, "the live world survives a rejected load");
         }
         Game wild = new Game();
-        wild.newWorld(SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
+        wild.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         Path plain = directory.resolve("wild.sav");
         assertTrue(SaveSystem.save(wild, plain));
         Path foreign = directory.resolve("wild-with-discovery.sav");

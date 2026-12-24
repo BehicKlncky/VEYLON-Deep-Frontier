@@ -1,7 +1,7 @@
 package com.veylon;
 
 import com.veylon.entity.GameMode;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 
 /**
  * Runs the {@code urban_slice} route headlessly in the order of {@link Game#run}: the scene,
@@ -17,7 +17,7 @@ final class UrbanSliceRun {
     double time;
 
     UrbanSliceRun(long seed, GameMode mode) {
-        game.newWorld(seed, true, World.GEN_URBAN_ECONOMY, mode);
+        game.newWorld(seed, true, WorldKind.CITY, mode);
         game.appState = Game.AppState.PLAYING;
         scenes = new UrbanQaScenes(game);
         router = new HotkeyRouter(game);

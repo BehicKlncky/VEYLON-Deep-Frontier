@@ -85,7 +85,7 @@ final class UrbanMissionQaScene extends UrbanPeopleScene {
         inv.add(ItemType.SCRAP, 5);
         inv.add(ItemType.SHEET_METAL, 1);
         inv.add(ItemType.FUEL_CAN, 1);
-        System.out.println("[urban-missions] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion
+        System.out.println("[urban-missions] stage seed=" + game.world.seed + " world=" + game.world.kind.label()
                 + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT)
                 + " evidence=walked-legs(W,F,C,0-9,LMB,RMB,Esc,F5,F9,mouse-look); screen-commands(conversation,storage,craft);"
                 + " staged-poses-between-legs(including-the-wardens-stores),staged-clock(forward),"

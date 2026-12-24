@@ -63,7 +63,7 @@ class UrbanStreetNetworkGenerationTest {
         List<List<int[]>> orders = orders(chunks, spiralCentre);
         World reference = null;
         for (List<int[]> order : orders) {
-            World world = new World(seed, World.GEN_URBAN_ECONOMY);
+            World world = new World(seed, WorldKind.CITY);
             for (int[] at : order) {
                 world.getOrCreateChunk(at[0], at[1]);
             }
@@ -131,7 +131,7 @@ class UrbanStreetNetworkGenerationTest {
     @Test
     void theStarterAreaHasAConnectedWalkableStreetNetwork() {
         for (long seed : SEEDS) {
-            World world = new World(seed, World.GEN_URBAN_ECONOMY);
+            World world = new World(seed, WorldKind.CITY);
             int[] spawn = world.urban.spawnColumn();
             int sx = spawn[0], sz = spawn[1];
             assertEquals(UrbanSurface.COURTYARD_PATH, world.urban.surfaceAt(sx, sz), "seed " + seed);
@@ -211,7 +211,7 @@ class UrbanStreetNetworkGenerationTest {
                 BlockType.RUIN_STONE, BlockType.CRATE, BlockType.GLOW_FUNGUS, BlockType.SCRAP_BLOCK,
                 BlockType.POD_HULL, BlockType.BERRY_BUSH, BlockType.HERB_PLANT);
         for (long seed : new long[]{SEEDS[0], SEEDS[3]}) {
-            World world = new World(seed, World.GEN_URBAN_ECONOMY);
+            World world = new World(seed, WorldKind.CITY);
             for (int[] at : window(-6, -6, 13)) {
                 world.getOrCreateChunk(at[0], at[1]);
             }
@@ -264,7 +264,7 @@ class UrbanStreetNetworkGenerationTest {
 
     @Test
     void groundAndRoofQueriesComeFromThePlanNotTheColumnTop() {
-        World world = new World(SEEDS[0], World.GEN_URBAN_ECONOMY);
+        World world = new World(SEEDS[0], WorldKind.CITY);
         DistrictPlan origin = world.urban.regionPlan(0, 0);
         DistrictPlan.Tree tree = origin.trees().getFirst();
         int loaded = world.loadedCount();
@@ -304,7 +304,7 @@ class UrbanStreetNetworkGenerationTest {
 
     @Test
     void beyondTheRangeIdsCanNameTheCityIsTheFlatDatum() {
-        World world = new World(SEEDS[0], World.GEN_URBAN_ECONOMY);
+        World world = new World(SEEDS[0], WorldKind.CITY);
         int rx = UrbanIds.MAX_REGION + 1;
         assertFalse(CityPlanner.isPlannable(rx, 0));
         Chunk chunk = world.getOrCreateChunk(rx * 16, 3);

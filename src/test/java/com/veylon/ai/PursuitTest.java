@@ -8,7 +8,7 @@ import com.veylon.entity.Npc;
 import com.veylon.entity.Npc.NpcState;
 import com.veylon.settlement.NpcArchetype;
 import com.veylon.util.Vec3i;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,7 +26,7 @@ class PursuitTest {
     @BeforeEach
     void wilderness() {
         g = new Game();
-        g.newWorld(20_261_120L, true, World.WILDERNESS_NEW_WORLD_GENERATOR);
+        g.newWorld(20_261_120L, true, WorldKind.WILDERNESS);
         g.entities.creatures.clear();
         g.entities.npcs.clear();
     }

@@ -3,6 +3,7 @@ package com.veylon.entity;
 import com.veylon.item.ItemStack;
 import com.veylon.item.ItemType;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +18,7 @@ class PlayerTreatmentSystemTest {
 
     @BeforeEach
     void setUp() {
-        player = new Player(new World(1L, World.GEN_CAVE_IDENTITIES));
+        player = new Player(new World(1L, WorldKind.WILDERNESS));
         treatments = new PlayerTreatmentSystem();
     }
 

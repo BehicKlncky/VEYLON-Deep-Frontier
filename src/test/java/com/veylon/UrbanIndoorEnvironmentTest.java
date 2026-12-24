@@ -10,6 +10,7 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import org.junit.jupiter.api.Test;
 
@@ -180,23 +181,22 @@ class UrbanIndoorEnvironmentTest {
 
     @Test
     void theWildernessKeepsTheOriginalGlassAndRoofDepthQueries() {
-        int generator = World.GEN_CAVE_IDENTITIES;
-        World world = new World(SEED, generator);
+        World world = new World(SEED, WorldKind.WILDERNESS);
         Chunk chunk = world.getOrCreateChunk(0, 0);
         for (int y = 0; y < Chunk.SY; y++) { chunk.set(8, y, 8, BlockType.AIR); }
         chunk.set(8, 80, 8, BlockType.WINDOW);
         chunk.recomputeHeight(8, 8);
-        assertTrue(world.isSkyExposed(8, 60, 8), "wilderness glass exposure, generator " + generator);
-        assertEquals(1f, world.skyLight(8, 60, 8), "wilderness glass lighting, generator " + generator);
+        assertTrue(world.isSkyExposed(8, 60, 8), "wilderness glass exposure");
+        assertEquals(1f, world.skyLight(8, 60, 8), "wilderness glass lighting");
         chunk.set(8, 80, 8, BlockType.CONCRETE);
         chunk.recomputeHeight(8, 8);
-        assertEquals(20f, world.environmentDepth(8, 60, 8), "wilderness roof depth, generator " + generator);
-        assertEquals(0.04f, world.skyLight(8, 60, 8), "wilderness depth attenuation, generator " + generator);
+        assertEquals(20f, world.environmentDepth(8, 60, 8), "wilderness roof depth");
+        assertEquals(0.04f, world.skyLight(8, 60, 8), "wilderness depth attenuation");
     }
 
     private static Game scene() {
         Game game = new Game();
-        game.world = new World(SEED, World.GEN_URBAN_ECONOMY);
+        game.world = new World(SEED, WorldKind.CITY);
         game.world.urban.resolveContentRevision();
         game.player = new Player(game.world);
         return game;

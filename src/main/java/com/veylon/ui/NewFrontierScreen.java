@@ -5,6 +5,7 @@ import com.veylon.engine.Input;
 import com.veylon.engine.UiRenderer;
 import com.veylon.entity.GameMode;
 import com.veylon.gfx.FontRenderer;
+import com.veylon.world.WorldKind;
 import com.veylon.world.WorldSeed;
 
 import java.util.function.IntPredicate;
@@ -64,6 +65,8 @@ public final class NewFrontierScreen {
     public static final float FIELD_TEXT_SPACE = FIELD_W - 24;
     public static final float REROLL_W = 150;
 
+    /** The tabs in the order they stand, the city first whatever the order of the enum. */
+    private static final WorldKind[] TABS = {WorldKind.CITY, WorldKind.WILDERNESS};
     private static final GameMode[] MODES = {GameMode.SURVIVAL, GameMode.CREATIVE};
     private static final String[] TITLES = {"SURVIVAL", "CREATIVE"};
     private static final String[][] DESCRIPTIONS = {
@@ -86,7 +89,7 @@ public final class NewFrontierScreen {
     private static final float BUTTON_H = 36;
 
     private int selected;
-    private boolean city = true;
+    private WorldKind kind = WorldKind.DEFAULT;
     /** The seed offered by the frontend, which stands unless the player types one. */
     private long offered;
     private String offeredText = "0";
@@ -100,22 +103,22 @@ public final class NewFrontierScreen {
 
     /** Opens on the city and Survival, offering the seed offered last. */
     public void open() {
-        open(true);
+        open(WorldKind.DEFAULT);
     }
 
-    /** As {@link #open(boolean, long)}, offering the seed offered last. */
-    public void open(boolean city) {
-        open(city, offered);
+    /** As {@link #open(WorldKind, long)}, offering the seed offered last. */
+    public void open(WorldKind kind) {
+        open(kind, offered);
     }
 
     /**
-     * Resets the choice to Survival and offers {@code seed}, with nothing typed; {@code city}
-     * decides which world the screen opens on: the session's own, the city unless a QA session
-     * chose the wilderness.
+     * Resets the choice to Survival and offers {@code seed}, with nothing typed; {@code kind} is
+     * the world the screen opens on: the session's own, the city unless a QA session chose the
+     * wilderness.
      */
-    public void open(boolean city, long seed) {
+    public void open(WorldKind kind, long seed) {
         selected = 0;
-        this.city = city;
+        this.kind = kind;
         typing = false;
         offer(seed);
     }
@@ -131,9 +134,9 @@ public final class NewFrontierScreen {
         return MODES[selected];
     }
 
-    /** Whether the chosen world is the abandoned city rather than the wilderness. */
-    public boolean showsCity() {
-        return city;
+    /** The chosen world: the abandoned city or the wilderness. */
+    public WorldKind selectedKind() {
+        return kind;
     }
 
     /** The seed the new world is built from: the typed one, or the one offered. */
@@ -166,13 +169,13 @@ public final class NewFrontierScreen {
 
     /** What the chosen world is, in one line. */
     public String worldNote() {
-        return city ? CITY_NOTE : WILDERNESS_NOTE;
+        return kind == WorldKind.CITY ? CITY_NOTE : WILDERNESS_NOTE;
     }
 
     /** The two lines a mode's card shows, for the world this screen creates. */
     public String[] description(GameMode mode) {
         int index = mode == GameMode.CREATIVE ? 1 : 0;
-        return (city ? CITY_DESCRIPTIONS : DESCRIPTIONS)[index].clone();
+        return (kind == WorldKind.CITY ? CITY_DESCRIPTIONS : DESCRIPTIONS)[index].clone();
     }
 
     /** As {@link #handleKeys(Input, IntPredicate)}, taking every printable character. */
@@ -221,7 +224,7 @@ public final class NewFrontierScreen {
             selected = 1 - selected;
         }
         if (input.wasKeyPressed(GLFW_KEY_W)) {
-            city = !city;
+            kind = kind == WorldKind.CITY ? WorldKind.WILDERNESS : WorldKind.CITY;
         }
         if (input.wasKeyPressed(GLFW_KEY_ESCAPE)) {
             return Action.BACK;
@@ -255,14 +258,14 @@ public final class NewFrontierScreen {
         // Where the title's rule stood, so the tabs keep their place among the title and the
         // cards at every interface scale, but never on the line above them.
         float tabY = Math.max(h * 0.12f + 62, h * 0.24f - TAB_H / 2f);
-        for (int i = 0; i < 2; i++) {
-            boolean cityTab = i == 0;
+        for (int i = 0; i < TABS.length; i++) {
+            WorldKind tab = TABS[i];
             float x = left + i * (cardW + CARD_GAP);
             boolean hover = inside(mx, my, x, tabY, cardW, TAB_H);
             if (hover && click) {
-                city = cityTab;
+                kind = tab;
             }
-            drawTab(ui, x, tabY, cardW, cityTab, city == cityTab, hover);
+            drawTab(ui, x, tabY, cardW, tab, kind == tab, hover);
         }
 
         float cardY = Math.max(h * 0.32f, tabY + TAB_H + 10);
@@ -357,8 +360,9 @@ public final class NewFrontierScreen {
     }
 
     /** A world's tab: the city in the amber of its signs, the wilderness in the title's teal. */
-    private static void drawTab(UiRenderer ui, float x, float y, float w, boolean cityTab,
+    private static void drawTab(UiRenderer ui, float x, float y, float w, WorldKind tab,
                                 boolean active, boolean hover) {
+        boolean cityTab = tab == WorldKind.CITY;
         ui.rect(x, y, w, TAB_H, active ? 0.10f : 0.035f, active ? 0.16f : 0.05f,
                 active ? 0.20f : 0.07f, 0.96f);
         ui.rectOutline(x, y, w, TAB_H, active ? 2 : 1,

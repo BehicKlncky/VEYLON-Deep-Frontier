@@ -82,7 +82,7 @@ final class UrbanSurvivorQaScene extends UrbanPeopleScene {
         inv.add(ItemType.FIBER, 4);
         inv.add(ItemType.TORCH, 4);
         inv.add(ItemType.MEDICINE, 1);
-        System.out.println("[urban-survivors] stage seed=" + game.world.seed + " generator=" + game.world.generatorVersion
+        System.out.println("[urban-survivors] stage seed=" + game.world.seed + " world=" + game.world.kind.label()
                 + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT)
                 + " evidence=walked-legs(W,F,Esc,F5,F9,right-click,mouse-look); conversation-choices(NpcScreen.performSiteChoice),"
                 + "storage-transfer(Game.transferCrateItemToPlayer); staged-poses-between-legs,staged-clock(forward),"

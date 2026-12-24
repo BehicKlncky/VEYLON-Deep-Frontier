@@ -6,7 +6,7 @@ import com.veylon.settlement.NpcArchetype;
 import com.veylon.settlement.Settlement;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -24,7 +24,7 @@ class CaptiveQaSceneTest {
     @Test
     void theSceneLooksThroughAWindowAtTheCaptiveTheActivationCaged() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.CREATIVE);
+        g.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.CREATIVE);
         g.appState = Game.AppState.PLAYING;
         CaptiveQaScene scene = new CaptiveQaScene(g);
         scene.stage();
@@ -60,7 +60,7 @@ class CaptiveQaSceneTest {
     @Test
     void theCaptiveStandsClearOfItsRoofAndStrugglesWhenSetAlightSoTheScenePasses() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.CREATIVE);
+        g.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.CREATIVE);
         g.appState = Game.AppState.PLAYING;
         CaptiveQaScene scene = new CaptiveQaScene(g);
         scene.stage();
@@ -78,7 +78,7 @@ class CaptiveQaSceneTest {
     @Test
     void aSurvivalPlayerIsRefusedBeforeAnythingIsStaged() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         CaptiveQaScene scene = new CaptiveQaScene(g);
         IllegalStateException refusal = assertThrows(IllegalStateException.class, scene::stage);
         assertTrue(refusal.getMessage().contains("VEYLON_GAME_MODE=creative"), refusal.getMessage());

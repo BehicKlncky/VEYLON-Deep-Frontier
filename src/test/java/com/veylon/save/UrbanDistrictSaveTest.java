@@ -4,7 +4,7 @@ import com.veylon.Game;
 import com.veylon.entity.GameMode;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.DistrictMap;
 import com.veylon.world.urban.DistrictPlan;
 import com.veylon.world.urban.UrbanDatum;
@@ -30,7 +30,7 @@ class UrbanDistrictSaveTest {
     void scrapedContaminationABreachedCordonAndADrainedStreetStayThatWay() throws Exception {
         long seed = 20260731L;
         Game g = new Game();
-        g.newWorld(seed, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        g.newWorld(seed, true, WorldKind.CITY, GameMode.SURVIVAL);
         Vec3i tainted = first(g, seed, UrbanDistrict.QUARANTINE, UrbanOverlay.CONTAMINATED, Y);
         Vec3i fence = first(g, seed, UrbanDistrict.QUARANTINE, UrbanOverlay.FENCE, Y + 1);
         Vec3i water = first(g, seed, UrbanDistrict.FLOODED, UrbanOverlay.STANDING_WATER, Y + 1);

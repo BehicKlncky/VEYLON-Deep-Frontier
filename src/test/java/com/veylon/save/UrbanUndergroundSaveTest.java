@@ -6,6 +6,7 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.FixtureStates;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.RouteCatalogue;
 import com.veylon.world.urban.TransitStation;
 import com.veylon.world.urban.UrbanRevision;
@@ -29,7 +30,7 @@ class UrbanUndergroundSaveTest {
     @Test
     void routeEditsAndOpenedDoorsSurviveASaveAndALoad() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, WorldKind.CITY, GameMode.SURVIVAL);
         World w = g.world;
         TransitStation station = w.urban.segment(true, 0, 0).station();
         Vec3i door = station.plan().fixtures().stream()
@@ -54,7 +55,7 @@ class UrbanUndergroundSaveTest {
         Game loaded = new Game();
         assertTrue(SaveSystem.load(loaded, file));
         World l = loaded.world;
-        assertEquals(World.GEN_URBAN_ECONOMY, l.generatorVersion);
+        assertEquals(WorldKind.CITY, l.kind);
         assertEquals(UrbanRevision.LAYOUT_ECONOMY, l.urban.layoutRevision());
         l.ensureChunks(platform.x(), platform.z(), 2, 1_000);
         l.ensureChunks(passage.x(), passage.z(), 1, 1_000);

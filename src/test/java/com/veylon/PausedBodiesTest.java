@@ -9,7 +9,7 @@ import com.veylon.gfx.model.BodyPosing;
 import com.veylon.gfx.model.ModelPart;
 import com.veylon.gfx.model.NpcModels;
 import com.veylon.settlement.NpcArchetype;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.Test;
 
@@ -34,7 +34,7 @@ class PausedBodiesTest {
     @Test
     void behindThePauseMenuTheLivingHoldTheirPoseAndPlayingOnTheyBreatheAgain() {
         Game g = new Game();
-        g.newWorld(20_261_126L, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
+        g.newWorld(20_261_126L, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         g.appState = Game.AppState.PLAYING;
         play(g, 1f);
         Npc guard = g.entities.spawnNpc(g.world, "Guard", g.player.pos.x, g.player.pos.y, g.player.pos.z - 4f);

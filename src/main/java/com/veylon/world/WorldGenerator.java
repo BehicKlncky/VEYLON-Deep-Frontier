@@ -173,9 +173,9 @@ public class WorldGenerator {
     public void generate(Chunk c) {
         int baseX = c.cx * Chunk.SX;
         int baseZ = c.cz * Chunk.SZ;
-        if (World.isUrbanGenerator(world.generatorVersion)) {
-            // Exact dispatch: the urban branch shares no terrain, cave, ore,
-            // decoration, POI or settlement step with the wilderness (D-02).
+        if (world.isUrban()) {
+            // The city shares no terrain, cave, ore, decoration, POI or settlement step with the
+            // wilderness (D-02).
             // Soil moisture still follows the climate biome (D-08): the district's own climate.
             Biome climate = world.biomeAt(baseX + 8, baseZ + 8);
             world.urban.stamp(c, climate.moisture);

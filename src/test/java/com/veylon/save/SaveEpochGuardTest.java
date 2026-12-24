@@ -29,6 +29,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.RackBatch;
 import com.veylon.world.World;
 import com.veylon.world.WorldFingerprints;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.ParcelPlan;
 import com.veylon.world.urban.SurvivorSites;
@@ -49,6 +50,7 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
@@ -75,15 +77,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *       version, and the city's sections as a new city writes them.</li>
  *   <li>{@code enums}: every enum table a save stores by ordinal, name, code or id, and the ids of
  *       the human factions and of each body family's pieces.</li>
- *   <li>{@code generation.wilderness}, {@code generation.city}: what each world kind's new-world
- *       generator makes from its seed, through the fingerprints {@code WorldGeneratorFingerprintTest}
+ *   <li>{@code generation.wilderness}, {@code generation.city}: what each world kind
+ *       makes from its seed, through the fingerprints {@code WorldGeneratorFingerprintTest}
  *       pins ({@link WorldFingerprints}): terrain and POIs, the column queries and the planned
  *       settlements of the wilderness; the city's plans, routes, ecology, encounter anchors, sites,
  *       compounds, wrecks and relay, and what its containers hold on their first search.</li>
- *   <li>{@code loadable}: the generators a load accepts and the layout, template and content
- *       revision each city among them names. It is an input of its own so that retiring a generator
- *       moves it alone, and the generation inputs keep proving that the two world kinds still make
- *       what they made (0.9.2 D-12).</li>
+ *   <li>{@code loadable}: the two worlds a load accepts, by stored id, and the layout, template
+ *       and content numbers of the city. It is an input of its own so that a change to what may be
+ *       loaded moves it alone, and the generation inputs keep proving that both worlds still make what
+ *       they made (0.9.2 D-12).</li>
  * </ul>
  *
  * <p>The current epoch's inputs are recorded in {@link #RECORDED}. While no release has shipped the
@@ -110,7 +112,7 @@ class SaveEpochGuardTest {
             "generation.wilderness", "0d671ebdb5a76c49210e4e89f1133886612cee2134f138153560d810a7f76eb0",
             "layout.city", "d92581c612e0057b91187ed9f3e8d17b9421f2ba4c443497e96dd51a9c14d9d8",
             "layout.wilderness", "2aa9698e1f6c48ae87045f25cdedf2ff3edfe90df28ae61e494f434d7fec40de",
-            "loadable", "45da348e500c8eda892339fbe7a65cededd24ec0e4aa541913c1bf945d074619");
+            "loadable", "3058e7fa72fd81eea3139a792a8015c50e853cf39a09585729cf96a176b183a8");
 
     /** The seeds {@code WorldGeneratorFingerprintTest} pins. */
     private static final long[] SEEDS = {20_260_731L, -4_242L, 7L};
@@ -238,7 +240,7 @@ class SaveEpochGuardTest {
         inputs.put("generation.wilderness", sha256(wildernessGeneration().getBytes(StandardCharsets.UTF_8)));
         inputs.put("layout.city", sha256(masked(citySample(directory, "city"))));
         inputs.put("layout.wilderness", sha256(masked(wildernessSample(directory, "wilderness"))));
-        inputs.put("loadable", sha256(loadableGenerators().getBytes(StandardCharsets.UTF_8)));
+        inputs.put("loadable", sha256(loadableWorlds().getBytes(StandardCharsets.UTF_8)));
         return inputs;
     }
 
@@ -305,13 +307,12 @@ class SaveEpochGuardTest {
     // ---- Generation ----
 
     static String wildernessGeneration() {
-        int generator = World.WILDERNESS_NEW_WORLD_GENERATOR;
         StringBuilder text = new StringBuilder();
-        text.append("wilderness generator ").append(generator).append('\n');
+        text.append("wilderness generator ").append(WorldKind.WILDERNESS.storedId).append('\n');
         for (long seed : SEEDS) {
-            text.append(seed).append(" terrain ").append(WorldFingerprints.terrain(seed, generator))
-                    .append(" columns ").append(WorldFingerprints.columnQueries(seed, generator)).append('\n');
-            World world = new World(seed, generator);
+            text.append(seed).append(" terrain ").append(WorldFingerprints.terrain(seed, WorldKind.WILDERNESS))
+                    .append(" columns ").append(WorldFingerprints.columnQueries(seed, WorldKind.WILDERNESS)).append('\n');
+            World world = new World(seed, WorldKind.WILDERNESS);
             for (int rz = -3; rz <= 3; rz++) {
                 for (int rx = -3; rx <= 3; rx++) {
                     Settlement s = world.settlementForRegion(rx, rz);
@@ -334,27 +335,26 @@ class SaveEpochGuardTest {
     }
 
     static String cityGeneration() {
-        int generator = World.DEFAULT_NEW_WORLD_GENERATOR;
         StringBuilder text = new StringBuilder();
-        text.append("city generator ").append(generator).append('\n');
+        text.append("city generator ").append(WorldKind.CITY.storedId).append('\n');
         for (long seed : SEEDS) {
             text.append(seed)
-                    .append(" terrain ").append(WorldFingerprints.terrain(seed, generator))
-                    .append(" streets ").append(WorldFingerprints.streetPlans(seed, generator))
-                    .append(" buildings ").append(WorldFingerprints.buildingPlans(seed, generator))
-                    .append(" furnished ").append(WorldFingerprints.furnishedBuildings(seed, generator))
-                    .append(" districts ").append(WorldFingerprints.districts(seed, generator))
-                    .append(" routes ").append(WorldFingerprints.routes(seed, generator))
-                    .append(" ecology ").append(WorldFingerprints.ecologyPlans(seed, generator))
-                    .append(" anchors ").append(WorldFingerprints.ecologyAnchors(seed, generator))
-                    .append(" sites ").append(WorldFingerprints.survivorSites(seed, generator))
-                    .append(" compounds ").append(WorldFingerprints.compounds(seed, generator))
-                    .append(" compound-chunks ").append(WorldFingerprints.compoundChunks(seed, generator))
-                    .append(" wrecks ").append(WorldFingerprints.vehicles(seed, generator))
-                    .append(" wreck-chunks ").append(WorldFingerprints.vehicleChunks(seed, generator))
-                    .append(" relay ").append(WorldFingerprints.relay(seed, generator))
-                    .append(" relay-chunk ").append(WorldFingerprints.relayChunk(seed, generator))
-                    .append(" first-searches ").append(firstSearches(seed, generator))
+                    .append(" terrain ").append(WorldFingerprints.terrain(seed, WorldKind.CITY))
+                    .append(" streets ").append(WorldFingerprints.streetPlans(seed, WorldKind.CITY))
+                    .append(" buildings ").append(WorldFingerprints.buildingPlans(seed, WorldKind.CITY))
+                    .append(" furnished ").append(WorldFingerprints.furnishedBuildings(seed, WorldKind.CITY))
+                    .append(" districts ").append(WorldFingerprints.districts(seed, WorldKind.CITY))
+                    .append(" routes ").append(WorldFingerprints.routes(seed, WorldKind.CITY))
+                    .append(" ecology ").append(WorldFingerprints.ecologyPlans(seed, WorldKind.CITY))
+                    .append(" anchors ").append(WorldFingerprints.ecologyAnchors(seed, WorldKind.CITY))
+                    .append(" sites ").append(WorldFingerprints.survivorSites(seed, WorldKind.CITY))
+                    .append(" compounds ").append(WorldFingerprints.compounds(seed, WorldKind.CITY))
+                    .append(" compound-chunks ").append(WorldFingerprints.compoundChunks(seed, WorldKind.CITY))
+                    .append(" wrecks ").append(WorldFingerprints.vehicles(seed, WorldKind.CITY))
+                    .append(" wreck-chunks ").append(WorldFingerprints.vehicleChunks(seed, WorldKind.CITY))
+                    .append(" relay ").append(WorldFingerprints.relay(seed, WorldKind.CITY))
+                    .append(" relay-chunk ").append(WorldFingerprints.relayChunk(seed, WorldKind.CITY))
+                    .append(" first-searches ").append(firstSearches(seed))
                     .append('\n');
         }
         return text.toString();
@@ -365,8 +365,8 @@ class SaveEpochGuardTest {
      * starter reservation or stash the game would put in it. Rolled, not stamped, so no terrain
      * fingerprint sees it.
      */
-    private static long firstSearches(long seed, int generator) {
-        World world = new World(seed, generator);
+    private static long firstSearches(long seed) {
+        World world = new World(seed, WorldKind.CITY);
         world.urban.resolveContentRevision();
         long hash = 0xcbf29ce484222325L;
         for (int[] region : new int[][]{{0, 0}, {-1, -1}, {1, -1}}) {
@@ -401,20 +401,21 @@ class SaveEpochGuardTest {
         return hash;
     }
 
-    /** The generators a load accepts, and the layout, template and content revision each city names. */
-    private static String loadableGenerators() {
+    /**
+     * The worlds a load accepts, by stored id, and the city's layout, template and content numbers. The
+     * names are spelt out here, so renaming a constant or moving it in the enum changes nothing.
+     */
+    private static String loadableWorlds() {
         StringBuilder text = new StringBuilder("loadable");
-        for (int generator = 0; generator <= World.MAX_SUPPORTED_GENERATOR + 8; generator++) {
-            if (!World.isSupportedGenerator(generator)) {
-                continue;
-            }
-            text.append(' ').append(generator);
-            if (World.isUrbanGenerator(generator)) {
-                UrbanWorldState city = new UrbanWorldState(0L, generator);
-                text.append('(').append(city.layoutRevision()).append('/')
-                        .append(UrbanRevision.BUILDING_TEMPLATE_ROUTES).append('/')
-                        .append(UrbanRevision.ECONOMY_CONTENT).append(')');
-            }
+        WorldKind[] kinds = WorldKind.values();
+        UrbanWorldState city = new UrbanWorldState(0L);
+        Arrays.sort(kinds, Comparator.comparingInt(kind -> kind.storedId));
+        for (WorldKind kind : kinds) {
+            text.append(' ').append(kind.storedId).append(switch (kind) {
+                case WILDERNESS -> " wilderness";
+                case CITY -> " city(" + city.layoutRevision() + "/" + UrbanRevision.BUILDING_TEMPLATE_ROUTES
+                        + "/" + UrbanRevision.ECONOMY_CONTENT + ")";
+            });
         }
         return text.append('\n').toString();
     }
@@ -429,7 +430,7 @@ class SaveEpochGuardTest {
      */
     static byte[] wildernessSample(Path directory, String name) throws IOException {
         Game g = new Game();
-        g.newWorld(SAMPLE_SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR);
+        g.newWorld(SAMPLE_SEED, true, WorldKind.WILDERNESS);
         stageCore(g);
         World w = g.world;
         Player p = g.player;
@@ -535,7 +536,7 @@ class SaveEpochGuardTest {
      */
     static byte[] citySample(Path directory, String name) throws IOException {
         Game g = new Game();
-        g.newWorld(SAMPLE_SEED, true, World.DEFAULT_NEW_WORLD_GENERATOR);
+        g.newWorld(SAMPLE_SEED, true, WorldKind.CITY);
         stageCore(g);
         BuildingPlan refuge = g.world.urban.buildingById(g.world.urban.refugeBuilding);
         BuildingPlan.Fixture cupboard = refuge.fixtures().stream()

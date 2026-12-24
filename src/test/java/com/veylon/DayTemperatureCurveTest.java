@@ -7,6 +7,7 @@ import com.veylon.simulation.WeatherSystem;
 import com.veylon.util.Vec3i;
 import com.veylon.world.Biome;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.UrbanDistrict;
 import org.junit.jupiter.api.Test;
 
@@ -56,7 +57,7 @@ class DayTemperatureCurveTest {
     @Test
     void everyCityDistrictIsWarmestInTheAfternoonAndARoofKeepsTheExtremesOff() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.DEFAULT_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, WorldKind.DEFAULT, GameMode.SURVIVAL);
         Vec3i refuge = new Vec3i((int) Math.floor(g.player.pos.x), (int) Math.floor(g.player.pos.y + 0.01f),
                 (int) Math.floor(g.player.pos.z));
         UrbanDistrictTourPlan plan = UrbanDistrictTourPlan.of(g.world);
@@ -93,7 +94,7 @@ class DayTemperatureCurveTest {
     @Test
     void everyWildernessBiomeIsWarmestInTheAfternoonAndKeepsItsClimate() {
         Game g = new Game();
-        g.newWorld(SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
+        g.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         Map<Biome, float[]> sites = new EnumMap<>(Biome.class);
         int ox = (int) Math.floor(g.player.pos.x), oz = (int) Math.floor(g.player.pos.z);
         for (Biome biome : Biome.values()) {

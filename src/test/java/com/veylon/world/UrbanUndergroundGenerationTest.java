@@ -36,12 +36,11 @@ import static org.junit.jupiter.api.Assertions.*;
  * halves agree across the region boundary and chunk order changes nothing.
  */
 class UrbanUndergroundGenerationTest {
-    private static final int GEN = World.GEN_URBAN_ECONOMY;
     private static final long SEED = 20260731L;
 
     /** A world with region (0,0) and the bands of its west and north neighbours generated. */
     private static World spawnRegion() {
-        World world = new World(SEED, GEN);
+        World world = new World(SEED, WorldKind.CITY);
         for (int cz = -1; cz < 16; cz++) {
             for (int cx = -1; cx < 16; cx++) { world.getOrCreateChunk(cx, cz); }
         }
@@ -218,7 +217,7 @@ class UrbanUndergroundGenerationTest {
 
     @Test
     void theSpawnStationAndTheJunctionGenerateIdenticallyInEveryChunkOrder() {
-        World probe = new World(SEED, GEN);
+        World probe = new World(SEED, WorldKind.CITY);
         TransitStation st = probe.urban.segment(true, 0, 0).station();
         Vec3i top = st.plan().approaches().getFirst();
         compareOrders(Math.floorDiv(top.x(), 16) - 2, Math.floorDiv(top.z(), 16) - 3);
@@ -228,7 +227,7 @@ class UrbanUndergroundGenerationTest {
     @Test
     void floodedTunnelsAndBasementsHoldTheirWaterUnderTheWaterSystem() {
         Game game = new Game();
-        game.newWorld(SEED, true, GEN, GameMode.SURVIVAL);
+        game.newWorld(SEED, true, WorldKind.CITY, GameMode.SURVIVAL);
         World world = game.world;
         DistrictPlan flooded = null;
         for (int r = 1; r <= 3 && flooded == null; r++) {
@@ -279,7 +278,7 @@ class UrbanUndergroundGenerationTest {
                 ordered.sort(Comparator.<int[]>comparingInt(c -> Math.max(Math.abs(c[0] - x0 - 2),
                         Math.abs(c[1] - z0 - 2))).thenComparingDouble(c -> Math.atan2(c[1] - z0 - 2, c[0] - x0 - 2)));
             }
-            World world = new World(SEED, GEN);
+            World world = new World(SEED, WorldKind.CITY);
             for (int[] c : ordered) { world.getOrCreateChunk(c[0], c[1]); }
             assertEquals(0, world.pendingGenerationEditCount());
             if (reference != null) {

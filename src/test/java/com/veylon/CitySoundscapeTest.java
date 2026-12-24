@@ -7,6 +7,7 @@ import com.veylon.entity.Npc;
 import com.veylon.entity.Player;
 import com.veylon.settlement.NpcArchetype;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.UrbanDistrict;
 import org.junit.jupiter.api.Test;
 
@@ -116,7 +117,7 @@ class CitySoundscapeTest {
         assertEquals(0, Arrays.stream(sounds.played).sum());
         assertEquals(0, sounds.followed());
         Game wilderness = new Game();
-        wilderness.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
+        wilderness.newWorld(SEED, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         for (int pass = 0; pass < 200; pass++) { sounds.update(wilderness, PASS, Zone.OPEN, 1f); }
         assertEquals(0, Arrays.stream(sounds.played).sum(), "the wilderness has no city sounds");
     }
@@ -151,7 +152,7 @@ class CitySoundscapeTest {
 
     private static Game session() {
         Game game = new Game();
-        game.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
+        game.newWorld(SEED, true, WorldKind.CITY, GameMode.SURVIVAL);
         game.appState = Game.AppState.PLAYING;
         return game;
     }
@@ -198,7 +199,7 @@ class CitySoundscapeTest {
 
     private static Game scene() {
         Game game = new Game();
-        game.world = new World(SEED, World.GEN_URBAN_ECONOMY);
+        game.world = new World(SEED, WorldKind.CITY);
         game.world.urban.resolveContentRevision();
         game.player = new Player(game.world);
         game.player.pos.set(8.5f, 41f, 8.5f);

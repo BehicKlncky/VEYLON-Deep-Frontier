@@ -3,6 +3,7 @@ package com.veylon.settlement;
 import com.veylon.util.Vec3i;
 import com.veylon.world.World;
 import com.veylon.world.WorldGenerator;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -19,7 +20,7 @@ class SettlementPlannerTest {
     private static final long SEED = 20260716L;
 
     private WorldGenerator gen(long seed) {
-        return new World(seed, World.GEN_CAVE_IDENTITIES).generator;
+        return new World(seed, WorldKind.WILDERNESS).generator;
     }
 
     @Test
@@ -48,8 +49,8 @@ class SettlementPlannerTest {
     void chunkGenerationOrderDoesNotChangeSettlements() {
         // Generate the same chunks in reversed order on two worlds and compare
         // every block: layouts must be identical.
-        World w1 = new World(SEED, World.GEN_CAVE_IDENTITIES);
-        World w2 = new World(SEED, World.GEN_CAVE_IDENTITIES);
+        World w1 = new World(SEED, WorldKind.WILDERNESS);
+        World w2 = new World(SEED, WorldKind.WILDERNESS);
         Settlement plan = null;
         int rx = 0, rz = 0;
         outer:

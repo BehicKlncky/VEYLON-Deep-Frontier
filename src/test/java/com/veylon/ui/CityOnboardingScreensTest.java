@@ -2,6 +2,7 @@ package com.veylon.ui;
 
 import com.veylon.entity.GameMode;
 import com.veylon.gfx.ResourceManager;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.stb.STBTTFontinfo;
 
@@ -53,11 +54,11 @@ class CityOnboardingScreensTest {
     @Test
     void theNewWorldChoiceOpensOnTheCityOffersTheWildernessAndLeadsToTheSlot() {
         NewFrontierScreen screen = new NewFrontierScreen();
-        screen.open(false);
-        assertFalse(screen.showsCity(), "a wilderness choice describes the wilderness");
+        screen.open(WorldKind.WILDERNESS);
+        assertSame(WorldKind.WILDERNESS, screen.selectedKind(), "a wilderness choice describes the wilderness");
         assertEquals("Hunger, weather, wounds and wildlife.", screen.description(GameMode.SURVIVAL)[0]);
         screen.open();
-        assertTrue(screen.showsCity(), "every opening starts on the city");
+        assertSame(WorldKind.CITY, screen.selectedKind(), "every opening starts on the city");
         assertTrue(NewFrontierScreen.SLOT_NOTE.contains("slot"), "Enter goes on to the slot (0.9.1 milestone 04)");
         assertTrue(String.join(" ", screen.description(GameMode.SURVIVAL)).contains("Search buildings"));
         assertTrue(String.join(" ", screen.description(GameMode.CREATIVE)).contains("Fly"));
@@ -65,8 +66,8 @@ class CityOnboardingScreensTest {
         assertTrue(NewFrontierScreen.WILDERNESS_TITLE.contains("legacy"), "the wilderness is labelled as legacy");
 
         ToDoubleFunction<String> card = regular(1.15f);
-        for (boolean city : new boolean[]{true, false}) {
-            screen.open(city);
+        for (WorldKind kind : WorldKind.values()) {
+            screen.open(kind);
             for (GameMode mode : GameMode.values()) {
                 for (String line : screen.description(mode)) {
                     assertTrue(card.applyAsDouble(line) <= 300, "fits a 320-wide card: " + line);
@@ -117,7 +118,7 @@ class CityOnboardingScreensTest {
         assertFalse(Character.isLowSurrogate(tail.charAt(0)), "cut between characters");
 
         NewFrontierScreen screen = new NewFrontierScreen();
-        screen.open(true, Long.MIN_VALUE);
+        screen.open(WorldKind.CITY, Long.MIN_VALUE);
         String widestNote = "These words make seed " + Long.MIN_VALUE + ".";
         for (String line : new String[]{NewFrontierScreen.KEYS, NewFrontierScreen.SEED_KEYS,
                 NewFrontierScreen.OFFERED_NOTE, NewFrontierScreen.NUMBER_NOTE, widestNote, screen.seedNote()}) {
@@ -158,11 +159,11 @@ class CityOnboardingScreensTest {
      */
     @Test
     void thePauseMenuNamesTheWorldAndItsSeedWithoutADevelopmentNotice() {
-        assertEquals("The abandoned city  /  seed 20261120", PauseMenu.worldLine(true, 20_261_120L));
-        assertEquals("The wilderness  /  seed -42", PauseMenu.worldLine(false, -42L));
+        assertEquals("The abandoned city  /  seed 20261120", PauseMenu.worldLine(WorldKind.CITY, 20_261_120L));
+        assertEquals("The wilderness  /  seed -42", PauseMenu.worldLine(WorldKind.WILDERNESS, -42L));
         ToDoubleFunction<String> line = regular(1.1f);
-        for (boolean city : new boolean[]{true, false}) {
-            String widest = PauseMenu.worldLine(city, Long.MIN_VALUE);
+        for (WorldKind kind : WorldKind.values()) {
+            String widest = PauseMenu.worldLine(kind, Long.MIN_VALUE);
             assertFalse(widest.toLowerCase(java.util.Locale.ROOT).contains("development"), widest);
             assertTrue(widest.contains(Long.toString(Long.MIN_VALUE)), "the seed is shown whole: " + widest);
             assertTrue(line.applyAsDouble(widest) <= 560, "fits the 600-wide panel: " + widest);

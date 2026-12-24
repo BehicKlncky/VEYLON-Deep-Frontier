@@ -13,26 +13,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class UrbanRevisionTest {
 
     @Test
-    void theCityBuildsLayoutSeventeenAndNoOtherGeneratorBuildsACity() {
-        UrbanWorldState city = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
-        assertEquals(UrbanRevision.LAYOUT_ECONOMY, city.layoutRevision());
-        // 1 and 2 are the retired generators before the wilderness, 4-19 the retired urban
-        // development layouts (0.9.2): no city at all.
-        for (int version = -1; version <= World.MAX_SUPPORTED_GENERATOR + 1; version++) {
-            if (version == World.GEN_URBAN_ECONOMY) {
-                continue;
-            }
-            int notTheCity = version;
-            assertThrows(IllegalArgumentException.class, () -> new UrbanWorldState(1L, notTheCity),
-                    "generator " + version);
-        }
-        assertTrue(World.isUrbanGenerator(World.GEN_URBAN_ECONOMY));
-        assertTrue(World.isSupportedGenerator(World.GEN_URBAN_ECONOMY));
+    void theCityBuildsLayoutSeventeen() {
+        assertEquals(17, new UrbanWorldState(1L).layoutRevision(), "urban.meta records it");
     }
 
     @Test
     void aWorldsContentRevisionIsUnreadableUntilResolvedAndThenFixed() {
-        UrbanWorldState state = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
+        UrbanWorldState state = new UrbanWorldState(1L);
         assertFalse(state.contentRevisionResolved());
         assertThrows(IllegalStateException.class, state::contentRevision,
                 "content must not be rolled for a save that may still be refused");
@@ -41,14 +28,12 @@ class UrbanRevisionTest {
         assertEquals(UrbanRevision.ECONOMY_CONTENT, state.contentRevision());
         assertThrows(IllegalStateException.class, state::resolveContentRevision,
                 "a world resolves its content revision once");
-        assertThrows(IllegalArgumentException.class,
-                () -> new UrbanWorldState(1L, World.GEN_CAVE_IDENTITIES));
     }
 
     @Test
     void theCitysOneContentRevisionIsFour() {
         assertEquals(4, UrbanRevision.ECONOMY_CONTENT, "urban.meta and urban.containers record it");
-        UrbanWorldState city = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
+        UrbanWorldState city = new UrbanWorldState(1L);
         city.resolveContentRevision();
         assertEquals(UrbanRevision.ECONOMY_CONTENT, city.contentRevision());
     }

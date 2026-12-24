@@ -3,7 +3,7 @@ package com.veylon;
 import com.veylon.entity.BodyFragment;
 import com.veylon.entity.BodyFragmentConstants;
 import com.veylon.entity.GameMode;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.joml.Matrix3f;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +22,7 @@ class SpeciesRestTest {
     @Test
     void onTheOpenMeadowNoLongPieceComesToRestStandingOnItsEnd() {
         Game game = new Game();
-        game.newWorld(20_261_126L, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
+        game.newWorld(20_261_126L, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
         game.qa.applyBenchmarkScene("dismember_species");
         for (double t = 0; t <= 9.0; t += 0.1) {
             game.qa.updateShowcases(t);

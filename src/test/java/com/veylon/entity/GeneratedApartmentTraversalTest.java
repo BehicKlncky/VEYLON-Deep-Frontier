@@ -3,6 +3,7 @@ package com.veylon.entity;
 import com.veylon.util.Vec3i;
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.ParcelPlan;
 import org.junit.jupiter.api.Test;
@@ -17,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class GeneratedApartmentTraversalTest {
     @Test
     void generatedStairsAreWalkableBothWaysInEveryFrontageAndGameMode() {
-        World world = new World(20260731, World.GEN_URBAN_ECONOMY);
+        World world = new World(20260731, WorldKind.CITY);
         world.urban.resolveContentRevision();
         for (ParcelPlan.Side side : ParcelPlan.Side.values()) {
             BuildingPlan plan = world.urban.regionPlan(0, 0).parcels().stream()

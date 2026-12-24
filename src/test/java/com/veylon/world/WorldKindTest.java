@@ -5,6 +5,7 @@ import com.veylon.world.urban.UrbanRevision;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -12,39 +13,52 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The city (generator 20) is reached by exact dispatch and inherits nothing from the wilderness
- * (generator 3), which keeps its own gates (decision D-02). 0.9.2 retired every other generator,
- * 1, 2 and the urban development layouts 4–19, and a world or a save naming one is refused.
+ * The two worlds: the stored id each save names its own by, and that none of the wilderness's features
+ * reaches the city (decision D-02). 0.9.2 retired every other generator, 1, 2 and the urban development
+ * layouts 4–19, so their ids name no world.
  */
-class UrbanGeneratorDispatchTest {
+class WorldKindTest {
 
     @Test
-    void generatorGatesNameTheirVersionsExplicitly() {
-        assertEquals(World.GEN_URBAN_ECONOMY, World.DEFAULT_NEW_WORLD_GENERATOR,
+    void thereAreExactlyTwoWorldsAndTheirStoredIdsNeverChange() {
+        assertEquals(EnumSet.of(WorldKind.CITY, WorldKind.WILDERNESS), EnumSet.allOf(WorldKind.class));
+        assertEquals(20, WorldKind.CITY.storedId, "every city save names it");
+        assertEquals(3, WorldKind.WILDERNESS.storedId, "every wilderness save names it");
+        assertSame(WorldKind.CITY, WorldKind.DEFAULT,
                 "ordinary new worlds are the abandoned city since the urban rollout (package 26)");
-        assertEquals(World.GEN_CAVE_IDENTITIES, World.WILDERNESS_NEW_WORLD_GENERATOR,
-                "the wilderness on offer is the world every release from 0.3.0 to 0.8.1 created");
-        assertEquals(20, World.GEN_URBAN_ECONOMY, "the city keeps its stored id");
-        assertEquals(3, World.GEN_CAVE_IDENTITIES, "the wilderness keeps its stored id");
-        assertEquals(World.GEN_URBAN_ECONOMY, World.MAX_SUPPORTED_GENERATOR);
-        for (int version = -1; version <= World.MAX_SUPPORTED_GENERATOR + 2; version++) {
-            boolean city = version == World.GEN_URBAN_ECONOMY;
-            assertEquals(city || version == World.GEN_CAVE_IDENTITIES, World.isSupportedGenerator(version),
-                    "supported " + version);
-            assertEquals(city, World.isUrbanGenerator(version), "urban " + version);
+        assertEquals("city", WorldKind.CITY.label());
+        assertEquals("wilderness", WorldKind.WILDERNESS.label());
+    }
+
+    @Test
+    void everyOtherStoredIdNamesNoWorld() {
+        assertSame(WorldKind.CITY, WorldKind.ofStoredId(20));
+        assertSame(WorldKind.WILDERNESS, WorldKind.ofStoredId(3));
+        for (int id = -1; id <= 64; id++) {
+            if (id == 3 || id == 20) {
+                continue;
+            }
+            // 1 and 2 are the terrain before 0.3.0 and its development successor, 4-19 the urban
+            // development layouts before the city.
+            boolean retired = id == 1 || id == 2 || id >= 4 && id <= 19;
+            assertNull(WorldKind.ofStoredId(id), (retired ? "retired generator " : "never used: ") + id);
+        }
+        for (int id : new int[]{Integer.MIN_VALUE, Integer.MAX_VALUE}) {
+            assertNull(WorldKind.ofStoredId(id), "never used: " + id);
         }
     }
 
     @Test
     void onlyTheCityCarriesUrbanState() {
-        World wilderness = new World(1L, World.GEN_CAVE_IDENTITIES);
+        World wilderness = new World(1L, WorldKind.WILDERNESS);
         assertFalse(wilderness.isUrban());
         assertNull(wilderness.urban);
-        World city = new World(1L, World.GEN_URBAN_ECONOMY);
+        World city = new World(1L, WorldKind.CITY);
         assertTrue(city.isUrban());
         assertNotNull(city.urban);
         assertEquals(UrbanRevision.LAYOUT_ECONOMY, city.urban.layoutRevision());
@@ -53,23 +67,15 @@ class UrbanGeneratorDispatchTest {
     }
 
     @Test
-    void aWorldRefusesAGeneratorThisBuildCannotBuild() {
-        // 1 and 2, the terrain before 0.3.0 and its development successor, and 4-19, the urban
-        // development layouts before the city, were retired in 0.9.2.
-        List<Integer> refused = new ArrayList<>(List.of(0, 1, 2, -3, World.MAX_SUPPORTED_GENERATOR + 1, 99));
-        for (int version = 4; version <= 19; version++) {
-            refused.add(version);
-        }
-        for (int version : refused) {
-            assertThrows(IllegalArgumentException.class, () -> new World(1L, version), "generator " + version);
-        }
+    void aWorldIsAlwaysOfOneKind() {
+        assertThrows(NullPointerException.class, () -> new World(1L, null));
     }
 
     @Test
     void noWildernessFeatureReachesTheCity() {
         // A naive city would have inherited caves, ores, POIs, cave mouths, settlements,
         // fumaroles and trees through the wilderness's gates.
-        World world = new World(20_260_731L, World.GEN_URBAN_ECONOMY);
+        World world = new World(20_260_731L, WorldKind.CITY);
         for (int cx = -6; cx <= 6; cx++) {
             for (int cz = -6; cz <= 6; cz++) {
                 world.getOrCreateChunk(cx, cz);
@@ -99,8 +105,8 @@ class UrbanGeneratorDispatchTest {
                 chunks.add(new int[]{cx, cz});
             }
         }
-        World forward = new World(-4_242L, World.GEN_URBAN_ECONOMY);
-        World reverse = new World(-4_242L, World.GEN_URBAN_ECONOMY);
+        World forward = new World(-4_242L, WorldKind.CITY);
+        World reverse = new World(-4_242L, WorldKind.CITY);
         for (int[] chunk : chunks) {
             forward.getOrCreateChunk(chunk[0], chunk[1]);
         }

@@ -59,8 +59,8 @@ final class SaveAuditQaScene extends UrbanRouteScene {
         game.appState = Game.AppState.PLAYING;
         container = nearestContainer();
         if (container == null) { System.out.println("[save-audit] no stored container within 24 blocks: a short walk instead"); }
-        System.out.println("[save-audit] loaded slot=" + slot + " file=" + file.getFileName() + " generator="
-                + game.world.generatorVersion + " seed=" + game.world.seed + " mode="
+        System.out.println("[save-audit] loaded slot=" + slot + " file=" + file.getFileName() + " world="
+                + game.world.kind.label() + " seed=" + game.world.seed + " mode="
                 + game.gameMode().name().toLowerCase(Locale.ROOT) + " pos=" + game.player.pos + " container=" + container
                 + " evidence=walked(W,RMB,E,M,Esc,F5,F9,mouse-look;F-at-doors)");
         for (String line : durable()) { System.out.println("[save-audit] loaded " + line); }
@@ -118,7 +118,7 @@ final class SaveAuditQaScene extends UrbanRouteScene {
     static List<String> durable(Game game) {
         List<String> out = new ArrayList<>();
         World w = game.world;
-        out.add("world seed=" + w.seed + " generator=" + w.generatorVersion + " mode=" + game.gameMode()
+        out.add("world=" + w.kind.label() + " seed=" + w.seed + " mode=" + game.gameMode()
                 + " marked=" + game.creativeMarked() + " flying=" + game.player.abilities.flying()
                 + " controls=" + game.daylightFrozen() + "/" + game.weatherLocked() + "/" + game.spawningPaused());
         out.add("edits=" + w.changedBlocks.size() + " crates=" + w.crateContents.size() + " fixtures=" + w.fixtures.size()
@@ -302,7 +302,7 @@ final class SaveAuditQaScene extends UrbanRouteScene {
             passed = true;
             reported = true;
             releaseAll();
-            System.out.println("[save-audit] pass=true generator=" + game.world.generatorVersion + " seed="
+            System.out.println("[save-audit] pass=true world=" + game.world.kind.label() + " seed="
                     + game.world.seed + " mode=" + game.gameMode().name().toLowerCase(Locale.ROOT)
                     + " timeline " + String.join(" ", timeline));
             game.automation.finishScriptedRun();

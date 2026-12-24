@@ -9,7 +9,7 @@ import com.veylon.settlement.UrbanSiteDirector;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Raycaster;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.SurvivorSites;
 
@@ -18,7 +18,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Generated city worlds (generator 20) for the milestone-16 tests: the planned camp and hidden refuge
+ * Generated city worlds for the milestone-16 tests: the planned camp and hidden refuge
  * nearest the spawn, and the production frame step. Only the player's pose is staged; residents,
  * needs, doors and storage go through the game's own ticks and commands.
  */
@@ -30,13 +30,13 @@ public final class SurvivorWorldArena {
     }
 
     public static Game session(long seed, GameMode mode) {
-        return session(seed, mode, World.GEN_URBAN_ECONOMY, new AudioManager());
+        return session(seed, mode, WorldKind.CITY, new AudioManager());
     }
 
     /** A session of either world whose sound requests a probe observes. */
-    public static Game session(long seed, GameMode mode, int generator, AudioManager audio) {
+    public static Game session(long seed, GameMode mode, WorldKind kind, AudioManager audio) {
         Game g = new Game(audio);
-        g.newWorld(seed, true, generator, mode);
+        g.newWorld(seed, true, kind, mode);
         g.appState = Game.AppState.PLAYING;
         return g;
     }

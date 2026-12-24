@@ -1,6 +1,5 @@
 package com.veylon.world.urban;
 
-import com.veylon.world.World;
 import com.veylon.world.urban.BuildingPlan.Family;
 import com.veylon.world.urban.BuildingPlan.Variant;
 import com.veylon.world.urban.LootTables.Table;
@@ -31,7 +30,7 @@ class DistrictCatalogueTest {
     @Test
     void everyDistrictPlansValidBuildingsOfItsOwnMixAndKeepsItsBasics() {
         for (long seed : SEEDS) {
-            UrbanWorldState city = new UrbanWorldState(seed, World.GEN_URBAN_ECONOMY);
+            UrbanWorldState city = new UrbanWorldState(seed);
             for (UrbanDistrict district : UrbanDistrict.values()) {
                 DistrictPlan plan = region(seed, district);
                 RouteCatalogue routes = city.routes(plan.rx, plan.rz);
@@ -106,7 +105,7 @@ class DistrictCatalogueTest {
     @Test
     void theStarterSuperblockAndRefugeAreIntactTemplateFourWalkUps() {
         for (long seed : CityPlannerTest.SEEDS) {
-            UrbanWorldState city = new UrbanWorldState(seed, World.GEN_URBAN_ECONOMY);
+            UrbanWorldState city = new UrbanWorldState(seed);
             for (ParcelPlan parcel : city.regionPlan(0, 0).parcels()) {
                 if (!UrbanStarterSite.isNeighbour(parcel)) {
                     continue;

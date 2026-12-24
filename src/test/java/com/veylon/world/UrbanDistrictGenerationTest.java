@@ -35,13 +35,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** The city's six districts, their overlays and climates, as actually generated. */
 class UrbanDistrictGenerationTest {
-    private static final int GEN = World.GEN_URBAN_ECONOMY;
     private static final int Y = UrbanDatum.STREET_Y;
     private static final long SEED = 20260731L;
 
     @Test
     void everyDistrictGeneratesItsBuildingsAndOverlaysWithEntryAndExitProof() {
-        World world = new World(SEED, GEN);
+        World world = new World(SEED, WorldKind.CITY);
         int buildings = 0, overlayCells = 0;
         for (UrbanDistrict district : UrbanDistrict.values()) {
             DistrictPlan plan = region(world, district);
@@ -125,7 +124,7 @@ class UrbanDistrictGenerationTest {
     @Test
     void floodWaterAndCanalsStayWhereTheyAreUnderTheWaterSystem() {
         Game game = new Game();
-        game.newWorld(SEED, true, GEN, GameMode.SURVIVAL);
+        game.newWorld(SEED, true, WorldKind.CITY, GameMode.SURVIVAL);
         World world = game.world;
         DistrictPlan flooded = region(world, UrbanDistrict.FLOODED);
         for (int cz = flooded.rz * 16; cz < flooded.rz * 16 + 16; cz++) {
@@ -156,7 +155,7 @@ class UrbanDistrictGenerationTest {
 
     @Test
     void districtCornersAndCanalsGenerateIdenticallyInEveryChunkOrder() {
-        World world = new World(SEED, GEN);
+        World world = new World(SEED, WorldKind.CITY);
         DistrictPlan quarantine = region(world, UrbanDistrict.QUARANTINE);
         compareOrders(quarantine.rx * 16 - 3, quarantine.rz * 16 - 3);
         DistrictPlan flooded = region(world, UrbanDistrict.FLOODED);
@@ -169,7 +168,7 @@ class UrbanDistrictGenerationTest {
     void eachDistrictSpendsItsThreatBudgetOnUnheldBuildings() {
         Map<BuildingPlan.Family, Integer> guards = new EnumMap<>(BuildingPlan.Family.class);
         for (long seed : new long[]{SEED, -4242L, 7L}) {
-            World world = new World(seed, GEN);
+            World world = new World(seed, WorldKind.CITY);
             for (UrbanDistrict district : UrbanDistrict.values()) {
                 DistrictPlan plan = region(world, district);
                 DistrictRules.Profile rules = DistrictRules.of(district);
@@ -248,7 +247,7 @@ class UrbanDistrictGenerationTest {
                 ordered.sort(Comparator.<int[]>comparingInt(c -> Math.max(Math.abs(c[0] - x0 - 2),
                         Math.abs(c[1] - z0 - 2))).thenComparingDouble(c -> Math.atan2(c[1] - z0 - 2, c[0] - x0 - 2)));
             }
-            World world = new World(SEED, GEN);
+            World world = new World(SEED, WorldKind.CITY);
             for (int[] c : ordered) { world.getOrCreateChunk(c[0], c[1]); }
             assertEquals(0, world.pendingGenerationEditCount());
             if (reference != null) {

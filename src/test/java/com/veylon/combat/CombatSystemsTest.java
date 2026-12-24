@@ -7,7 +7,7 @@ import com.veylon.item.ItemStack;
 import com.veylon.item.ItemType;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
-import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,7 +26,7 @@ class CombatSystemsTest {
     @BeforeEach
     void setUp() {
         g = new Game();
-        g.newWorld(777L, true, World.GEN_CAVE_IDENTITIES);
+        g.newWorld(777L, true, WorldKind.WILDERNESS);
         // Flatten a private arena far from spawn structures at y=40.
         for (int cx = 18; cx <= 21; cx++) {
             for (int cz = 18; cz <= 21; cz++) {
