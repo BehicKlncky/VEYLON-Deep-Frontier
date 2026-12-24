@@ -5,6 +5,7 @@ import com.veylon.entity.GameMode;
 import com.veylon.entity.Npc;
 import com.veylon.entity.Player;
 import com.veylon.item.ItemType;
+import com.veylon.qa.RuntimeBudgetSnapshot;
 import com.veylon.save.SaveSystem;
 import com.veylon.settlement.UrbanSite;
 import com.veylon.settlement.UrbanSiteDirector;
@@ -14,6 +15,7 @@ import com.veylon.world.Chunk;
 import com.veylon.world.World;
 import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
+import com.veylon.world.urban.PlanCounts;
 import com.veylon.world.urban.UrbanStarterSite;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -142,12 +144,24 @@ class UrbanIntegratedSaveTest {
             World before = live.world;
             Player player = live.player;
             assertTrue(SaveSystem.load(live, file));
+            PlanCounts planned = live.world.urban.planned();
             assertNotSame(before, live.world, "the live world is replaced, never merged into");
             assertNotSame(player, live.player);
+            // The proof's plans were handed over, and this city is small enough for the caches to
+            // hold it whole: the pass that replaced the world built none of its own.
+            assertEquals(PlanCounts.NONE, planned, "planned once, in the proof");
+            Game direct = load(saved);
+            assertEquals(chunks(direct), chunks(live), "the same chunks as a load that proves nothing first");
             assertEquals(described, IntegratedCityFixture.describe(live, facts));
             assertEquals(core, coreDigest(live));
             assertSameSave(saved, save(live));
         }
+    }
+
+    private static Map<Long, String> chunks(Game g) throws Exception {
+        Map<Long, String> out = new java.util.TreeMap<>();
+        for (Chunk c : g.world.loadedChunks()) { out.put(World.key(c.cx, c.cz), hash(c)); }
+        return out;
     }
 
     @Test
@@ -211,6 +225,8 @@ class UrbanIntegratedSaveTest {
         Game live = load(saved);
         World world = live.world;
         Player player = live.player;
+        PlanCounts planned = live.world.urban.planned();
+        RuntimeBudgetSnapshot before = RuntimeBudgetSnapshot.capture(live);
         byte[] missions = SaveEnvelope.parse(saved).section("urban.missions").payload();
         for (byte[] bad : List.of(java.util.Arrays.copyOf(saved, saved.length - 1),
                 SaveEnvelope.replace(saved, "urban.missions", java.util.Arrays.copyOf(missions, missions.length - 1)),
@@ -218,8 +234,12 @@ class UrbanIntegratedSaveTest {
             assertFalse(SaveSystem.load(live, write(bad)));
             assertSame(world, live.world, "nothing is merged into the live world");
             assertSame(player, live.player);
+            assertEquals(planned, live.world.urban.planned(), "the proof plans in its own world");
+            assertEquals(before, RuntimeBudgetSnapshot.capture(live), "the live world's caches hold what they held");
             assertEquals(described, IntegratedCityFixture.describe(live, facts));
             assertEquals(core, coreDigest(live));
+            planned = live.world.urban.planned();
+            before = RuntimeBudgetSnapshot.capture(live);
         }
         assertArrayEquals(saved, Files.readAllBytes(good), "a failed load never touches the last good save");
         assertSameSave(saved, save(live));

@@ -424,6 +424,33 @@ public final class UrbanWorldState {
         relayPlanned = false;
     }
 
+    /**
+     * Takes over the cached plans of another state of this seed, which is left with none. Plans are
+     * pure, so this only saves building them again: a load that has proved a save in a throwaway
+     * world hands what it planned there to the world it then builds. Nothing but plans moves: every
+     * ledger, the refuge's identity and the content revision stay each world's own.
+     *
+     * @throws IllegalArgumentException if the other state plans another seed's city
+     */
+    public void takePlans(UrbanWorldState from) {
+        if (from.seed != seed) { throw new IllegalArgumentException("plans of another seed's city"); }
+        regionPlans.takeAll(from.regionPlans);
+        buildingPlans.takeAll(from.buildingPlans);
+        routeCatalogues.takeAll(from.routeCatalogues);
+        transitSegments.takeAll(from.transitSegments);
+        ecologySites.takeAll(from.ecologySites);
+        survivorSites.takeAll(from.survivorSites);
+        for (SurvivorSites sites : survivorSites.plans()) { sites.movedTo(this); }
+        vehicleSites.takeAll(from.vehicleSites);
+        threatBudgets.takeAll(from.threatBudgets);
+        if (from.starter != null) { starter = from.starter; }
+        if (from.relayPlanned) {
+            relay = from.relay;
+            relayPlanned = true;
+        }
+        from.forgetPlans();
+    }
+
     /** The planned surface of a column; {@link UrbanSurface#DATUM} where nothing is planned. */
     public UrbanSurface surfaceAt(int x, int z) {
         DistrictPlan plan = planAt(x, z);

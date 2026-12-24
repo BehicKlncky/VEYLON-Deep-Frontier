@@ -23,6 +23,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Poi;
 import com.veylon.world.RackBatch;
 import com.veylon.world.WorldKind;
+import com.veylon.world.urban.UrbanWorldState;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -472,14 +473,19 @@ public final class SaveSystem {
         // Loading is destructive because newWorld releases the current GPU
         // meshes and resets long-lived systems. Prove the immutable payload on
         // an isolated graph before touching a live session. Title-screen loads
-        // have no state to protect and keep the one-pass fast path.
+        // have no state to protect and keep the one-pass fast path. What the
+        // proof planned of a city is pure in the seed, so the second pass takes
+        // it over instead of planning it again; it reads every record itself.
+        UrbanWorldState plans = null;
         if (g.world != null || g.player != null) {
-            LoadResult verified = loadPayload(new Game(), payload);
+            Game proof = new Game();
+            LoadResult verified = loadPayload(proof, payload, null);
             if (!verified.loaded()) {
                 return logged(verified);
             }
+            plans = proof.world.urban;
         }
-        return logged(loadPayload(g, payload));
+        return logged(loadPayload(g, payload, plans));
     }
 
     private static LoadResult logged(LoadResult result) {
@@ -491,7 +497,7 @@ public final class SaveSystem {
         return result;
     }
 
-    private static LoadResult loadPayload(Game g, byte[] payload) {
+    private static LoadResult loadPayload(Game g, byte[] payload, UrbanWorldState plans) {
         try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {
             SaveHeader.skipChecked(in);
             long seed = in.readLong();
@@ -505,7 +511,7 @@ public final class SaveSystem {
             if (kind == null) {
                 throw new IOException(SaveHeader.noWorld(storedId));
             }
-            g.newWorld(seed, false, kind);
+            g.saves.newWorldToLoad(seed, kind, plans);
             g.saves.restorePlayTime(summary.playSeconds());
 
             g.time.totalMinutes = in.readDouble();

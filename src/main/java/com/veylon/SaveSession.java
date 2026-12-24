@@ -1,10 +1,13 @@
 package com.veylon;
 
+import com.veylon.entity.GameMode;
 import com.veylon.entity.Player;
 import com.veylon.save.LoadResult;
 import com.veylon.save.SaveSlots;
 import com.veylon.ui.CityMap;
 import com.veylon.world.World;
+import com.veylon.world.WorldKind;
+import com.veylon.world.urban.UrbanWorldState;
 
 import java.util.Objects;
 
@@ -140,6 +143,16 @@ public final class SaveSession {
     /** Real seconds the live world has been played; what a save's summary records. */
     public double playSeconds() {
         return playSeconds;
+    }
+
+    /**
+     * The world a load restores a save into, in place of the live one.
+     *
+     * @param plans the city of a world the load has thrown away after proving the save in it, whose
+     *        plan caches the new city takes over; null for none
+     */
+    public void newWorldToLoad(long seed, WorldKind kind, UrbanWorldState plans) {
+        game.bootstrap.newWorld(seed, false, kind, GameMode.SURVIVAL, plans);
     }
 
     /** Called by a load with what the save's summary recorded. */

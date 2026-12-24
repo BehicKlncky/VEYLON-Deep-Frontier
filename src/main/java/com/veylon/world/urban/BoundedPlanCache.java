@@ -85,4 +85,19 @@ public final class BoundedPlanCache<K, V> {
     public void clear() {
         entries.clear();
     }
+
+    /**
+     * Moves another cache's plans into this one, least recently used first, and empties the other:
+     * an object is never held by two caches. The plans were built already, so {@link #planned} stays.
+     */
+    void takeAll(BoundedPlanCache<K, V> other) {
+        if (other == this) { throw new IllegalArgumentException("a cache cannot take its own plans"); }
+        entries.putAll(other.entries);
+        other.entries.clear();
+    }
+
+    /** The cached plans, least recently used first. Reading them changes no order. */
+    java.util.Collection<V> plans() {
+        return java.util.Collections.unmodifiableCollection(entries.values());
+    }
 }

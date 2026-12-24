@@ -161,8 +161,8 @@ public final class SurvivorSites {
 
     private final long seed;
     private final int rx, rz;
-    /** Whose cached plans the sites are built from. */
-    private final UrbanWorldState state;
+    /** Whose cached plans the sites are built from: the state whose cache holds this object. */
+    private UrbanWorldState state;
     private final CompoundClaims claims;
     /** The parcel of the region's sealed cellar, or -1. */
     private final int hiddenCellar;
@@ -195,6 +195,11 @@ public final class SurvivorSites {
             }
             return value;
         }
+    }
+
+    /** Another state of the same seed holds this object now, and the sites still to plan are built through it. */
+    void movedTo(UrbanWorldState state) {
+        this.state = state;
     }
 
     /** The region's camp, or null. */

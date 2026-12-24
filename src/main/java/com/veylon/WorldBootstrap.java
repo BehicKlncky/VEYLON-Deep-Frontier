@@ -10,6 +10,7 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
 import com.veylon.world.WorldKind;
+import com.veylon.world.urban.UrbanWorldState;
 
 import java.util.Objects;
 import java.util.Random;
@@ -61,12 +62,24 @@ final class WorldBootstrap {
      *        revision, resolve it
      */
     void newWorld(long seed, boolean fresh, WorldKind kind, GameMode initialMode) {
+        newWorld(seed, fresh, kind, initialMode, null);
+    }
+
+    /**
+     * As {@link #newWorld(long, boolean, WorldKind, GameMode)}, for a load that has already planned
+     * this city once.
+     *
+     * @param plans the state of a world that nothing uses any more, whose plan caches the new city
+     *        takes over before its first chunk; null, or any state of a wilderness, for none
+     */
+    void newWorld(long seed, boolean fresh, WorldKind kind, GameMode initialMode, UrbanWorldState plans) {
         // Before the reset, so a bad request leaves the live world untouched.
         Objects.requireNonNull(kind, "kind");
         Objects.requireNonNull(initialMode, "initialMode");
         resetForNewWorld(seed);
         game.gameModes.reset(initialMode);
         game.world = new World(seed, kind);
+        if (plans != null && game.world.isUrban()) { game.world.urban.takePlans(plans); }
         if (fresh && game.world.isUrban()) {
             // Resolved before any chunk generates; a load does it once it has checked the saved one.
             game.world.urban.resolveContentRevision();
