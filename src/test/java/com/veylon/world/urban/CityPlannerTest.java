@@ -31,8 +31,6 @@ class CityPlannerTest {
     static final int[][] REGIONS = {{0, 0}, {-1, -1}, {1, -1}, {-1, 1}, {2, 3}, {-3, -2},
             {4_096, -4_096}, {-4_097, 4_095}};
 
-    private static final int STREETS = UrbanDomains.STREETS;
-
     @Test
     void everyMatrixRegionPassesThePlanRulesAgainstItsFourNeighbours() {
         for (long seed : SEEDS) {
@@ -76,7 +74,7 @@ class CityPlannerTest {
             DistrictPlan plan = CityPlanner.planDistricts(seed, -1, 1);
             for (int z = plan.originZ(); z < plan.originZ() + StreetNetwork.REGION_SIZE; z++) {
                 for (int x = plan.originX(); x < plan.originX() + StreetNetwork.REGION_SIZE; x++) {
-                    UrbanSurface street = StreetNetwork.streetSurfaceAt(seed, STREETS, x, z);
+                    UrbanSurface street = StreetNetwork.streetSurfaceAt(seed, x, z);
                     UrbanSurface planned = plan.surfaceAt(x, z);
                     if (street != null) {
                         assertEquals(street, planned, "street cell " + x + "," + z);
@@ -343,7 +341,7 @@ class CityPlannerTest {
         Set<StreetNetwork.AvenueProfile> seen = EnumSet.noneOf(StreetNetwork.AvenueProfile.class);
         for (int line = -8; line < 8; line++) {
             for (int segment = -8; segment < 8; segment++) {
-                seen.add(StreetNetwork.avenueProfile(SEEDS[0], STREETS, line % 2 == 0, line, segment));
+                seen.add(StreetNetwork.avenueProfile(SEEDS[0], line % 2 == 0, line, segment));
             }
         }
         assertEquals(EnumSet.allOf(StreetNetwork.AvenueProfile.class), seen);
