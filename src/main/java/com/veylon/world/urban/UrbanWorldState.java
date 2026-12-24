@@ -51,6 +51,8 @@ public final class UrbanWorldState {
     public static final int MAX_ROUTE_PLANS = MAX_REGION_PLANS + MAX_TRANSIT_SEGMENTS;
 
     private static final int UNRESOLVED = 0;
+    /** Districts remembered at once: eight by eight regions, more than any frame reads. */
+    private static final int DISTRICT_SLOTS = 64;
 
     private final long seed;
     private final BoundedPlanCache<Long, DistrictPlan> regionPlans;
@@ -81,6 +83,9 @@ public final class UrbanWorldState {
     public final UrbanMissions missions = new UrbanMissions();
     /** The districts walked and buildings entered, which the map labels (milestone 21). */
     public final UrbanVisits visits = new UrbanVisits();
+    /** The districts of the regions last asked for, one slot each, told apart by their region's id. */
+    private final UrbanDistrict[] districts = new UrbanDistrict[DISTRICT_SLOTS];
+    private final long[] districtRegions = new long[DISTRICT_SLOTS];
     /** The world's relay mast, planned once on first need (milestone 20). */
     private RelaySites.Site relay;
     private boolean relayPlanned;
@@ -163,7 +168,7 @@ public final class UrbanWorldState {
         // Growth last of all: its carpet and node lie over the courtyard and square.
         UrbanEcologyStamper.stamp(chunk, ecology(rx, rz));
         // The relay mast stands on its roof over everything.
-        if (DistrictMap.districtOf(seed, rx, rz) == UrbanDistrict.CIVIC) {
+        if (district.district == UrbanDistrict.CIVIC) {
             RelaySites.Site r = relay();
             if (r != null && r.rx() == rx && r.rz() == rz) { RelaySites.stamp(chunk, r); }
         }
@@ -377,6 +382,7 @@ public final class UrbanWorldState {
         survivorSites.clear();
         vehicleSites.clear();
         threatBudgets.clear();
+        java.util.Arrays.fill(districts, null);
         relay = null;
         relayPlanned = false;
     }
@@ -421,10 +427,25 @@ public final class UrbanWorldState {
         return plan == null ? null : plan.parcelAt(x, z);
     }
 
-    /** The district identity of a column's region, or null where nothing is planned. */
+    /**
+     * The district identity of a column's region, or null beyond the planned city. It is the
+     * {@link DistrictMap}'s, which a region's plan is built from, so no region is planned to answer:
+     * the mesher asks for every column, and every searched container's temperature asks each slow tick.
+     */
     public UrbanDistrict districtAt(int x, int z) {
-        DistrictPlan plan = planAt(x, z);
-        return plan == null ? null : plan.district;
+        int rx = StreetNetwork.regionOf(x), rz = StreetNetwork.regionOf(z);
+        return CityPlanner.isPlannable(rx, rz) ? districtOf(rx, rz) : null;
+    }
+
+    /** The district of a plannable region. The map scans two rings near the spawn, so answers are kept. */
+    private UrbanDistrict districtOf(int rx, int rz) {
+        int slot = rx & 7 | (rz & 7) << 3;
+        long region = UrbanIds.district(rx, rz);
+        if (districts[slot] == null || districtRegions[slot] != region) {
+            districts[slot] = DistrictMap.districtOf(seed, rx, rz);
+            districtRegions[slot] = region;
+        }
+        return districts[slot];
     }
 
     /**

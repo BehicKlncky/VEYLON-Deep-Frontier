@@ -1,5 +1,7 @@
 package com.veylon.world.urban;
 
+import com.veylon.world.World;
+import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -13,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -47,6 +50,37 @@ class DistrictPlannerTest {
             assertTrue(EnumSet.of(UrbanDistrict.RESIDENTIAL, UrbanDistrict.COMMERCIAL).containsAll(firstRing),
                     "the spawn's neighbours are residential or commercial (D-09), seed " + seed);
             assertEquals(EnumSet.allOf(UrbanDistrict.class), nearby, "all six within three regions, seed " + seed);
+        }
+    }
+
+    @Test
+    void aColumnsDistrictIsItsPlansAndTakesNoPlan() {
+        for (long seed : CityPlannerTest.SEEDS) {
+            UrbanWorldState city = new World(seed, WorldKind.CITY).urban;
+            // Wider than the districts kept at once, so every slot is overwritten and asked again.
+            for (int round = 0; round < 2; round++) {
+                for (int rz = -10; rz <= 10; rz++) {
+                    for (int rx = -10; rx <= 10; rx++) {
+                        UrbanDistrict expected = DistrictMap.districtOf(seed, rx, rz);
+                        int x = StreetNetwork.regionOrigin(rx), z = StreetNetwork.regionOrigin(rz);
+                        assertEquals(expected, city.districtAt(x, z), "seed " + seed + " region " + rx + "," + rz);
+                        assertEquals(expected, city.districtAt(x + 255, z + 255), "seed " + seed + " region " + rx + "," + rz);
+                    }
+                }
+            }
+            for (int[] far : new int[][]{{UrbanIds.MIN_REGION, UrbanIds.MAX_REGION}, {UrbanIds.MAX_REGION, UrbanIds.MIN_REGION}}) {
+                assertEquals(DistrictMap.districtOf(seed, far[0], far[1]),
+                        city.districtAt(StreetNetwork.regionOrigin(far[0]), StreetNetwork.regionOrigin(far[1])));
+            }
+            assertNull(city.districtAt(StreetNetwork.regionOrigin(UrbanIds.MAX_REGION + 1), 0), "beyond the planned city");
+            assertNull(city.districtAt(0, StreetNetwork.regionOrigin(UrbanIds.MIN_REGION) - 1), "beyond the planned city");
+            assertEquals(PlanCounts.NONE, city.planned(), "no region was planned to answer");
+            for (int rz = -3; rz <= 3; rz++) {
+                for (int rx = -3; rx <= 3; rx++) {
+                    assertEquals(city.regionPlan(rx, rz).district,
+                            city.districtAt(StreetNetwork.regionOrigin(rx) + 100, StreetNetwork.regionOrigin(rz) + 100));
+                }
+            }
         }
     }
 
