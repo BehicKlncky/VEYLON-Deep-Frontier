@@ -152,6 +152,35 @@ class AutosaveOptionsRoutingTest {
     }
 
     @Test
+    void anOffThatCannotBeStoredKeepsTheScreenOpenUntilItIs() throws IOException {
+        Game g = played(dir.resolve("playtest"));
+        pauseOnTheScreen(g);
+        g.saves.playtest().settings().enabled = true;
+        g.frontend.applyPauseAutosave(AutosaveOptionsScreen.Action.APPLY);
+        assertTrue(CHOICE.toFile().setWritable(false), "the stored On can no longer be changed");
+        try {
+            g.frontend.openPauseAutosave();
+            g.saves.playtest().settings().enabled = false;
+            g.frontend.applyPauseAutosave(AutosaveOptionsScreen.Action.APPLY);
+            assertFalse(g.saves.playtest().writing(), "this session stops all the same");
+            assertEquals(Game.UiMode.AUTOSAVE_OPTIONS, g.uiMode, "but the next launch would write again");
+            assertTrue(PlaytestSettings.loadOrDefaults().enabled);
+
+            g.frontend.applyPauseAutosave(AutosaveOptionsScreen.Action.CANCEL);
+            assertFalse(g.saves.playtest().settings().enabled, "BACK leaves what was applied");
+            g.frontend.returnToTitle();
+            g.frontend.applyTitle(TitleScreen.Action.AUTOSAVE);
+            g.frontend.applyTitleAutosave(AutosaveOptionsScreen.Action.APPLY);
+            assertEquals(Game.AppState.TITLE_AUTOSAVE_OPTIONS, g.appState, "the title does not call it applied either");
+        } finally {
+            assertTrue(CHOICE.toFile().setWritable(true));
+        }
+        g.frontend.applyTitleAutosave(AutosaveOptionsScreen.Action.APPLY);
+        assertEquals("Autosave and journal settings applied.", g.titleScreen.notice(), "the next APPLY tries again");
+        assertFalse(PlaytestSettings.loadOrDefaults().enabled);
+    }
+
+    @Test
     void aJournalThatCannotBeWrittenKeepsTheScreenOpenToSaySo() throws IOException {
         Path taken = Files.writeString(dir.resolve("taken"), "a file where the folder should be");
         Game g = played(taken.resolve("playtest"));

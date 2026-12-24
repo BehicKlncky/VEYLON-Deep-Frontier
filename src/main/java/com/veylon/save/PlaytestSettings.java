@@ -58,12 +58,16 @@ public final class PlaytestSettings {
         return settings;
     }
 
-    /** Writes the choice to the data directory. */
-    public void save() {
-        save(FILE);
+    /**
+     * Writes the choice to the data directory.
+     *
+     * @return whether the next launch reads this choice: it was written, or the file says it already
+     */
+    public boolean save() {
+        return save(FILE);
     }
 
-    void save(Path path) {
+    boolean save(Path path) {
         Properties values = new Properties();
         values.setProperty("enabled", Boolean.toString(enabled));
         try {
@@ -73,8 +77,10 @@ public final class PlaytestSettings {
             try (var out = Files.newOutputStream(path)) {
                 values.store(out, "VEYLON playtest journal settings");
             }
+            return true;
         } catch (IOException e) {
             System.err.println("[settings] failed to write " + path + ": " + e.getMessage());
+            return load(path).enabled == enabled;
         }
     }
 }

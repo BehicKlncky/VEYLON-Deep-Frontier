@@ -269,16 +269,16 @@ final class FrontendController {
      * choice is stored only when its row was changed, so a session it was turned on for from outside
      * stores nothing the player did not choose.
      *
-     * @return false when the journal is on and cannot be written here: the screen stays and says so
+     * @return false when the journal is on and cannot be written here, or when the next launch would
+     *         not know the choice, such as an Off that must not be forgotten: the screen stays and says so
      */
     private boolean keepAutosaveOptions() {
         var autosave = game.saves.autosave().settings();
         var journal = game.saves.playtest().settings();
         autosave.save();
-        if (autosaveOptions.journalChanged(journal)) {
-            journal.save();
-        }
-        if (game.saves.playtest().apply()) return true;
+        boolean kept = !autosaveOptions.journalChanged(journal) || journal.save();
+        autosaveOptions.journalKept(kept);
+        if (game.saves.playtest().apply() && kept) return true;
         autosaveOptions.stay(autosave, journal);
         return false;
     }

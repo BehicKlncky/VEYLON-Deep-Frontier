@@ -35,6 +35,17 @@ class PlaytestSettingsTest {
     }
 
     @Test
+    void savingSaysWhetherTheNextLaunchKnowsTheChoice() throws Exception {
+        PlaytestSettings chosen = new PlaytestSettings();
+        chosen.enabled = true;
+        assertTrue(chosen.save(dir.resolve("veylon_journal.properties")));
+        Path folderInTheWay = Files.createDirectory(dir.resolve("taken"));
+        assertFalse(chosen.save(folderInTheWay), "on, and the next launch would start with off");
+        chosen.enabled = false;
+        assertTrue(chosen.save(folderInTheWay), "off is what a launch without a file starts with");
+    }
+
+    @Test
     void onlyAClearYesTurnsItOn() throws Exception {
         Path file = dir.resolve("veylon_journal.properties");
         for (String no : new String[]{"enabled=maybe", "enabled=1", "enabled=", "journal=true", "enabled=\\u00zz"}) {

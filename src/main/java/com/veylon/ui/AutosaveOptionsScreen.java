@@ -27,11 +27,15 @@ public final class AutosaveOptionsScreen {
     static final String JOURNAL_NOTE = "Notes deaths, searches and food in a text file on this computer. Nothing is sent.";
     /** In place of the note while the journal is on and cannot be written. */
     static final String JOURNAL_STOPPED = "The journal could not be written here, so it has stopped.";
+    /** In place of the note while the next launch would not know the journal's choice. */
+    static final String JOURNAL_NOT_KEPT = "The journal's choice could not be stored. It holds until you close the game.";
     static final String KEYS = "Arrow keys / click change     Back restores the previous choice";
 
     private int selected;
     private AutosaveSettings original;
     private PlaytestSettings originalJournal;
+    /** The journal's choice was applied but not stored, however often the screen opens since. */
+    private boolean journalNotKept;
 
     /** Begins a transaction against the live settings. */
     public void open(AutosaveSettings settings, PlaytestSettings journal) {
@@ -41,17 +45,22 @@ public final class AutosaveOptionsScreen {
     }
 
     /**
-     * Stays open after an APPLY whose journal could not be written: the note says so on its row, and
-     * BACK leaves what was applied.
+     * Stays open after an APPLY whose journal, or the choice about it, could not be written: the note
+     * says so on its row, and BACK leaves what was applied.
      */
     public void stay(AutosaveSettings settings, PlaytestSettings journal) {
         open(settings, journal);
         selected = JOURNAL;
     }
 
-    /** Whether the journal's row differs from when the screen opened; asked on APPLY. */
+    /** Whether APPLY has a choice about the journal to store: its row was changed, or the last try failed. */
     public boolean journalChanged(PlaytestSettings journal) {
-        return originalJournal != null && originalJournal.enabled != journal.enabled;
+        return journalNotKept || originalJournal != null && originalJournal.enabled != journal.enabled;
+    }
+
+    /** What became of the choice {@link #journalChanged} asked to store. */
+    public void journalKept(boolean kept) {
+        journalNotKept = !kept;
     }
 
     /** Draws and edits the settings; the caller persists only an APPLY result. */
@@ -96,7 +105,7 @@ public final class AutosaveOptionsScreen {
                     0.96f * shade, 0.78f * shade, 0.42f * shade, 1);
         }
 
-        ui.textCentered(width / 2f, y0 + ph - 118, 1.05f, note(selected, game.saves.playtest().stopped()), 0.58f, 0.70f, 0.73f, 1);
+        ui.textCentered(width / 2f, y0 + ph - 118, 1.05f, note(selected, game.saves.playtest().stopped(), journalNotKept), 0.58f, 0.70f, 0.73f, 1);
         ui.textCentered(width / 2f, y0 + ph - 94, 1.05f, KEYS, 0.58f, 0.70f, 0.73f, 1);
         float buttonY = y0 + ph - 58, buttonW = 190, applyX = width / 2f - buttonW - 8, cancelX = width / 2f + 8;
         boolean apply = inside(mx, my, applyX, buttonY, buttonW, 36), cancel = inside(mx, my, cancelX, buttonY, buttonW, 36);
@@ -120,9 +129,11 @@ public final class AutosaveOptionsScreen {
         return (row == JOURNAL ? journal.enabled : settings.enabled) ? "On" : "Off";
     }
 
-    /** The line under the rows: what the selected one does, or that the journal has stopped. */
-    static String note(int row, boolean journalStopped) {
-        return journalStopped ? JOURNAL_STOPPED : row == JOURNAL ? JOURNAL_NOTE : WAITS;
+    /** The line under the rows: what the selected one does, or what went wrong with the journal. */
+    static String note(int row, boolean journalStopped, boolean journalNotKept) {
+        if (journalStopped) return JOURNAL_STOPPED;
+        if (journalNotKept) return JOURNAL_NOT_KEPT;
+        return row == JOURNAL ? JOURNAL_NOTE : WAITS;
     }
 
     /** BACK: the settings are what they were when the screen opened. */

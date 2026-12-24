@@ -74,11 +74,13 @@ class AutosaveOptionsScreenTest {
 
     @Test
     void theNoteFollowsTheSelectedRowUntilTheJournalHasStopped() {
-        assertEquals(AutosaveOptionsScreen.WAITS, AutosaveOptionsScreen.note(0, false));
-        assertEquals(AutosaveOptionsScreen.WAITS, AutosaveOptionsScreen.note(1, false));
-        assertEquals(AutosaveOptionsScreen.JOURNAL_NOTE, AutosaveOptionsScreen.note(2, false));
+        assertEquals(AutosaveOptionsScreen.WAITS, AutosaveOptionsScreen.note(0, false, false));
+        assertEquals(AutosaveOptionsScreen.WAITS, AutosaveOptionsScreen.note(1, false, false));
+        assertEquals(AutosaveOptionsScreen.JOURNAL_NOTE, AutosaveOptionsScreen.note(2, false, false));
         for (int row = 0; row < AutosaveOptionsScreen.LABELS.length; row++) {
-            assertEquals(AutosaveOptionsScreen.JOURNAL_STOPPED, AutosaveOptionsScreen.note(row, true));
+            assertEquals(AutosaveOptionsScreen.JOURNAL_STOPPED, AutosaveOptionsScreen.note(row, true, false));
+            assertEquals(AutosaveOptionsScreen.JOURNAL_STOPPED, AutosaveOptionsScreen.note(row, true, true));
+            assertEquals(AutosaveOptionsScreen.JOURNAL_NOT_KEPT, AutosaveOptionsScreen.note(row, false, true));
         }
     }
 
@@ -88,7 +90,7 @@ class AutosaveOptionsScreenTest {
         ToDoubleFunction<String> hint = regular(1.05f), subtitle = regular(1.08f), row = regular(1.28f);
         assertTrue(subtitle.applyAsDouble(AutosaveOptionsScreen.SUBTITLE) <= 680 - 40, AutosaveOptionsScreen.SUBTITLE);
         for (String line : List.of(AutosaveOptionsScreen.WAITS, AutosaveOptionsScreen.JOURNAL_NOTE,
-                AutosaveOptionsScreen.JOURNAL_STOPPED, AutosaveOptionsScreen.KEYS)) {
+                AutosaveOptionsScreen.JOURNAL_STOPPED, AutosaveOptionsScreen.JOURNAL_NOT_KEPT, AutosaveOptionsScreen.KEYS)) {
             assertTrue(hint.applyAsDouble(line) <= 680 - 40, line);
         }
         AutosaveSettings widest = new AutosaveSettings();
