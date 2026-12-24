@@ -35,88 +35,10 @@ public class World implements VoxelAccess {
      */
     public static final int GEN_CAVE_IDENTITIES = 3;
     /**
-     * Urban-survival development generator, layout revision 1: the street datum
-     * alone ({@link com.veylon.world.urban.UrbanPlaceholderTerrain}). Kept so
-     * saved generator-4 worlds keep loading; new urban worlds use
-     * {@link #GEN_URBAN_STREETS}.
-     */
-    public static final int GEN_URBAN = 4;
-    /**
-     * Urban-survival development generator, layout revision 2: districts, the
-     * street network and reserved parcels, without buildings
-     * ({@link com.veylon.world.urban.CityPlanner}). Until the urban rollout only
-     * explicit development and QA paths create it.
-     */
-    public static final int GEN_URBAN_STREETS = 5;
-    /** Layout 3: frozen building plans, with the layout-2 streets still stamped alone. */
-    public static final int GEN_URBAN_PLANS = 6;
-    /** Layout 4: furnished walk-ups and shops, stamped from frozen template revision two. */
-    public static final int GEN_URBAN_APARTMENTS = 7;
-    /** Layout 5: the same furnished buildings with directional, half-height stair treads. */
-    public static final int GEN_URBAN_SHAPED_STAIRS = 8;
-    /** Layout 6: a starter refuge, constrained courtyard neighbours and salvage progression. */
-    public static final int GEN_URBAN_STARTER = 9;
-    /** Layout 7: frozen starter geometry plus persistent, anchored infected encounters. */
-    public static final int GEN_URBAN_ENCOUNTERS = 10;
-    /**
-     * Layout 8: generator 10 plus the commercial and civic catalogue of building template
-     * five (grocers, clinics, schools, offices, security posts, warehouses). The starter
-     * superblock and every walk-up keep generator 10's blocks and ids.
-     */
-    public static final int GEN_URBAN_CIVIC = 11;
-    /**
-     * Layout 9: six districts with their overlays and climates, buildings from the district
-     * catalogue (template six) and encounter catalogue three. Its starter superblock keeps
-     * generator 10's blocks and ids.
-     */
-    public static final int GEN_URBAN_DISTRICTS = 12;
-    /**
-     * Layout 10: generator 12's six-district city exactly, with the transit tunnels and stations
-     * under its boundary avenues and building template seven (basements, service passages, a
-     * hidden cellar per residential region, guarded roofs, bulkheads, fire escapes and roof
-     * connectors). Its starter superblock keeps generator 10's blocks and ids.
-     */
-    public static final int GEN_URBAN_UNDERGROUND = 13;
-    /**
-     * Layout 11 (urban milestone 15): generator 13's city and routes exactly, plus the growth
-     * sites of the quarantine (a node on a membrane carpet in chosen courtyards and fenced
-     * squares) and encounter catalogue five: the Veilmaw, the Breacher and city wildlife.
-     */
-    public static final int GEN_URBAN_ECOLOGY = 14;
-    /**
-     * Layout 12 (urban milestone 16): generator 14's city, routes and ecology exactly, plus each
-     * region's survivor sites: a small camp on the reclaimed ground floor of a held walk-up and
-     * the hidden civilians of the region's sealed cellar. Sites are plan metadata; no block moves.
-     */
-    public static final int GEN_URBAN_SURVIVORS = 15;
-    /**
-     * Layout 13 (urban milestone 17): generator 15's city, routes, ecology and survivor sites,
-     * plus guarded compounds: a civic courtyard block held as a stronghold behind a gated and a
-     * barricaded passage, and a raider yard on an industrial depot row's service alley.
-     */
-    public static final int GEN_URBAN_STRONGHOLDS = 16;
-    /**
-     * Layout 14 (urban milestone 18): generator 16's city, routes, ecology, survivor sites and
-     * compounds exactly, plus the burnt-out cars left in the local streets' lanes, under the
-     * rules of claimed refuges, salvage and fortification.
-     */
-    public static final int GEN_URBAN_REFUGES = 17;
-    /**
-     * Layout 15 (urban milestone 19): generator 17's city exactly, every block, plan and id, under
-     * the rules of refuge utilities as well: taps that hold only the stale water left in their
-     * building's pipes, and generators, work lamps and water purifiers built from salvage.
-     */
-    public static final int GEN_URBAN_UTILITIES = 18;
-    /**
-     * Layout 16 (urban milestone 20): generator 18's city, every block, plan and id, plus the old relay
-     * mast on the roof of one building in the civic precinct nearest the spawn, under the rules of
-     * urban missions and the long-term objective of restoring the city's communications.
-     */
-    public static final int GEN_URBAN_MISSIONS = 19;
-    /**
-     * Layout 17 (urban milestone 23): generator 19's city exactly, every block, plan and id, under the
-     * rules of the survival economy: content revision four's scarcer supplies, salvage and trade that
-     * cannot be turned into more than they are worth, and the first session's encounter pressure.
+     * The city: the abandoned city of {@link com.veylon.world.urban.CityPlanner}, its buildings,
+     * routes and sites, under the rules of the survival economy. Its stored id is the generator urban
+     * milestone 23 introduced; the development generators 4–19 before it were retired in 0.9.2, and
+     * a world or a save naming one is refused.
      */
     public static final int GEN_URBAN_ECONOMY = 20;
     /**

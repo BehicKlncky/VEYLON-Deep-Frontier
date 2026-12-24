@@ -6,7 +6,6 @@ import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.UrbanIds;
 import com.veylon.world.urban.UrbanRefuges;
 import com.veylon.world.urban.UrbanStarterSite;
-import com.veylon.world.urban.UrbanWorldState;
 
 import java.io.*;
 import java.util.ArrayList;

@@ -1,7 +1,5 @@
 package com.veylon.world.urban;
 
-import com.veylon.world.World;
-
 /**
  * The revision numbers the city still records: the layout and content numbers a save keeps in
  * {@code urban.meta}, and the building template numbers its plans carry (0.9.2 decisions D-09 and
@@ -51,9 +49,6 @@ public final class UrbanRevision {
      * rolls hash the same number as {@link UrbanDomains#LOOT}.
      */
     public static final int ECONOMY_CONTENT = 4;
-
-    /** The urban generator the development selector creates: the city. */
-    public static final int DEVELOPMENT_GENERATOR = World.GEN_URBAN_ECONOMY;
 
     private UrbanRevision() {
     }

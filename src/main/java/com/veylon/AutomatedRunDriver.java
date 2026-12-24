@@ -8,7 +8,6 @@ import com.veylon.simulation.WeatherSystem;
 import com.veylon.util.AppPaths;
 import com.veylon.world.BlockType;
 import com.veylon.world.World;
-import com.veylon.world.urban.UrbanRevision;
 
 import java.util.ArrayDeque;
 import java.util.Locale;
@@ -152,7 +151,7 @@ final class AutomatedRunDriver {
         }
     }
 
-    /** The {@code VEYLON_GENERATOR} value that selects the urban development generator. */
+    /** The {@code VEYLON_GENERATOR} value that names the city from an isolated data directory. */
     static final String URBAN_DEVELOPMENT_GENERATOR = "urban-dev";
     /** The {@code VEYLON_GENERATOR} value that selects the wilderness, NEW FRONTIER's legacy world. */
     static final String WILDERNESS_GENERATOR = "wilderness";
@@ -160,10 +159,11 @@ final class AutomatedRunDriver {
     /**
      * The QA selector of this session's new world, which NEW FRONTIER opens on and automated worlds
      * build: unset is the ordinary default, the abandoned city; {@code wilderness} the legacy world;
-     * {@code urban-dev} the newest urban layout, today the default city itself.
+     * {@code urban-dev} the city too, kept as its alias because the recorded QA commands name it
+     * (0.9.2 D-15).
      *
      * <p>{@code urban-dev} refuses to run unless {@code veylon.dataDir} points away from the
-     * player's data directory, so a development layout can never be saved over a real save.
+     * player's data directory, so a QA world chosen by name can never be saved over a real save.
      * Invalid values fail explicitly, like {@code VEYLON_GAME_MODE}.
      *
      * @param isolatedDataDirectory {@link AppPaths#isolatedFromPlayerData()}
@@ -185,7 +185,7 @@ final class AutomatedRunDriver {
                     + " needs an isolated data directory so it cannot replace a real save: run"
                     + " with -Dveylon.dataDir=<dir> (Gradle: -PveylonDataDir=build/qa/<name>)");
         }
-        return UrbanRevision.DEVELOPMENT_GENERATOR;
+        return World.GEN_URBAN_ECONOMY;
     }
 
     /**

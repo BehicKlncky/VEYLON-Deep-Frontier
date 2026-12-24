@@ -25,9 +25,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The QA selector of a session's new world: unset is the ordinary default, the abandoned city;
- * {@code wilderness} the legacy world; {@code urban-dev} the newest urban layout only with an
- * isolated data directory. Each reaches the same frontend and bootstrap path a player's new world
- * takes, and a scripted city scene never runs where it could save over a real save.
+ * {@code wilderness} the legacy world; {@code urban-dev} an alias of the city, only with an
+ * isolated data directory (0.9.2 D-15). Each reaches the same frontend and bootstrap path a
+ * player's new world takes, and a scripted city scene never runs where it could save over a real
+ * save.
  */
 class UrbanDevelopmentSelectorTest {
 
@@ -78,10 +79,10 @@ class UrbanDevelopmentSelectorTest {
     }
 
     @Test
-    void urbanDevSelectsTheUrbanGeneratorOnlyWithAnIsolatedDataDirectory() {
+    void urbanDevSelectsTheCityOnlyWithAnIsolatedDataDirectory() {
         assertEquals(World.GEN_URBAN_ECONOMY, AutomatedRunDriver.configuredGenerator("urban-dev", true),
-                "the selector builds the newest urban layout");
-        assertEquals(UrbanRevision.DEVELOPMENT_GENERATOR,
+                "urban-dev is an alias of the city");
+        assertEquals(World.GEN_URBAN_ECONOMY,
                 AutomatedRunDriver.configuredGenerator(" Urban-Dev ", true));
 
         IllegalStateException unsafe = assertThrows(IllegalStateException.class,
@@ -94,7 +95,7 @@ class UrbanDevelopmentSelectorTest {
     }
 
     @Test
-    void newFrontierBuildsAnUrbanDevelopmentWorldThroughTheProductionPath() {
+    void newFrontierBuildsTheUrbanDevCityThroughTheProductionPath() {
         Game game = new Game();
         game.frontend.seeds = NewWorldSeeds.fixed(SEED);
         game.saves.useSlots(new SaveSlots(temporary.resolve("slots")));
@@ -129,16 +130,16 @@ class UrbanDevelopmentSelectorTest {
     }
 
     @Test
-    void anUrbanDevelopmentWorldHonoursTheChosenMode() {
+    void theCityHonoursTheChosenMode() {
         Game creative = new Game();
-        creative.newWorld(SEED, true, UrbanRevision.DEVELOPMENT_GENERATOR, GameMode.CREATIVE);
+        creative.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.CREATIVE);
         assertEquals(GameMode.CREATIVE, creative.gameMode());
         assertTrue(creative.player.abilities.invulnerable());
         assertTrue(creative.world.isUrban());
         assertTrue(creative.entities.npcs.isEmpty());
 
         Game survival = new Game();
-        survival.newWorld(SEED, true, UrbanRevision.DEVELOPMENT_GENERATOR, GameMode.SURVIVAL);
+        survival.newWorld(SEED, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         assertFalse(survival.player.abilities.invulnerable());
         assertEquals(survival.spawnPos, creative.spawnPos, "mode does not move the spawn");
     }
@@ -179,9 +180,9 @@ class UrbanDevelopmentSelectorTest {
     void stagedFrontendCapturesUseTheSessionGenerator() {
         Game urban = new Game();
         urban.sessionSeed = SEED;
-        urban.frontend.newWorldGenerator = UrbanRevision.DEVELOPMENT_GENERATOR;
+        urban.frontend.newWorldGenerator = World.GEN_URBAN_ECONOMY;
         urban.frontend.openForQa("pause");
-        assertEquals(UrbanRevision.DEVELOPMENT_GENERATOR, urban.world.generatorVersion,
+        assertEquals(World.GEN_URBAN_ECONOMY, urban.world.generatorVersion,
                 "VEYLON_FRONTEND staging must not silently fall back to the default");
         assertEquals(Game.UiMode.PAUSE, urban.uiMode);
 

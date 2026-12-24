@@ -1,6 +1,5 @@
 package com.veylon.world.urban;
 
-import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.VoxelAccess;
 import com.veylon.world.World;
@@ -11,7 +10,6 @@ import com.veylon.world.urban.BuildingPlan.Function;
 import com.veylon.world.urban.BuildingPlan.Variant;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 

@@ -17,8 +17,6 @@ class UrbanRevisionTest {
         UrbanWorldState city = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
         assertEquals(UrbanRevision.LAYOUT_ECONOMY, city.layoutRevision());
         assertEquals(UrbanRevision.BUILDING_TEMPLATE_ROUTES, city.buildingTemplateRevision());
-        assertEquals(World.GEN_URBAN_ECONOMY, UrbanRevision.DEVELOPMENT_GENERATOR,
-                "the development selector builds the city (decision D-35)");
         // 1 and 2 are the retired generators before the wilderness, 4-19 the retired urban
         // development layouts (0.9.2): no city at all.
         for (int version = -1; version <= World.MAX_SUPPORTED_GENERATOR + 1; version++) {
@@ -29,8 +27,8 @@ class UrbanRevisionTest {
             assertThrows(IllegalArgumentException.class, () -> new UrbanWorldState(1L, notTheCity),
                     "generator " + version);
         }
-        assertTrue(World.isUrbanGenerator(UrbanRevision.DEVELOPMENT_GENERATOR));
-        assertTrue(World.isSupportedGenerator(UrbanRevision.DEVELOPMENT_GENERATOR));
+        assertTrue(World.isUrbanGenerator(World.GEN_URBAN_ECONOMY));
+        assertTrue(World.isSupportedGenerator(World.GEN_URBAN_ECONOMY));
     }
 
     @Test
@@ -55,7 +53,7 @@ class UrbanRevisionTest {
 
     @Test
     void theCityRollsOnlyTheEconomysContentRevision() {
-        assertEquals(4, UrbanRevision.ECONOMY_CONTENT, "a save records it and the loot rolls hash it");
+        assertEquals(4, UrbanRevision.ECONOMY_CONTENT, "urban.meta and urban.containers record it");
         UrbanWorldState economy = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
         for (int other : new int[]{1, 2, 3}) {
             IllegalArgumentException refused = assertThrows(IllegalArgumentException.class,
