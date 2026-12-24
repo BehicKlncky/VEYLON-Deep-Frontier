@@ -62,6 +62,11 @@ On Windows use `.\gradlew.bat`. Tests need no display or GPU — they construct
   uploads the test reports when a run fails. Release packages still come from
   `release-build.yml`, which a tag starts on all three platforms at once, so wait
   for the verify run of the release preparation before you push the tag.
+  A later push to the same branch cancels a run still going, and builds on macOS only
+  if it holds such a commit itself. If anything follows the preparation, start the
+  workflow by hand on the commit you will tag, and tag only a commit whose macOS job
+  succeeded. GitHub cancels a macOS job when no runner is free for 15 minutes; the
+  job then has no steps and says nothing about the code, so run it again.
 
 ### QA and capture runs
 
