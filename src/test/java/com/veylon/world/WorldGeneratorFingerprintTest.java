@@ -9,7 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Pins what the generator actually produces, against recorded values.
+ * Pins what the city and the wilderness generate, as the current version makes them, against
+ * recorded values.
  *
  * <h2>Why this is different from the determinism tests</h2>
  *
@@ -19,53 +20,41 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * compares the code against itself. Reshape every world on the planet and it
  * stays green, because both sides move together.
  *
- * <p>Terrain is not an implementation detail here. It is the save format. Saves
- * store deltas and re-derive structure from the seed and the generator version
- * recorded in the save, so a change in generator output silently rewrites the
- * terrain under every existing save pinned to that version: the shelter
- * someone dug into a hillside opens onto a different hillside.
+ * <h2>When a pin moves</h2>
  *
- * <p>So these fingerprints are recorded constants. If a change moves one, that
- * is the test working. The response is a deliberate decision — either the
- * change was not meant to alter output and is wrong, or it was. Under the
- * owner's save policy (0.9.1 O1) only the generators new worlds use, the
- * wilderness's 3 and the city's 20, may then change: re-record their pins, and
- * {@code SaveEpochGuardTest}, which digests the same fingerprints through
- * {@link WorldFingerprints}, decides whether the save epoch must rise. No new
- * generator version is added to keep an old save's world: 0.9.2 retired every other
- * generator, 1, 2 and 4–19, with its pins.
+ * <p>What generation makes is part of the save contract. A save stores what changed and makes the
+ * rest again from its seed and its {@link WorldKind}, so a change in generation silently rewrites
+ * the world under every existing save: the shelter someone dug into a hillside opens onto a
+ * different hillside.
  *
- * <p>Each pin names its generator explicitly rather than "the current one":
- * the generator new worlds use and the generators a save may name are
- * different questions, and a pin that followed the default would silently
- * re-point at a new generator when the default moves.
+ * <ul>
+ *   <li>If the change was not meant to alter what is generated, it is a bug. A refactor or an
+ *       optimization leaves every value here as it is.</li>
+ *   <li>If it was, re-record the pins that moved. When a release has shipped the current save epoch,
+ *       raise it too ({@link com.veylon.save.SaveHeader#EPOCH}): the new build must refuse the
+ *       saves it would open into another world. {@code SaveEpochGuardTest} digests the same
+ *       fingerprints and will demand it.</li>
+ * </ul>
  *
- * <p>Generator {@code GEN_CAVE_IDENTITIES} (3) was recorded 2026-07-31 at
- * {@code 3414dbf}, before the v0.5.0 generator optimizations.
+ * <p>There is one city and one wilderness. No older generator is kept for older saves, so there is
+ * never a second set of pins for either. Each pin names its world rather than the default one, so
+ * it cannot follow the default to the other.
  */
 class WorldGeneratorFingerprintTest {
 
     /**
      * Seeds chosen to cover contrasting ground: one arbitrary, one that places
      * chunks at negative coordinates (where floor-versus-truncate bugs live),
-     * and one small seed. Each fingerprint below is over four chunks.
+     * and one small seed.
      */
     private static final long[] SEEDS = {20_260_731L, -4_242L, 7L};
 
-    private static final long[] TERRAIN_FINGERPRINTS = {
-            0xd9696cfbb47f6234L, 0x677f1e5e437f686eL, 0xee26b953c30e802dL};
-
-    private static final long[] COLUMN_QUERY_FINGERPRINTS = {
-            0xc7e914449117bdd9L, 0x82273c0c999fcdc6L, 0xde29e867023f323cL};
-
     /**
-     * Generator 20, the city every new city world is built with: each kind of
-     * {@link WorldFingerprints}, measured on {@code 2f78150} (0.9.1) by 0.9.2 milestone 01 and
-     * pinned here before 0.9.2 retired generators 4–19, whose pins covered parts of this city
-     * (0.9.2 D-13). Its column queries equal the wilderness's: the city reads the same noise.
+     * The city: each kind of {@link WorldFingerprints}, measured on {@code 2f78150} (0.9.1). Its
+     * column queries equal the wilderness's: the city reads the same noise.
      */
     private static final List<Pin> CITY_PINS = List.of(
-            pin("terrain", WorldFingerprints::terrain,
+            pin("terrain", seed -> WorldFingerprints.terrain(seed, WorldKind.CITY),
                     0xb9036588174436d2L, 0x80223cc179da0afbL, 0x2aba8a39e5c77757L),
             pin("street plans", WorldFingerprints::streetPlans,
                     0xac689e14183008bcL, 0x7a13452a8e7ed9f9L, 0x2f837887b9bbb30cL),
@@ -95,15 +84,36 @@ class WorldGeneratorFingerprintTest {
                     0xa69545d61a0ae1f7L, 0x900bb3142bc8a524L, 0x81ca4e455a8f8685L),
             pin("relay chunk", WorldFingerprints::relayChunk,
                     0x6c583644a421997fL, 0xf7d3584d05da8759L, 0xc9142dbd24c3d5c3L),
-            pin("column queries", WorldFingerprints::columnQueries,
+            pin("column queries", seed -> WorldFingerprints.columnQueries(seed, WorldKind.CITY),
+                    0xc7e914449117bdd9L, 0x82273c0c999fcdc6L, 0xde29e867023f323cL));
+
+    /**
+     * The wilderness: its blocks and POIs, recorded on {@code 3414dbf} (2026-07-31), and its
+     * per-column queries. The queries (heightAt, biomeAt and the cave zones) are read far outside
+     * chunk generation, by settlement planning, spawn placement, plant growth and temperature, so
+     * their own pin attributes a change to them rather than to the terrain.
+     */
+    private static final List<Pin> WILDERNESS_PINS = List.of(
+            pin("terrain", seed -> WorldFingerprints.terrain(seed, WorldKind.WILDERNESS),
+                    0xd9696cfbb47f6234L, 0x677f1e5e437f686eL, 0xee26b953c30e802dL),
+            pin("column queries", seed -> WorldFingerprints.columnQueries(seed, WorldKind.WILDERNESS),
                     0xc7e914449117bdd9L, 0x82273c0c999fcdc6L, 0xde29e867023f323cL));
 
     @Test
     void theCityMatchesEveryRecordedFingerprint() {
+        assertPinned("city", CITY_PINS);
+    }
+
+    @Test
+    void theWildernessMatchesEveryRecordedFingerprint() {
+        assertPinned("wilderness", WILDERNESS_PINS);
+    }
+
+    private static void assertPinned(String world, List<Pin> pins) {
         List<String> moved = new ArrayList<>();
-        for (Pin pin : CITY_PINS) {
+        for (Pin pin : pins) {
             for (int i = 0; i < SEEDS.length; i++) {
-                long actual = pin.fingerprint().of(SEEDS[i], WorldKind.CITY);
+                long actual = pin.fingerprint().of(SEEDS[i]);
                 if (actual != pin.recorded()[i]) {
                     moved.add(String.format("%s, seed %d: recorded 0x%016xL, generated 0x%016xL",
                             pin.kind(), SEEDS[i], pin.recorded()[i], actual));
@@ -111,72 +121,32 @@ class WorldGeneratorFingerprintTest {
             }
         }
         assertTrue(moved.isEmpty(), () -> """
-                The city changed:
+                What the %s generates has changed:
                   %s
 
-                This is what every new city generates. A refactor or an
-                optimization must leave it bit-identical (0.9.2 D-02):
-                if the change was not meant to alter the city, it is a bug. A change meant to
-                alter it re-records these pins, and SaveEpochGuardTest decides whether the save
-                epoch must rise.""".formatted(String.join("\n  ", moved)));
+                What generation makes is part of the save contract: a save stores what changed and
+                makes the rest again from its seed, so this rewrites the world under every save.
+
+                If the change was not meant to alter what is generated, it is a bug: a refactor or
+                an optimization must be bit-identical.
+                If it was, re-record these pins with the values above, and raise the save epoch
+                (SaveHeader.EPOCH) when a release has shipped the current one. SaveEpochGuardTest
+                digests the same fingerprints and will demand it.""".formatted(
+                world, String.join("\n  ", moved)));
     }
 
     /** One kind of fingerprint and its recorded value for each of {@link #SEEDS}. */
     private record Pin(String kind, Fingerprint fingerprint, long[] recorded) {
     }
 
-    /** A function of {@link WorldFingerprints}: a fingerprint of what a generator makes from a seed. */
+    /** A function of {@link WorldFingerprints}: a fingerprint of what one world makes from a seed. */
     @FunctionalInterface
     private interface Fingerprint {
-        long of(long seed, WorldKind kind);
+        long of(long seed);
     }
 
     private static Pin pin(String kind, Fingerprint fingerprint, long... recorded) {
         return new Pin(kind, fingerprint, recorded);
-    }
-
-    @Test
-    void generatedTerrainMatchesTheRecordedFingerprint() {
-        List<String> moved = new ArrayList<>();
-        for (int i = 0; i < SEEDS.length; i++) {
-            long actual = WorldFingerprints.terrain(SEEDS[i], WorldKind.WILDERNESS);
-            if (actual != TERRAIN_FINGERPRINTS[i]) {
-                moved.add(String.format("seed %d: recorded 0x%016xL, generated 0x%016xL",
-                        SEEDS[i], TERRAIN_FINGERPRINTS[i], actual));
-            }
-        }
-        assertTrue(moved.isEmpty(), () -> """
-                The %s changed for %d of %d seeds:
-                  %s
-
-                Terrain is part of the save contract: saves re-derive it from the
-                seed plus the world they recorded, so this rewrites the
-                world under every existing save of the %s.
-
-                If the change was not meant to alter output, it is a bug -- a
-                refactor or optimization must be bit-identical. A change meant to alter
-                the world re-records its pins and
-                lets SaveEpochGuardTest decide whether the save epoch must rise.""".formatted(
-                WorldKind.WILDERNESS, moved.size(), SEEDS.length, String.join("\n  ", moved),
-                WorldKind.WILDERNESS));
-    }
-
-    @Test
-    void columnQueriesMatchTheRecordedFingerprint() {
-        // heightAt, biomeAt and the cave-zone derivation are consulted far
-        // outside chunk generation -- by settlement planning, spawn placement,
-        // plant growth and temperature. They are fingerprinted separately so a
-        // change there is attributed to the query rather than to the terrain.
-        List<String> moved = new ArrayList<>();
-        for (int i = 0; i < SEEDS.length; i++) {
-            long actual = WorldFingerprints.columnQueries(SEEDS[i], WorldKind.WILDERNESS);
-            if (actual != COLUMN_QUERY_FINGERPRINTS[i]) {
-                moved.add(String.format("seed %d: recorded 0x%016xL, generated 0x%016xL",
-                        SEEDS[i], COLUMN_QUERY_FINGERPRINTS[i], actual));
-            }
-        }
-        assertTrue(moved.isEmpty(),
-                () -> "per-column terrain queries changed:\n  " + String.join("\n  ", moved));
     }
 
     @Test

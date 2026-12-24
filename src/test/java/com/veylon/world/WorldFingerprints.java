@@ -20,11 +20,10 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fingerprints of what a world generates from its seed and generator: terrain, the per-column
- * queries, and the city's plans, sites and stamped chunks. {@code WorldGeneratorFingerprintTest}
- * pins them per generator against recorded values; {@code SaveEpochGuardTest} digests them for the
- * two world kinds new worlds use. Each takes the generator it fingerprints: terrain and the
- * column queries serve both worlds, the rest the city.
+ * Fingerprints of what a world generates from its seed: terrain and the per-column queries of
+ * either world, and the plans, sites and stamped chunks only the city has.
+ * {@code WorldGeneratorFingerprintTest} pins them against recorded values, and
+ * {@code SaveEpochGuardTest} digests them for both worlds.
  *
  * <p>Mixing is FNV-1a style: order-sensitive and cheap. Record hash codes are not specified across
  * JDKs, so rectangles hash their corners; the plan records hashed through {@code toString} are the
@@ -79,8 +78,8 @@ public final class WorldFingerprints {
     }
 
     /** Districts, superblocks, parcels, entrances and trees of three regions, then the spawn column. */
-    public static long streetPlans(long seed, WorldKind kind) {
-        World world = new World(seed, kind);
+    public static long streetPlans(long seed) {
+        World world = new World(seed, WorldKind.CITY);
         long hash = FNV;
         for (int[] region : new int[][]{{0, 0}, {-1, -1}, {1, -1}}) {
             DistrictPlan plan = world.urban.regionPlan(region[0], region[1]);
@@ -113,8 +112,8 @@ public final class WorldFingerprints {
     }
 
     /** Every building plan (geometry, rooms, fixtures, ids) of three regions, in parcel order. */
-    public static long buildingPlans(long seed, WorldKind kind) {
-        World world = new World(seed, kind);
+    public static long buildingPlans(long seed) {
+        World world = new World(seed, WorldKind.CITY);
         long hash = FNV;
         for (int[] region : new int[][]{{0, 0}, {-1, -1}, {1, -1}}) {
             for (ParcelPlan parcel : world.urban.regionPlan(region[0], region[1]).parcels()) {
@@ -126,8 +125,8 @@ public final class WorldFingerprints {
     }
 
     /** Every chunk intersecting the origin region's refuge and first shop, interiors included. */
-    public static long furnishedBuildings(long seed, WorldKind kind) {
-        World world = new World(seed, kind);
+    public static long furnishedBuildings(long seed) {
+        World world = new World(seed, WorldKind.CITY);
         DistrictPlan district = world.urban.regionPlan(0, 0);
         LinkedHashSet<Long> chunks = new LinkedHashSet<>();
         for (ParcelPlan.Use use : new ParcelPlan.Use[]{ParcelPlan.Use.REFUGE, ParcelPlan.Use.COMMERCIAL}) {
@@ -148,8 +147,8 @@ public final class WorldFingerprints {
     }
 
     /** The first region of each district near the spawn: rasters, first plans, two chunks. */
-    public static long districts(long seed, WorldKind kind) {
-        World world = new World(seed, kind);
+    public static long districts(long seed) {
+        World world = new World(seed, WorldKind.CITY);
         long hash = FNV;
         for (UrbanDistrict district : UrbanDistrict.values()) {
             DistrictPlan plan = null;
@@ -177,8 +176,8 @@ public final class WorldFingerprints {
     }
 
     /** Transit segments around the spawn, three route catalogues and the spawn station's chunks. */
-    public static long routes(long seed, WorldKind kind) {
-        World world = new World(seed, kind);
+    public static long routes(long seed) {
+        World world = new World(seed, WorldKind.CITY);
         long hash = FNV;
         for (int line = -2; line <= 2; line += 2) {
             for (int index = -1; index <= 1; index++) {
@@ -210,8 +209,8 @@ public final class WorldFingerprints {
     }
 
     /** Growth sites and wildlife slots near the spawn, and the first site's stamped chunks. */
-    public static long ecologyPlans(long seed, WorldKind kind) {
-        World world = new World(seed, kind);
+    public static long ecologyPlans(long seed) {
+        World world = new World(seed, WorldKind.CITY);
         long hash = FNV;
         EcologySites.GrowthSite first = null;
         for (int rz = -3; rz <= 3; rz++) {
@@ -237,8 +236,8 @@ public final class WorldFingerprints {
     }
 
     /** Ecology anchors with roof flocks, and the species of every building and station anchor, near the spawn. */
-    public static long ecologyAnchors(long seed, WorldKind kind) {
-        World world = new World(seed, kind);
+    public static long ecologyAnchors(long seed) {
+        World world = new World(seed, WorldKind.CITY);
         long hash = FNV;
         for (int rz = -3; rz <= 3; rz++) {
             for (int rx = -3; rx <= 3; rx++) {
@@ -263,8 +262,8 @@ public final class WorldFingerprints {
     }
 
     /** Every survivor site within three regions of the spawn, as planned. */
-    public static long survivorSites(long seed, WorldKind kind) {
-        World world = new World(seed, kind);
+    public static long survivorSites(long seed) {
+        World world = new World(seed, WorldKind.CITY);
         long hash = FNV;
         for (int rz = -3; rz <= 3; rz++) {
             for (int rx = -3; rx <= 3; rx++) {
@@ -277,8 +276,8 @@ public final class WorldFingerprints {
     }
 
     /** Every compound claim and plan within three regions of the spawn, with the camps and refuges beside them. */
-    public static long compounds(long seed, WorldKind kind) {
-        World world = new World(seed, kind);
+    public static long compounds(long seed) {
+        World world = new World(seed, WorldKind.CITY);
         long hash = FNV;
         for (int rz = -3; rz <= 3; rz++) {
             for (int rx = -3; rx <= 3; rx++) {
@@ -295,8 +294,8 @@ public final class WorldFingerprints {
     }
 
     /** The stamped chunks of the nearest stronghold's and raider yard's gates. */
-    public static long compoundChunks(long seed, WorldKind worldKind) {
-        World world = new World(seed, worldKind);
+    public static long compoundChunks(long seed) {
+        World world = new World(seed, WorldKind.CITY);
         long hash = FNV;
         for (var kind : new SurvivorSites.Kind[]{SurvivorSites.Kind.STRONGHOLD, SurvivorSites.Kind.RAIDERS}) {
             CompoundSites.Compound nearest = null;
@@ -321,8 +320,8 @@ public final class WorldFingerprints {
     }
 
     /** Every wreck within three regions of the spawn, and the compounds and sites planned beside them. */
-    public static long vehicles(long seed, WorldKind kind) {
-        World world = new World(seed, kind);
+    public static long vehicles(long seed) {
+        World world = new World(seed, WorldKind.CITY);
         long hash = FNV;
         for (int rz = -3; rz <= 3; rz++) {
             for (int rx = -3; rx <= 3; rx++) {
@@ -336,8 +335,8 @@ public final class WorldFingerprints {
     }
 
     /** The stamped chunks under the wreck nearest the spawn. */
-    public static long vehicleChunks(long seed, WorldKind kind) {
-        World world = new World(seed, kind);
+    public static long vehicleChunks(long seed) {
+        World world = new World(seed, WorldKind.CITY);
         VehicleSites.Wreck nearest = null;
         for (int rz = -1; rz <= 1; rz++) {
             for (int rx = -1; rx <= 1; rx++) {
@@ -362,16 +361,16 @@ public final class WorldFingerprints {
     }
 
     /** The relay mast's plan: building, region, cabinet, stand and mast cells. */
-    public static long relay(long seed, WorldKind kind) {
-        World world = new World(seed, kind);
+    public static long relay(long seed) {
+        World world = new World(seed, WorldKind.CITY);
         var relay = world.urban.relay();
         assertTrue(relay != null, "seed " + seed + " has a relay");
         return mix(FNV, relay.toString().hashCode());
     }
 
     /** The stamped chunk that holds the relay's cabinet. */
-    public static long relayChunk(long seed, WorldKind kind) {
-        World world = new World(seed, kind);
+    public static long relayChunk(long seed) {
+        World world = new World(seed, WorldKind.CITY);
         var relay = world.urban.relay();
         assertTrue(relay != null, "seed " + seed + " has a relay");
         return chunk(world.getOrCreateChunk(Math.floorDiv(relay.relay().x(), Chunk.SX),

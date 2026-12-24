@@ -55,7 +55,10 @@ class RoofOpeningFallbackTest {
             assertEquals(expect.basement(), plan.basement());
             assertFalse(declares(plan, notch.first()), "no route is declared at the notch");
             assertEquals(c.fingerprint(), BuildingPlanDiagnostics.fingerprint(plan),
-                    "parcel " + UrbanIds.format(parcel.id()) + " is pinned");
+                    "parcel " + UrbanIds.format(parcel.id()) + " of seed " + c.seed() + " generates another building."
+                            + " If the change was not meant to alter what is generated, it is a bug. If it was,"
+                            + " re-record this fingerprint and, when a release has shipped the current save epoch, raise"
+                            + " SaveHeader.EPOCH: SaveEpochGuardTest does not digest this parcel, so it may not ask.");
         }
     }
 
