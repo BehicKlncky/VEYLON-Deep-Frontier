@@ -8,7 +8,6 @@ import com.veylon.world.VoxelClearance;
 import com.veylon.world.urban.BuildingPlan.FixtureKind;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -28,7 +27,6 @@ public final class AccessibilityValidator {
     public static final int MAX_FIXTURES = 512;
     public static final int MAX_FLOORS = 7;
     public static final int MAX_TRANSITIONS = 4 * PlanVolume.MAX_CELLS;
-    private static final int[][] DIRS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
     private AccessibilityValidator() { }
 
@@ -154,10 +152,11 @@ public final class AccessibilityValidator {
         final PlanVolume volume;
         final boolean worldContext;
         final List<String> messages = new ArrayList<>();
-        int violations, transitions, forwardVisits, reverseVisits;
+        int violations, forwardVisits, reverseVisits;
         PlanVolume opened;
-        boolean[] walk, reached, escaped, forcedReached, forcedEscaped;
-        int[] edges, reverseHead, reverseNext, reverseFrom;
+        /** The moves through {@link #opened}. */
+        MoveGraph graph;
+        boolean[] reached, escaped, forcedReached, forcedEscaped;
         /** Rooms behind a forcible lock, and those locked doors. */
         final Set<Long> securedRooms = new HashSet<>();
         /** Hidden cellars (template seven), behind a loose panel. */
@@ -177,7 +176,7 @@ public final class AccessibilityValidator {
             metadata();
             if (violations > 0) { return report(0); }
             openUnlockedDoors();
-            buildGraph();
+            graph = new MoveGraph(opened);
             reached = flood(false);
             escaped = flood(true);
             stairs();
@@ -214,8 +213,7 @@ public final class AccessibilityValidator {
                 for (int h = 0; h < door.height(); h++) { b.set(p.x(), p.y() + h, p.z(), BlockType.BROKEN_DOOR); }
             }
             opened = b.build();
-            transitions = 0;
-            buildGraph();
+            graph = new MoveGraph(opened);
             forcedReached = flood(false);
             forcedEscaped = flood(true);
         }
@@ -398,82 +396,17 @@ public final class AccessibilityValidator {
             opened = b.build();
         }
 
-        // Local coordinates keep collider arithmetic precise even for far-region plan coordinates.
-        VoxelAccess localAccess() {
-            return new VoxelAccess() {
-                @Override public BlockType getBlock(int x, int y, int z) {
-                    return opened.getBlock(x + volume.x0, y, z + volume.z0);
-                }
-                @Override public boolean isColumnLoaded(int x, int z) {
-                    return opened.isColumnLoaded(x + volume.x0, z + volume.z0);
-                }
-            };
-        }
-
-        void buildGraph() {
-            int n = volume.cellCount();
-            walk = new boolean[n]; edges = new int[n * 4]; reverseHead = new int[n];
-            reverseNext = new int[n * 4]; reverseFrom = new int[n * 4];
-            Arrays.fill(edges, -1); Arrays.fill(reverseHead, -1);
-            VoxelAccess local = localAccess();
-            for (int i = 0; i < n; i++) {
-                Vec3i p = cell(i);
-                walk[i] = VoxelClearance.standable(local, p.x(), p.y(), p.z())
-                        && !VoxelClearance.collides(local, p.x() + .5f, p.y(), p.z() + .5f,
-                        VoxelClearance.BODY_WIDTH, VoxelClearance.BODY_HEIGHT, true);
-            }
-            for (int i = 0; i < n; i++) {
-                if (!walk[i]) { continue; }
-                Vec3i from = cell(i);
-                for (int d = 0; d < 4; d++) {
-                    int x = from.x() + DIRS[d][0], z = from.z() + DIRS[d][1], y = from.y();
-                    if (!at(x, y, z)) {
-                        if (at(x, y + 1, z) && VoxelClearance.passable(local, from.x(), y + 2, from.z())) {
-                            y++;
-                        } else {
-                            boolean found = false;
-                            for (int drop = 1; drop <= VoxelClearance.MAX_DROP; drop++) {
-                                if (!VoxelClearance.passable(local, x, y - drop + 1, z)) { break; }
-                                if (at(x, y - drop, z)) { y -= drop; found = true; break; }
-                            }
-                            if (!found) { continue; }
-                        }
-                    }
-                    Vec3i to = new Vec3i(x, y, z);
-                    if (!canMove(local, from, to)) { continue; }
-                    int dest = index(x, y, z);
-                    edges[i * 4 + d] = dest;
-                    reverseFrom[transitions] = i;
-                    reverseNext[transitions] = reverseHead[dest];
-                    reverseHead[dest] = transitions++;
-                }
-            }
-        }
-
         boolean[] flood(boolean reverse) {
-            boolean[] visited = new boolean[walk.length];
-            int[] queue = new int[walk.length];
+            boolean[] visited = new boolean[volume.cellCount()];
+            int[] queue = new int[visited.length];
             int tail = 0;
             for (Vec3i approach : plan.approaches()) {
                 int i = worldIndex(approach);
-                if (i < 0 || !walk[i] || approach.y() != 41 || plan.parcel().contains(approach.x(), approach.z())) {
+                if (i < 0 || !graph.stands(i) || approach.y() != 41 || plan.parcel().contains(approach.x(), approach.z())) {
                     fail("APPROACH: no exterior standing clearance");
                 } else if (!visited[i]) { visited[i] = true; queue[tail++] = i; }
             }
-            for (int head = 0; head < tail; head++) {
-                int i = queue[head];
-                if (reverse) {
-                    for (int edge = reverseHead[i]; edge >= 0; edge = reverseNext[edge]) {
-                        int dest = reverseFrom[edge];
-                        if (!visited[dest]) { visited[dest] = true; queue[tail++] = dest; }
-                    }
-                } else {
-                    for (int d = 0; d < 4; d++) {
-                        int dest = edges[i * 4 + d];
-                        if (dest >= 0 && !visited[dest]) { visited[dest] = true; queue[tail++] = dest; }
-                    }
-                }
-            }
+            tail = graph.flood(visited, queue, tail, reverse);
             if (reverse) { reverseVisits = tail; } else { forwardVisits = tail; }
             return visited;
         }
@@ -490,7 +423,7 @@ public final class AccessibilityValidator {
                         for (int z = room.interior().z0(); z <= room.interior().z1(); z++) {
                             Vec3i at = new Vec3i(x, floor.slabY() + 1, z);
                             int i = worldIndex(at);
-                            if (i >= 0 && walk[i]) { target(at, "ROOM_CELL", inside); }
+                            if (i >= 0 && graph.stands(i)) { target(at, "ROOM_CELL", inside); }
                             else if (!plan.parcel().core().contains(x, z)
                                     && !opened.getBlock(x, at.y(), z).solid) {
                                 fail("ROOM_CLEARANCE: missing floor or standing headroom " + at);
@@ -516,7 +449,7 @@ public final class AccessibilityValidator {
         }
 
         void stairs() {
-            VoxelAccess local = localAccess();
+            VoxelAccess local = MoveGraph.local(opened);
             int expected = plan.basement() ? -1 : 0;
             for (BuildingPlan.Stair stair : plan.stairs()) {
                 if (stair.fromFloor() != expected++ || stair.route().isEmpty()) {
@@ -556,11 +489,6 @@ public final class AccessibilityValidator {
             return x < 0 || x >= volume.width || z < 0 || z >= volume.depth || y < volume.minY || y > volume.maxY
                     ? -1 : ((y - volume.minY) * volume.depth + z) * volume.width + x;
         }
-        Vec3i cell(int i) {
-            return new Vec3i(i % volume.width, i / (volume.width * volume.depth) + volume.minY,
-                    i / volume.width % volume.depth);
-        }
-        boolean at(int x, int y, int z) { int i = index(x, y, z); return i >= 0 && walk[i]; }
         void target(Vec3i p, String kind) { target(p, kind, false); }
         /** Secured-room targets count only once their lock is forced; everything else ordinarily. */
         void target(Vec3i p, String kind, boolean forced) {
@@ -570,6 +498,7 @@ public final class AccessibilityValidator {
             else if (!out[i]) { fail(kind + ": no exit route " + p); }
         }
         void fail(String message) { violations++; if (messages.size() < MAX_MESSAGES) { messages.add(message); } }
-        Report report(int cells) { return new Report(violations, messages, cells, transitions, forwardVisits, reverseVisits); }
+        Report report(int cells) { return new Report(violations, messages, cells,
+                graph == null ? 0 : graph.size(), forwardVisits, reverseVisits); }
     }
 }
