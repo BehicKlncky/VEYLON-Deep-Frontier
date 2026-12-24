@@ -25,7 +25,7 @@ import static org.lwjgl.glfw.GLFW.GLFW_KEY_F9;
  * generated walk-up and a transit platform and tunnel, looked around; a stronghold yard and a
  * quarantine growth site with their people and threats about; a storm over a kitchen with a
  * building fire set; five minutes of fast travel above the roofs, reported minute by minute; then
- * F5 and F9. Movement along a leg and every pose are staged (the player is carried at the leg's pace,
+ * F5 twice and F9. Movement along a leg and every pose are staged (the player is carried at the leg's pace,
  * and kept from harm so a pursuit's pressure lasts the leg); the clock runs, and the simulation,
  * streaming, meshing and rendering are the game's own. Each leg prints frames, frame-time
  * percentiles, the CPU milliseconds of the control and simulation step, chunk generation, mesh
@@ -320,9 +320,9 @@ final class UrbanPerformanceQaScene extends UrbanRouteScene {
     private final class SaveAndLoad extends Task {
         private final Vec3i street;
         private Track frames;
-        private boolean saved, loaded;
+        private boolean saved, savedAgain, loaded;
         private long last;
-        private double saveFrame, loadFrame;
+        private double saveFrame, secondSaveFrame, loadFrame;
 
         SaveAndLoad(Vec3i street) { super("save-and-load"); this.street = street; }
 
@@ -339,14 +339,17 @@ final class UrbanPerformanceQaScene extends UrbanRouteScene {
                 double ms = (now - last) / 1e6;
                 frames.add(ms);
                 if (saved && saveFrame == 0) { saveFrame = ms; }
+                if (savedAgain && secondSaveFrame == 0) { secondSaveFrame = ms; }
                 if (loaded && loadFrame == 0) { loadFrame = ms; }
             }
             last = now;
             if (!saved && age > 2) { press(GLFW_KEY_F5); saved = true; return false; }
-            if (saved && !loaded && age > 4) { press(GLFW_KEY_F9); loaded = true; return false; }
+            // Again, because the first save of a process also loads and starts to compile the code that writes it.
+            if (saved && !savedAgain && age > 3) { press(GLFW_KEY_F5); savedAgain = true; return false; }
+            if (savedAgain && !loaded && age > 4) { press(GLFW_KEY_F9); loaded = true; return false; }
             if (age < 7) { return false; }
-            String line = String.format(Locale.ROOT, "leg=save-and-load saveFrameMs=%.1f loadFrameMs=%.1f frameMs=%s retained=%d",
-                    saveFrame, loadFrame, frames.line(), game.world.loadedCount());
+            String line = String.format(Locale.ROOT, "leg=save-and-load saveFrameMs=%.1f secondSaveFrameMs=%.1f loadFrameMs=%.1f"
+                            + " frameMs=%s retained=%d", saveFrame, secondSaveFrame, loadFrame, frames.line(), game.world.loadedCount());
             legs.add(line);
             System.out.println("[urban-performance] " + line);
             return true;

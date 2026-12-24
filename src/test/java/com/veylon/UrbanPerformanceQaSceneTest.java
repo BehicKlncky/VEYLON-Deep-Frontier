@@ -59,7 +59,9 @@ class UrbanPerformanceQaSceneTest {
             String leg = tour.legs().stream().filter(l -> l.startsWith("leg=" + minute + " ")).findFirst().orElseThrow();
             assertTrue(leg.contains(" slowTicks=6 "), "the minute's slow ticks are all counted: " + leg);
         }
-        assertTrue(tour.legs().getLast().contains("loadFrameMs="), "F9 ran: " + tour.legs().getLast());
+        String last = tour.legs().getLast();
+        assertTrue(last.matches("leg=save-and-load saveFrameMs=\\d+\\.\\d secondSaveFrameMs=\\d+\\.\\d loadFrameMs=\\d+\\.\\d .*"), last);
+        assertFalse(last.matches(".*FrameMs=0\\.0 .*"), "F5 ran twice, and F9: " + last);
     }
 
     @Test
