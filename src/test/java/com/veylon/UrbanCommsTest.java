@@ -7,6 +7,7 @@ import com.veylon.item.Inventory;
 import com.veylon.item.ItemStack;
 import com.veylon.item.ItemType;
 import com.veylon.settlement.UrbanComms;
+import com.veylon.settlement.UrbanMissionBoard;
 import com.veylon.settlement.UrbanSite;
 import com.veylon.util.Vec3i;
 import com.veylon.world.World;
@@ -249,6 +250,16 @@ class UrbanCommsTest {
         return best;
     }
 
+    /** The HUD asks for the mission and radio lines every frame, in either world. */
+    @Test
+    void theWildernessHasNoRadioObjectiveAndNoMissions() {
+        Game g = CreativeTestArena.create(GameMode.SURVIVAL);
+        assertNull(UrbanMissionBoard.journalLine(g));
+        assertNull(UrbanMissionBoard.target(g));
+        assertNull(UrbanComms.hudLine(g));
+        assertNull(UrbanComms.target(g));
+    }
+
     /** The next container of the same use after a source's, or null. */
     static BuildingPlan.Fixture second(BuildingPlan b, BuildingPlan.Fixture first, BuildingFurnishing.ContainerUse use) {
         for (BuildingPlan.Fixture f : b.fixtures()) {
@@ -278,5 +289,4 @@ class UrbanCommsTest {
         }
         throw new AssertionError("no " + s.kind().noun + " in " + s);
     }
-
 }
