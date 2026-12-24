@@ -19,6 +19,7 @@
 | Graphics, materials or HUD | Relevant file in `docs/graphics/`, especially `ART_DIRECTION.md`, `ASSET_PIPELINE.md` or `HUD_VALIDATION.md` |
 | Audio | `docs/audio/AUDIO_DESIGN.md` |
 | Creative/Survival behavior | `docs/creative/CREATIVE_DESIGN.md` |
+| Playtest journal, its report, or what testers are told | "The playtest journal" in `docs/ARCHITECTURE.md`; "Playtest journal and report" in `docs/DEVELOPING.md`; `docs/PLAYTESTING.md` |
 | Anything a player reads: names, signs, notices, records, dialogue, map labels | `docs/lore/CANON.md` |
 | Release preparation or packaging | `.github/workflows/release-build.yml`; `veylon-release` skill |
 

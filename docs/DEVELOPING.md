@@ -94,6 +94,7 @@ Variables of the shipped game, for `run`, `runQa` and packages:
 | `VEYLON_GL_DIAGNOSTICS=0` | Turn GL diagnostics off: the driver's debug messages (KHR) and the `glGetError` check of every frame, both on by default. The GL and KHR error counts of captures and of the smoke then stay 0 and prove nothing |
 | `VEYLON_NO_EFX=1` | Force the documented dry audio fallback for device QA |
 | `VEYLON_AUTOSAVE=on\|off` | Whether the session may autosave (0.9.1 milestone 05). Absent, a player's session may and every automated one (any scene, capture, frontend screen or route, or the smoke) may not, so no automation writes an autosave into a slot unasked. `on` lets an automated run autosave under the player's settings; `off` stops a player's session from it. Any other value fails |
+| `VEYLON_JOURNAL=on\|off` | Whether the session writes the playtest journal (0.9.2 milestone 07). Absent, a player's session follows the player's choice, off by default, and an automated one writes none. `on` turns it on whatever was chosen, in an automated run too; `off` forbids it. Any other value fails. Only a world that is started in a save slot or opened from one is recorded, and most QA scenes' worlds are neither (see "Playtest journal and report" below) |
 
 QA-only variables, for `runQa`:
 
@@ -144,6 +145,10 @@ slots and their backups are `saves/slot-N.sav`, `saves/slot-N.backup-1.sav` and
   `veylon_controls.properties`, sit in the data directory beside the graphics
   and audio settings; `SaveSlotIsolationTest` checks that too. Both are read
   once when the game starts, so a headless `Game` never reads a player's file.
+  The playtest journal's switch, `veylon_journal.properties`, is a third of the
+  same kind, and its folder, `playtest`, is in the data directory as well. A run
+  from the checkout without `-PveylonDataDir` leaves both at the repository
+  root, where Git ignores them.
 - The release smoke runs without an isolated directory, so it saves and loads
   through a folder of slots of its own, `build/qa/smoke-slots` inside the data
   directory, and never touches the player's.
@@ -889,6 +894,59 @@ These are planning checks; `GeneratedApartmentTraversalTest` walks generated,
 furnished buildings. Examples recorded in milestones 05 and 12 are in
 [BUILDING_PLANS.md](urban-survival/BUILDING_PLANS.md).
 
+#### Playtest journal and report
+
+The playtest journal (0.9.2 milestone 07) records a tester's world in
+`playtest/journal.txt` of the data directory. [PLAYTESTING.md](PLAYTESTING.md) is what
+testers follow; how it is built is in
+[ARCHITECTURE.md](ARCHITECTURE.md#the-playtest-journal-092-milestone-07). `playtestReport`
+sums up the journals that testers send. Name files or folders; it also looks in the folders
+inside a folder, and relative paths start at the project:
+
+```powershell
+.\gradlew.bat playtestReport --args="build/qa/testers"
+```
+
+- **Keep each tester's files in a folder of their own.** `journal.txt`, `journal-1.txt` and
+  `journal-2.txt` in one folder are read as one journal, oldest first. A file with any other
+  name counts as another tester's.
+- It prints ASCII to the console in the order of the questions of
+  [the urban DESIGN §16.5](urban-survival/DESIGN.md#165-what-tests-guarantee-and-what-only-a-person-can-judge):
+  the worlds, food and water each morning, buildings and containers a day by kind and area,
+  harm and deaths by source and area, the band scan, and the time to each relay stage in time
+  played, game days and real days. The wilderness has a section of its own, with the beacon
+  and the requests.
+- Creative stretches and play that a load took back are in no other figure than their own.
+  The head of the report also names sessions without an end, crashes, play while the journal
+  was off, and lines it could not use.
+
+To record a journal of your own without touching the player's data:
+
+```powershell
+$env:VEYLON_JOURNAL='on'
+.\gradlew.bat run -PveylonDataDir=build/qa/journal
+.\gradlew.bat playtestReport --args="build/qa/journal/playtest"
+```
+
+Every file starts with `# VEYLON playtest journal, format 1`. Then each event is one line,
+`<event> day=2 time=06:00 play=912 key=value ...`, where `play` is whole real seconds of play
+in this world over all its sessions:
+
+```text
+start day=1 time=08:00 play=0 version=0.9.2 format=1 session=20261224T101530Z-1 utc=2026-12-24T10:15:30Z from=new world=city seed=20260731 mode=survival marked=false slot=1 area=residential at=12,41,30 relay=none
+damage day=1 time=09:36 play=60 source=people by=scavenger amount=4.0 area=residential
+end day=1 time=10:40 play=100 session=20261224T101530Z-1 utc=2026-12-24T10:17:10Z reason=title unsaved=100
+```
+
+`PlaytestFormat` documents every event, key and value. Three things matter when reading a
+file by hand or in code:
+
+- After a rotation the new file begins with the session's `start` line again, with
+  `from=rotation`. It is not another session.
+- A load takes the world back. Lines before it with a later `play` than its `start` line tell
+  of play that no longer exists in the world, though the tester lived it.
+- A killed game leaves no `end` line, and a power cut or a full disk can leave a line cut off.
+
 ## How to add…
 
 ### A block
@@ -937,6 +995,40 @@ rather than writing `health` directly. Those three are where Creative
 invulnerability is enforced, and a direct subtraction bypasses it silently.
 `tickNeeds` is the exception that proves the rule: it subtracted health in
 several helpers and each one needed its own gate.
+
+Name what does the harm with a `HarmSource`; the playtest journal reports damage and
+deaths by it. `Player.hurtPhysical`, `Player.hurt(float, HarmSource)` and
+`Player.killBy(boolean, HarmSource)` require one, a person's blow passes the attacker's
+role as well, and harm over time in the needs tick goes through `Player.drain`. Each
+adds to `Player.harm` just before the health goes. The inherited
+`hurt(float, boolean)` still compiles and counts as `UNKNOWN`: it is for tests, QA
+staging and the smoke, never for new damage. Reuse a constant only when a tester
+would call the harm the same thing. A new one gets a lower-case id that never changes
+and a case in `HarmSourceCallersTest`, which reaches every source through its real
+caller.
+
+### A playtest journal event
+
+1. Decide where the fact is known. If one or two places know it, give
+   `PlaytestJournal` a method and call it there with what the system already holds.
+   If many places write it, compare it in `PlaytestJournal.frame` with what was last
+   written, and set the first value in `start`, so that a load does not report its past.
+2. Add the event and its keys to `PlaytestFormat.Event`, new keys to
+   `PlaytestFormat.Key`, both with a comment. Only ever add: the report also gets
+   journals of other versions, and it counts and skips what it does not know. A changed
+   meaning raises `PlaytestFormat.VERSION`.
+3. Keep the journal's rules: no random number, no `Game.log`, no
+   `World.settlementAt`, `World.settlementForRegion` or `UrbanSiteDirector.site`, which
+   register what they return, no city plan the game has not just asked for, and no
+   chunk. No path, name, typed text or exception message in a value. A frame with
+   nothing to write allocates nothing, so build the line inside `write`'s supplier.
+4. Pin the line's exact text in `PlaytestJournalTest`. Add the event to `ScriptedPlay`:
+   `PlaytestSessionTest` plays it with the journal on and off, which must give the same
+   saves, and checks that every event was written.
+5. Say in `PlaytestReportInput.NEEDED` which keys the report cannot do without (it does
+   not compile until you do), give the event a place in `PlaytestReport`, and add it to
+   [PLAYTESTING.md](PLAYTESTING.md) if the file now holds something its table does not
+   name.
 
 ### A projectile kind
 

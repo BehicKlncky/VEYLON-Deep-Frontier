@@ -37,7 +37,8 @@ Main.main
                                      (ReleaseSmoke) and the QA tools when present (QaTools)
               WorldBootstrap         reset, reseed, construct, spawn, camp, release
               FrontendController     title / options / slots / loading, and transitions
-              SaveSession            save slots, the active slot, play time, autosave
+              SaveSession            save slots, the active slot, play time, autosave,
+                                     the playtest journal
               HotkeyRouter           global keys, screens, quick save/load
               PlayerEnvironmentSystem shelter, smoke, vents, discovery, stations
               PlayerCombatSystem     melee, bow, firearm, thrown, reload, durability
@@ -628,6 +629,58 @@ Urban ids (`world.urban.UrbanIds`) are packed from plan coordinates, never from
 visit or list order. `urban.containers` validates generated fixture ids against
 their immutable reservation and survivor owner building. An invalid, wrong-kind
 or mismatched id fails the whole load, never resolves to another object.
+
+### The playtest journal (0.9.2 milestone 07)
+
+`PlaytestJournal` writes what happens in a tester's world as plain-text lines in
+`playtest/journal.txt` of the data directory. It is off until the player switches it on.
+It has nothing to do with the city map's journal, so on screen it is always "playtest
+journal". [PLAYTESTING.md](PLAYTESTING.md) is the guide for testers.
+
+| Class | Owns |
+|---|---|
+| `PlaytestJournal` | the open session, the event methods and the comparison at the end of a frame |
+| `PlaytestFormat` | the words: events, keys, their order and the plain values, shared with the report |
+| `PlaytestJournalFile` | appending, the 1 MiB limit and the rotation to `journal-1.txt` and `journal-2.txt` |
+| `save.PlaytestSettings` | the player's choice, `enabled` in `veylon_journal.properties`, false by default |
+| `entity.HarmSource`, `entity.HarmTally` | what took health, and the sums since the journal last took them (`Player.harm`) |
+| `qa.PlaytestReport`, `qa.PlaytestReportInput` (`src/qa/java`) | the developer's summary of one or more journals (`playtestReport`), which does not ship |
+
+- **Who may write.** `SaveSession` owns one journal for each `Game`, as it owns `Autosave`,
+  and it is inert until permitted: a headless `Game`, and the scratch one a load proves a
+  save in, write nothing. `AutomatedRunDriver.configure` permits it for a player's session;
+  an automated one needs `VEYLON_JOURNAL=on`. While it is off there is neither file nor
+  folder.
+- **A session** is one world played by one process. It begins when a world is started in a
+  slot or loaded from one, or when the journal is switched on over a live world, and ends
+  when that world is let go, the game quits or crashes, or the journal is switched off. A
+  killed process leaves a session without an `end` line. The switch acts on APPLY alone;
+  switched on at the title, it makes the file ready at once, so that a folder which cannot
+  be written shows there and not after an evening of play.
+- **Two ways in.** A system that knows an event calls the journal's method for it with what
+  it already holds. The area, the morning, the mode, the relay, the missions, the beacon and
+  the wilderness request have too many writers, so `PlaytestJournal.frame`, at the end of
+  `Game.playStep`, compares them with what it last wrote. It runs on paused frames and behind
+  the end cards too, because the tick that completes the objective also stops the
+  simulation.
+- **It never changes the game.** It draws no random number, writes nothing to the event log
+  (the log's tail is saved), enters no save, generates no chunk and never asks for a
+  settlement or a site in a way that registers one. On and off run the same simulation code:
+  `Player.harm` is kept either way, and nothing in the simulation reads it. An idle frame
+  allocates nothing.
+- **Harm has a name.** `Player.hurtPhysical`, `Player.hurt(float, HarmSource)`,
+  `Player.killBy(boolean, HarmSource)` and the needs tick's own `drain` require a
+  `HarmSource`, so new damage says what it is. They add to `Player.harm` after the Creative
+  gate and just before the health goes. Only the form inherited from `Entity`,
+  `hurt(float, boolean)`, needs none and counts as `UNKNOWN`; on the player only tests, QA
+  staging and the release smoke's Creative check use it. The sums are written, one line a source, when the area or the mode changes, each
+  morning and before a death, a sleep, a save and the end of the session.
+- **What a line may hold.** ASCII, `Locale.ROOT`, no spaces inside a value. No path, no name
+  of a person, user or computer, no text the player typed and no exception message, which can
+  hold a path; a value that is not plain is written as `unfit`.
+- **Failure.** Each line reaches the file at once, but is not forced to the disk. A write that
+  fails stops the journal until the next session, with one line on stderr and a note on the
+  autosave options screen, and never throws into the frame.
 
 ### Urban city plans
 
@@ -1545,7 +1598,9 @@ Consequences for contributors:
 | anything a world generates | `WorldGenerator` (the wilderness), its owner in `world/urban` (the city) | the pins of `WorldGeneratorFingerprintTest`, the inputs of `SaveEpochGuardTest`, the save epoch once a release has shipped it ([DEVELOPING.md](DEVELOPING.md#what-a-world-generates)) |
 | a biome | `Biome` | `WorldGenerator` selection, surface/subsurface blocks, spawn tables |
 | a settlement type | `SettlementType` | `SettlementPlanner` placement, `SettlementBuilder` layout |
-| an affliction | `Affliction` | `PlayerConstants` damage rate, `Player.tickAfflictions`, `PlayerTreatmentSystem` cure |
+| an affliction | `Affliction` | `PlayerConstants` damage rate, `Player.tickAfflictions` with its `HarmSource`, `PlayerTreatmentSystem` cure |
+| a way to hurt the player | `HarmSource`, the required argument for new damage | Creative's gates, `HarmSourceCallersTest` ([DEVELOPING.md](DEVELOPING.md#a-new-way-to-hurt-the-player)) |
+| a playtest journal event | `PlaytestFormat`, `PlaytestJournal` | the report, and [PLAYTESTING.md](PLAYTESTING.md) if it holds something new ([DEVELOPING.md](DEVELOPING.md#a-playtest-journal-event)) |
 | a weather state | `WeatherSystem.Weather` | `SkyRenderer`, `Environment`, `TemperatureSystem` |
 | a world event | `EventType`, `EventConstants`, `EventSystem.DEFINITIONS` | JavaDoc rung table, modifier query, `EventRollLadderTest` |
 | a simulation system | new class + cadence interface in `simulation/` | matching `Game` tick, `newWorld` reset, `SimulationSystemContractTest`, save/load if it holds state |
@@ -1568,8 +1623,8 @@ in a named collaborator:
 | `AutomatedRunDriver` | `VEYLON_*` sessions: the seed, mode and world selectors, the capture queue, and finding and calling the QA tools (`QaTools`) |
 | `ReleaseSmoke` | the smoke script (`SmokeFlight` for its Creative flight), its render statistics, report and gate |
 | `SettingsOverrides` | the `VEYLON_*` graphics overrides, applied before the window opens |
-| `FrontendController` | title, graphics, audio, controls and autosave options, NEW FRONTIER's seeds, the slot picker, two-frame loading, the way back to the title and its question |
-| `SaveSession` | the save slots, the active slot F5 and F9 use, the play time a save records, and `Autosave` |
+| `FrontendController` | title, graphics, audio, controls and autosave options (the playtest journal's switch is on that screen), NEW FRONTIER's seeds, the slot picker, two-frame loading, the way back to the title and its question |
+| `SaveSession` | the save slots, the active slot F5 and F9 use, the play time a save records, `Autosave` and `PlaytestJournal` |
 | `HotkeyRouter` | global keys: screens, debug toggles, quick save/load, hotbar |
 | `PlayerEnvironmentSystem` | shelter, smoke, fumaroles, POI discovery, station scan, mesh eviction |
 | `PlayerCombatSystem` | all damage the player deals, durability, kill reputation |
