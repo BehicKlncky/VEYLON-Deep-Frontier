@@ -65,11 +65,11 @@ public class World implements VoxelAccess {
     private final Map<Long, SettlementBuilder.Layout> settlementLayouts = new HashMap<>();
     /** Regions whose settlement plan has been resolved (null plans included). */
     private final Set<Long> plannedRegions = new HashSet<>();
-    /** Player reputation per human faction id, -100..100 (persisted in v3). */
+    /** Player reputation per human faction id, -100..100 (saved). */
     public final Map<String, Float> factionReputation = new HashMap<>();
-    /** Escalating bounty per hostile faction id, 0..100 (persisted in v3). */
+    /** Escalating bounty per hostile faction id, 0..100 (saved). */
     public final Map<String, Float> factionBounty = new HashMap<>();
-    /** Lit powder-keg fuses: block position -> seconds remaining (persisted in v3). */
+    /** Lit powder-keg fuses: block position -> seconds remaining (saved). */
     public final Map<Vec3i, Float> kegFuses = new HashMap<>();
     /**
      * Source attribution for every armed keg: whether the player armed it, so
@@ -439,7 +439,7 @@ public class World implements VoxelAccess {
         markDirty(cx + 1, cz + 1);
     }
 
-    /** Mutable value object persisted in the versioned v3 extension. */
+    /** Mutable value object saved in the extension's {@code world.lanterns} section. */
     public static final class LanternState {
         private float fuelSeconds;
         private boolean lit;

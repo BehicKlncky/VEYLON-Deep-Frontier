@@ -175,7 +175,7 @@ final class BodiesSection {
     /**
      * A NaN here would load, and then no comparison against it would ever be
      * true again — the same failure the player-scalar guard exists for. The
-     * bounded equivalents in SaveSystem and V3ExtensionSections are private;
+     * bounded equivalents in SaveSystem and ExtensionSections are private;
      * {@link RemainsSection} reads through this one.
      */
     static float readFinite(DataInputStream in, String label, float min, float max)

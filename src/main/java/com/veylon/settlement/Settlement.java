@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * One planned settlement: deterministic static layout metadata (re-derived
  * from the world seed) plus dynamic state (alignment, stocks, residents,
- * capture) that save v3 persists.
+ * capture) that a save keeps.
  *
  * <p>Identity is the packed region coordinate, stable across sessions.</p>
  */
@@ -82,7 +82,7 @@ public class Settlement {
     public Vec3i magazinePos;
     public boolean layoutBuilt;
 
-    // ---- Dynamic state (persisted in save v3) ----
+    // ---- Dynamic state (saved) ----
     public Alignment alignment;
     /** Current owner faction id; changes when the player hands a fort over. */
     public String factionId;

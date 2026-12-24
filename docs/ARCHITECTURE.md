@@ -1760,7 +1760,7 @@ Where the gates live:
   the clock is frozen, because sleeping fast-forwards that clock.
 
 Two versioned, length-prefixed sections of the extension envelope, dispatched
-by `save/V3ExtensionSections`, hold the mode: `player.game-mode` (mode id, mark,
+by `save/ExtensionSections`, hold the mode: `player.game-mode` (mode id, mark,
 flying) and `world.creative-controls` (frozen, locked, spawning paused), written
 in that order so a load restores the mode first. Each codec rejects an
 unsupported version, a truncated payload and trailing bytes, so a corrupt

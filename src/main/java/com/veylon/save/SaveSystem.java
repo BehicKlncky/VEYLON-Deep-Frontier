@@ -55,7 +55,7 @@ import java.util.zip.CheckedOutputStream;
  * collectors, POI discovery, beacon progress, faction quests/upgrades, NPCs, creatures,
  * carcasses, weather, time, active events), the settlements (alignment, stocks, capture,
  * residents), per-faction reputation/bounty, NPC residency/loadout and lit powder-keg fuses,
- * then the extension tail and its stable-id sections ({@link V3ExtensionSections}).
+ * then the extension tail and its stable-id sections ({@link ExtensionSections}).
  *
  * <h2>One epoch</h2>
  *
@@ -91,8 +91,8 @@ import java.util.zip.CheckedOutputStream;
 public final class SaveSystem {
 
     /** Marks the extension tail after the core body. */
-    private static final int V3_EXTENSION_MAGIC = 0x57334558; // "W3EX"
-    private static final int V3_EXTENSION_VERSION = 2;
+    private static final int EXTENSION_MAGIC = 0x57334558; // "W3EX"
+    private static final int EXTENSION_VERSION = 2;
     private static final int MAX_SERIALIZED_ENTRIES = 100_000;
     /** Far more arrows than one animal's health lets lodge in it; a carcass record holds at most this. */
     static final int MAX_STUCK_ARROWS = 1024;
@@ -308,7 +308,7 @@ public final class SaveSystem {
                     out.writeUTF(q.giverName);
                 }
 
-                // NPCs (v3 appends residency/loadout fields per entry).
+                // NPCs, each with its residency and loadout.
                 List<Npc> npcs = g.entities.npcs;
                 writeCount(out, npcs.size(), MAX_SERIALIZED_ENTRIES, "NPC");
                 for (Npc n : npcs) {
@@ -378,7 +378,7 @@ public final class SaveSystem {
                     out.writeUTF(s);
                 }
 
-                // ---- v3 sections ----
+                // ---- settlements & faction state ----
                 writeSettlements(out, g);
                 writeFactionState(out, g);
 
@@ -392,7 +392,7 @@ public final class SaveSystem {
                     writeVec(out, e.getKey());
                     out.writeFloat(e.getValue());
                 }
-                writeV3Extension(out, g, npcs);
+                writeExtension(out, g, npcs);
                 // A file larger than any load reads would replace the last good save with one
                 // nothing can open; refuse it like any other invalid snapshot.
                 if (out.size() > sizeLimit) {
@@ -779,7 +779,7 @@ public final class SaveSystem {
                 }
                 g.world.kegFuses.put(keg, fuse);
             }
-            readV3Extension(in, g);
+            readExtension(in, g);
             if (g.gameMode() != summary.mode() || g.creativeMarked() != summary.creativeMarked()) {
                 throw new IOException("the save summary's game mode disagrees with the save");
             }
@@ -810,11 +810,11 @@ public final class SaveSystem {
     }
 
     // ------------------------------------------------------------------
-    // v3 sections: settlements & faction state
+    // Settlements & faction state
     // ------------------------------------------------------------------
 
     private static void writeSettlements(DataOutputStream out, Game g) throws IOException {
-        // Urban survivor sites are written by urban.sites (milestone 16), never by the legacy codec.
+        // A city's survivor sites are written by urban.sites, not here.
         List<Settlement> settlements = g.world.settlements.values().stream()
                 .filter(s -> !(s instanceof com.veylon.settlement.UrbanSite)).toList();
         writeCount(out, settlements.size(), MAX_SERIALIZED_ENTRIES, "settlements");
@@ -951,12 +951,12 @@ public final class SaveSystem {
 
     /**
      * The extension tail every save ends with: gate timers, the settlements' and NPCs' extended
-     * state, then the stable-id sections ({@link V3ExtensionSections}). A load requires it whole.
+     * state, then the stable-id sections ({@link ExtensionSections}). A load requires it whole.
      */
-    private static void writeV3Extension(DataOutputStream out, Game g, List<Npc> npcs)
+    private static void writeExtension(DataOutputStream out, Game g, List<Npc> npcs)
             throws IOException {
-        out.writeInt(V3_EXTENSION_MAGIC);
-        out.writeInt(V3_EXTENSION_VERSION);
+        out.writeInt(EXTENSION_MAGIC);
+        out.writeInt(EXTENSION_VERSION);
 
         writeCount(out, g.world.gateTimers.size(), MAX_SERIALIZED_ENTRIES, "gate timers");
         for (Map.Entry<Vec3i, Float> entry : g.world.gateTimers.entrySet()) {
@@ -964,10 +964,10 @@ public final class SaveSystem {
             out.writeFloat(entry.getValue());
         }
 
-        List<Settlement> legacySettlements = g.world.settlements.values().stream()
+        List<Settlement> settlements = g.world.settlements.values().stream()
                 .filter(s -> !(s instanceof com.veylon.settlement.UrbanSite)).toList();
-        writeCount(out, legacySettlements.size(), MAX_SERIALIZED_ENTRIES, "extended settlements");
-        for (Settlement s : legacySettlements) {
+        writeCount(out, settlements.size(), MAX_SERIALIZED_ENTRIES, "extended settlements");
+        for (Settlement s : settlements) {
             out.writeLong(s.id);
             out.writeBoolean(s.commandNeutralized);
             out.writeBoolean(s.alarmNeutralized);
@@ -996,18 +996,18 @@ public final class SaveSystem {
             out.writeFloat(npc.partyMissionTimer);
             out.writeBoolean(npc.partyContact);
         }
-        V3ExtensionSections.write(out, g);
+        ExtensionSections.write(out, g);
     }
 
-    private static void readV3Extension(DataInputStream in, Game g) throws IOException {
+    private static void readExtension(DataInputStream in, Game g) throws IOException {
         if (in.available() < 8) {
             throw new IOException("missing or truncated extension tail");
         }
-        if (in.readInt() != V3_EXTENSION_MAGIC) {
+        if (in.readInt() != EXTENSION_MAGIC) {
             throw new IOException("unknown data where the extension tail begins");
         }
         int extensionVersion = in.readInt();
-        if (extensionVersion != V3_EXTENSION_VERSION) {
+        if (extensionVersion != EXTENSION_VERSION) {
             throw new IOException("unsupported extension tail version " + extensionVersion);
         }
 
@@ -1060,7 +1060,7 @@ public final class SaveSystem {
             npc.partyMissionTimer = in.readFloat();
             npc.partyContact = in.readBoolean();
         }
-        V3ExtensionSections.read(in, g);
+        ExtensionSections.read(in, g);
         if (in.available() != 0) {
             throw new IOException("unexpected bytes after the extension tail");
         }

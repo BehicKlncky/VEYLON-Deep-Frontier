@@ -15,7 +15,7 @@ All paths below are relative to the repository root. The rule is the owner's sav
 ## Design the change
 
 - The header (`SaveHeader`) is magic, format, epoch, seed and the stored id of the world's kind (`WorldKind`). Every format keeps magic, format and epoch at the same offsets. `SaveSystem.open` refuses another format or epoch before it builds anything; keep that order.
-- Within one epoch the reader accepts exactly what the writer writes: one version per section, every always-written section present (`V3ExtensionSections.ALWAYS_WRITTEN`), an unknown section id refused, ordinals and stable ids validated. A section written only when it holds something means exactly "nothing" when absent.
+- Within one epoch the reader accepts exactly what the writer writes: one version per section, every always-written section present (`ExtensionSections.ALWAYS_WRITTEN`), an unknown section id refused, ordinals and stable ids validated. A section written only when it holds something means exactly "nothing" when absent.
 - Decide whether each new field is persistent or transient and how it resets on new world, on load and, for NPCs, on dormancy and reactivation. Do not persist temporary state just because a field exists.
 - New state goes into a stable-id, length-prefixed section with an int version and bounded counts (`readCount`), not into the core body.
 - Persisted enums: append rather than reorder, so ordinals stay stable while an epoch is developed. `SerializedEnumOrderTest` pins the orders.

@@ -42,35 +42,35 @@ import static com.veylon.save.SaveSystem.writeVec;
  * it holds something, and {@code urban.discovery} and {@code urban.visits}, which every city writes,
  * mean "nothing" when absent; a city's other sections are required by their own {@code finishLoad}.
  */
-final class V3ExtensionSections {
+final class ExtensionSections {
 
-    private V3ExtensionSections() {
+    private ExtensionSections() {
     }
 
-    private static final int MAX_V3_EXTENSION_SECTIONS = 256;
-    private static final int MAX_V3_SECTION_BYTES = 16 * 1024 * 1024;
-    private static final int V3_SECTION_ENVELOPE_MAGIC = 0x53334543; // "S3EC"
-    private static final String V3_SECTION_LANTERNS = "world.lanterns";
+    private static final int MAX_SECTIONS = 256;
+    private static final int MAX_SECTION_BYTES = 16 * 1024 * 1024;
+    private static final int ENVELOPE_MAGIC = 0x53334543; // "S3EC"
+    private static final String SECTION_LANTERNS = "world.lanterns";
     private static final int LANTERN_SECTION_VERSION = 1;
-    private static final String V3_SECTION_PARTY_STATE = "npc.party-state";
+    private static final String SECTION_PARTY_STATE = "npc.party-state";
     private static final int PARTY_STATE_SECTION_VERSION = 1;
-    private static final String V3_SECTION_COUNTERATTACKS = "missions.counterattacks";
+    private static final String SECTION_COUNTERATTACKS = "missions.counterattacks";
     private static final int COUNTERATTACK_SECTION_VERSION = 1;
-    private static final String V3_SECTION_QUEST_TARGET = "quest.target-state";
+    private static final String SECTION_QUEST_TARGET = "quest.target-state";
     private static final int QUEST_TARGET_SECTION_VERSION = 1;
-    private static final String V3_SECTION_REPUTATION_ACTIONS = "settlement.reputation-state";
+    private static final String SECTION_REPUTATION_ACTIONS = "settlement.reputation-state";
     private static final int REPUTATION_ACTIONS_SECTION_VERSION = 1;
-    private static final String V3_SECTION_ACTIVE_EXPLOSIVES = "combat.active-explosives";
+    private static final String SECTION_ACTIVE_EXPLOSIVES = "combat.active-explosives";
     private static final int ACTIVE_EXPLOSIVES_SECTION_VERSION = 1;
-    private static final String V3_SECTION_KEG_FUSE_ATTRIBUTION =
+    private static final String SECTION_KEG_FUSE_ATTRIBUTION =
             "combat.keg-fuse-attribution";
     private static final int KEG_FUSE_ATTRIBUTION_SECTION_VERSION = 1;
 
     /** The sections {@link #write} writes for every world; a save without one of them is refused. */
-    private static final Set<String> ALWAYS_WRITTEN = Set.of(V3_SECTION_LANTERNS,
-            V3_SECTION_PARTY_STATE, V3_SECTION_COUNTERATTACKS, V3_SECTION_QUEST_TARGET,
-            V3_SECTION_REPUTATION_ACTIONS, V3_SECTION_ACTIVE_EXPLOSIVES,
-            V3_SECTION_KEG_FUSE_ATTRIBUTION, GameModeSection.ID, CreativeControlsSection.ID,
+    private static final Set<String> ALWAYS_WRITTEN = Set.of(SECTION_LANTERNS,
+            SECTION_PARTY_STATE, SECTION_COUNTERATTACKS, SECTION_QUEST_TARGET,
+            SECTION_REPUTATION_ACTIONS, SECTION_ACTIVE_EXPLOSIVES,
+            SECTION_KEG_FUSE_ATTRIBUTION, GameModeSection.ID, CreativeControlsSection.ID,
             BodiesSection.ID, RemainsSection.ID);
 
     /**
@@ -79,7 +79,7 @@ final class V3ExtensionSections {
      */
     static void write(DataOutputStream out, Game g)
             throws IOException {
-        List<V3Section> sections = new ArrayList<>();
+        List<Section> sections = new ArrayList<>();
         sections.add(writeLanternSection(g));
         sections.add(writePartyStateSection(g));
         sections.add(writeCounterattackSection(g));
@@ -87,33 +87,33 @@ final class V3ExtensionSections {
         sections.add(writeReputationActionsSection(g));
         sections.add(writeActiveExplosivesSection(g));
         sections.add(writeKegFuseAttributionSection(g));
-        sections.add(new V3Section(GameModeSection.ID, GameModeSection.write(g)));
-        sections.add(new V3Section(CreativeControlsSection.ID, CreativeControlsSection.write(g)));
-        sections.add(new V3Section(BodiesSection.ID, BodiesSection.write(g)));
-        sections.add(new V3Section(RemainsSection.ID, RemainsSection.write(g)));
+        sections.add(new Section(GameModeSection.ID, GameModeSection.write(g)));
+        sections.add(new Section(CreativeControlsSection.ID, CreativeControlsSection.write(g)));
+        sections.add(new Section(BodiesSection.ID, BodiesSection.write(g)));
+        sections.add(new Section(RemainsSection.ID, RemainsSection.write(g)));
         if (FixtureStatesSection.present(g)) {
             // Only worlds whose doors or windows hold state carry the section.
-            sections.add(new V3Section(FixtureStatesSection.ID, FixtureStatesSection.write(g)));
+            sections.add(new Section(FixtureStatesSection.ID, FixtureStatesSection.write(g)));
         }
         if (g.world.isUrban()) {
-            sections.add(new V3Section(UrbanPopulationSection.ID, UrbanPopulationSection.write(g)));
+            sections.add(new Section(UrbanPopulationSection.ID, UrbanPopulationSection.write(g)));
             // Every city records its layout and content numbers; the wilderness has none.
-            sections.add(new V3Section(UrbanMetaSection.ID, UrbanMetaSection.write(g)));
-            sections.add(new V3Section(UrbanRefugesSection.ID, UrbanRefugesSection.write(g)));
-            sections.add(new V3Section(UrbanContainersSection.ID, UrbanContainersSection.write(g)));
-            sections.add(new V3Section(UrbanSitesSection.ID, UrbanSitesSection.write(g)));
-            sections.add(new V3Section(UrbanCompoundsSection.ID, UrbanCompoundsSection.write(g)));
-            sections.add(new V3Section(UrbanFortificationsSection.ID, UrbanFortificationsSection.write(g)));
-            sections.add(new V3Section(UrbanUtilitiesSection.ID, UrbanUtilitiesSection.write(g)));
-            sections.add(new V3Section(UrbanMissionsSection.ID, UrbanMissionsSection.write(g)));
-            sections.add(new V3Section(UrbanDiscoverySection.ID, UrbanDiscoverySection.write(g)));
-            sections.add(new V3Section(UrbanVisitsSection.ID, UrbanVisitsSection.write(g)));
+            sections.add(new Section(UrbanMetaSection.ID, UrbanMetaSection.write(g)));
+            sections.add(new Section(UrbanRefugesSection.ID, UrbanRefugesSection.write(g)));
+            sections.add(new Section(UrbanContainersSection.ID, UrbanContainersSection.write(g)));
+            sections.add(new Section(UrbanSitesSection.ID, UrbanSitesSection.write(g)));
+            sections.add(new Section(UrbanCompoundsSection.ID, UrbanCompoundsSection.write(g)));
+            sections.add(new Section(UrbanFortificationsSection.ID, UrbanFortificationsSection.write(g)));
+            sections.add(new Section(UrbanUtilitiesSection.ID, UrbanUtilitiesSection.write(g)));
+            sections.add(new Section(UrbanMissionsSection.ID, UrbanMissionsSection.write(g)));
+            sections.add(new Section(UrbanDiscoverySection.ID, UrbanDiscoverySection.write(g)));
+            sections.add(new Section(UrbanVisitsSection.ID, UrbanVisitsSection.write(g)));
         }
-        out.writeInt(V3_SECTION_ENVELOPE_MAGIC);
+        out.writeInt(ENVELOPE_MAGIC);
         out.writeInt(sections.size());
-        for (V3Section section : sections) {
-            if (section.payload.length > MAX_V3_SECTION_BYTES) {
-                throw new IOException("v3 extension section too large: " + section.id);
+        for (Section section : sections) {
+            if (section.payload.length > MAX_SECTION_BYTES) {
+                throw new IOException("extension section too large: " + section.id);
             }
             out.writeUTF(section.id);
             out.writeInt(section.payload.length);
@@ -121,7 +121,7 @@ final class V3ExtensionSections {
         }
     }
 
-    private static V3Section writeLanternSection(Game g) throws IOException {
+    private static Section writeLanternSection(Game g) throws IOException {
         List<Map.Entry<Vec3i, World.LanternState>> entries =
                 g.world.lanterns.entrySet().stream()
                         .filter(entry -> g.world.getBlock(entry.getKey().x(), entry.getKey().y(),
@@ -142,10 +142,10 @@ final class V3ExtensionSections {
                 section.writeBoolean(entry.getValue().lit());
             }
         }
-        return new V3Section(V3_SECTION_LANTERNS, bytes.toByteArray());
+        return new Section(SECTION_LANTERNS, bytes.toByteArray());
     }
 
-    private static V3Section writePartyStateSection(Game g) throws IOException {
+    private static Section writePartyStateSection(Game g) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (DataOutputStream section = new DataOutputStream(bytes)) {
             section.writeInt(PARTY_STATE_SECTION_VERSION);
@@ -158,10 +158,10 @@ final class V3ExtensionSections {
                 section.writeLong(npc.partyTargetSettlementId);
             }
         }
-        return new V3Section(V3_SECTION_PARTY_STATE, bytes.toByteArray());
+        return new Section(SECTION_PARTY_STATE, bytes.toByteArray());
     }
 
-    private static V3Section writeCounterattackSection(Game g) throws IOException {
+    private static Section writeCounterattackSection(Game g) throws IOException {
         List<CounterattackMission> missions = new ArrayList<>(
                 g.settlementManager.counterattacks.missions.values());
         missions.sort(Comparator.comparing(mission -> mission.id));
@@ -188,10 +188,10 @@ final class V3ExtensionSections {
                 section.writeBoolean(mission.outcomeApplied);
             }
         }
-        return new V3Section(V3_SECTION_COUNTERATTACKS, bytes.toByteArray());
+        return new Section(SECTION_COUNTERATTACKS, bytes.toByteArray());
     }
 
-    private static V3Section writeQuestTargetSection(Game g) throws IOException {
+    private static Section writeQuestTargetSection(Game g) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (DataOutputStream section = new DataOutputStream(bytes)) {
             section.writeInt(QUEST_TARGET_SECTION_VERSION);
@@ -218,10 +218,10 @@ final class V3ExtensionSections {
                 }
             }
         }
-        return new V3Section(V3_SECTION_QUEST_TARGET, bytes.toByteArray());
+        return new Section(SECTION_QUEST_TARGET, bytes.toByteArray());
     }
 
-    private static V3Section writeReputationActionsSection(Game g) throws IOException {
+    private static Section writeReputationActionsSection(Game g) throws IOException {
         List<Settlement> settlements = g.world.settlements.values().stream()
                 .filter(s -> !(s instanceof com.veylon.settlement.UrbanSite))
                 .filter(s -> s.trespassCooldown > 0f || s.restrictedStorageCooldown > 0f)
@@ -237,10 +237,10 @@ final class V3ExtensionSections {
                 section.writeFloat(settlement.restrictedStorageCooldown);
             }
         }
-        return new V3Section(V3_SECTION_REPUTATION_ACTIONS, bytes.toByteArray());
+        return new Section(SECTION_REPUTATION_ACTIONS, bytes.toByteArray());
     }
 
-    private static V3Section writeActiveExplosivesSection(Game g) throws IOException {
+    private static Section writeActiveExplosivesSection(Game g) throws IOException {
         List<ProjectileSystem.Projectile> explosives = g.projectiles.live.stream()
                 .filter(projectile -> ProjectileSystem.isExplosive(projectile.kind)
                         && !projectile.detonated && projectile.fuse > 0 && projectile.life > 0)
@@ -269,10 +269,10 @@ final class V3ExtensionSections {
                 section.writeBoolean(projectile.impactedEntity);
             }
         }
-        return new V3Section(V3_SECTION_ACTIVE_EXPLOSIVES, bytes.toByteArray());
+        return new Section(SECTION_ACTIVE_EXPLOSIVES, bytes.toByteArray());
     }
 
-    private static V3Section writeKegFuseAttributionSection(Game g) throws IOException {
+    private static Section writeKegFuseAttributionSection(Game g) throws IOException {
         List<Vec3i> positions = g.world.kegFuses.keySet().stream()
                 .sorted(Comparator.comparingInt(Vec3i::x)
                         .thenComparingInt(Vec3i::y)
@@ -292,7 +292,7 @@ final class V3ExtensionSections {
                         .getOrDefault(position, false));
             }
         }
-        return new V3Section(V3_SECTION_KEG_FUSE_ATTRIBUTION, bytes.toByteArray());
+        return new Section(SECTION_KEG_FUSE_ATTRIBUTION, bytes.toByteArray());
     }
 
     /**
@@ -304,15 +304,15 @@ final class V3ExtensionSections {
     static Map<String, byte[]> lookAhead(byte[] save) {
         ByteBuffer file = ByteBuffer.wrap(save);
         for (int at = 0; at <= save.length - 8; at++) {
-            if (file.getInt(at) != V3_SECTION_ENVELOPE_MAGIC) { continue; }
+            if (file.getInt(at) != ENVELOPE_MAGIC) { continue; }
             int count = file.getInt(at + 4);
-            if (count < 0 || count > MAX_V3_EXTENSION_SECTIONS) { continue; }
+            if (count < 0 || count > MAX_SECTIONS) { continue; }
             Map<String, byte[]> sections = new HashMap<>();
             try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(save, at + 8, save.length - at - 8))) {
                 for (int i = 0; i < count; i++) {
                     String id = in.readUTF();
                     int length = in.readInt();
-                    if (length < 0 || length > MAX_V3_SECTION_BYTES || length > in.available()) {
+                    if (length < 0 || length > MAX_SECTION_BYTES || length > in.available()) {
                         throw new IOException("no section");
                     }
                     sections.put(id, in.readNBytes(length));
@@ -326,12 +326,12 @@ final class V3ExtensionSections {
     }
 
     static void read(DataInputStream in, Game g) throws IOException {
-        if (in.available() < 8 || in.readInt() != V3_SECTION_ENVELOPE_MAGIC) {
-            throw new IOException("invalid v3 extension section envelope");
+        if (in.available() < 8 || in.readInt() != ENVELOPE_MAGIC) {
+            throw new IOException("invalid extension section envelope");
         }
-        int sectionCount = readCount(in, "v3 extension sections");
-        if (sectionCount > MAX_V3_EXTENSION_SECTIONS) {
-            throw new IOException("too many v3 extension sections: " + sectionCount);
+        int sectionCount = readCount(in, "extension sections");
+        if (sectionCount > MAX_SECTIONS) {
+            throw new IOException("too many extension sections: " + sectionCount);
         }
         Set<String> seen = new HashSet<>();
         boolean rescanLights = false;
@@ -346,32 +346,32 @@ final class V3ExtensionSections {
         for (int i = 0; i < sectionCount; i++) {
             String id = in.readUTF();
             if (id.isBlank() || !seen.add(id)) {
-                throw new IOException("invalid or duplicate v3 extension section: " + id);
+                throw new IOException("invalid or duplicate extension section: " + id);
             }
             int length = in.readInt();
-            if (length < 0 || length > MAX_V3_SECTION_BYTES || length > in.available()) {
-                throw new IOException("invalid v3 extension section length for " + id + ": " + length);
+            if (length < 0 || length > MAX_SECTION_BYTES || length > in.available()) {
+                throw new IOException("invalid extension section length for " + id + ": " + length);
             }
             byte[] payload = in.readNBytes(length);
             if (payload.length != length) {
-                throw new IOException("truncated v3 extension section: " + id);
+                throw new IOException("truncated extension section: " + id);
             }
-            if (V3_SECTION_LANTERNS.equals(id)) {
+            if (SECTION_LANTERNS.equals(id)) {
                 // A chunk's lights are listed as it is generated or edited, all but a lantern's, whose
                 // flame is only read here. The wilderness is rescanned always: its generator also
                 // places blocks in chunks that are listed already.
                 rescanLights = readLanternSection(payload, g) > 0 || !g.world.isUrban();
-            } else if (V3_SECTION_PARTY_STATE.equals(id)) {
+            } else if (SECTION_PARTY_STATE.equals(id)) {
                 readPartyStateSection(payload, g);
-            } else if (V3_SECTION_COUNTERATTACKS.equals(id)) {
+            } else if (SECTION_COUNTERATTACKS.equals(id)) {
                 readCounterattackSection(payload, g);
-            } else if (V3_SECTION_QUEST_TARGET.equals(id)) {
+            } else if (SECTION_QUEST_TARGET.equals(id)) {
                 readQuestTargetSection(payload, g);
-            } else if (V3_SECTION_REPUTATION_ACTIONS.equals(id)) {
+            } else if (SECTION_REPUTATION_ACTIONS.equals(id)) {
                 readReputationActionsSection(payload, g);
-            } else if (V3_SECTION_ACTIVE_EXPLOSIVES.equals(id)) {
+            } else if (SECTION_ACTIVE_EXPLOSIVES.equals(id)) {
                 readActiveExplosivesSection(payload, g);
-            } else if (V3_SECTION_KEG_FUSE_ATTRIBUTION.equals(id)) {
+            } else if (SECTION_KEG_FUSE_ATTRIBUTION.equals(id)) {
                 readKegFuseAttributionSection(payload, g);
             } else if (GameModeSection.ID.equals(id)) {
                 GameModeSection.read(payload, g);
@@ -759,7 +759,7 @@ final class V3ExtensionSections {
         return value;
     }
 
-    private record V3Section(String id, byte[] payload) {
+    private record Section(String id, byte[] payload) {
     }
 
     private static Npc.PartyKind requirePartyKind(String name) throws IOException {

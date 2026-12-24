@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reads and rebuilds the stable-id section envelope at the end of a real v3 save, for the package-25
+ * Reads and rebuilds the stable-id section envelope at the end of a real save, for the package-25
  * audit's ordering, absence and corruption cases. The envelope is found as the one occurrence of
  * its magic from which the whole rest of the file parses as sections, so bytes of the core that
  * happen to spell the magic cannot be mistaken for it.

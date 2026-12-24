@@ -68,7 +68,7 @@ final class UrbanLoadOrder {
         for (int[] e : edits) {
             order.at(e[0], e[2], () -> order.chunk(e[0], e[2]));
         }
-        Map<String, byte[]> sections = V3ExtensionSections.lookAhead(payload);
+        Map<String, byte[]> sections = ExtensionSections.lookAhead(payload);
         order.names(sections.get(UrbanContainersSection.ID), UrbanContainersSection::names);
         order.names(sections.get(UrbanPopulationSection.ID), UrbanPopulationSection::names);
         order.names(sections.get(UrbanSitesSection.ID), UrbanSitesSection::names);

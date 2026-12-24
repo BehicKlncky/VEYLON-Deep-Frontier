@@ -50,7 +50,7 @@ final class CreativeSaveSections {
                 return i;
             }
         }
-        throw new IOException("fixture has no v3 section envelope");
+        throw new IOException("fixture has no section envelope");
     }
 
     private static List<Section> sections(byte[] save, int envelope) throws IOException {

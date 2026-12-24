@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class QuestTargetPersistenceTest {
 
     @Test
-    void targetedQuestIdentityAndProviderRoundTripInOptionalV3Section(@TempDir Path dir) {
+    void targetedQuestIdentityAndProviderRoundTripInTheirSection(@TempDir Path dir) {
         Game game = targetedRescueGame();
         Quest before = game.faction.quest;
         Path save = dir.resolve("targeted-quest.sav");

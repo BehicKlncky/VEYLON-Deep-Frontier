@@ -8,7 +8,7 @@ public final class ItemStack {
     public float durability;
     /** Remaining real seconds of freshness; -1 when the type never spoils. */
     public float freshness;
-    /** Rounds loaded into a firearm (persisted in save v3; 0 for other items). */
+    /** Rounds loaded into a firearm (saved; 0 for other items). */
     public int charge;
 
     public ItemStack(ItemType type, int count) {

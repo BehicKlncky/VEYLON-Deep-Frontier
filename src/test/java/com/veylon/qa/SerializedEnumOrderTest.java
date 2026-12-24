@@ -114,7 +114,7 @@ class SerializedEnumOrderTest {
             "TORSO", "HEAD", "UPPER_ARM_L", "UPPER_ARM_R", "FOREARM_L", "FOREARM_R",
             "THIGH_L", "THIGH_R", "SHIN_L", "SHIN_R");
 
-    /** The base v3 body stores creatures and carcasses by {@code CreatureType.ordinal()}. */
+    /** The core body stores creatures and carcasses by {@code CreatureType.ordinal()}. */
     private static final List<String> CREATURE_TYPE_ORDER = List.of(
             "DEER", "WOLF", "BIRD", "HARE", "THORNHORN", "STALKER",
             // Urban milestone 15: the quarantine's alien organism.

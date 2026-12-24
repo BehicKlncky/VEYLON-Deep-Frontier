@@ -98,7 +98,7 @@ class ActiveExplosivePersistenceTest {
         assertSame(loaded.player, restoredFire.owner);
         assertEquals(kegFuse, loaded.world.kegFuses.get(keg), 0.0001f);
         assertEquals(Boolean.TRUE, loaded.world.kegFusePlayerAttribution.get(keg),
-                "the player source of the mid-fuse placed keg survives the optional v3 tail");
+                "the player source of the mid-fuse placed keg survives in the extension tail");
 
         for (int i = 0; i < 140
                 && (loaded.projectiles.liveCount() > 0 || !loaded.world.kegFuses.isEmpty()); i++) {

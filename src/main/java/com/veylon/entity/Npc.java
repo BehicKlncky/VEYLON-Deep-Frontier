@@ -42,7 +42,7 @@ public class Npc extends Entity {
     /** Index within the camp; used to assign jobs (0 guard, 1 hunter, 2 gatherer, 3 medic). */
     public int campIndex;
 
-    // ---- 0.3.0 settlement residency (persisted in save v3) ----
+    // ---- 0.3.0 settlement residency (saved) ----
     /** Archetype for settlement NPCs; null for legacy camp/trader/raider NPCs. */
     public com.veylon.settlement.NpcArchetype archetype;
     /** Home settlement id (0 = none). */

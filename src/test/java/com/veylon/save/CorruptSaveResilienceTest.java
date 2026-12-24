@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * A save this build cannot read must fail, not crash.
  *
  * <p>{@link SaveSystem} states that contract in its class documentation, and
- * the v3 extension sections have always honoured it. The core body did not: a
+ * the extension sections have always honoured it. The core body did not: a
  * damaged file reached {@code values()[ordinal]} and {@code new ArrayList<>(n)}
  * with numbers the file chose, throwing {@link ArrayIndexOutOfBoundsException},
  * {@link IllegalArgumentException} or {@link OutOfMemoryError}. None of those
@@ -443,8 +443,8 @@ class CorruptSaveResilienceTest {
                 c.skip(4);
                 c.expectCount(0, "afflictions");
                 c.expectCount(0, "blueprints");
-                c.skip(c.expectPositiveCount("inventory slots") * ItemStackBytes.V3);
-                c.skip(EquipSlot.values().length * ItemStackBytes.V3);
+                c.skip(c.expectPositiveCount("inventory slots") * ItemStackBytes.SIZE);
+                c.skip(EquipSlot.values().length * ItemStackBytes.SIZE);
 
                 int changedBlockCount = c.position();
                 c.expectCount(0, "changed blocks");
@@ -475,7 +475,7 @@ class CorruptSaveResilienceTest {
 
     /** Serialized width of one {@code ItemStack}, per {@code SaveSystem.writeStack}. */
     private static final class ItemStackBytes {
-        static final int V3 = 4 + 4 + 4 + 4 + 4;
+        static final int SIZE = 4 + 4 + 4 + 4 + 4;
 
         private ItemStackBytes() {
         }

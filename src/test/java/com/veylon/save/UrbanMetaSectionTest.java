@@ -270,7 +270,7 @@ class UrbanMetaSectionTest {
     }
 
     // ------------------------------------------------------------------
-    // The S3EC section envelope that ends every v3 save written by this build
+    // The S3EC section envelope that ends every save this build writes
     // ------------------------------------------------------------------
 
     private record Entry(String id, int start, int payloadStart, int end) {
@@ -314,7 +314,7 @@ class UrbanMetaSectionTest {
                 return new Envelope(at + 4, entries);
             }
         }
-        throw new AssertionError("no v3 section envelope found");
+        throw new AssertionError("no section envelope found");
     }
 
     private static Map<String, byte[]> sections(byte[] bytes) {

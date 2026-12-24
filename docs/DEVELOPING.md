@@ -1220,7 +1220,7 @@ its reasons are in the
    that owner a seed hook and seed it from `WorldBootstrap` with a salt no other
    stream uses. Never put outcome randomness in a static field.
 5. If it holds state that must survive a save, give it a stable-id section in
-   `V3ExtensionSections` rather than growing the core body, and follow "Saves and
+   `ExtensionSections` rather than growing the core body, and follow "Saves and
    the save epoch" below.
 
 ### A plan built ahead of the traveller
@@ -1267,7 +1267,7 @@ what it costs is under "Dense-city streaming and chunk retention" in
    reader's row check instead, as containers and population do). Ask `PlanFacts`
    what the planners say of a place, and add its cell, building or site to
    `UrbanLoadOrder` through the section's `names`. Hold the read in
-   `V3ExtensionSections.read` until the sections it cross-checks are in, so the
+   `ExtensionSections.read` until the sections it cross-checks are in, so the
    order sections appear in never matters.
 4. Add the fact to the integrated fixture (`IntegratedCityFixture.build` and
    `describe`) and the section to `UrbanSaveCorruptionTest.COUNT_AT` with the
