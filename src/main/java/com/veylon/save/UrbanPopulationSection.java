@@ -109,8 +109,8 @@ final class UrbanPopulationSection {
 
     /** The encounters a payload names, for {@link UrbanLoadOrder}. */
     static void names(DataInputStream in, UrbanLoadOrder order) throws IOException {
-        in.skipNBytes(8);
-        for (int count = in.readInt(); count > 0; count--) {
+        if (in.readInt() != CODEC || in.readInt() != CATALOGUE) { throw new IOException("unsupported population"); }
+        for (int count = SaveSystem.readCount(in, "urban encounters", UrbanEncounterDirector.MAX_RECORDS); count > 0; count--) {
             order.encounter(in.readLong());
             in.skipNBytes(in.readUnsignedShort()); // the species
             in.skipNBytes(28);

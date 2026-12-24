@@ -93,12 +93,13 @@ final class UrbanMissionsSection {
 
     /** The sites, clinics and module containers a payload names, for {@link UrbanLoadOrder}. */
     static void names(DataInputStream in, UrbanLoadOrder order) throws IOException {
-        in.skipNBytes(5);
+        if (in.readInt() != VERSION) { throw new IOException("unsupported " + ID + " version"); }
+        in.skipNBytes(1);
         order.site(in.readLong());
         in.skipNBytes(12);
         order.site(in.readLong());
         in.skipNBytes(12);
-        for (int count = in.readInt(); count > 0; count--) {
+        for (int count = SaveSystem.readCount(in, "mission records", UrbanMissions.MAX_RECORDS); count > 0; count--) {
             UrbanMissions.Kind kind = UrbanMissions.Kind.fromCode(in.readUnsignedByte());
             long target = in.readLong(), giver = in.readLong();
             in.skipNBytes(15);

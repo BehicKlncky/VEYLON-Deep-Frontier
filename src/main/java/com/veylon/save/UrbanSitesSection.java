@@ -118,8 +118,8 @@ final class UrbanSitesSection {
 
     /** The sites a payload names, and the camps people moved to, for {@link UrbanLoadOrder}. */
     static void names(DataInputStream in, UrbanLoadOrder order) throws IOException {
-        in.skipNBytes(4);
-        for (int count = in.readInt(); count > 0; count--) {
+        if (in.readInt() != VERSION) { throw new IOException("unsupported " + ID + " version"); }
+        for (int count = SaveSystem.readCount(in, "survivor sites", UrbanSiteDirector.MAX_SITES); count > 0; count--) {
             order.site(in.readLong());
             in.skipNBytes(24); // kind, alignment, flags, trust, fear, alarm, needs clock, relocation
             order.site(in.readLong());

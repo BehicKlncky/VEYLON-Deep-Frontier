@@ -588,7 +588,8 @@ Before a city's block edits are applied, `UrbanLoadOrder` looks ahead at the pla
 the sections name and plans them region by region, so that a save naming more
 regions than the caches hold does not plan a region once per section. It judges and
 restores nothing: every record still passes its section's checks, and edits are
-applied in the file's order. It is skipped when the checksum does not match.
+applied in the file's order. It is skipped when the checksum does not match, and a
+section with more rows than its reader takes is passed over whole.
 
 Saves are published from a sibling temporary file only after the whole payload
 is written, flushed and checked. Besides the sections' checks above, the core

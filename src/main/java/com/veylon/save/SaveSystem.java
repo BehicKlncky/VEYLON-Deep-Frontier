@@ -574,7 +574,7 @@ public final class SaveSystem {
                 blocks.add(new int[]{in.readInt(), in.readInt(), in.readInt(), in.readByte()});
             }
             // A city plans region by region what the save names; the edits below keep the file's order.
-            // Damaged bytes are not looked ahead into: they could name any number of places.
+            // Damaged bytes are not looked ahead into: what they name was never in the city.
             if (g.world.isUrban() && intact) { UrbanLoadOrder.prepare(g, blocks, payload, plans != null); }
             for (int[] b : blocks) {
                 g.world.getOrCreateChunk(Math.floorDiv(b[0], 16), Math.floorDiv(b[2], 16));

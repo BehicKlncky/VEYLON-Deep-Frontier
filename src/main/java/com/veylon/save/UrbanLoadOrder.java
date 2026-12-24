@@ -27,12 +27,15 @@ import java.util.Map;
  * {@link com.veylon.world.urban.PlanFacts} about every container, encounter, site, tapped building,
  * device and mission. The readers then find their answers kept.
  *
- * <p>This only moves work. It judges nothing: a row it cannot read, or that names no planned place,
- * is passed over and left to the section's own reader, which checks every record as before, and
- * without the look ahead the same load plans the same things later. It applies no edit and restores no
- * record; edits, like every record, are applied in the file's order. More chunks stand by then than
- * used to, so a restored cell may wake water across a chunk border that slept before. City water lies
- * above {@link com.veylon.world.World#SEA_LEVEL}, where it only falls, within its own column.
+ * <p>This only moves work. It judges no record: one that names no planned place is passed over and
+ * left to the section's own reader, which checks every record as before, and without the look ahead
+ * the same load plans the same things later. A section of another version, with more rows than its
+ * reader takes or with bytes that do not end with its last row is passed over whole, so a file that
+ * is refused in the end has had no more places planned for it than the ledgers can hold. It applies
+ * no edit and restores no record; edits, like every record, are applied in the file's order. More
+ * chunks stand by then than used to, so a restored cell may wake water across a chunk border that
+ * slept before. City water lies above {@link com.veylon.world.World#SEA_LEVEL}, where it only falls,
+ * within its own column.
  */
 final class UrbanLoadOrder {
     /** What a section names, read from its payload; whatever its reader would refuse may be thrown. */
@@ -79,10 +82,13 @@ final class UrbanLoadOrder {
 
     private void names(byte[] payload, Names section) {
         if (payload == null) { return; }
+        int before = places.size();
         try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {
             section.read(in, this);
+            if (in.available() != 0) { throw new IOException("trailing bytes"); }
         } catch (IOException damaged) {
-            // The section's own reader refuses it and says why.
+            // The section's own reader refuses it and says why; nothing it named is planned for that.
+            places.subList(before, places.size()).clear();
         }
     }
 

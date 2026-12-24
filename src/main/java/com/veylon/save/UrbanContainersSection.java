@@ -87,8 +87,11 @@ final class UrbanContainersSection {
 
     /** The generated containers a payload names, for {@link UrbanLoadOrder}; a player's stand on edits. */
     static void names(DataInputStream in, UrbanLoadOrder order) throws IOException {
-        in.skipNBytes(16);
-        for (int count=in.readInt();count>0;count--) {
+        if (in.readInt()!=VERSION) { throw new IOException("unsupported "+ID); }
+        in.skipNBytes(12);
+        int count=SaveSystem.readCount(in,ID,UrbanContainers.MAX_ENTRIES);
+        if ((long) count*ROW_BYTES!=in.available()) { throw new IOException("invalid "+ID+" length"); }
+        for (;count>0;count--) {
             long id=in.readLong(); Vec3i position=SaveSystem.readVec(in);
             in.skipNBytes(10);
             int status=in.readUnsignedByte();

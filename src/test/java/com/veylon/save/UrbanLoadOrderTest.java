@@ -2,7 +2,9 @@ package com.veylon.save;
 
 import com.veylon.Game;
 import com.veylon.IntegratedCityFixture;
+import com.veylon.SaveEnvelope;
 import com.veylon.entity.GameMode;
+import com.veylon.entity.UrbanEncounterDirector;
 import com.veylon.settlement.UrbanSite;
 import com.veylon.settlement.UrbanSiteDirector;
 import com.veylon.util.Vec3i;
@@ -15,14 +17,19 @@ import com.veylon.world.urban.PlanCounts;
 import com.veylon.world.urban.PlanFacts;
 import com.veylon.world.urban.SurvivorSites;
 import com.veylon.world.urban.UrbanContainers;
+import com.veylon.world.urban.UrbanIds;
 import com.veylon.world.urban.UrbanMissions;
 import com.veylon.world.urban.UrbanUtilities;
 import com.veylon.world.urban.UrbanWorldState;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -85,6 +92,101 @@ class UrbanLoadOrderTest {
         assertEquals(known, facts.size());
         assertTrue(g.world.changedBlocks.isEmpty() && g.world.urban.containers.size() == 0
                 && UrbanSiteDirector.sites(g.world).isEmpty(), "looking ahead restores nothing");
+    }
+
+    /** Writes one row of a section, naming a place in the region a number stands for. */
+    private interface Row {
+        void write(DataOutputStream out, int region) throws IOException;
+    }
+
+    /** A section as the save has it up to its count, with so many rows naming twelve regions of their own. */
+    private static byte[] rows(byte[] section, int header, int count, Row row) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        DataOutputStream out = new DataOutputStream(bytes);
+        out.write(section, 0, header);
+        out.writeInt(count);
+        for (int i = 0; i < count; i++) { row.write(out, 40 + i % 12); }
+        return bytes.toByteArray();
+    }
+
+    private static PlanCounts plannedFor(long seed, byte[] save) {
+        Game g = new Game();
+        g.newWorld(seed, false, WorldKind.CITY);
+        PlanCounts before = g.world.urban.planned();
+        UrbanLoadOrder.prepare(g, List.of(), save, false);
+        return g.world.urban.planned().since(before);
+    }
+
+    /**
+     * A resealed save whose section holds more rows than its reader takes, or breaks off in its last
+     * one, is refused as ever, and nothing the section names is planned first.
+     */
+    @Test
+    void aSectionItsReaderRefusesAtOnceHasNothingPlannedForIt() throws Exception {
+        Game city = IntegratedCityFixture.build().game();
+        Path file = directory.resolve("integrated.sav");
+        assertTrue(SaveSystem.save(city, file));
+        byte[] saved = Files.readAllBytes(file);
+        long seed = city.world.seed;
+        ParcelPlan[] parcels = new ParcelPlan[52];
+        for (int rx = 40; rx < parcels.length; rx++) { parcels[rx] = city.world.urban.regionPlan(rx, 40).parcels().getFirst(); }
+        Row container = (out, rx) -> {
+            BuildingPlan b = city.world.urban.buildingAt(parcels[rx].x0(), parcels[rx].z0());
+            out.writeLong(UrbanIds.fixture(UrbanIds.room(UrbanIds.floor(b.id(), 0), 0), 0));
+            for (int at : new int[]{b.parcel().x0() + 3, 41, b.parcel().z0() + 3}) { out.writeInt(at); }
+            out.write(new byte[16]);
+        };
+        Row encounter = (out, rx) -> {
+            long building = UrbanIds.building(parcels[rx].id(), 0);
+            out.writeLong(UrbanIds.encounter(UrbanIds.room(UrbanIds.floor(building, 0), 0), 0));
+            out.writeUTF("veilbound");
+            out.write(new byte[28]);
+        };
+        Row site = (out, rx) -> {
+            out.writeLong(UrbanIds.building(parcels[rx].id(), 0));
+            out.write(new byte[24 + 8 + 16 + 1]);
+        };
+        Row tap = (out, rx) -> {
+            out.writeLong(UrbanIds.building(parcels[rx].id(), 0));
+            out.writeInt(1);
+        };
+        Row device = (out, rx) -> {
+            out.write(0);
+            for (int at : new int[]{parcels[rx].x0() + 3, 41, parcels[rx].z0() + 3}) { out.writeInt(at); }
+            out.write(new byte[13]);
+        };
+        Row mission = (out, rx) -> {
+            out.write(UrbanMissions.Kind.CLINIC_SUPPLIES.code);
+            out.writeLong(UrbanIds.building(parcels[rx].id(), 0));
+            out.writeLong(0);
+            out.write(new byte[15]);
+        };
+        refusedUnplanned(seed, saved, UrbanContainersSection.ID, 16, UrbanContainers.MAX_ENTRIES, container);
+        refusedUnplanned(seed, saved, UrbanPopulationSection.ID, 8, UrbanEncounterDirector.MAX_RECORDS, encounter);
+        refusedUnplanned(seed, saved, UrbanSitesSection.ID, 4, UrbanSiteDirector.MAX_SITES, site);
+        refusedUnplanned(seed, saved, UrbanUtilitiesSection.ID, 4, UrbanUtilities.MAX_TAPPED, tap);
+        // The devices come after the buildings tapped, of which there are none here.
+        byte[] untapped = SaveEnvelope.replace(saved, UrbanUtilitiesSection.ID, new byte[]{0, 0, 0, 1, 0, 0, 0, 0});
+        refusedUnplanned(seed, untapped, UrbanUtilitiesSection.ID, 8, UrbanUtilities.MAX_DEVICES, device);
+        refusedUnplanned(seed, saved, UrbanMissionsSection.ID, 45, UrbanMissions.MAX_RECORDS, mission);
+    }
+
+    private void refusedUnplanned(long seed, byte[] saved, String id, int header, int cap, Row row) throws IOException {
+        byte[] section = SaveEnvelope.parse(saved).section(id).payload();
+        PlanCounts without = plannedFor(seed, SaveEnvelope.replace(saved, id, null));
+        byte[] few = rows(section, header, 12, row);
+        // After the buildings tapped comes the count of the devices, none.
+        if (id.equals(UrbanUtilitiesSection.ID) && header == 4) { few = Arrays.copyOf(few, few.length + 4); }
+        PlanCounts named = plannedFor(seed, SaveEnvelope.replace(saved, id, few));
+        assertTrue(named.regions() >= without.regions() + 12, id + ": rows it could hold are planned for: " + named + " and " + without);
+
+        byte[] cut = SaveEnvelope.replace(saved, id, Arrays.copyOf(few, few.length - 1));
+        assertEquals(without, plannedFor(seed, cut), id + " breaks off");
+        byte[] over = SaveEnvelope.replace(saved, id, rows(section, header, cap + 1, row));
+        assertEquals(without, plannedFor(seed, over), id + " holds one row too many");
+        Path file = directory.resolve("over.sav");
+        Files.write(file, over);
+        assertFalse(SaveSystem.load(new Game(), file), id + " is refused");
     }
 
     /**

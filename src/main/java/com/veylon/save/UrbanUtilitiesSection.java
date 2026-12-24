@@ -86,12 +86,12 @@ final class UrbanUtilitiesSection {
 
     /** The tapped buildings and the devices' cells a payload names, for {@link UrbanLoadOrder}. */
     static void names(DataInputStream in, UrbanLoadOrder order) throws IOException {
-        in.skipNBytes(4);
-        for (int count = in.readInt(); count > 0; count--) {
+        if (in.readInt() != VERSION) { throw new IOException("unsupported " + ID + " version"); }
+        for (int count = SaveSystem.readCount(in, "tapped buildings", UrbanUtilities.MAX_TAPPED); count > 0; count--) {
             order.building(in.readLong());
             in.skipNBytes(4);
         }
-        for (int count = in.readInt(); count > 0; count--) {
+        for (int count = SaveSystem.readCount(in, "utility devices", UrbanUtilities.MAX_DEVICES); count > 0; count--) {
             in.skipNBytes(1);
             order.device(SaveSystem.readVec(in));
             in.skipNBytes(13);
