@@ -49,6 +49,19 @@ The journal does not change the game. The same things happen with it on or off.
 
 ## Before you start
 
+If you do not have the game yet, download it from
+[the project's releases page](https://github.com/BehicKlncky/VEYLON-Deep-Frontier/releases).
+Take the file whose name ends as in this table:
+
+| Your computer | The file ends in |
+| --- | --- |
+| Windows 10 or 11 | `windows-x64.zip` |
+| Mac with an Apple chip | `macos-arm64.zip` |
+| Mac with an Intel processor | `macos-x64.zip` |
+
+To see which Mac you have, open the Apple menu and choose **About This Mac**. It names either
+a chip, such as Apple M2, or an Intel processor.
+
 **On Windows**, extract the whole ZIP archive first, to a place of your own such as
 Documents or the Desktop, and start `Veylon.exe` from the extracted `Veylon` folder.
 
@@ -56,8 +69,13 @@ Documents or the Desktop, and start `Veylon.exe` from the extracted `Veylon` fol
   may not start, and what it saves there can be lost.
 - Do not put it in `Program Files`. The game may not be allowed to write files there.
 
-**On a Mac**, extract the archive and open `Veylon.app`. The first time, macOS may ask you to
-allow it under **System Settings → Privacy & Security**.
+**On a Mac**, double-click the archive to extract it, then open `Veylon.app`. The game is not
+signed with an Apple certificate, so macOS may refuse to open it the first time. If it does:
+
+1. Close the warning. Do not choose to move the app to the Trash.
+2. Open **System Settings → Privacy & Security** and scroll down to the line about Veylon.
+3. Click **Open Anyway** there, and confirm with your password if macOS asks for it.
+4. Open `Veylon.app` again. After that it opens like any other app.
 
 ## Switch the journal on
 
@@ -172,7 +190,7 @@ leaving one out.
 VEYLON: Deep Frontier - playtest answers
 
 Version of the game (in the name of the file you downloaded):
-Windows or Mac:
+Windows, Mac with an Apple chip, or Mac with Intel:
 City or wilderness, Survival or Creative:
 Is the playtest folder attached (yes / no):
 
