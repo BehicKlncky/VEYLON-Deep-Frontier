@@ -35,6 +35,8 @@ public class Player extends Entity {
     public int hotbarSel;
     /** Discrete harm received (blows, falls, burns, blasts); over-time drains subtract health directly. */
     public int harmEvents;
+    /** Health lost by source, for the playtest journal alone; nothing in the simulation reads it. */
+    public final HarmTally harm = new HarmTally();
 
     public float hunger = MAX_NEED;
     public float thirst = MAX_NEED;
