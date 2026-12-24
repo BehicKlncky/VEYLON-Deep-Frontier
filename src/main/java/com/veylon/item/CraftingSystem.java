@@ -161,7 +161,7 @@ public final class CraftingSystem {
     }
 
     public static List<Recipe> recipesFor(com.veylon.world.World world) {
-        return world.urban != null ? UrbanCrafting.MISSION_RECIPES : RECIPES;
+        return world.urban != null ? UrbanCrafting.RECIPES : RECIPES;
     }
 
     public static boolean hasIngredients(Inventory inv, Recipe recipe) {

@@ -168,7 +168,7 @@ record UrbanUtilityTourPlan(BuildingPlan refuge, Fixture bench, Fixture tap, Vec
     }
 
     static Recipe recipe(ItemType result) {
-        return UrbanCrafting.UTILITY_RECIPES.stream().filter(r -> r.result == result).findFirst().orElseThrow();
+        return UrbanCrafting.RECIPES.stream().filter(r -> r.result == result).findFirst().orElseThrow();
     }
 
     private static void add(Map<ItemType, Integer> need, Recipe r, int times) {

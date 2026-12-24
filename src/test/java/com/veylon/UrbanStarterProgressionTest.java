@@ -128,8 +128,8 @@ class UrbanStarterProgressionTest {
         creative.player.hurtPhysical(creative, 1000, true);
         assertFalse(creative.player.dead); assertTrue(creative.player.abilities.invulnerable());
         assertSame(CraftingSystem.RECIPES, CraftingSystem.recipesFor(new World(7, World.GEN_CAVE_IDENTITIES)));
-        assertSame(UrbanCrafting.MISSION_RECIPES, CraftingSystem.recipesFor(survival.world));
-        for (Recipe recipe : UrbanCrafting.MISSION_RECIPES) {
+        assertSame(UrbanCrafting.RECIPES, CraftingSystem.recipesFor(survival.world));
+        for (Recipe recipe : UrbanCrafting.RECIPES) {
             for (ItemType ingredient : recipe.ingredients.keySet()) {
                 assertFalse(Set.of(ItemType.LOG, ItemType.COAL, ItemType.COPPER_ORE, ItemType.IRON_ORE).contains(ingredient));
             }

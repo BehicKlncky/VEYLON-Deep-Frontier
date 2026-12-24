@@ -145,7 +145,7 @@ record UrbanRefugeTourPlan(BuildingPlan flat, Fixture bed, Fixture store, List<F
     }
 
     static Recipe recipe(ItemType result) {
-        return UrbanCrafting.REFUGE_RECIPES.stream().filter(r -> r.result == result).findFirst().orElseThrow();
+        return UrbanCrafting.RECIPES.stream().filter(r -> r.result == result).findFirst().orElseThrow();
     }
 
     private static void add(Map<ItemType, Integer> need, Recipe r, int times) {

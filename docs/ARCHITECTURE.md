@@ -1283,7 +1283,7 @@ blocks (in a claimed refuge shut tight, not one beyond its walls) as well as the
 existing conditions and predator gate.
 
 `CraftingSystem.recipesFor` gives the city its own list
-(`UrbanCrafting.MISSION_RECIPES`) and the wilderness the original one. The city's
+(`UrbanCrafting.RECIPES`) and the wilderness the original one. The city's
 twenty-two recipes are repair and reuse, the membrane salve, the two barricades and
 the door brace, the three refuge utilities and the radio workstation; a table comes
 apart for planks only where it stands. Recovered wood, metal and textiles cover the
