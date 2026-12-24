@@ -51,7 +51,9 @@ class LookAheadTest {
         }));
     }
 
-    private void stand() { ahead.frame(8, 8, 7); }
+    private void stand() { stand(8); }
+
+    private void stand(float x) { ahead.frame(x, 8, 7); }
 
     @Test
     void theMostUrgentGoesFirstEqualOnesAsOfferedAndOneUnitAFrameAtLeast() {
@@ -142,16 +144,36 @@ class LookAheadTest {
         assertEquals(3, asked, "asked again only when the queue was empty");
     }
 
+    /** Whether a unit opens more work or not, and whether the wishes fit the queue or not. */
     @Test
     void aWindowThatWantsMoreThanTheCachesHoldDoesNotPlanForEver() {
-        LookAhead.Kind forgetful = new LookAhead.Kind() {
-            @Override public boolean ready(long key) { return false; }
-            @Override public boolean plan(long key) { numbers.tried++; return false; }
-        };
-        wishes((w, q) -> { for (long key = 0; key < 2 * LookAhead.MAX_QUEUED; key++) { q.offer(forgetful, key, 0); } });
-        for (int i = 0; i < 20 * LookAhead.MAX_QUEUED; i++) { stand(); }
-        assertEquals(0, ahead.queued());
-        assertTrue(numbers.tried <= 6 * LookAhead.MAX_QUEUED, "it gave up: " + numbers.tried);
+        for (boolean opens : new boolean[]{false, true}) {
+            for (int wanted : new int[]{9, 2 * LookAhead.MAX_QUEUED}) {
+                // Keeps the last eight, so one of nine is always missing.
+                List<Long> kept = new ArrayList<>();
+                LookAhead.Kind forgetful = new LookAhead.Kind() {
+                    @Override public boolean ready(long key) { return kept.contains(key); }
+                    @Override public boolean plan(long key) {
+                        numbers.tried++;
+                        kept.add(key);
+                        if (kept.size() > 8) { kept.removeFirst(); }
+                        return opens;
+                    }
+                };
+                wishes((w, q) -> { for (long key = 0; key < wanted; key++) { q.offer(forgetful, key, 0); } });
+                String what = wanted + " wanted, a unit opens more: " + opens;
+                for (int pass = 0; pass < 2; pass++) {
+                    numbers.tried = 0;
+                    // The second window is the next chunk's, which gets as much again.
+                    for (int i = 0; i < 5_000; i++) { stand(8 + 16 * pass); }
+                    assertEquals(0, ahead.queued(), what);
+                    assertTrue(numbers.tried > 0 && numbers.tried <= LookAhead.MAX_A_WINDOW, what + ": planned " + numbers.tried);
+                    int before = asked;
+                    stand(8 + 16 * pass);
+                    assertEquals(before, asked, what + ": and asks nobody any more");
+                }
+            }
+        }
     }
 
     @Test

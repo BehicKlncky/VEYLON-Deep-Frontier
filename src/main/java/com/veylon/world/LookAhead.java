@@ -25,7 +25,8 @@ import java.util.function.LongSupplier;
  * queue a frame is a few comparisons and allocates nothing.
  *
  * <p><b>What is bounded.</b> At most {@link #MAX_QUEUED} units wait; when more are offered the least
- * urgent are left out and asked for again once the queue is empty. A unit that throws is remembered,
+ * urgent are left out and asked for again once the queue is empty. One window has at most
+ * {@link #MAX_A_WINDOW} units started for it. A unit that throws is remembered,
  * the last {@link #MAX_REFUSED} of them, and not tried again: the caller that really needs the plan
  * meets the exception as it always did. Main thread only.
  */
@@ -37,10 +38,11 @@ public final class LookAhead {
     /** No unit is started once a frame has planned this long. */
     public static final long FRAME_NANOS = 1_000_000;
     /**
-     * Times one list may be asked for again because it was cut short, for a window that wants more
-     * than the caches hold would otherwise plan for ever.
+     * Units started for one window at most; the rest is left to whoever needs it. A window that wants
+     * more than the caches hold drops plans as it makes them and would otherwise plan for ever, with
+     * the player standing still. The city's widest view wants about 400.
      */
-    private static final int MAX_REFILLS = 4;
+    static final int MAX_A_WINDOW = 4 * MAX_QUEUED;
 
     /** One sort of planning work. */
     public interface Kind {
@@ -64,7 +66,9 @@ public final class LookAhead {
     private final long[] keys = new long[MAX_QUEUED];
     /** The priority above, the order of the offers below. */
     private final long[] ranks = new long[MAX_QUEUED];
-    private int queued, offers, refills;
+    private int queued, offers;
+    /** Units started since the window last changed. */
+    private int started;
     /** The sources must be asked again; some of what they offered did not fit. */
     private boolean stale, cut;
     private final Kind[] refusedKinds = new Kind[MAX_REFUSED];
@@ -87,7 +91,7 @@ public final class LookAhead {
 
     private void clear() {
         java.util.Arrays.fill(kinds, null);
-        queued = offers = refills = 0;
+        queued = offers = started = 0;
         stale = cut = false;
     }
 
@@ -100,21 +104,22 @@ public final class LookAhead {
         if (window.follow(x, z, radius)) {
             if (window.jumped()) { clear(); }
             stale = true;
-            refills = 0;
+            started = 0;
         }
         if (!stale && queued == 0 && !cut) { return; }
         long start = clock.getAsLong();
         do {
             if (stale) { ask(); }
             int next = next();
-            while (next < 0) {
-                if (!cut || refills++ >= MAX_REFILLS) {
-                    cut = false;
-                    return;
-                }
+            if (next < 0 && cut) {
                 ask();
                 next = next();
             }
+            if (next < 0 || started == MAX_A_WINDOW) {
+                clear(); // idle until the window changes
+                return;
+            }
+            started++;
             Kind kind = kinds[next];
             long key = keys[next];
             remove(next);
