@@ -445,9 +445,9 @@ the city. That last is an input of its own (`loadable`), so a change to which
 worlds may be loaded moves it alone (0.9.2 D-12). Its record of the current epoch may be
 re-recorded until a release ships the epoch; after that any change, an appended enum constant
 included, fails with the instruction to raise `SaveHeader.EPOCH`. Epoch 1
-shipped with 0.9.1 and is recorded as released. 0.9.2 retires generators, which
-changes what a load accepts, so this build is at epoch 2, which no release has
-shipped yet (0.9.2 D-11).
+shipped with 0.9.1. 0.9.2 retired generators, which changed what a load accepts,
+so it opened epoch 2 and shipped it (0.9.2 D-11). Both are recorded as released,
+so the next change to any of these needs epoch 3.
 
 Within one epoch the reader accepts exactly what the writer writes (D-18): the
 extension tail, the eleven sections every save holds and the sections a city save

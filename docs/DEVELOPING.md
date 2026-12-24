@@ -1375,9 +1375,9 @@ save holds, or historical fixtures, and none may be added.
   to alter saves, then paste the new values it prints into `RECORDED`. When it
   fails under a released epoch (`RELEASED` names it), raise `SaveHeader.EPOCH`
   by one and record the new epoch's inputs; never edit a released entry.
-  Epoch 1 shipped with 0.9.1 and is in `RELEASED`. This build is at epoch 2,
-  which 0.9.2 opened for its retirement of generators ([0.9.2
-  D-11](roadmap/v0.9.2/DESIGN.md)) and which stays unreleased until 0.9.2 ships.
+  Epoch 1 shipped with 0.9.1, and epoch 2, which 0.9.2 opened for its retirement
+  of generators ([0.9.2 D-11](roadmap/v0.9.2/DESIGN.md)), with 0.9.2. Both are in
+  `RELEASED`, so the next change to an input needs epoch 3.
 - **Generation** is part of the contract, because a save keeps only what changed and
   the rest is made again from its seed and its world's kind. An intended change
   follows "What a world generates" above.
