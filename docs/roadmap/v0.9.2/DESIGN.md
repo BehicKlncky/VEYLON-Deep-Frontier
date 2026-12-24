@@ -423,6 +423,11 @@ needs the pins re-recorded and the epoch raised; `loadable` names the two kinds.
 
 ## 7. QA tooling inventory (for 05)
 
+**Done by 05** ([PROGRESS](PROGRESS.md#milestone-05--qa-tooling-out-of-the-shipped-game)). The text
+below is 01's inventory of the code before the move. One item differs: `VEYLON_AUDIO_QA` stayed in
+the shipped smoke. How the two halves meet is in
+[Architecture](../../ARCHITECTURE.md#source-sets-and-the-qa-seam).
+
 50 classes and 18,729 lines in `com.veylon` are QA tooling: 30 `*QaScene` classes, the scene
 collections `UrbanQaScenes` and `CreativeQaScenes`, 9 tour plans (`*TourPlan`), `UrbanCataloguePlan`,
 `UrbanSlicePlan`, `UrbanPeopleScene`, `UrbanRouteScene`, `FrontendRouteQa` (1,431 lines, no budget),
@@ -501,6 +506,7 @@ Numbers continue 0.9.1's ledger, so that an id names one defect across releases.
 | B19 | Comments in `World` still describe save compatibility that 0.9.1 removed: generator 2 "retained for existing v3 saves" (`world/World.java:34`), "legacy (v2) saves always load as `GEN_LEGACY`" (`:137`), and keg attribution kept in "the optional extension" so that "older v3 saves default safely" (`:178-182`); `UrbanWorldState`'s class comment still names `urban.meta`'s "absent default" (`world/urban/UrbanWorldState.java:18`), which 0.9.1 D-18 removed. | Source; 0.9.1 D-16 to D-18. Found by this audit. | Fixed: 02 (`World`, `b77012d`), 03 (`UrbanWorldState`, `3141472`) |
 | B20 | The QA scene `urban_loot`, documented as a scene of the default city, stopped with "owned cupboard transfer failed" there: it took one item from slot 0 of the first kitchen cupboard, but the city's content revision rolls some cupboards empty and puts an item at its roll's index. QA tooling only; no player reaches it. | Thrown at 9 s on seed 20260731 before the fix, `pass=true` after it. Found when the tests' loot fixture moved to the city. | Fixed: 03 (`f946ca7`) |
 | B21 | `CityPlanDiagnostics` let every region open two superblocks, although the planner opens at most one in the residential, commercial and quarantine districts, so a second one there would have passed the check unnoticed. A diagnostic only: no planned region breaks the stricter limit. | Source; a new test puts each district one over its own limit. Found by 03's dead-code audit. | Fixed: 03 (`3748bf1`) |
+| B22 | Seventeen QA scene names (`phase4`, `verticalslice`, `held_cycle`, `ui_cycle`, `screens` and the twelve `held_*`) ended with an `ArrayIndexOutOfBoundsException` while they were staged: their lineup (`QaHarness.setupPhase4Showcase`) took every species but had poses for six, and the Veilmaw (`1f84c16`) was the seventh. QA tooling only. | The game's loop run headlessly on `15bbca4` and on the moved code, with the same exception; `ShowcaseQaSceneTest` failed before the fix. Found by 05's review. | Fixed: 05 (`27b6a23`) |
 
 The audit found no behavioural defect. The pack's own errors (D-16, §10) are not defects of the
 game.

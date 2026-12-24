@@ -9,8 +9,8 @@ Resume at the first milestone below that is not complete.
 | 01 Retirement audit and plan | Complete (documentation only) | `6fb68a2` |
 | 02 One wilderness generator | Complete | `a0b6244`, `cb81cbb`, `4007e02`, `b77012d`, `5c28eed`, `e1cbfd9`, `cf9629b`, `dddc5c3` |
 | 03 One city generator | Complete | `1ffe8d0` to `b3b4444` (66 commits, listed in its section), `14cc31d` |
-| 04 World kinds and generation pins | Complete | `a4f41be`, `33935fd`, `3d4e593`, `68b35c2`, the records commit |
-| 05 QA tooling out of the shipped game | Not started | |
+| 04 World kinds and generation pins | Complete | `a4f41be`, `33935fd`, `3d4e593`, `68b35c2`, `bd91810` |
+| 05 QA tooling out of the shipped game | Complete | `d42f4ec` to `c0861e9` (10 commits, listed in its section), the records commit |
 | 06 Smooth travel and faster saves | Not started | |
 | 07 Playtest kit | Not started | |
 | 08 Integration and release preparation | Not started | |
@@ -844,7 +844,7 @@ before.
 | `33935fd` | test(world): say what to do when a generation pin moves |
 | `3d4e593` | test(qa): hold the world classes and SaveSystem near their new size |
 | `68b35c2` | docs(world): describe the two world kinds and how to change what one makes |
-| the records commit | docs(roadmap): record milestone 04 of 0.9.2 |
+| `bd91810` | docs(roadmap): record milestone 04 of 0.9.2 |
 
 No commit carries a co-author line. At the owner's request they are pushed to `origin/main`.
 
@@ -858,3 +858,172 @@ No commit carries a co-author line. At the owner's request they are pushed to `o
 
 05 moves the QA tooling out of the shipped classes (DESIGN §7). It must record this records commit's
 hash in the table above. Generation, the save layout and the guard's six inputs stay as they are.
+
+## Milestone 05 — QA tooling out of the shipped game
+
+**Status:** complete on 2026-12-24. **Base:** `main` at `896c456`: milestone 04's records commit
+`bd91810`, the first six commits of milestone 06 (which only measure and speed up the planners) and
+the owner's answer to Q-01.
+
+### What was done
+
+1. **The smoke has its own classes** (`d42f4ec`). `ReleaseSmoke` holds the release smoke's phases,
+   gates, statistics, audio probe, fortress approach and report, and `SmokeFlight` its Creative
+   flight. They were part of `QaHarness`, `CreativeQaScenes` and `AutomatedRunDriver`. The smoke is
+   constructed only when `VEYLON_SMOKE` is set.
+2. **One contact** (`8b63d0f`). `Game` talks to `AutomatedRunDriver` alone, which owns the order of
+   every call inside a frame. `SettingsOverrides` applies the settings variables any run reads, and
+   `FrontendCaptures` opens the pinned screens.
+3. **The QA source set** (`fc583ed`). `src/qa/java` holds the scenes, tours, tour plans and frontend
+   routes, in the package `com.veylon` as before (D-17): 47 classes moved unchanged, and `QaHarness`
+   and `CreativeQaScenes` moved without the parts the smoke needs. The game knows one
+   package-private interface, `QaTools`, whose provider `QaToolkit` is found through `ServiceLoader`
+   once, when a session is configured; the shipped game has none and runs with `QaTools.NONE`.
+   `gradlew runQa` starts the game with the QA classes and an isolated data directory
+   (`build/qa/session` unless `-PveylonDataDir` names one). `run` starts what players get, and stops
+   with a pointer to `runQa` when a QA-only variable is set.
+4. **The plan diagnostics moved too** (`a68090c`): `CityPlanDiagnostics` and
+   `BuildingPlanDiagnostics` are developer commands no player runs.
+5. **Checks.** `checkShippedJars`, part of `releaseArtifacts`, fails when a JAR holds any file of
+   the QA source set, and `qaJavadoc`, part of `check`, applies doclint to it. `QaToolsTest` and
+   `ShippedSourcesTest` (`41a684f`) prove that the provider is found on the tests' class path, that
+   a game without it drops a scene or screen before anything is decided from them, and that no class
+   of `src/main` is named like a QA class. `QaToolsTest` also holds the variables `run` refuses to
+   the ones the game ignores (`6d6a59e`).
+6. **Documents.** DEVELOPING separates the variables the shipped game reads from the QA-only ones
+   and describes `runQa`, how to add a scene and the diagnostics' commands; ARCHITECTURE has a
+   section on the source sets and the seam; README, AGENTS, HUD_VALIDATION, the performance record
+   and two skills name `runQa` where they named `run`.
+7. **A repair found on the way** (`27b6a23`). Seventeen scene names (`phase4`, `verticalslice`,
+   `held_cycle`, `ui_cycle`, `screens` and the twelve `held_*`) had ended with an exception while
+   they were staged since the Veilmaw joined the species, because their lineup had poses for six.
+   The lineup names its six species now, and `ShowcaseQaSceneTest` stages all seventeen (DESIGN B22).
+8. **Q-01 is answered.** On 2026-12-24 the owner decided that 0.9.1's saves need not open, so epoch
+   2 stays (DESIGN D-11 and §11).
+
+### Where this differs from the plan
+
+- **`VEYLON_AUDIO_QA` stays in the shipped smoke**, against DESIGN §7, which counted it among the QA
+  variables: it is a few lines of the smoke's own schedule that a packaged build can prove, and
+  moving it would have given the seam hooks for nothing else.
+- **A QA variable is ignored, not refused, in the shipped game.** It prints one line that names the
+  variables and `runQa`. The Gradle task `run` refuses them instead, because a recorded command
+  would otherwise open an ordinary session on the checkout's own saves.
+- **`VEYLON_SMOKE` together with `VEYLON_SCENE=creative_flight`** counted two flights in one place;
+  the smoke and the scene have a flight each now. No documented run combines them.
+
+### What ships
+
+| | Before (`15bbca4`) | After (`c0861e9`) |
+| --- | ---: | ---: |
+| Classes in `veylon-0.9.1.jar` | 996, of them 268 QA | 734, of them no QA class |
+| Thin JAR | 3,199,878 bytes | 2,468,830 bytes |
+| Fat JAR | 9,552,419 bytes | 8,821,371 bytes |
+| Windows app ZIP | 56,907,786 bytes | 56,205,043 bytes |
+| Lines in `src/main/java` | 106,490 in 437 files | 88,099 in 390 files |
+| `Game` | 992 lines | 986 |
+| `AutomatedRunDriver` | 393 lines | 337 |
+| `QaHarness` | 1,425 lines, shipped | 1,049, in `src/qa/java` |
+| `ReleaseSmoke` and `SmokeFlight` | in the two above | 447 and 162 |
+
+### Native evidence
+
+Fourteen launches ran before the move (`15bbca4`, task `run`) and again after it (`c0861e9`, task
+`runQa`), on seed 20260731 at 1280×720, each in its own directory under `build/qa/`. They reach the
+QA classes that no headless test stages. Every launch exited 0 with `glGetError=0` and
+`khrErrors=0`, wrote the same captures on both sides and printed the same report lines, apart from
+times, positions in motion and paths.
+
+| Launches | What they play | Captures, pixels that differ by more than 8 of 255 |
+| --- | --- | --- |
+| `route`, `route-load` and `route` in Creative | The default path from the title over two launches: title, NEW FRONTIER, the slot picker, the refuge, a search, F5, death, F9, the pause menu, a relaunch and LOAD (`pass=true` three times) | Title, NEW FRONTIER with each world and mode, and the loading card: none. The world in play: see below |
+| `options`, `loading`, `catalog-search`, `worldcontrols-held` | The pinned screens | None; 130 pixels; 32 pixels; none |
+| `urban_navigation` | A pursuer on two floors and in the basement (`pass=true`) | 0.01–0.02 % at 24, 54 and 84 s; at 2 and 12 s the camera is turning |
+| `day`, `vfx_mining`, `molotov_tree`, `death_ragdoll_sequence` | Wilderness scenes | 0.5 %; 1.8 %; 0.3–6.2 % (flames); 0.1–0.2 % |
+| `creative_flight` | 28 s of Creative flight | In motion; no unloaded chunk entered, 9 frames with a hole ahead on both sides |
+
+The first runs before the move shared the machine with a full build, so `route`, `options` and
+`urban_navigation` ran once more on both sides. The repeated old run and the new ones differ
+by about one per cent at most in every capture of the route but the death card (up to 20) and in all
+of `urban_navigation` but its turning camera (up to 6), while two runs of the same old build differ
+by up to 16 per cent in the route, 54 on the death card and 39 in the turn. The `options` captures are
+equal; in the first one the mouse pointer lay on another row.
+
+Six of the seventeen repaired scenes were played too (`phase4`, `verticalslice`, `held_cycle`,
+`ui_cycle`, `screens`, `held_musket`): 12 captures with the lineup in place, 0 GL and 0 KHR errors.
+Before the repair they ended before the first frame.
+
+The Windows archive, unpacked:
+
+| Launch | Result |
+| --- | --- |
+| Smoke, fat JAR, city | Passed: save and load, 882.2 FPS, 0 GL and 0 KHR errors |
+| Smoke, `Veylon.exe`, city | Passed, 899.7 FPS |
+| Smoke, `Veylon.exe`, wilderness with its fortress approach | Passed, 961.0 FPS |
+| Smoke, `Veylon.exe`, with `VEYLON_SCENE`, `VEYLON_FRONTEND` and `VEYLON_QA_SET_OPTIONS` set | Passed, 783.2 FPS; one line named the three as ignored |
+| `Veylon.exe` with `VEYLON_SCENE=pinefog` and `VEYLON_SHOT=3` | The line, then an ordinary new city, captured as `shot_3s` |
+
+The frame rates were taken beside other builds and native runs; they show only that the gate passed.
+
+### Changed paths
+
+- Production (`src/main/java`): 437 files became 390. New: `QaTools`, `ReleaseSmoke`, `SmokeFlight`,
+  `SettingsOverrides`. Changed: `Game`, `AutomatedRunDriver`, `FrontendController`, and a comment in
+  `DistrictOverlays`.
+- QA (`src/qa`): 53 classes with 18,778 lines and the service file. New: `QaToolkit` and
+  `FrontendCaptures`; the other 51 came from `src/main/java`.
+- Tests: 11 files, +377 −46. New: `QaToolsTest`, `ShippedSourcesTest`, `ShowcaseQaSceneTest`. No
+  test method was removed or renamed.
+- Build: `build.gradle` (the source set, `runQa`, `qaJavadoc`, `checkShippedJars`, the refusal of
+  `run`).
+- Documents: README, CHANGELOG, AGENTS, `docs/ARCHITECTURE.md`, `docs/DEVELOPING.md`,
+  `docs/PERFORMANCE_BENCHMARKS.md`, `docs/graphics/HUD_VALIDATION.md`, four pages of
+  `docs/engineering/`, two of `docs/urban-survival/`, the performance and release skills, DESIGN (§7
+  and B22) and this file.
+- Ignored by Git: the evidence in `build/v092-m05/` and `build/v092-m05-after-package/`, the data
+  directories `build/qa/v092-m05-*`, the refreshed `graphify-out/` and the pack's status line for
+  05.
+
+### Validation
+
+| Revision | Check | Result |
+| --- | --- | --- |
+| `d42f4ec` | every `*Qa*Test` and `*Creative*Test`, `OrchestratorSizeTest`, `GameModeModelTest`, `SpeciesRestTest` | 224 tests in 43 classes passed |
+| `8b63d0f` | the same with the routing, settings, seed and selector tests | 294 tests in 59 classes passed |
+| `fc583ed` | the same with `SaveEpochGuardTest`; `javadoc`, `qaJavadoc`, `checkShippedJars`; `run` with `VEYLON_SCENE=day` | 273 tests in 54 classes passed; the tasks passed; `run` stopped with its message |
+| `a68090c` | every test that uses the plan diagnostics; `BuildingPlanDiagnostics` from the command line | 57 tests in 15 classes passed; it printed its plans |
+| `27b6a23` | `ShowcaseQaSceneTest`, `SpeciesRestTest`, `OrchestratorSizeTest`, `ShippedSourcesTest`, every `*Qa*Test` | 93 tests in 30 classes passed; the two new tests failed before the fix |
+| `c0861e9` | `./gradlew.bat releaseArtifacts --rerun-tasks --console=plain` | BUILD SUCCESSFUL in 5m 53s: 2,495 tests in 350 classes, 2 skipped (both need symbolic links, which this host refuses); Javadoc and doclint of both source sets passed; neither JAR holds one of the 271 QA files |
+| `c0861e9` | the Windows archive, checked as the release workflow checks it | the executable, the bundled runtime 25.0.4.1, the Windows natives and the launcher's options are there; its JAR is the one checked above |
+| `41a684f` | an independent review: the start and frame order, bytecode and headless differential runs of the shipped game, of every scene name (158 sessions), whole tours and routes before and after the move | no difference but the one named above and the 17 repaired scenes |
+| the records commit | every relative link and anchor of the repository's Markdown files; `git diff --check` | 267 checked, 0 broken; clean |
+
+### Commits
+
+| Commit | Subject |
+| --- | --- |
+| `d42f4ec` | refactor(smoke): give the release smoke its own classes |
+| `8b63d0f` | refactor(automation): let Game reach its automated sessions through the driver |
+| `fc583ed` | feat(qa): move the QA scenes and routes out of the shipped game |
+| `a68090c` | refactor(urban): move the plan diagnostics to the QA source set |
+| `41a684f` | test(qa): pin what the shipped game does without its QA tools |
+| `27b6a23` | fix(qa): stage the model lineup again since the Veilmaw |
+| `6d6a59e` | test(build): hold the variables run refuses to the ones the game ignores |
+| `d7125ec` | docs(qa): describe the QA source set and its launcher |
+| `c102535` | docs(agents): point native QA to runQa and the QA source set |
+| `c0861e9` | docs(engineering): say how to repeat two recorded QA scenes |
+| the records commit | docs(roadmap): record milestone 05 of 0.9.2 |
+
+No commit carries a co-author line. At the owner's request they are pushed to `origin/main`.
+
+### Limitations and pending gates
+
+- The macOS packages are built and checked by the release workflow only; `checkShippedJars` runs
+  there too, inside `releaseArtifacts`.
+- Commands in the records of past milestones and releases still say `run`; `run` now answers them
+  with a pointer to `runQa`.
+
+### Next: milestone 06
+
+06 removes the planning spikes of travel and the growth of saves (its first six commits are on
+`main` already). Nothing a new world generates and no byte of a save may change.
