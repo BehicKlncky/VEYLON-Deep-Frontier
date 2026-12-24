@@ -129,8 +129,7 @@ public final class EncounterAnchors {
 
     /** The parcel indices a region's budget keeps for its buildings, after its station and growth sites. Pure. */
     private static List<Integer> chosen(World world, DistrictPlan district) {
-        // A compound's claimed parcels are planned held (or a back way unheld).
-        List<Integer> chosen = budget(world.seed, district, world.urban.routes(district.rx, district.rz).claims());
+        List<Integer> chosen = budget(world.seed, district, world.urban.routes(district.rx, district.rz));
         if (!forStation(world, district.rx, district.rz).isEmpty() && !chosen.isEmpty()) {
             // The station spends one building's share of the district budget first.
             chosen = chosen.subList(0, chosen.size() - 1);
@@ -147,10 +146,11 @@ public final class EncounterAnchors {
     /**
      * The parcel indices a region's budget occupies: half its district's anchor
      * budget in buildings, less the spawn region's starter slots, chosen among unheld buildings
-     * outside the starter superblock, clinics and security posts first. The region's compound claims
-     * decide each parcel's variant, so a compound's held buildings are never candidates. Pure.
+     * outside the starter superblock, clinics and security posts first. Families and variants are the
+     * region's route catalogue's, which has worked them out for every parcel and where a compound's
+     * claims decide the variant, so its held buildings are never candidates. Pure.
      */
-    public static List<Integer> budget(long seed, DistrictPlan district, CompoundClaims claims) {
+    static List<Integer> budget(long seed, DistrictPlan district, RouteCatalogue routes) {
         DistrictRules.Profile rules = DistrictRules.of(district.district);
         int anchors = UrbanHash.range(rules.threatMin(), rules.threatMax(), seed, UrbanDomains.DISTRICTS,
                 UrbanSalts.DISTRICT_THREATS, district.rx, district.rz, 0);
@@ -161,12 +161,11 @@ public final class EncounterAnchors {
                 if (parcel.use() == ParcelPlan.Use.RESIDENTIAL) { buildings--; }
                 continue;
             }
-            if (claims.variant(parcel, DistrictCatalogue.expectedVariant(seed, district, parcel))
-                    != BuildingPlan.Variant.OCCUPIED) {
+            if (routes.expected(parcel.index()).variant() != BuildingPlan.Variant.OCCUPIED) {
                 candidates.add(parcel);
             }
         }
-        candidates.sort(Comparator.comparing((ParcelPlan p) -> !guarded(DistrictCatalogue.family(seed, district, p)))
+        candidates.sort(Comparator.comparing((ParcelPlan p) -> !guarded(routes.expected(p.index()).family()))
                 .thenComparing(p -> UrbanHash.mix(seed, UrbanDomains.DISTRICTS, UrbanSalts.DISTRICT_THREATS,
                         p.id(), 1, 0), Long::compareUnsigned));
         List<Integer> chosen = new ArrayList<>();
