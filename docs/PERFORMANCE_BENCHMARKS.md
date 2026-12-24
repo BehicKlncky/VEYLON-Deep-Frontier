@@ -418,10 +418,11 @@ runs, read as shapes; its targets are DESIGN §17.4's, from the 60 fps frame.
 
 A cold `newWorld` took 441 ms before and 522 ms after in one sample each (121
 chunks; the first world of the worker); three warm ones took 138–157 and 121–142
-ms. Each streaming run's world start carries one 69–77 ms frame, the first slow
-tick planning the spawn's sites and anchors, in both. Region plans cost 1.4–4.7
-ms, a region's buildings 88–180 ms (1.1–2.5 ms each). One retained city chunk
-costs about 27 KB of heap in steady state.
+ms. Each streaming run's world start carries one 69–77 ms frame in both: the first
+medium tick, which plans 23–31 buildings to place the relay. (Until 0.9.2 this
+record blamed the first slow tick.) Region plans cost 1.4–4.7 ms, a region's
+buildings 88–180 ms (1.1–2.5 ms each). One retained city chunk costs about 27 KB
+of heap in steady state.
 
 ### Native tour (`VEYLON_SCENE=urban_performance`)
 
@@ -537,8 +538,8 @@ near the starter refuge) printed every autosave's time. Over four runs (Survival
 wilderness autosaves of `AutosaveTest` took 9.3–15.4 ms.
 
 So a city autosave costs about one frame at 60 fps when the city is new and up to eight
-by 8 km of exploration; the stall is announced, not hidden. Faster saves for large cities
-remain 0.9.2's (urban D-246, D-250).
+by 8 km of exploration; the stall is announced, not hidden. Since 0.9.2 it costs one frame
+in either ([below](#planning-ahead-and-faster-saves-092-milestone-06-2026-12-24)).
 
 ## Release run (v0.9.1, 2026-11-27)
 
@@ -603,3 +604,117 @@ isolated directory: the city smoke (seed 20260910) ran at 1,007.9 FPS from the f
 991.2 FPS from the unpacked archive's `Veylon.exe`, against 0.9.0's 1,026.1 and 1,015.5, each
 saving and loading through its own folder of slots with zero GL and KHR errors. The commands
 are in the [0.9.1 records](roadmap/v0.9.1/PROGRESS.md).
+
+## Planning ahead and faster saves (0.9.2 milestone 06, 2026-12-24)
+
+0.9.2 milestone 06 plans the city ahead of the traveller, a millisecond a frame, and lets a save
+check its records without planning the city again
+([architecture](ARCHITECTURE.md#dense-city-streaming-and-chunk-retention); urban D-246, D-247 and
+D-250). It adds no calibrated budget and changes none. Measured on the second machine (AMD Ryzen 5
+5600X, 12 threads; NVIDIA GeForce RTX 3060 Ti, driver 621.01, OpenGL 3.3.0; Windows 11 Pro; Temurin
+25.0.4.1+1) with nothing else running. "Before" is `15bbca4`, which has the milestone's instruments,
+with its one planner change (`4aa75e9`) taken back, so its planners are 0.9.1's. "After" is
+`85ea4d5`. Both sides ran three times in turn on the same afternoon; a range is the spread of the
+three runs.
+
+### Targets
+
+They come from the 60 fps frame, and `cityPerformanceTest` asserts them.
+
+| Target | Bound | Measured |
+| --- | ---: | ---: |
+| Slow ticks over half a frame (8.33 ms) in a journey, each tick at its fastest of three | 0 | 0 |
+| The same in any single repetition, since the host may pause once | 1 | 0 |
+| Whole buildings planned inside the slow ticks of a journey | 0 | 0 |
+| A cold save after 8 km, median of five | one frame, 16.67 ms | 11.6–12.4 ms |
+| Its growth from 1 to 8 km | × 1.5 | × 0.86–0.98 |
+| A load after 8 km, into a fresh game and with F9, median of three | 250 ms | 124–139 and 143–148 ms |
+
+### City profile (`cityPerformanceTest`)
+
+Seed 20260731, render distance 6, 2 GiB heap. The five journeys enter regions nobody has seen: 2 km
+walked and 2 km sprinted, and 6 km straight, 2 km diagonal and 2 km with a turn every 512 blocks
+flown at 21.6 blocks a second. Each run travels each journey three times, so a range covers nine.
+
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Slowest slow tick, by journey | 21.5–31.8 / 19.7–27.3 / 24.9–35.7 / 32.3–40.9 / 22.8–30.2 ms | 1.3 / 0.3–0.4 / 0.5–1.6 / 0.4–0.5 / 0.4–0.5 ms |
+| Slow ticks over 8.33 ms in a journey, of 47 / 30 / 27 / 9 / 9 | 6–9 / 7–8 / 12–17 / 5–6 / 5–6 | 0 / 0 / 0 / 0 / 0 |
+| Buildings planned inside the slow ticks of a journey | 49 / 49 / 121 / 64 / 47 | 0 / 0 / 0 / 0 / 0 |
+| Frames over 8.33 ms in a journey, of 28517 / 18280 / 16607 / 5496 / 5629 | 7–10 / 7–10 / 17–25 / 5–8 / 6–8 | 0–2 / 0–1 / 0–2 / 0–1 / 0–1 |
+| Frames over 16.67 ms in a journey | 2–5 / 2–5 / 5–10 / 5 / 2–5 | 0 / 0 / 0 / 0 / 0 |
+| Longest frame of a journey's first second | 52.4–90.6 ms | 2.8–10.7 ms |
+| Streaming CPU frame with meshing, p99, walk / sprint / flight (target 8.33) | 6.10–6.93 / 6.19–7.08 / 6.95–8.30 ms | 5.67–6.37 / 5.11–5.55 / 5.28–5.63 ms |
+| A region's buildings (64–94), first touch | 66–189 ms, 1.0–2.6 ms a building | 29–114 ms, 0.4–1.6 ms a building |
+| New city, warm (mean of three) | 114–132 ms | 74–84 ms |
+| Cold save at 1 / 2 / 4 / 8 km, median | 25.7–31.4 / 36.6–46.7 / 64.3–77.7 / 136.2–170.2 ms | 11.9–14.4 / 11.9–13.4 / 12.3–14.7 / 11.6–12.4 ms |
+| Warm save, the same | 10.5–10.8 / 10.3–11.1 / 10.8–11.0 / 27.7–31.3 ms | 10.2–11.7 / 10.3–12.0 / 10.6–12.3 / 10.6–11.8 ms |
+| Load into a fresh game, the same | 97–130 / 126–169 / 256–349 / 376–493 ms | 39–42 / 52 / 80–83 / 124–139 ms |
+| F9 over the live city, the same | 196–267 / 257–342 / 508–702 / 753–986 ms | 48–49 / 59–62 / 88–90 / 143–148 ms |
+| Growth from 1 to 8 km, cold save / load | 5.31–5.49 / 3.78–3.89 | 0.86–0.98 / 2.99–3.43 |
+| Heap after collection at 8 km | 73 MiB | 83 MiB |
+
+"Cold" is a save with no plan in the caches, as an autosave meets a city whose earlier places were
+left long ago. A save now costs little more than writing the file, which takes 10–12 ms here. A load
+still takes longer the more places a save names, because it checks each of them against the plan the
+seed makes (D-250); it plans each region once now, and F9, which reads the file twice, plans for the
+first pass only.
+
+Three costs of planning ahead. It builds 10–15 % more plans over a journey than the traveller ends
+up needing. The larger caches hold about 10 MiB more. And its longest frames, up to 16 ms, contain a
+garbage collection: planning a building allocates about 1.2 MB of short-lived arrays, before as
+after.
+
+### Native tour (`VEYLON_SCENE=urban_performance`)
+
+Survival, 1280 × 720, VSync off, render distance 6, shadows 1, bloom and FXAA on, seed 20260731,
+once before and twice after, where a range covers both; the second run presses F5 twice. Each:
+`pass=true`, 0 `glGetError`, 0 KHR errors.
+
+| Leg | Before | After |
+| --- | ---: | ---: |
+| Street walk across a region seam, slowest slow tick / longest frame | 17.1 / 26.8 ms | 11.9–12.2 / 21.4–21.5 ms |
+| Stronghold yard, the same | 18.0 / 22.8 ms | 4.8–5.0 / 9.3–9.6 ms |
+| Quarantine growth, the same | 16.1 / 18.8 ms | 1.8 / 3.8–3.9 ms |
+| Fast travel, five minutes: slowest slow tick of each minute | 19.3–26.5 ms | 2.0–6.8 ms |
+| The same: slowest generation / planning ahead | 6.1–9.4 ms / — | 1.2–4.6 / 1.8–4.4 ms |
+| The same: longest frame of each minute | 20.6–30.7 ms | 11.2–15.9 ms |
+| The same: frames a minute over 8.33 / over 16.67 ms | 38–95 / 2–4 | 10–36 / none |
+| The same: average FPS / p99 frame | 864–1,066 / 1.85–3.56 ms | 869–1,071 / 2.05–3.25 ms |
+| The same: retained chunks, heap after collection | 1,977, 81.4 MiB | 1,977, 92.0 MiB |
+| F5 after the journey, the first save of the process | 111.2 ms | 48.6–50.7 ms |
+| F5 again | — | 16.0 ms |
+| F9 after the journey | 600.0 ms | 147.8–152.3 ms |
+
+The six other legs' longest frames were 3.6–10.7 ms before and 1.8–11.6 ms after, and no leg's frame
+rate changed (937–1,088 FPS). In the frames of travel that still take longer than 8.33 ms, no tick,
+chunk generation or planning did: a chunk's mesh is built there, in up to 15 ms. The 12 ms slow tick
+of the street is the first of its process. It plans nothing and loads 33 classes; the same tick took
+0.4 ms in a process that had played before. The first save of a process loads about 100 classes, 40
+ms in a headless process whatever the save holds. A new world pays that behind the loading card,
+where its first save is written; after LOAD FRONTIER it falls on the first autosave or F5.
+
+### Autosave tour (`VEYLON_SCENE=urban_autosave`)
+
+A new city, whose first save is written before the tour starts: Survival, 1280 × 720, seed 20261120,
+three runs a side in turn, each `pass=true` with 0 `glGetError`.
+
+| Autosave | Before | After |
+| --- | ---: | ---: |
+| After claiming a refuge | 14.7–16.2 ms | 14.9–17.3 ms |
+| After waking | 12.1–12.7 ms | 12.3–12.4 ms |
+| By the timer, twice in each run | 12.2–13.9 ms | 12.0–13.6 ms |
+
+A new city's save has few places to check and finds their plans in the caches, so nothing changed
+here. What the milestone removed is the growth: an autosave after 8 km costs what one in a new city
+does.
+
+### Calibrated gates on this host
+
+`performanceTest` on `85ea4d5`: the rain gates and the city profile pass, and nine of ten
+benchmarks: chunk tick 0.407 ms (budget 0.92), entity tick 0.426 ms (0.95), settlement tick 0.017 ms
+(0.52), all-living contact 0.077 ms (0.20), piece step 0.032 ms (1.00) and presentation 0.095 ms a
+frame (0.50), ragdoll 0.451 ms a fixed tick, audio occlusion 0.0020 ms, synthesis 442.8 ms,
+`TickProfileTest`'s whole cycle 0.103–0.132 ms. The durable `save` gate fails at 5.431 ms against
+2.20, the host gap recorded since 0.7.4 (5.255 ms at 0.9.1), so `load` was not timed. No budget
+changed.

@@ -12,6 +12,12 @@ All notable user-facing changes to VEYLON: Deep Frontier are recorded here.
   left exactly as it is. Start a new world to play this version.
 - The abandoned city and the wilderness are the only two worlds the game can make or
   open. The same seed still makes the same city and the same wilderness as in 0.9.1.
+- Travel through the city no longer hitches. The game plans the streets, the buildings
+  and the people in them ahead of you, a little in each frame, where it used to plan
+  whole neighbourhoods in the frame in which you came near them.
+- Saving takes the same short time however much of the city you have explored, so an
+  autosave there is no longer a stall you notice. LOAD FRONTIER and F9 open an explored
+  city several times faster than before.
 - The game no longer contains the developers' test scenes, tours and front-end routes,
   so the download is a little smaller. A packaged game that is started with
   `VEYLON_SCENE`, `VEYLON_FRONTEND` or `VEYLON_QA_SET_OPTIONS` set ignores them and

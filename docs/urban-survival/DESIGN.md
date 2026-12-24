@@ -721,7 +721,7 @@ Taken from the 60 fps frame and asserted in `UrbanCityPerformanceTest`, not cali
 ### 17.5 What remains open
 
 - **Planning hitches.** A first-touch building plan costs 1.1–2.5 ms and is bounded only by count. Fast travel still meets a 23–30 ms slow tick about every ten seconds where it enters new regions (their sites and anchors) and 6–10 ms generation frames; walking meets a 15 ms slow tick there. A main-thread planner working ahead of the streaming edge within a time budget is the next step (D-247). **After 0.9.2** that planner exists: the ticks of a journey, and after its first second nearly all its chunks, find their plans made (D-247).
-- **Save and load time** grow with the places a save names (D-246). **25:** the writers keep their read-back as the guard on the last good save (D-250).
+- **Save and load time** grow with the places a save names (D-246). **25:** the writers keep their read-back as the guard on the last good save (D-250). **After 0.9.2** a save plans nothing again, so its time no longer grows with the city explored; a load still checks every place the save names and takes longer the more there are, at about a third of the earlier cost (D-250; [performance record](../PERFORMANCE_BENCHMARKS.md#planning-ahead-and-faster-saves-092-milestone-06-2026-12-24)).
 - **The reference machine** has not run the city profile or the calibrated gates for this package.
 - **The two unplannable parcels** (§16.6) were planned by package 25 (D-248).
 
@@ -745,7 +745,7 @@ One economy city (generator 20, seed 20260731, Survival) carries every kind of i
 
 - The human checks of D-80, unchanged.
 - The writer's 128 MiB check has no test (D-249).
-- Save and load time still grow with the places a save names (D-246, D-250), and first-touch planning hitches remain (D-247).
+- Save and load time still grow with the places a save names (D-246, D-250), and first-touch planning hitches remain (D-247). **After 0.9.2** the hitches and the growth of saves are gone, and that of loads is smaller; see §17.5.
 - The reference machine has not run package 24's figures.
 
 ## 19. The default urban rollout and final acceptance (package 26)

@@ -488,7 +488,7 @@ PROGRESS, milestone 01.
 | Region plan, first touch, by district (two runs) | 1.50–3.07 ms |
 | A region's buildings, first touch (64–94 buildings) | 98.5–202.4 ms, 1.4–2.8 ms a building |
 | A region's sites and routes, first touch | 0.52–6.70 ms |
-| Headless streaming, simulation step max | 80.5–89.2 ms at every pace: one frame, which the performance record puts down to the first slow tick planning the spawn's sites and anchors |
+| Headless streaming, simulation step max | 80.5–89.2 ms at every pace: one frame, which the performance record put down to the first slow tick planning the spawn's sites and anchors. 06 found it to be the first medium tick, which planned 23–31 buildings to place the relay |
 | Headless 8 km flight, step and stream max per kilometre after the first | 16.9–29.7 ms |
 | Native fast travel (21.6 blocks a second), simulation step max per minute | 28.1–33.7 ms (frame max 29.8–38.4 ms, p99 2.28–3.91 ms) |
 | Native street walk across the region seam, simulation step max | 15.0 ms |

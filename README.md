@@ -580,10 +580,10 @@ never while you are dead or on an end card, asleep, searching a container or wit
 screen open, burning, off the ground (falling, climbing, swimming or flying), while a
 body is still tumbling, while anything is hunting you, or for 10 seconds after you are
 hurt. A wait is never dropped: the save happens at the next safe moment. The HUD shows
-**SAVING...** just before it, since a large city takes a moment to write, and the log
-says "Autosaved to slot N." or "Could not autosave to slot N.". `A` on the title or in
-the pause menu turns it off or sets the interval to 5, 10, 15 or 30 minutes; the choice
-is kept in `veylon_autosave.properties` beside the graphics and audio settings.
+**SAVING...** just before it, and the log says "Autosaved to slot N." or "Could not
+autosave to slot N.". `A` on the title or in the pause menu turns it off or sets the
+interval to 5, 10, 15 or 30 minutes; the choice is kept in `veylon_autosave.properties`
+beside the graphics and audio settings.
 
 Every save starts with a header: the magic `VEYL`, the **format** (4), the **save
 epoch**, the seed and the **world-generator version**. A build opens only saves of its
@@ -640,12 +640,12 @@ section inventory and the epoch rules are in [the architecture notes](docs/ARCHI
   message and left untouched, and a new world is needed. A later release refuses 0.9.1
   saves the same way whenever it changes the save epoch, and no release opens a save
   written by a newer one.
-- A city plans each region the first time you come near it; fast travel into
-  unplanned streets can hitch briefly. Saving a city takes a little longer the more
-  places it has recorded.
+- Loading a city takes longer the more of it you have explored: the load plans every
+  place the save names again and checks the save against it. Saving does not.
 - Autosave waits for a safe moment, so a long fight, a long swim or a Creative flight
-  holds it until it ends. Saving stays on the game's main thread: a large city's
-  autosave is a short stall, announced by SAVING..., not a background write.
+  holds it until it ends. Saving stays on the game's main thread, so a save is a stall
+  of about one frame, announced by SAVING... for an autosave. The first save after the
+  game starts takes two or three frames; a new world writes it behind the loading card.
 - The city has no gardening: beyond what its buildings still hold, food and water come
   only from rain, the taps' last water, purifiers and trade.
 - The Creative mark is permanent by design and cannot be cleared.
