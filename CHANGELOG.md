@@ -4,6 +4,8 @@ All notable user-facing changes to VEYLON: Deep Frontier are recorded here.
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-24
+
 ### Added
 
 - A playtest journal for players who want to help balance the game, off until you switch
@@ -18,10 +20,9 @@ All notable user-facing changes to VEYLON: Deep Frontier are recorded here.
 
 ### Changed
 
-- Saves carry save epoch 2, since this version retires world generators that no new
-  world used. Saves written by 0.9.1 do not open in it: they are refused before
-  anything is loaded, with the reason on the slot picker and from F9, and the file is
-  left exactly as it is. Start a new world to play this version.
+- Saves written by 0.9.1 and earlier do not open in this version, since it retires the
+  world generators that no new world used: see Compatibility below. Start a new world to
+  play it.
 - The abandoned city and the wilderness are the only two worlds the game can make or
   open. The same seed still makes the same city and the same wilderness as in 0.9.1.
 - Travel through the city no longer hitches. The game plans the streets, the buildings
@@ -45,6 +46,17 @@ All notable user-facing changes to VEYLON: Deep Frontier are recorded here.
   and so named less.
 - The camp in the wilderness no longer takes its next meal, tends its fire or goes on
   building by the timers of the world you played before it in the same session.
+
+### Compatibility
+
+- Saves are format 4 with save epoch 2. Saves written by 0.9.1 (epoch 1) and by earlier
+  releases (formats 2 and 3) do not open in 0.9.2: they are refused before anything is
+  loaded, with the reason on the slot picker and from F9, and the file is left exactly
+  as it is. Start a new world to play this release, from the same seed if you like.
+- 0.9.1 refuses a 0.9.2 save as one of a newer version before it touches its live world,
+  and leaves the file as it is.
+- Epoch 2 is recorded as released. A later release that changes anything a save holds
+  raises the epoch and then refuses 0.9.2 saves the same way.
 
 ## [0.9.1] - 2026-11-27
 

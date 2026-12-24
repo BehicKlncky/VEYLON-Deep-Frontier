@@ -40,6 +40,14 @@ find blueprints, master the crafting stations and **repair the distress beacon**
 
 ---
 
+Version **0.9.2 — Clean Slate** clears the ground for the next round of content. Travel
+through the city no longer hitches, a save takes the same short time however much of the
+city you have explored, and a playtest journal, off until you switch it on, lets you show
+us how the game plays. Twenty numbered world generators became two worlds, and the same
+seed still makes the same one. Saves written by 0.9.1 and earlier do not open in 0.9.2:
+they are refused and left untouched. See the [release notes](docs/releases/v0.9.2.md) and
+the [0.9.2 records](docs/roadmap/v0.9.2/PROGRESS.md).
+
 Version **0.9.1 — Safe Saves** makes progress hard to lose: three save slots, each
 with two rotating backups and a checksum that catches damage, autosave at safe
 moments, a seed to type or reroll on NEW FRONTIER, a way back to the title from the
@@ -167,7 +175,7 @@ On Windows, the three save slots and their backups go to a `saves` folder
 directory the game is started from. On macOS, saves and the graphics, audio, autosave
 and mouse settings go under
 `~/Library/Application Support/VEYLON Deep Frontier/`. A build opens only the
-saves of its own **save epoch**: saves written by 0.9.0 and earlier releases are
+saves of its own **save epoch**: saves written by 0.9.1 and earlier releases are
 refused with a message and left untouched, and need a new world (see
 [Save format](#save-format)).
 
@@ -188,9 +196,9 @@ Windows x64 (PowerShell):
 ```powershell
 .\gradlew.bat build             # compile + unit tests + jar
 .\gradlew.bat performanceTest   # opt-in benchmarks calibrated for the reference PC
-.\gradlew.bat fatJar            # build\libs\veylon-0.9.1-all.jar
+.\gradlew.bat fatJar            # build\libs\veylon-0.9.2-all.jar
 .\gradlew.bat jpackage          # build\jpackage\Veylon\Veylon.exe
-.\gradlew.bat appImageZip       # build\distributions\veylon-0.9.1-windows-x64.zip
+.\gradlew.bat appImageZip       # build\distributions\veylon-0.9.2-windows-x64.zip
 .\gradlew.bat releaseArtifacts  # tests + all host-specific release artifacts
 ```
 
@@ -200,7 +208,7 @@ macOS Intel or Apple Silicon (Terminal):
 ./gradlew build
 ./gradlew fatJar
 ./gradlew jpackage          # build/jpackage/Veylon.app
-./gradlew appImageZip       # build/distributions/veylon-0.9.1-macos-{x64|arm64}.zip
+./gradlew appImageZip       # build/distributions/veylon-0.9.2-macos-{x64|arm64}.zip
 ./gradlew releaseArtifacts
 ```
 
@@ -260,7 +268,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes.
 Run the fat JAR with the same JVM options used by the packaged launchers:
 
 ```powershell
-java --enable-native-access=ALL-UNNAMED -Xmx2G -jar build\libs\veylon-0.9.1-all.jar
+java --enable-native-access=ALL-UNNAMED -Xmx2G -jar build\libs\veylon-0.9.2-all.jar
 ```
 
 ---
@@ -510,7 +518,7 @@ com.veylon
                                 ParticleSystem
   gfx/                        - materials, procedural textures/icons, fonts, environment,
                                 shadows, sky, particles, post-processing and model builders
-  world/                      - World (generator versioning, batch edits), Chunk,
+  world/                      - World (its kind, batch edits), Chunk,
                                 BlockType, Biome, WorldGenerator (deep caves + POIs +
                                 settlement slices), ChunkMesher, Raycaster, Poi, RackBatch
   world/urban/                - the city: CityPlanner, districts, streets and parcels,
@@ -593,11 +601,11 @@ interval to 5, 10, 15 or 30 minutes; the choice is kept in `veylon_autosave.prop
 beside the graphics and audio settings.
 
 Every save starts with a header: the magic `VEYL`, the **format** (4), the **save
-epoch**, the seed and the **world-generator version**. A build opens only saves of its
-own format and epoch. 0.9.1 writes epoch 1, so every save written by 0.9.0 and earlier
-releases (formats 2 and 3) is refused before anything is loaded: the slot picker and F9
-say that the save was written by an older version of VEYLON, the world you are in stays
-as it was, and the file is never changed. A save of a newer version is refused the same
+epoch**, the seed and which of the two **worlds** it is. A build opens only saves of its
+own format and epoch. 0.9.2 writes epoch 2, so every save written by 0.9.1 (epoch 1) and
+earlier releases (formats 2 and 3) is refused before anything is loaded: the slot picker
+and F9 say that the save was written by an older version of VEYLON, the world you are in
+stays as it was, and the file is never changed. A save of a newer version is refused the same
 way. A release keeps the epoch only when its saves would load into exactly the same
 world and state; a test (`SaveEpochGuardTest`) holds every release to that.
 
@@ -627,10 +635,10 @@ world survives the attempt. Pools of burning liquid, burning blocks, burning bod
 panic are deliberately not saved: a save taken mid-fire loads with every fire out and
 everyone calm. A fire bomb still in the air is saved, and shatters where it lands.
 
-A city save adds versioned `urban.*` sections (the content revision, containers,
-population, discoveries, sites, compounds, fortifications, refuges, utilities, missions
-and visits). The city's streets, buildings and people are re-planned from the seed and
-generator; only what changed is stored, and a damaged section fails the whole load. The
+A city save adds versioned `urban.*` sections (the numbers of the city's layout and loot
+tables, containers, population, discoveries, sites, compounds, fortifications, refuges,
+utilities, missions and visits). The city's streets, buildings and people are re-planned
+from the seed; only what changed is stored, and a damaged section fails the whole load. The
 section inventory and the epoch rules are in [the architecture notes](docs/ARCHITECTURE.md).
 
 ## Known limitations
@@ -643,8 +651,8 @@ section inventory and the epoch rules are in [the architecture notes](docs/ARCHI
 - Three save slots with two backups each. A backup is offered only when its slot's own
   save is damaged or missing, and damaged saves set aside by a restore stay in the
   saves folder until you remove them.
-- Saves written by 0.9.0 and earlier do not open in 0.9.1: they are refused with a
-  message and left untouched, and a new world is needed. A later release refuses 0.9.1
+- Saves written by 0.9.1 and earlier do not open in 0.9.2: they are refused with a
+  message and left untouched, and a new world is needed. A later release refuses 0.9.2
   saves the same way whenever it changes the save epoch, and no release opens a save
   written by a newer one.
 - Loading a city takes longer the more of it you have explored: the load plans every

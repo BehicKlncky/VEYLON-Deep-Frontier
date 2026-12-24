@@ -325,7 +325,7 @@ QA staging ────┘                       (independent of record)
 **Rule.** A build must open the saves written by its own version. That is the
 only save-compatibility promise VEYLON makes.
 
-- Saves written by earlier releases (0.2.0 to 0.9.0), and worlds of the
+- Saves written by earlier releases (0.2.0 to 0.9.1), and worlds of the
   unreleased development generators 4–19, are unsupported. A build may refuse
   them. No migration path, historical fixture or compatibility test is kept for
   them.

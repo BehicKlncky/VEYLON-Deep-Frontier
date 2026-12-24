@@ -1509,7 +1509,7 @@ those three points.
   `FixtureShowcase`). The tests of QA classes are in `src/test/java` like all others and
   run in `build`. A headless `Game` has no QA tools of its own: a test constructs
   the harness or the scene it plays.
-- The suite is 2526 tests across 345 classes at 0.9.1.
+- The suite is 2697 tests across 369 classes at 0.9.2.
 
 ---
 
