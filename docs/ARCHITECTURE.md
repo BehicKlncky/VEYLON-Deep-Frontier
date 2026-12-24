@@ -247,7 +247,7 @@ while (!window.shouldClose())
    reopen what the player faces. Steps 3–7 are `Game.playStep`, which headless
    routes such as `UrbanSliceRouteTest` run in the same order.
 3. `simulate = simulates()`: `appState == PLAYING`, no pausing screen (`UiMode.pausesSimulation`:
-   the pause menu and the options, audio, game-mode and world-controls screens opened from it)
+   the pause menu and every screen opened from it)
    and not `simPaused`. The inventory, crafting, map, crate, catalog and NPC screens do not pause.
 4. Animation timers decay; sleep advances if sleeping.
 5. **Player input** — when no screen is open and `simulate`: `updateMouseLook`,
