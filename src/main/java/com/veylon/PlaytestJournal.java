@@ -272,7 +272,7 @@ public final class PlaytestJournal {
             if (error != null) {
                 line.with(Key.ERROR, error);
             }
-            return line.with(Key.UNSAVED, (long) game.saves.autosave().secondsSinceSave());
+            return line.with(Key.UNSAVED, (long) game.saves.unsavedPlaySeconds());
         });
         release();
     }

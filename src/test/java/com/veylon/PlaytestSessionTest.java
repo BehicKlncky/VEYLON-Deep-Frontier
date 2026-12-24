@@ -391,6 +391,20 @@ class PlaytestSessionTest {
     }
 
     @Test
+    void playSinceAFailedAutosaveIsNotTakenForSavedPlay() throws IOException {
+        ScriptedPlay s = play(WorldKind.WILDERNESS);
+        s.press(GLFW_KEY_F5);
+        s.play(3);
+        Path taken = Files.writeString(dir.resolve("taken"), "a file where the slots' folder should be");
+        s.g.saves.useSlots(new SaveSlots(taken.resolve("saves")));
+        s.g.saves.autosave().stageElapsed(s.g.saves.autosave().settings().intervalSeconds());
+        s.play(3);
+        assertEquals("save trigger=timer ok=false", lines(Event.SAVE).getLast().replaceAll(" ms=.*", ""));
+        s.g.frontend.returnToTitle();
+        assertEquals("6", value(lines(Event.END).getLast(), "unsaved"), "counted from F5");
+    }
+
+    @Test
     void aRefusedF9WritesNothing() throws IOException {
         ScriptedPlay s = play(WorldKind.WILDERNESS);
         Path slot = s.g.saves.slots().current(1);

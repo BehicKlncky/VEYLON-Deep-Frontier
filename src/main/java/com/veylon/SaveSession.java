@@ -26,6 +26,8 @@ public final class SaveSession {
     private final PlaytestJournal playtest;
     /** Real seconds the live world has been simulated, over every session that played it. */
     private double playSeconds;
+    /** {@link #playSeconds} as the newest save of the live world holds it; 0 before there is one. */
+    private double savedPlaySeconds;
     /** The player's slots, or a test's or QA run's own folder of them. */
     private SaveSlots slots = SaveSlots.inDataDirectory();
     /** The slot the live world belongs to. */
@@ -88,6 +90,7 @@ public final class SaveSession {
         boolean saved = slots.save(game, active);
         if (saved) {
             bound = true;
+            savedPlaySeconds = playSeconds;
             autosave.saved();
         }
         return saved;
@@ -174,12 +177,20 @@ public final class SaveSession {
         game.bootstrap.newWorld(seed, false, kind, GameMode.SURVIVAL, plans);
     }
 
+    /**
+     * Real seconds of play that no save of the live world holds. A save that failed changes nothing
+     * here, while {@link Autosave#secondsSinceSave} starts again after a failed autosave too.
+     */
+    double unsavedPlaySeconds() {
+        return playSeconds - savedPlaySeconds;
+    }
+
     /** Called by a load with what the save's summary recorded. */
     public void restorePlayTime(double seconds) {
         if (!Double.isFinite(seconds) || seconds < 0) {
             throw new IllegalArgumentException("invalid play time: " + seconds);
         }
-        playSeconds = seconds;
+        playSeconds = savedPlaySeconds = seconds;
     }
 
     /** A simulated frame of {@code realSeconds}. */
@@ -192,7 +203,7 @@ public final class SaveSession {
      * belongs to no slot until one is named, and its autosave interval starts over.
      */
     void resetForNewWorld() {
-        playSeconds = 0;
+        playSeconds = savedPlaySeconds = 0;
         bound = false;
         autosave.reset();
     }

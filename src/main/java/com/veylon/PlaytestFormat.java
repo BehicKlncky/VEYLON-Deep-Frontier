@@ -70,7 +70,7 @@ public final class PlaytestFormat {
         REASON,
         /** The class of what ended a crashed session; never its message. */
         ERROR,
-        /** Real seconds of play since the last save: what the next load takes back. */
+        /** Real seconds of play since the last save that was written: what the next load takes back. */
         UNSAVED,
         /** The route place underfoot, or none. */
         PLACE,

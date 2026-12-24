@@ -138,16 +138,15 @@ class PlaytestJournalTest {
         g.player.district = null; // as a new world leaves it until the first tick
         journal.start(From.NEW);
         now = now.plusSeconds(3_600);
-        g.saves.countPlay(100);
+        g.saves.countPlay(61.7);
         time(g, 1, 10, 40);
-        g.saves.autosave().stageElapsed(61.7);
         journal.end(Ended.TITLE);
         assertFalse(journal.writing());
         assertEquals(List.of(
                 "start day=1 time=08:00 play=812 version=" + SaveStamp.buildVersion() + " format=1"
                         + " session=20261224T101530Z-1 utc=2026-12-24T10:15:30Z from=new world=city seed=20260731"
                         + " mode=survival marked=false slot=1 area=" + area + " at=12,41,30 relay=none",
-                "end day=1 time=10:40 play=912 session=20261224T101530Z-1 utc=2026-12-24T11:15:30Z reason=title unsaved=61"),
+                "end day=1 time=10:40 play=874 session=20261224T101530Z-1 utc=2026-12-24T11:15:30Z reason=title unsaved=61"),
                 lines());
 
         journal.end(Ended.QUIT);
