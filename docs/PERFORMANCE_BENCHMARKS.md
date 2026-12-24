@@ -718,3 +718,63 @@ frame (0.50), ragdoll 0.451 ms a fixed tick, audio occlusion 0.0020 ms, synthesi
 `TickProfileTest`'s whole cycle 0.103–0.132 ms. The durable `save` gate fails at 5.431 ms against
 2.20, the host gap recorded since 0.7.4 (5.255 ms at 0.9.1), so `load` was not timed. No budget
 changed.
+
+## Release run (v0.9.2, 2026-12-24)
+
+What 0.9.2 changed about speed is in the section above. Here is the release tree measured as every
+release before it: on the second machine (AMD Ryzen 5 5600X, NVIDIA GeForce RTX 3060 Ti, driver
+621.01, OpenGL 3.3.0, Windows 11 Pro, Temurin 25.0.4.1+1), with no build beside the timed runs. For
+`performanceTest` and the smoke the tagged 0.9.1 ran in turn with it on the same afternoon. No
+budget changed.
+
+**`performanceTest`** (with its `rainPerformanceTest` and `cityPerformanceTest`):
+
+| Measure | 0.9.2 | Budget | 0.9.1, same afternoon |
+| --- | ---: | ---: | ---: |
+| Chunk tick | 0.461 ms | 0.92 | 0.402 ms |
+| Entity tick | 0.417 ms | 0.95 | 0.431 ms |
+| Settlement tick | 0.029 ms | 0.52 | 0.037 ms |
+| All-living presentation, per frame | 0.096 ms | 0.50 | 0.095 ms |
+| Durable `save` | **5.835 ms, fails** | 2.20 | 5.832 ms, failed |
+| Rain storm / full budget, per frame | 0.039 / 0.134 ms | gates pass | 0.039 / 0.134 ms |
+| City `newWorld`, cold / warm mean | 422.5 / 89.7 ms | — | 526.7 / 148.0 ms |
+
+Nine of ten benchmarks pass. The durable `save` gate fails by this host's known gap, as at every
+release since 0.7.4, so `load` is not timed. The rain gates and the city profile pass in both. The
+profile now asserts 0.9.2's targets: no slow tick of the five journeys reached half a frame (the
+slowest took 1.3 ms), a cold save after 8 km took 12.7 ms, 0.95 of the one after 1 km, and a load of
+it 127.3 ms into a fresh game and 144.7 ms with F9.
+
+**The release smoke** (`VEYLON_SMOKE=30`, 1280 × 720, VSync off, seed 20260910, each in its own
+isolated data directory):
+
+| Smoke | 0.9.2 | 0.9.1, same afternoon | 0.9.1 (2026-11-27) |
+| --- | ---: | ---: | ---: |
+| City, Survival | 1,045.6 FPS (p95 1.22, p99 1.25, max 10.22 ms) | 1,025.6 | 995.1 |
+| City, Creative | 1,085.5 FPS (p95 1.18, p99 1.22, max 7.12 ms) | 1,073.0 | 1,038.8 |
+| Wilderness, Survival | 1,469.4 FPS (p95 0.96, p99 1.01, max 19.09 ms) | 1,463.7 | 1,419.1 |
+| Its fortress approach | 1,544.7 FPS | 1,537.7 | 1,493.8 |
+
+Every run saved and loaded through its slots, drew 139 of 139 item icons and ended with 0
+`glGetError` and 0 KHR errors. The two releases measured alike.
+
+**The native tour** (`VEYLON_SCENE=urban_performance`, seed 20260731, as in the section above), once
+in Survival and once in Creative, both `pass=true` with 0 GL and KHR errors:
+
+| Fast travel over city nobody has seen, by minute | Survival | Creative |
+| --- | ---: | ---: |
+| Slowest slow tick (target 8.33 ms) | 2.5–6.8 ms | 2.5–6.8 ms |
+| Longest frame | 10.4–11.0 ms | 10.9–14.4 ms |
+| Frames over 8.33 / over 16.67 ms | 7–18 / none | 10–40 / none |
+| Average FPS / p99 frame | 873–1,072 / 2.03–3.11 ms | 872–1,079 / 2.04–3.37 ms |
+| F5 after it, the first save of the process, and F5 again | 50.1 and 16.8 ms | 52.4 and 17.3 ms |
+| F9 after it | 152.2 ms | 167.2 ms |
+
+Apart from the save and the load, each tour has one frame over 16.67 ms, 22.6 and 21.5 ms: the first
+slow tick of its process, on the street walk before the travel, which loads classes and plans
+nothing, as in the section above.
+
+The release build's own artifacts, each started with its working directory set to a new isolated
+directory: the city smoke ran at 1,032.3 FPS from the fat JAR and at 1,021.3 FPS from the unpacked
+archive's `Veylon.exe`, which also ran the wilderness at 1,472.5 and a Creative city at 1,089.4 FPS.
+The commands are in the [0.9.2 records](roadmap/v0.9.2/PROGRESS.md).
