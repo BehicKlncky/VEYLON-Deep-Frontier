@@ -157,6 +157,10 @@ public final class PlaytestReport {
 
     /** Everything that makes the figures say less than they seem to. Nothing unusual prints nothing. */
     private void unusual() {
+        input.fruitless.forEach(file -> out("  no play found (empty, no start line or another encoding): %s", file));
+        if (!input.passedOver.isEmpty()) {
+            list("not read", input.passedOver.values(), Path::toString, " (neither named nor begun as a journal)");
+        }
         List<Session> open = input.sessions.stream().filter(s -> s.end == null).toList();
         if (!open.isEmpty()) {
             list("no end line", open, s -> s.id + " after " + clock(s.played()),

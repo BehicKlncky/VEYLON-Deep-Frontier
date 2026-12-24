@@ -69,7 +69,7 @@ class PlaytestReportTest {
         String text = PlaytestReport.report(List.of(paths));
         assertTrue(text.matches("[\\n -~]*"), text);
         assertFalse(text.contains("NaN") || text.contains("Infinity"), text);
-        text.lines().filter(l -> !l.matches("  \\d+  .*")).forEach(l ->
+        text.lines().filter(l -> !l.contains(".txt")).forEach(l -> // only a path may be longer
                 assertTrue(l.length() <= PlaytestReport.WIDTH, l));
         return text.replaceAll(" +", " ");
     }
@@ -551,6 +551,31 @@ class PlaytestReportTest {
         play.quit();
         assertSays(report(folder), "WILDERNESS, SURVIVAL: 1 world, 1.0 days lived, 15m played",
                 "containers 1, 1.0 a day, most 1 (world 1, day 1)", "placed 1 of 1 15m 2 0.0");
+    }
+
+    @Test
+    void aSearchedFolderNamesEveryFileItCouldNotUse() throws IOException {
+        Path whole = first("ann/journal.txt");
+        String text = Files.readString(whole);
+        String[] parts = text.split("\n", 3); // the header, the start line and the rest
+        for (String name : List.of("bob", "cem", "dee")) {
+            Files.createDirectories(dir.resolve(name));
+        }
+        Files.writeString(dir.resolve("bob/journal.txt"), parts[1] + "\n" + parts[2]);
+        Path wide = Files.writeString(dir.resolve("cem/journal.txt"), "\uFEFF" + text, StandardCharsets.UTF_16LE);
+        Path headless = Files.writeString(dir.resolve("dee/journal.txt"), parts[0] + "\n" + parts[2]);
+        Path renamed = Files.writeString(dir.resolve("eve.txt"), parts[1] + "\n" + parts[2]);
+        String report = report(dir);
+        assertSays(report, "4 journals, 2 sessions, 2 worlds, 45m of play on 1 date (UTC), version 0.9.2",
+                "no play found (empty, no start line or another encoding): " + wide,
+                "no play found (empty, no start line or another encoding): " + headless,
+                "not read: 1 (neither named nor begun as a journal): " + renamed);
+
+        // A file that is named itself is read whatever it is called.
+        String named = report(dir, renamed);
+        assertFalse(named.contains("not read:"), named);
+        assertSays(named, "5 journals, 3 sessions, 3 worlds, 1h07m of play on 1 date (UTC), version 0.9.2");
+        assertFalse(report(whole).contains("no play found in"));
     }
 
     @Test

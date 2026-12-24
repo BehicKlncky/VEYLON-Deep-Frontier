@@ -319,6 +319,10 @@ final class PlaytestReportInput {
     final List<Journal> journals = new ArrayList<>();
     final List<Session> sessions = new ArrayList<>();
     final List<World> worlds = new ArrayList<>();
+    /** Files that were read and gave no line to any session. */
+    final List<Path> fruitless = new ArrayList<>();
+    /** Text files in a searched folder that are neither named nor begun as a journal is, by their real path. */
+    final Map<Path, Path> passedOver = new LinkedHashMap<>();
     /** Lines that were cut off or altered. */
     int broken;
     /** Good lines that belong to no session. */
@@ -338,7 +342,7 @@ final class PlaytestReportInput {
      */
     static PlaytestReportInput read(List<Path> paths) throws IOException {
         PlaytestReportInput input = new PlaytestReportInput();
-        for (List<Path> files : journals(paths)) {
+        for (List<Path> files : input.journals(paths)) {
             Journal journal = new Journal(input.journals.size() + 1, files);
             input.journals.add(journal);
             input.read(journal);
@@ -355,7 +359,7 @@ final class PlaytestReportInput {
      * The files of each journal, oldest first. The game's three names in one folder are one journal;
      * any other name is a journal of its own, so that files of several testers can lie side by side.
      */
-    private static Collection<List<Path>> journals(List<Path> paths) throws IOException {
+    private Collection<List<Path>> journals(List<Path> paths) throws IOException {
         Map<Path, List<Path>> journals = new LinkedHashMap<>();
         Set<Path> met = new HashSet<>();
         for (Path path : paths) {
@@ -367,6 +371,7 @@ final class PlaytestReportInput {
                 }
             }
         }
+        passedOver.keySet().removeAll(met);
         for (List<Path> files : journals.values()) {
             files.sort((a, b) -> Integer.compare(SET.indexOf(a.getFileName().toString()),
                     SET.indexOf(b.getFileName().toString())));
@@ -374,16 +379,26 @@ final class PlaytestReportInput {
         return journals.values();
     }
 
-    private static List<Path> files(Path path) throws IOException {
+    /**
+     * The path itself, or the journals in that folder and below. The game's own names are taken
+     * whatever is in them: a tester may have cut the first line, or saved in another encoding.
+     */
+    private List<Path> files(Path path) throws IOException {
         if (Files.isRegularFile(path)) {
             return List.of(path);
         }
         if (!Files.isDirectory(path)) {
             throw new NoSuchFileException(path.toString());
         }
-        List<Path> found;
+        List<Path> found = new ArrayList<>();
         try (Stream<Path> below = Files.walk(path, DEPTH)) {
-            found = below.filter(PlaytestReportInput::isJournal).sorted().toList();
+            for (Path file : below.filter(PlaytestReportInput::isText).sorted().toList()) {
+                if (SET.contains(file.getFileName().toString()) || beginsAsJournal(file)) {
+                    found.add(file);
+                } else {
+                    passedOver.put(file.toRealPath(), file);
+                }
+            }
         } catch (UncheckedIOException e) {
             throw e.getCause();
         }
@@ -393,16 +408,15 @@ final class PlaytestReportInput {
         return found;
     }
 
-    /** Whether it is a text file that starts as the game's do, whatever it is called now. */
-    private static boolean isJournal(Path path) {
-        if (!path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".txt") || !Files.isRegularFile(path)) {
-            return false;
-        }
+    private static boolean isText(Path path) {
+        return path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".txt") && Files.isRegularFile(path);
+    }
+
+    /** Whether it starts as the game's files do, whatever it is called now. */
+    private static boolean beginsAsJournal(Path path) throws IOException {
         try (var in = Files.newInputStream(path)) {
             String head = new String(in.readNBytes(HEADER.length() + 3), StandardCharsets.UTF_8);
             return withoutMark(head).startsWith(HEADER);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
         }
     }
 
@@ -421,6 +435,7 @@ final class PlaytestReportInput {
         for (Path file : journal.files) {
             String text = withoutMark(new String(Files.readAllBytes(file), StandardCharsets.UTF_8));
             List<String> lines = text.lines().toList();
+            boolean fruitful = false;
             for (int i = 0; i < lines.size(); i++) {
                 String row = lines.get(i).strip();
                 if (row.isEmpty() || row.startsWith(PlaytestFormat.COMMENT)) {
@@ -433,8 +448,13 @@ final class PlaytestReportInput {
                     line = null;
                 }
                 if (line != null) {
+                    int before = astray;
                     open = add(journal, live, open, line);
+                    fruitful |= astray == before;
                 }
+            }
+            if (!fruitful) {
+                fruitless.add(file);
             }
         }
     }
