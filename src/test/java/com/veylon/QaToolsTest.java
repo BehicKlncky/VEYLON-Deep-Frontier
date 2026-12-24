@@ -4,10 +4,15 @@ import com.veylon.AutomatedRunDriver.Session;
 import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.ServiceLoader;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -106,6 +111,19 @@ class QaToolsTest {
                 "VEYLON_SCENE", "day")::get);
         assertTrue(all.startsWith("[qa] ignored: VEYLON_SCENE, VEYLON_FRONTEND, VEYLON_QA_SET_OPTIONS ("), all);
         assertEquals(1, all.lines().count());
+    }
+
+    /** The task {@code run} stops for these: a name it lacked would open a session on the checkout's own saves. */
+    @Test
+    void gradleRunStopsForTheSameVariablesTheGameIgnores() throws IOException {
+        Path script = Path.of("build.gradle");
+        if (!Files.exists(script)) {
+            script = Path.of("..").resolve(script); // an IDE may not start in the project root
+        }
+        Matcher list = Pattern.compile("def qaOnlyVariables = \\[([^]]*)]").matcher(Files.readString(script));
+        assertTrue(list.find(), "build.gradle no longer declares qaOnlyVariables");
+        assertEquals(QaTools.VARIABLES, Pattern.compile("'([^']*)'").matcher(list.group(1)).results()
+                .map(name -> name.group(1)).toList());
     }
 
     @Test

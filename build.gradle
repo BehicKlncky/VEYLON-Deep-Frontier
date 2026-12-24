@@ -144,8 +144,9 @@ tasks.withType(Test).configureEach { Test task ->
 // Native QA isolation: `-PveylonDataDir=build/qa/<name>` gives a game launched with `run` or `runQa`
 // its own settings, saves and captures.
 def qaDataDir = providers.gradleProperty('veylonDataDir')
-// These work only with the QA source set (QaTools.VARIABLES). The shipped game ignores them, so a
-// recorded `run` command that sets one would open an ordinary session on the checkout's own saves.
+// These work only with the QA source set (QaTools.VARIABLES; QaToolsTest compares the two lists). The
+// shipped game ignores them, so a recorded `run` command that sets one would open an ordinary session
+// on the checkout's own saves.
 def qaOnlyVariables = ['VEYLON_SCENE', 'VEYLON_FRONTEND', 'VEYLON_QA_SET_OPTIONS']
 
 // `run` starts what players get.
@@ -197,6 +198,9 @@ tasks.named('test', Test) {
     // (evacuation failures and compacting full collections); 1 GiB removed them
     // at the same speed.
     maxHeapSize = '1g'
+    // QaToolsTest reads this list from this file: without the input a changed list would leave the
+    // test up to date.
+    inputs.property('qaOnlyVariables', qaOnlyVariables)
 }
 
 // Broken API documentation is a source-quality failure, so the ordinary
