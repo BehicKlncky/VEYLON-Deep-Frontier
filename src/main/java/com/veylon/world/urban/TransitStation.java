@@ -143,13 +143,13 @@ public final class TransitStation {
         if (m >= TransitNetwork.BAND || !covers(a) || y < TransitNetwork.SLAB_Y) { return null; }
         boolean vault = r >= PLATFORM_LOW && r <= PLATFORM_HIGH;
         if (m <= 1 || m == 2 && vault) {
-            return track(m, r, y, vault);
+            return track(m, y, vault);
         }
         if (m == 2) {
             if (r >= STAIR_LOW + 2 && r <= STAIR_HIGH - 1 && (y == STREET + 1 || y == STREET + 2)) {
                 return BlockType.RAILING;
             }
-            if (r > STAIR_HIGH) { return track(m, r, y, false); }
+            if (r > STAIR_HIGH) { return track(m, y, false); }
             return y <= VAULT_TOP ? BlockType.CONCRETE : null;
         }
         if (m == 5) {
@@ -162,7 +162,7 @@ public final class TransitStation {
     }
 
     /** Track cells: the plain tunnel, under the vault opened to y 39. */
-    private BlockType track(int m, int r, int y, boolean vault) {
+    private BlockType track(int m, int y, boolean vault) {
         if (y == TransitNetwork.SLAB_Y) { return m == 1 ? BlockType.SHEET_METAL : BlockType.GRAVEL; }
         if (y == TransitNetwork.FEET_Y) { return flooded ? BlockType.WATER : BlockType.AIR; }
         int top = vault ? VAULT_TOP : TransitNetwork.CEILING_Y - 1;

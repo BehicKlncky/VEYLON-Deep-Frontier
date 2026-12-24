@@ -123,7 +123,7 @@ public final class EcologySites {
                     continue;
                 }
                 switch (sb.kind()) {
-                    case PARK -> park(seed, plan, sb, slots);
+                    case PARK -> park(plan, sb, slots);
                     case CANAL -> flock(plan, sb, sb.bounds(), GROUND + 5, GROUND + 3, GROUND + 12, slots);
                     case COURTYARD_HOUSING -> {
                         if (plan.district == UrbanDistrict.RESIDENTIAL && sb.open() != null
@@ -216,7 +216,7 @@ public final class EcologySites {
     // Wildlife
     // ------------------------------------------------------------------
 
-    private static void park(long seed, DistrictPlan plan, SuperblockPlan sb, List<Slot> slots) {
+    private static void park(DistrictPlan plan, SuperblockPlan sb, List<Slot> slots) {
         Rect b = sb.bounds();
         Rect in = inset(b, 2);
         Set<Long> trunks = trunks(plan);
