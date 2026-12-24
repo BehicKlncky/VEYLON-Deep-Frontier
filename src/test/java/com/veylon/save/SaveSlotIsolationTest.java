@@ -62,16 +62,18 @@ class SaveSlotIsolationTest {
     }
 
     /**
-     * 0.9.1 milestones 05 and 06: the autosave and the mouse settings sit beside the graphics and
-     * audio settings.
+     * 0.9.1 milestones 05 and 06 and 0.9.2 milestone 07: the autosave, the mouse and the playtest
+     * journal settings sit beside the graphics and audio settings.
      */
     @Test
-    void theAutosaveAndControlSettingsResolveInsideTheDataDirectory() {
+    void theAutosaveControlAndPlaytestSettingsResolveInsideTheDataDirectory() {
         Path dataDirectory = AppPaths.dataDirectory().toAbsolutePath().normalize();
         assertEquals(dataDirectory.resolve("veylon_autosave.properties"),
                 AutosaveSettings.file().toAbsolutePath().normalize());
         assertEquals(dataDirectory.resolve("veylon_controls.properties"),
                 com.veylon.input.ControlSettings.file().toAbsolutePath().normalize());
+        assertEquals(dataDirectory.resolve("veylon_journal.properties"),
+                PlaytestSettings.file().toAbsolutePath().normalize());
     }
 
     @Test

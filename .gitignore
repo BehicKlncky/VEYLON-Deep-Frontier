@@ -6,6 +6,10 @@ saves/
 screenshots/
 veylon_graphics.properties
 veylon_audio.properties
+veylon_autosave.properties
+veylon_controls.properties
+veylon_journal.properties
+/playtest/
 *.log
 .idea/
 *.iml
