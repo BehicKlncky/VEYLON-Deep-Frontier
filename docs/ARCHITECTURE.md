@@ -762,7 +762,7 @@ no version of the city.
 
 Nested floor/room/fixture/stair records carry stable packed ids and an immutable,
 bounded `PlanVolume` carries the proposed geometry. `UrbanWorldState.buildingAt` never
-creates a chunk, fixture state, container or loot. Its per-world LRU holds at most 256
+creates a chunk, fixture state, container or loot. Its per-world LRU holds at most 512
 buildings and is recreated on new/load. There is no persistent state in the cache;
 eviction recomputes identical plans.
 
