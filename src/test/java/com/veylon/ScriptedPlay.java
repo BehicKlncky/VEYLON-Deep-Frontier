@@ -12,6 +12,7 @@ import com.veylon.settlement.NpcArchetype;
 import com.veylon.settlement.UrbanSite;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
+import com.veylon.world.World;
 import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.SurvivorSites;
@@ -21,6 +22,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,7 +33,8 @@ import static org.lwjgl.glfw.GLFW.*;
  * its window, that does what a tester's evening does: it is hurt, searches, talks, claims a
  * refuge, sleeps, dies, wakes, saves and loads. The player's place, the clock and who stands next to
  * them are staged; every outcome is the game's own. The same script on the same build always ends
- * in the same state, which the saves taken on the way ({@link #kept}) are compared by.
+ * in the same state, which the saves taken on the way ({@link #kept}) are compared by, together with
+ * what no save holds ({@link #unsaved}).
  */
 final class ScriptedPlay {
     static final long SEED = SurvivorWorldArena.SEED;
@@ -42,6 +45,11 @@ final class ScriptedPlay {
     long trace;
     /** The state at the script's stations, in order. */
     final List<byte[]> kept = new ArrayList<>();
+    /**
+     * At the same stations, what decides how the world goes on and is in no save: where every random
+     * stream stands, which chunks exist and which settlements are registered.
+     */
+    final List<String> unsaved = new ArrayList<>();
     private final HotkeyRouter router = new HotkeyRouter(g);
     private final Path folder;
 
@@ -115,7 +123,14 @@ final class ScriptedPlay {
     }
 
     private void keep() {
+        unsaved.add(unsaved(g));
         kept.add(SessionSave.bytes(g, folder.resolve("kept.sav")));
+    }
+
+    static String unsaved(Game g) {
+        return "streams " + SimulationStreams.peek(g)
+                + "\nchunks " + new TreeSet<>(g.world.loadedChunks().stream().map(c -> World.key(c.cx, c.cz)).toList())
+                + "\nsettlements " + new TreeSet<>(g.world.settlements.keySet());
     }
 
     /** Alone and unhurt, as a night or an autosave wants it. */

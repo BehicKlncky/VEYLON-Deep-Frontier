@@ -5,9 +5,9 @@ import com.veylon.simulation.SimulationScheduler;
 import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -29,13 +29,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 class WorldSeedDeterminismTest {
 
-    /** Systems whose randomness is presentation only and cannot affect outcomes. */
-    private static final List<String> PRESENTATION_ONLY = List.of(
-            "com.veylon.engine.AudioManager",
-            "com.veylon.ui.NpcScreen");
-
     @Test
-    void everySimulationRandomIsSeededByNewWorld() throws Exception {
+    void everySimulationRandomIsSeededByNewWorld() {
         Game a = new Game();
         a.newWorld(12345L, true, WorldKind.WILDERNESS);
         Game b = new Game();
@@ -47,59 +42,19 @@ class WorldSeedDeterminismTest {
         b.newWorld(12345L, true, WorldKind.WILDERNESS);
 
         List<String> diverged = new ArrayList<>();
-        for (Field f : simulationRandomFields(a)) {
-            Random ra = (Random) f.get(fieldOwner(a, f));
-            Random rb = (Random) f.get(fieldOwner(b, f));
-            if (ra == null || rb == null) {
-                continue;
-            }
+        Map<String, Random> fresh = SimulationStreams.of(a), reused = SimulationStreams.of(b);
+        assertEquals(fresh.keySet(), reused.keySet());
+        assertTrue(fresh.containsKey("player.rng") && fresh.size() > 10, fresh.keySet()::toString);
+        fresh.forEach((name, stream) -> {
             // Same seed state produces the same next value.
-            if (ra.nextLong() != rb.nextLong()) {
-                diverged.add(f.getDeclaringClass().getSimpleName() + "." + f.getName());
+            if (stream.nextLong() != reused.get(name).nextLong()) {
+                diverged.add(name);
             }
-        }
+        });
         if (!diverged.isEmpty()) {
             fail("these generators are not reseeded by newWorld, so a world seed "
                     + "does not replay identically: " + diverged);
         }
-    }
-
-    /**
-     * Collects the {@link Random} field of every simulation system reachable
-     * from {@code Game}, skipping presentation-only ones.
-     */
-    private static List<Field> simulationRandomFields(Game game) throws Exception {
-        List<Field> found = new ArrayList<>();
-        for (Field gameField : Game.class.getDeclaredFields()) {
-            gameField.setAccessible(true);
-            Object system = gameField.get(game);
-            if (system == null || system instanceof Game) {
-                continue;
-            }
-            Class<?> type = system.getClass();
-            if (PRESENTATION_ONLY.contains(type.getName())) {
-                continue;
-            }
-            for (Field f : type.getDeclaredFields()) {
-                if (f.getType() == Random.class) {
-                    f.setAccessible(true);
-                    found.add(f);
-                }
-            }
-        }
-        return found;
-    }
-
-    /** Re-resolves which system instance on {@code game} declares {@code f}. */
-    private static Object fieldOwner(Game game, Field f) throws Exception {
-        for (Field gameField : Game.class.getDeclaredFields()) {
-            gameField.setAccessible(true);
-            Object system = gameField.get(game);
-            if (system != null && f.getDeclaringClass().isInstance(system)) {
-                return system;
-            }
-        }
-        throw new IllegalStateException("no owner for " + f);
     }
 
     @Test

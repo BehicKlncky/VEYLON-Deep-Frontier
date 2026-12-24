@@ -114,6 +114,9 @@ class PlaytestSessionTest {
         assertEquals(written.trace, off.trace, "every frame's needs, wounds and place are the same");
         assertEquals(written.kept.size(), off.kept.size());
         for (int i = 0; i < off.kept.size(); i++) {
+            // First what a save shows late or never, because F9 seeds the world anew.
+            assertEquals(off.unsaved.get(i), written.unsaved.get(i),
+                    "the random streams, the chunks and the settlements at station " + i);
             assertArrayEquals(off.kept.get(i), written.kept.get(i), "the save at station " + i);
         }
         assertEquals(off.g.eventLog.all(), written.g.eventLog.all(), "the log says nothing of it");
@@ -124,6 +127,7 @@ class PlaytestSessionTest {
         // And both go on alike from here.
         written.play(5);
         off.play(5);
+        assertEquals(ScriptedPlay.unsaved(off.g), ScriptedPlay.unsaved(written.g));
         assertArrayEquals(SessionSave.bytes(off.g, dir.resolve("a.sav")), SessionSave.bytes(written.g, dir.resolve("b.sav")));
     }
 
