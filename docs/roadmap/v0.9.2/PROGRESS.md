@@ -10,8 +10,8 @@ Resume at the first milestone below that is not complete.
 | 02 One wilderness generator | Complete | `a0b6244`, `cb81cbb`, `4007e02`, `b77012d`, `5c28eed`, `e1cbfd9`, `cf9629b`, `dddc5c3` |
 | 03 One city generator | Complete | `1ffe8d0` to `b3b4444` (66 commits, listed in its section), `14cc31d` |
 | 04 World kinds and generation pins | Complete | `a4f41be`, `33935fd`, `3d4e593`, `68b35c2`, `bd91810` |
-| 05 QA tooling out of the shipped game | Complete | `d42f4ec` to `c0861e9` (10 commits, listed in its section), the records commit |
-| 06 Smooth travel and faster saves | Not started | |
+| 05 QA tooling out of the shipped game | Complete | `d42f4ec` to `c0861e9` (10 commits, listed in its section), `8cfaa9e` |
+| 06 Smooth travel and faster saves | Complete | `4aa75e9` to `c5ba083` (39 commits, listed in its section), the records commit |
 | 07 Playtest kit | Not started | |
 | 08 Integration and release preparation | Not started | |
 
@@ -1012,7 +1012,7 @@ The frame rates were taken beside other builds and native runs; they show only t
 | `d7125ec` | docs(qa): describe the QA source set and its launcher |
 | `c102535` | docs(agents): point native QA to runQa and the QA source set |
 | `c0861e9` | docs(engineering): say how to repeat two recorded QA scenes |
-| the records commit | docs(roadmap): record milestone 05 of 0.9.2 |
+| `8cfaa9e` | docs(roadmap): record milestone 05 of 0.9.2 |
 
 No commit carries a co-author line. At the owner's request they are pushed to `origin/main`.
 
@@ -1027,3 +1027,202 @@ No commit carries a co-author line. At the owner's request they are pushed to `o
 
 06 removes the planning spikes of travel and the growth of saves (its first six commits are on
 `main` already). Nothing a new world generates and no byte of a save may change.
+
+## Milestone 06 — Smooth travel and faster saves
+
+**Status:** complete on 2026-12-24. **Base:** the instruments and one planner change (`4aa75e9` to
+`15bbca4`) on milestone 04's records commit `bd91810`, everything else on milestone 05's, `8cfaa9e`.
+
+### What was done
+
+1. **Instruments first** (`b9f0ef8`, `ec93dd2`, `06ac70a`, `281ab13`, `15bbca4`, `85ea4d5`,
+   `d4bfcc3`). A city counts the plans it builds, the scheduler counts and times its medium and slow
+   ticks, the native performance tour and `cityPerformanceTest` report both, and
+   `CityJourneyOutcomeTest` records who appears when on five journeys, so that a change of outcome
+   fails.
+2. **Cheaper answers** (`4aa75e9`, `29ce190`, `0bfd87d`, `6af1fa6`, `85d4f2d`). A building's moves
+   are read from its cells' parts. A column's district, a region's threat budget and the relay's
+   roof come from what the region's map and route catalogue already know: the relay takes one or two
+   buildings where it took 23 to 31, and it is planned as the world is made, not in the first second
+   of play.
+3. **Only what is near** (`1b237f6`, `9dea5e1`, `9458963`). The slow tick asked nine regions for
+   their survivor sites and measured the distance afterwards; it measures first now, and so does the
+   encounter scan. Entering a region had planned those up to 256 blocks away, which was the recorded
+   23–34 ms tick.
+4. **Planning ahead** (`1baf75e`, `d98d4a3`, `e86a33e`, `04579bd`). `LookAhead` is a small queue
+   that knows no city: a source looks at the travel window, the streamed square plus four rows of
+   chunks ahead, and offers units of planning work. Each frame ends by doing some of them for one
+   millisecond, the first whatever the time, unless the frame was already long. `CityLookAhead` is
+   the first source; 0.9.3's kinds of plan join as further kinds or sources without a change to the
+   queue. 256 units wait at most, 1,024 are started for one window, and the queue is in
+   `RuntimeBudgetSnapshot`.
+5. **Saves that plan nothing** (`cff97e8`, `273bd42`, `4e09aa0`). A city save checks every record
+   that names a place against the plans before it replaces the last good save (urban D-250). It
+   still does, but the few numbers it compares with are kept after the plans are gone (`PlanFacts`):
+   only a planner's answer is ever kept, never a record's, so a record that went wrong afterwards
+   still refuses the save.
+6. **Loads that plan once** (`759a1a2`, `6738819`, `dc6b875`). F9 reads a save twice, first into a
+   throwaway game; the second pass takes over the first one's plans. The places a save names are
+   planned region by region, so that no plan is dropped and built again.
+7. **What four reviews found**, fixed before the merge (`3df43e3` to `49efeaa`). A crafted save
+   could make the load plan places its reader would refuse; a kind of plan larger than its cache
+   could keep the queue busy for ever; at wide render distances the queue held back while the view
+   itself lacked plans; and four rules had no test that failed without them. Each has one now.
+
+### Why nothing else changed
+
+A plan is a function of the seed and its key. The queue asks for it through the accessor its later
+user calls, draws no random number, generates no chunk and writes no ledger, and no game code may
+ask whether a plan is there. So the clock decides when a plan is built and never what it is. The
+guard's six inputs, the eighteen generation pins and the outcome record of `15bbca4` are unchanged.
+One review compared this code with `15bbca4` over 12 seeds and 65 regions each, 45 played journeys,
+16,200 slow ticks and 2,780 damaged saves and records: every block, person, random stream, refusal
+and save byte was equal.
+
+### Targets
+
+The targets come from the 60 fps frame. `cityPerformanceTest` asserts them.
+
+| Target | Bound | Measured |
+| --- | ---: | ---: |
+| Slow ticks over half a frame (8.33 ms) in a journey, each tick at its fastest of three | 0 | 0 |
+| The same in any single repetition, since the host may pause once | 1 | 0 |
+| Whole buildings planned inside the slow ticks of a journey | 0 | 0 |
+| A cold save after 8 km, median of five | one frame, 16.67 ms | 11.6–12.4 ms |
+| Its growth from 1 to 8 km | × 1.5 | × 0.86–0.98 |
+| A load after 8 km, into a fresh game and with F9, median of three | 250 ms | 124–139 and 143–148 ms |
+
+### Before and after
+
+On the owner's host with nothing else running, three runs a side in turn, on seed 20260731. "Before"
+is `15bbca4` with `4aa75e9` taken back, which leaves 0.9.1's planners and the milestone's
+instruments. A range is the spread of the runs; every figure and the method are in the [performance
+record](../../PERFORMANCE_BENCHMARKS.md#planning-ahead-and-faster-saves-092-milestone-06-2026-12-24).
+
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Slowest slow tick walking and sprinting 2 km into unseen regions | 19.7–31.8 ms | 0.3–1.3 ms |
+| Slowest slow tick flying 6 km straight, 2 km diagonally or 2 km with turns | 22.8–40.9 ms | 0.4–1.6 ms |
+| Slow ticks over 8.33 ms in one journey | 5–17 | none in 45 journeys |
+| Longest frame of a new city's first second | 52–91 ms | 2.8–10.7 ms |
+| Making a new city, warm | 114–132 ms | 74–84 ms |
+| Save after 8 km, its places left long ago | 136–170 ms | 11.6–12.4 ms |
+| Load after 8 km / F9 there | 376–493 / 753–986 ms | 124–139 / 143–148 ms |
+| Native, five minutes of fast travel: slowest slow tick / longest frame | 26.5 / 30.7 ms | 6.8 / 15.9 ms |
+| Native F5 after that journey, the first of the process / again | 111 ms / — | 49–51 / 16 ms |
+| Native F9 there | 600 ms | 148–152 ms |
+
+```bash
+./gradlew.bat cityPerformanceTest --rerun --console=plain
+VEYLON_GENERATOR=urban-dev VEYLON_SEED=20260731 VEYLON_SCENE=urban_performance VEYLON_RESOLUTION=1280x720 \
+  VEYLON_VSYNC=0 VEYLON_GAME_MODE=survival ./gradlew.bat runQa -PveylonDataDir=build/qa/v092-m06-perf-after
+./gradlew.bat performanceTest --rerun --console=plain
+```
+
+### Where this differs from the plan
+
+- **Loading still takes longer the more places a save names.** The plan wanted both to stop growing.
+  A save does; a load, which starts without plans, still regenerates every place it names and checks
+  it, because that check is what refuses a damaged or foreign save (D-250). It plans each region
+  once now: after 8 km a load takes 124–139 ms where it took 376–493, and F9 143–148 ms where it
+  took 753–986, but after 1 km a load takes 39–42, so it still grows about threefold.
+  `cityPerformanceTest` therefore bounds a load by a quarter of a second and not by its growth.
+- **The plan caches grew**, from 16 to 24 regions and from 256 to 512 buildings, about 8 MiB in all,
+  because the window ahead holds about 300 buildings at render distance 10. Urban D-47 and D-247 say
+  so.
+- **Side rows and turns** are planned too, which builds 10–15 % more plans over a journey than the
+  traveller ends up needing.
+
+### Changed paths
+
+- Production (`src/main/java`), 36 files. New: `world/LookAhead`, `world/TravelWindow`,
+  `world/urban/CityLookAhead`, `world/urban/MoveGraph`, `world/urban/PlanCounts`,
+  `world/urban/PlanFacts`, `save/UrbanLoadOrder`. Changed: `ChunkStreaming`, `Game`, `SaveSession`,
+  the two bootstraps, `SimulationScheduler`, the encounter and site directors,
+  `RuntimeBudgetSnapshot`, `WorldGenerator` (the cave mouths it keeps), eleven classes of
+  `world/urban` and eight of `save`.
+- QA: `UrbanPerformanceQaScene`.
+- Tests: 25 classes and one record. New: `CityJourneyOutcomeTest` with `city-journey-outcomes.txt`,
+  `LookAheadTest`, `TravelWindowTest`, `LookAheadJourneyTest`, `CityLookAheadTest`, `MoveGraphTest`,
+  `EncounterAnchorsTest`, `UrbanSiteReachTest`, `PlanFactsTest`, `PlanFactsSaveTest`,
+  `UrbanPlanHandOverTest`, `UrbanLoadOrderTest` and the helper `HeadlessCityFrame`.
+- Documents: README, CHANGELOG, `docs/ARCHITECTURE.md`, `docs/DEVELOPING.md`,
+  `docs/PERFORMANCE_BENCHMARKS.md`, DESIGN and DECISIONS of `docs/urban-survival/`, DESIGN (§8) and
+  this file.
+- Ignored by Git: the measurements and their scripts in `build/v092-m06/`, the data directories
+  `build/qa/v092-m06-*`, the refreshed `graphify-out/` and the pack's status line for 06.
+
+### Validation
+
+| Revision | Check | Result |
+| --- | --- | --- |
+| each commit | the tests its message names; the epoch guard, the generation pins and the outcome record with every change to a planner, the queue or a save | passed |
+| the tree of `91b250b` | four independent reviews: outcomes against `15bbca4`, saves and loads under damage, the queue at its limits, the documents | 17 findings, none a changed outcome; 15 fixed, one was a message's wording, one is the garbage named below |
+| `2656078` | `./gradlew.bat build checkShippedJars --console=plain` | BUILD SUCCESSFUL in 3m 55s: 2,547 tests in 360 classes, 2 skipped (both need symbolic links, which this host refuses); no QA class in either JAR |
+| `85ea4d5` | `cityPerformanceTest`, three times, and three times before the milestone | 7 of 7 tests passed each time |
+| `2656078` | `cityPerformanceTest --rerun` with the targets asserted | 7 of 7 tests passed in 34 s |
+| `85ea4d5` | `performanceTest` | nine of ten benchmarks, the rain gates and the city profile pass; the durable `save` gate fails at 5.431 ms against 2.20, this host's gap since 0.7.4 (5.255 at 0.9.1) |
+| `85ea4d5`, `d4bfcc3` | the native tour, once before and twice after; `urban_autosave`, three times a side | `pass=true`, 0 GL and 0 KHR errors |
+| the records commit | every relative link and anchor of the repository's Markdown files; `git diff --check` | 272 checked, 0 broken; clean |
+
+### Commits
+
+| Commit | Subject |
+| --- | --- |
+| `4aa75e9` | perf(urban): read a building's moves from its cells' parts |
+| `b9f0ef8` | feat(urban): count the plans a city builds |
+| `ec93dd2` | feat(simulation): count and time the medium and slow ticks |
+| `06ac70a` | feat(qa): count slow ticks and long frames in the performance tour |
+| `281ab13` | test(performance): measure slow ticks in travel and saves of an explored city |
+| `15bbca4` | test(urban): record who appears when on five city journeys |
+| `29ce190` | perf(urban): answer a column's district without planning its region |
+| `9458963` | perf(urban): keep the starter site once it is planned |
+| `1b237f6` | perf(settlement): ask only regions within reach for their sites |
+| `0bfd87d` | perf(urban): choose a region's threat budget from its route catalogue |
+| `6af1fa6` | perf(urban): plan one or two buildings for the relay, before play |
+| `9dea5e1` | perf(entity): measure an encounter's distance before planning it |
+| `85d4f2d` | perf(world): keep the cave mouths of the nearest regions |
+| `e86a33e` | perf(urban): keep 512 building plans and 24 regions' plans |
+| `1baf75e` | feat(world): add a queue that plans ahead of a traveller |
+| `d98d4a3` | feat(streaming): plan the city ahead of the traveller |
+| `e080841` | docs(architecture): describe planning ahead and the larger plan caches |
+| `cff97e8` | perf(urban): plan a region's survivor site when it is asked for |
+| `759a1a2` | perf(save): plan a city once when a load replaces a live world |
+| `273bd42` | perf(save): keep what the planners say about the places a save names |
+| `6738819` | perf(save): scan a loaded city's lights once |
+| `4e09aa0` | perf(urban): choose the starter block's threat once a world |
+| `dc6b875` | perf(save): plan a loaded city region by region |
+| `8cea6af` | docs(save): record what each city section checks before a save |
+| `04579bd` | perf(urban): plan a camp's building as a unit of its own |
+| `0923e3a` | test(performance): time a region's survivor sites, not only the list |
+| `91b250b` | docs(architecture): describe how plans, planning ahead and saves meet |
+| `3df43e3` | fix(save): plan nothing for a section its reader refuses |
+| `b46a865` | fix(world): stop the look-ahead when one window plans for ever |
+| `a73455d` | refactor(world): let the look-ahead queue rank units by row, then order |
+| `6fadae6` | refactor(urban): make a look-ahead unit without its plan fail to compile |
+| `ec7c678` | perf(streaming): keep planning while the view itself lacks a plan |
+| `0baa91f` | test(streaming): hold one look-ahead unit to one building |
+| `e02f5a5` | test(performance): time the look-ahead in the city frame gate |
+| `49efeaa` | docs(urban): record the planner and the larger plan caches |
+| `85ea4d5` | feat(qa): time the look-ahead in the performance tour |
+| `d4bfcc3` | feat(qa): press F5 twice at the end of the performance tour |
+| `2656078` | test(performance): hold the city profile to its targets |
+| `c5ba083` | docs(performance): record planning ahead and the faster saves |
+| the records commit | docs(roadmap): record milestone 06 of 0.9.2 |
+
+No commit carries a co-author line. At the owner's request they are pushed to `origin/main`.
+
+### Limitations and pending gates
+
+- The first second of a world still builds a few plans on demand, as chunks fill the view before the
+  queue has run: 6 buildings on the test seed, 39–51 before.
+- At render distance 10 generation plans 3–13 buildings on demand while the first wide view fills,
+  at most two in a frame; with every frame long, 13–76.
+- Planning allocates about 1.2 MB of short-lived arrays a building. The look-ahead's longest frames
+  contain a collection, not a long plan.
+- The reference machine has not run these measurements; they are the owner's host's.
+
+### Next: milestone 07
+
+07 adds the playtest journal, its report and the tester's guide. Journaling must not change the
+simulation: the same seeded run with and without it ends identically.
