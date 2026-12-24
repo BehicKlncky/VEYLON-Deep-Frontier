@@ -497,7 +497,7 @@ public class FactionSystem {
     public void onStolenSuppliesRecovered(Game g, Settlement settlement, String storageId,
                                           ItemType recoveredItem, int count) {
         if (matchesSettlement(Quest.Type.RECOVER_STOLEN_SUPPLIES, settlement)
-                && storageTargetMatches(quest, settlement, storageId)
+                && quest.targetPoiId.equals(storageId)
                 && quest.item == recoveredItem) {
             progress(g, Quest.Type.RECOVER_STOLEN_SUPPLIES,
                     "supplies:" + storageId + ":" + recoveredItem.name(), count);
@@ -864,21 +864,6 @@ public class FactionSystem {
         }
         return settlementStorageId(settlementId) + ":" + position.x() + ":"
                 + position.y() + ":" + position.z();
-    }
-
-    private static boolean storageTargetMatches(Quest q, Settlement settlement,
-                                                String eventStorageId) {
-        if (q == null || settlement == null || eventStorageId == null) {
-            return false;
-        }
-        if (q.targetPoiId.equals(eventStorageId)) {
-            return true;
-        }
-        // Every offered recovery quest names one crate. An ID of the whole settlement
-        // would match any storage inside it.
-        String legacy = settlementStorageId(settlement.id);
-        return q.targetPoiId.equals(legacy)
-                && eventStorageId.startsWith(legacy + ":");
     }
 
     private static String stableSettlementId(long settlementId) {
