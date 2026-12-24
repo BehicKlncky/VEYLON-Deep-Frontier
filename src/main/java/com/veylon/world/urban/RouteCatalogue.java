@@ -95,8 +95,6 @@ public final class RouteCatalogue {
             serviceDoors = List.copyOf(serviceDoors); fireEscapes = List.copyOf(fireEscapes);
             openings = List.copyOf(openings);
         }
-        public boolean roofRoute() { return !fireEscapes.isEmpty() || !openings.isEmpty(); }
-        public boolean none() { return serviceDoors.isEmpty() && !hiddenCellar && !roofRoute(); }
 
         /**
          * These features without the parapet openings whose two cells both face the stair house

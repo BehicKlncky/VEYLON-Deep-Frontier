@@ -186,14 +186,6 @@ public final class SurvivorSites {
         return out;
     }
 
-    /** The compound a site id names, or null. */
-    public CompoundSites.Compound compound(long id) {
-        for (CompoundSites.Compound c : compounds()) {
-            if (c.site().id() == id) { return c; }
-        }
-        return null;
-    }
-
     /** Every site of the region: the camp, the refuge, then the stronghold and the raider yard. */
     public List<Site> sites() {
         List<Site> out = new ArrayList<>(4);
@@ -242,11 +234,8 @@ public final class SurvivorSites {
         return null;
     }
 
-    /** Plans one region; a plan without a district has no sites. */
+    /** Plans one region. */
     public static SurvivorSites of(long seed, DistrictPlan plan, UrbanWorldState state) {
-        if (plan.district == null) {
-            return new SurvivorSites(null, null, null, null);
-        }
         RouteCatalogue routes = state.routes(plan.rx, plan.rz);
         CompoundClaims claims = routes.claims();
         return new SurvivorSites(camp(seed, plan, state, routes), refuge(seed, plan, state, routes),

@@ -2,7 +2,6 @@ package com.veylon.world.urban;
 
 import com.veylon.item.Inventory;
 import com.veylon.item.ItemType;
-import com.veylon.util.Vec3i;
 import com.veylon.world.World;
 
 /**
@@ -81,14 +80,6 @@ public final class SurvivorStash {
             out.add(ItemType.BANDAGE, 1);
         }
         return out;
-    }
-
-    /** Whether a cell is one of a survivor site's stash containers. */
-    public static boolean isStash(World world, Vec3i position) {
-        if (world.urban == null) { return false; }
-        BuildingPlan building = world.urban.buildingAt(position.x(), position.z());
-        SurvivorSites.Site site = building == null ? null : SurvivorSites.owner(world.urban, building.id());
-        return site != null && site.stash().contains(position);
     }
 
     private static int share(int total, int parts, int index) {

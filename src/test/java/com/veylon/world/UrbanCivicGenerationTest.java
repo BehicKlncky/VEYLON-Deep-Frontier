@@ -76,16 +76,6 @@ class UrbanCivicGenerationTest {
         }
     }
 
-    private static boolean civicIn(World world, int cx, int cz) {
-        for (int x = cx * 16; x < cx * 16 + 16; x++) {
-            for (int z = cz * 16; z < cz * 16 + 16; z++) {
-                BuildingPlan b = world.urban.buildingAt(x, z);
-                if (b != null && !b.family().walkUp()) { return true; }
-            }
-        }
-        return false;
-    }
-
     private static void compareOrders(long seed, int x0, int z0) {
         List<int[]> chunks = new ArrayList<>();
         for (int z = z0; z < z0 + 6; z++) {

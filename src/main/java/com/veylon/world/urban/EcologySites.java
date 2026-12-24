@@ -110,11 +110,8 @@ public final class EcologySites {
                 && UrbanIds.parcelIndex(id) % ParcelPlan.SLOTS_PER_SUPERBLOCK == ID_SLOT;
     }
 
-    /** Plans a region's living sites; a plan without a district has none. */
+    /** Plans a region's living sites. */
     public static EcologySites of(long seed, DistrictPlan plan) {
-        if (plan.district == null) {
-            return new EcologySites(List.of(), List.of());
-        }
         List<GrowthSite> growth = plan.district == UrbanDistrict.QUARANTINE ? growth(seed, plan) : List.of();
         List<Slot> slots = new ArrayList<>();
         for (GrowthSite site : growth) {

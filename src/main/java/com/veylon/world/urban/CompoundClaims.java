@@ -91,7 +91,6 @@ public final class CompoundClaims {
 
     /** Plans one region. Only civic and industrial regions keep compounds. */
     public static CompoundClaims of(long seed, DistrictPlan district) {
-        if (district.district == null) { return NONE; }
         Claim stronghold = district.district == UrbanDistrict.CIVIC ? stronghold(seed, district) : null;
         Claim raiders = district.district == UrbanDistrict.INDUSTRIAL && raiderRegion(seed, district)
                 ? raiders(seed, district) : null;

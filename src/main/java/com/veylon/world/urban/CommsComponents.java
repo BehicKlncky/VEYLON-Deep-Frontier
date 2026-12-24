@@ -74,21 +74,21 @@ public final class CommsComponents {
         ContainerUse use = BuildingFurnishing.containerUse(b, f);
         boolean roof = UrbanIds.floorIndex(f.id()) == b.storeys();
         return switch (b.family()) {
-            case SECURITY -> use == ContainerUse.ARMORY_LOCKER && first(b, f, use, false) ? Kind.TRANSMITTER
+            case SECURITY -> use == ContainerUse.ARMORY_LOCKER && first(b, f, use) ? Kind.TRANSMITTER
                     : use == ContainerUse.UTILITY_LOCKER && roof ? Kind.ANTENNA : null;
-            case WAREHOUSE -> use == ContainerUse.TOOL_CHEST && first(b, f, use, false) ? Kind.CELLS : null;
-            case CLINIC -> use == ContainerUse.UTILITY_LOCKER && !roof && first(b, f, use, false) ? Kind.CELLS : null;
-            case OFFICE -> use == ContainerUse.UTILITY_LOCKER && (roof || first(b, f, use, false)) ? Kind.ANTENNA : null;
+            case WAREHOUSE -> use == ContainerUse.TOOL_CHEST && first(b, f, use) ? Kind.CELLS : null;
+            case CLINIC -> use == ContainerUse.UTILITY_LOCKER && !roof && first(b, f, use) ? Kind.CELLS : null;
+            case OFFICE -> use == ContainerUse.UTILITY_LOCKER && (roof || first(b, f, use)) ? Kind.ANTENNA : null;
             case SCHOOL -> use == ContainerUse.UTILITY_LOCKER && roof ? Kind.ANTENNA : null;
             default -> null;
         };
     }
 
-    /** True when {@code f} is the lowest-id container of its use below (or, for {@code roof}, on) the roof. */
-    private static boolean first(BuildingPlan b, Fixture f, ContainerUse use, boolean roof) {
+    /** True when {@code f} is the lowest-id container of its use below the roof. */
+    private static boolean first(BuildingPlan b, Fixture f, ContainerUse use) {
         for (Fixture o : b.fixtures()) {
             if (o.kind() != BuildingPlan.FixtureKind.CONTAINER || o.id() >= f.id()) { continue; }
-            if ((UrbanIds.floorIndex(o.id()) == b.storeys()) == roof && BuildingFurnishing.containerUse(b, o) == use) {
+            if (UrbanIds.floorIndex(o.id()) != b.storeys() && BuildingFurnishing.containerUse(b, o) == use) {
                 return false;
             }
         }

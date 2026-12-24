@@ -44,7 +44,6 @@ import java.util.Set;
 public final class TransitStation {
     /** Parcel slot station ids borrow; no planned parcel ever has it. */
     public static final int ID_SLOT = 7;
-    public static final int SPAN = 27;
     static final int ROOM = 0, PARTITION = 4, PLATFORM_LOW = 5, PLATFORM_HIGH = 16, STAIR_LOW = 17,
             STAIR_HIGH = 23, TOP = 24, LOW = -1, HIGH = 25;
     static final int PLATFORM_Y = TransitNetwork.FEET_Y + 1;
