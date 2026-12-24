@@ -161,6 +161,48 @@ class SurvivorSitesTest {
         }
     }
 
+    /**
+     * Every building of the near city asked about by itself, in a world where nobody has asked for
+     * the region's sites, answers what a search of the full list answers; and a building no site can
+     * hold is answered without a single building plan.
+     */
+    @Test
+    void oneBuildingIsAnsweredWithoutPlanningTheOtherSitesOfItsRegion() {
+        long seed = 20_260_731L;
+        World listed = new World(seed, WorldKind.CITY), asked = new World(seed, WorldKind.CITY);
+        Set<UrbanDistrict> districts = java.util.EnumSet.noneOf(UrbanDistrict.class);
+        int held = 0, free = 0;
+        for (int rz = -RANGE; rz <= RANGE; rz++) {
+            for (int rx = -RANGE; rx <= RANGE; rx++) {
+                DistrictPlan plan = asked.urban.regionPlan(rx, rz);
+                districts.add(plan.district);
+                List<SurvivorSites.Site> sites = listed.urban.sites(rx, rz).sites();
+                List<CompoundSites.Compound> compounds = listed.urban.sites(rx, rz).compounds();
+                CompoundClaims claims = asked.urban.routes(rx, rz).claims();
+                for (ParcelPlan p : plan.parcels()) {
+                    long id = UrbanIds.building(p.id(), 0);
+                    SurvivorSites.Site named = sites.stream().filter(s -> s.id() == id).findFirst().orElse(null);
+                    CompoundSites.Compound compound = compounds.stream().filter(c -> c.members().contains(id))
+                            .findFirst().orElse(null);
+                    boolean cellar = named != null && named.kind() == SurvivorSites.Kind.REFUGE;
+                    long before = asked.urban.planned().buildings();
+                    assertEquals(compound, SurvivorSites.compoundOf(asked.urban, id));
+                    assertEquals(cellar ? named : null, SurvivorSites.refugeOf(asked.urban, id));
+                    if (!claims.member(p.index()) && p.index() != asked.urban.routes(rx, rz).hiddenCellar()) {
+                        assertEquals(before, asked.urban.planned().buildings(), "no building planned to say no");
+                        free++;
+                    }
+                    assertEquals(named, SurvivorSites.resolve(asked.urban, id));
+                    SurvivorSites.Site owner = named != null ? named : compound == null ? null : compound.site();
+                    assertEquals(owner, SurvivorSites.owner(asked.urban, id));
+                    if (owner != null) { held++; }
+                }
+            }
+        }
+        assertEquals(java.util.EnumSet.allOf(UrbanDistrict.class), districts, "every district is asked");
+        assertTrue(held > 0 && free > 0, held + " buildings held by a site, " + free + " free");
+    }
+
     /** Beds, day cells, the safe cell, the entry and the stash: planned, standable, dry and inside the site. */
     private static void checkCells(BuildingPlan b, SurvivorSites.Site site) {
         Set<Vec3i> beds = new HashSet<>();

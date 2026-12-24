@@ -15,6 +15,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * The survivor sites in one planning region (urban milestone 16): who lives where,
@@ -39,6 +40,10 @@ import java.util.Set;
  * are all inside the site, so nothing ever sends a resident to a street or roof height. Resident
  * ids hang off the building with a stable slot ({@link UrbanIds#resident}); they never come from
  * a list order. Sites stamp no block: the buildings they occupy already exist.
+ *
+ * <p>Each site of a region is planned when it is first asked for, and a question about one building
+ * asks only for the site that building could be: which parcels a compound, the cellar and the camp's
+ * candidates take is known from the route catalogue, before any building is planned.
  */
 public final class SurvivorSites {
     public static final int MIN_CAMP = 3, MAX_CAMP = 6, MIN_REFUGE = 2, MAX_REFUGE = 5;
@@ -154,45 +159,123 @@ public final class SurvivorSites {
         "Viggo", "Wren"
     };
 
-    private final Site camp;
-    private final Site refuge;
-    private final CompoundSites.Compound stronghold;
-    private final CompoundSites.Compound raiders;
+    private final long seed;
+    private final int rx, rz;
+    /** Whose cached plans the sites are built from. */
+    private final UrbanWorldState state;
+    private final CompoundClaims claims;
+    /** The parcel of the region's sealed cellar, or -1. */
+    private final int hiddenCellar;
+    /** The parcels a camp is tried in, in hash order: at most {@value #CAMP_ATTEMPTS}. */
+    private final List<Integer> campCandidates;
+    private final Part<Site> camp = new Part<>();
+    private final Part<Site> refuge = new Part<>();
+    private final Part<CompoundSites.Compound> stronghold = new Part<>();
+    private final Part<CompoundSites.Compound> raiders = new Part<>();
 
-    private SurvivorSites(Site camp, Site refuge, CompoundSites.Compound stronghold, CompoundSites.Compound raiders) {
-        this.camp = camp;
-        this.refuge = refuge;
-        this.stronghold = stronghold;
-        this.raiders = raiders;
+    private SurvivorSites(long seed, DistrictPlan plan, UrbanWorldState state, RouteCatalogue routes) {
+        this.seed = seed;
+        this.rx = plan.rx;
+        this.rz = plan.rz;
+        this.state = state;
+        this.claims = routes.claims();
+        this.hiddenCellar = routes.hiddenCellar();
+        this.campCandidates = campCandidates(seed, plan, routes);
+    }
+
+    /** One site of the region, planned when it is first asked for; null is an answer and is kept too. */
+    private static final class Part<T> {
+        private boolean planned;
+        private T value;
+
+        T get(Supplier<T> planner) {
+            if (!planned) {
+                value = planner.get();
+                planned = true;
+            }
+            return value;
+        }
     }
 
     /** The region's camp, or null. */
-    public Site camp() { return camp; }
+    public Site camp() {
+        return camp.get(() -> campCandidates.isEmpty() ? null : camp(seed, state.regionPlan(rx, rz), state, campCandidates));
+    }
 
     /** The region's hidden refuge, or null. */
-    public Site refuge() { return refuge; }
+    public Site refuge() {
+        return refuge.get(() -> hiddenCellar < 0 ? null : refuge(seed, state.regionPlan(rx, rz), state, hiddenCellar));
+    }
 
     /** The region's guarded stronghold, or null. */
-    public CompoundSites.Compound stronghold() { return stronghold; }
+    public CompoundSites.Compound stronghold() {
+        return stronghold.get(() -> compound(claims.stronghold()));
+    }
 
     /** The region's raider yard, or null. */
-    public CompoundSites.Compound raiders() { return raiders; }
+    public CompoundSites.Compound raiders() {
+        return raiders.get(() -> compound(claims.raiders()));
+    }
 
-    /** The region's compounds: the stronghold first, then the raider yard. */
+    private CompoundSites.Compound compound(CompoundClaims.Claim claim) {
+        return claim == null ? null : CompoundSites.plan(seed, state.regionPlan(rx, rz), state, claim);
+    }
+
+    /** The region's compounds: the stronghold first, then the raider yard. Plans no camp and no refuge. */
     public List<CompoundSites.Compound> compounds() {
         List<CompoundSites.Compound> out = new ArrayList<>(2);
-        if (stronghold != null) { out.add(stronghold); }
-        if (raiders != null) { out.add(raiders); }
+        if (stronghold() != null) { out.add(stronghold()); }
+        if (raiders() != null) { out.add(raiders()); }
         return out;
     }
 
-    /** Every site of the region: the camp, the refuge, then the stronghold and the raider yard. */
+    /**
+     * Every site of the region: the camp, the refuge, then the stronghold and the raider yard. Plans
+     * them all, so a question about one building asks {@link #owner}, {@link #resolve},
+     * {@link #compoundOf} or {@link #refugeOf} instead.
+     */
     public List<Site> sites() {
         List<Site> out = new ArrayList<>(4);
-        if (camp != null) { out.add(camp); }
-        if (refuge != null) { out.add(refuge); }
+        if (camp() != null) { out.add(camp()); }
+        if (refuge() != null) { out.add(refuge()); }
         for (CompoundSites.Compound c : compounds()) { out.add(c.site()); }
         return out;
+    }
+
+    /**
+     * Whether nothing of the region is left to plan. For {@link CityLookAhead} alone, by way of
+     * {@link UrbanWorldState#holds}.
+     */
+    boolean allPlanned() {
+        return camp.planned && refuge.planned && stronghold.planned && raiders.planned;
+    }
+
+    /** The compound that claims a parcel, or null: no other compound of the region can hold it. */
+    private CompoundSites.Compound claimant(int parcel) {
+        if (claims.stronghold() != null && claims.stronghold().members().contains(parcel)) { return stronghold(); }
+        return claims.raiders() != null && claims.raiders().members().contains(parcel) ? raiders() : null;
+    }
+
+    /**
+     * The one site a building in this parcel could be, or null. The three kinds never share a parcel:
+     * a camp is tried in no claimed parcel and not in the cellar's, and only a residential region seals a
+     * cellar while only civic and industrial ones keep a compound.
+     */
+    private Site candidate(int parcel) {
+        CompoundSites.Compound compound = claimant(parcel);
+        if (compound != null) { return compound.site(); }
+        if (parcel == hiddenCellar) { return refuge(); }
+        return campCandidates.contains(parcel) ? camp() : null;
+    }
+
+    /** The sites of the region a building id belongs to, or null when it names no building of the planned city. */
+    private static SurvivorSites around(UrbanWorldState state, long building) {
+        if (state == null || !UrbanIds.isValid(building)
+                || UrbanIds.kind(building) != UrbanIds.Kind.BUILDING) {
+            return null;
+        }
+        int rx = UrbanIds.regionX(building), rz = UrbanIds.regionZ(building);
+        return CityPlanner.isPlannable(rx, rz) ? state.sites(rx, rz) : null;
     }
 
     /**
@@ -206,47 +289,38 @@ public final class SurvivorSites {
         return compound == null ? null : compound.site();
     }
 
-    /** The compound that holds a building, or null. */
+    /** The compound that holds a building, or null. Plans no other site of the region. */
     public static CompoundSites.Compound compoundOf(UrbanWorldState state, long building) {
-        if (state == null || !UrbanIds.isValid(building)
-                || UrbanIds.kind(building) != UrbanIds.Kind.BUILDING) {
-            return null;
-        }
-        int rx = UrbanIds.regionX(building), rz = UrbanIds.regionZ(building);
-        if (!CityPlanner.isPlannable(rx, rz)) { return null; }
-        for (CompoundSites.Compound c : state.sites(rx, rz).compounds()) {
-            if (c.members().contains(building)) { return c; }
-        }
-        return null;
+        SurvivorSites sites = around(state, building);
+        CompoundSites.Compound c = sites == null ? null : sites.claimant(UrbanIds.parcelIndex(building));
+        return c != null && c.members().contains(building) ? c : null;
     }
 
-    /** The site a building id names, or null when it names none. */
+    /** The hidden refuge a building is, or null. Plans no other site of the region. */
+    public static Site refugeOf(UrbanWorldState state, long building) {
+        SurvivorSites sites = around(state, building);
+        if (sites == null || UrbanIds.parcelIndex(building) != sites.hiddenCellar) { return null; }
+        Site refuge = sites.refuge();
+        return refuge != null && refuge.id() == building ? refuge : null;
+    }
+
+    /** The site a building id names, or null when it names none. Plans only the site it could be. */
     public static Site resolve(UrbanWorldState state, long id) {
-        if (state == null || !UrbanIds.isValid(id)
-                || UrbanIds.kind(id) != UrbanIds.Kind.BUILDING) {
-            return null;
-        }
-        int rx = UrbanIds.regionX(id), rz = UrbanIds.regionZ(id);
-        if (!CityPlanner.isPlannable(rx, rz)) { return null; }
-        for (Site s : state.sites(rx, rz).sites()) {
-            if (s.id() == id) { return s; }
-        }
-        return null;
+        SurvivorSites sites = around(state, id);
+        Site site = sites == null ? null : sites.candidate(UrbanIds.parcelIndex(id));
+        return site != null && site.id() == id ? site : null;
     }
 
-    /** Plans one region. */
+    /** One region's sites, none of them planned yet: what could be where, from the district and its routes. */
     public static SurvivorSites of(long seed, DistrictPlan plan, UrbanWorldState state) {
-        RouteCatalogue routes = state.routes(plan.rx, plan.rz);
-        CompoundClaims claims = routes.claims();
-        return new SurvivorSites(camp(seed, plan, state, routes), refuge(seed, plan, state, routes),
-                CompoundSites.plan(seed, plan, state, claims.stronghold()),
-                CompoundSites.plan(seed, plan, state, claims.raiders()));
+        return new SurvivorSites(seed, plan, state, state.routes(plan.rx, plan.rz));
     }
 
     // ---- the camp -------------------------------------------------------------------------
 
-    private static Site camp(long seed, DistrictPlan plan, UrbanWorldState state, RouteCatalogue routes) {
-        if (plan.district == UrbanDistrict.QUARANTINE) { return null; }
+    /** The held apartments a camp is tried in, lowest salted hash first, before any building is planned. */
+    private static List<Integer> campCandidates(long seed, DistrictPlan plan, RouteCatalogue routes) {
+        if (plan.district == UrbanDistrict.QUARANTINE) { return List.of(); }
         List<ParcelPlan> candidates = new ArrayList<>();
         for (ParcelPlan p : plan.parcels()) {
             RouteCatalogue.Expect e = routes.expected(p.index());
@@ -259,8 +333,12 @@ public final class SurvivorSites {
         }
         candidates.sort(Comparator.comparing((ParcelPlan p) -> UrbanHash.mix(seed, DOMAIN, UrbanSalts.SITE_CAMP,
                 p.id(), 0, 0), Long::compareUnsigned));
-        for (int i = 0; i < candidates.size() && i < CAMP_ATTEMPTS; i++) {
-            ParcelPlan p = candidates.get(i);
+        return candidates.stream().limit(CAMP_ATTEMPTS).map(ParcelPlan::index).toList();
+    }
+
+    private static Site camp(long seed, DistrictPlan plan, UrbanWorldState state, List<Integer> candidates) {
+        for (int index : candidates) {
+            ParcelPlan p = plan.parcel(index);
             BuildingPlan building = state.buildingAt(p.x0(), p.z0());
             // The finite repair can replace a held candidate with an intact one: only a held plan is a camp.
             if (building == null || building.variant() != BuildingPlan.Variant.OCCUPIED
@@ -414,9 +492,7 @@ public final class SurvivorSites {
 
     // ---- the hidden refuge -----------------------------------------------------------------
 
-    private static Site refuge(long seed, DistrictPlan plan, UrbanWorldState state, RouteCatalogue routes) {
-        int index = routes.hiddenCellar();
-        if (index < 0) { return null; }
+    private static Site refuge(long seed, DistrictPlan plan, UrbanWorldState state, int index) {
         ParcelPlan parcel = plan.parcel(index);
         BuildingPlan b = state.buildingAt(parcel.x0(), parcel.z0());
         Floor cellarFloor = b == null ? null : floor(b, -1);

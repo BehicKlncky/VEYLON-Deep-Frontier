@@ -61,7 +61,7 @@ public final class CityLookAhead implements LookAhead.Source {
                     switch (unit) {
                         case DISTRICT -> city.regionPlan(rx, rz);
                         case ROUTES -> city.routes(rx, rz);
-                        case SITES -> city.sites(rx, rz);
+                        case SITES -> city.sites(rx, rz).sites();
                         case VEHICLES -> city.vehicles(rx, rz);
                         case ECOLOGY -> city.ecology(rx, rz);
                         default -> EncounterAnchors.threatBudget(world, city.regionPlan(rx, rz));

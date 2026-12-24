@@ -264,8 +264,8 @@ public final class UrbanWorldState {
     }
 
     /**
-     * The survivor camp and hidden refuge of a region, planned once and cached.
-     * Pure, and rebuilt identically after eviction; the people's state lives elsewhere.
+     * The survivor sites of a region, cached; each is planned when it is first asked for. Pure, and
+     * rebuilt identically after eviction; the people's state lives elsewhere.
      */
     public SurvivorSites sites(int rx, int rz) {
         return survivorSites.get(UrbanIds.district(rx, rz), ignored -> SurvivorSites.of(seed, regionPlan(rx, rz), this));
@@ -377,17 +377,20 @@ public final class UrbanWorldState {
         return regionPlans.size();
     }
 
-    /** Whether a plan is cached, marking it as just used. For {@link CityLookAhead} alone. */
+    /** Whether a plan is cached whole, marking it as just used. For {@link CityLookAhead} alone. */
     boolean holds(CityLookAhead.Unit unit, long key) {
         return switch (unit) {
-            case DISTRICT -> regionPlans.holds(key);
-            case ROUTES -> routeCatalogues.holds(key);
-            case BUILDING -> buildingPlans.holds(key);
-            case SITES -> survivorSites.holds(key);
-            case SEGMENT -> transitSegments.holds(key);
-            case VEHICLES -> vehicleSites.holds(key);
-            case ECOLOGY -> ecologySites.holds(key);
-            case BUDGET -> threatBudgets.holds(key);
+            case DISTRICT -> regionPlans.held(key) != null;
+            case ROUTES -> routeCatalogues.held(key) != null;
+            case BUILDING -> buildingPlans.held(key) != null;
+            case SITES -> {
+                SurvivorSites sites = survivorSites.held(key);
+                yield sites != null && sites.allPlanned();
+            }
+            case SEGMENT -> transitSegments.held(key) != null;
+            case VEHICLES -> vehicleSites.held(key) != null;
+            case ECOLOGY -> ecologySites.held(key) != null;
+            case BUDGET -> threatBudgets.held(key) != null;
         };
     }
 

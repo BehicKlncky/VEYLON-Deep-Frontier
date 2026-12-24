@@ -59,11 +59,11 @@ public final class BoundedPlanCache<K, V> {
     }
 
     /**
-     * Whether a plan is cached, marking it as just used if it is; plans nothing. For
+     * The plan if it is cached, marking it as just used, or null; plans nothing. For
      * {@link CityLookAhead} alone: what is cached is an accident of time and may decide no outcome.
      */
-    boolean holds(K key) {
-        return entries.get(key) != null;
+    V held(K key) {
+        return entries.get(key);
     }
 
     public int size() {

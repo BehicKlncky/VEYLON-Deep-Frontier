@@ -177,10 +177,10 @@ public final class UrbanContainers {
      */
     public static boolean survivorOwned(World world, Planned plan) {
         if (plan.building.survivorOwned(plan.fixture)) { return true; }
-        SurvivorSites.Site site = SurvivorSites.owner(world.urban, plan.building.id());
-        if (site != null && site.kind().compound()) { return true; }
-        return site != null && site.kind() == SurvivorSites.Kind.REFUGE
-                && UrbanIds.parent(plan.fixture.id()) == site.room();
+        // A camp's storage is a held building's, answered above, so no camp is planned to ask.
+        if (SurvivorSites.compoundOf(world.urban, plan.building.id()) != null) { return true; }
+        SurvivorSites.Site refuge = SurvivorSites.refugeOf(world.urban, plan.building.id());
+        return refuge != null && UrbanIds.parent(plan.fixture.id()) == refuge.room();
     }
     private Entry player(Vec3i position, BlockType block) {
         if (entries.size() >= MAX_ENTRIES || nextPlayerId == Long.MIN_VALUE) { return null; }
