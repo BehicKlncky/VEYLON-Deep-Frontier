@@ -13,7 +13,7 @@ All paths below are relative to the repository root. Read `docs/PERFORMANCE_BENC
 - Rain: `src/test/java/com/veylon/engine/RainPerformanceTest.java`, run in its isolated worker through `rainPerformanceTest`.
 - Audio: relevant `*PerformanceTest` under `src/test/java/com/veylon/engine`; native submission additionally requires an audio QA run.
 - Ragdolls/fragments: allocation tests under `src/test/java/com/veylon/entity`; runtime capacity invariants live in `src/test/java/com/veylon/qa/RuntimeBoundsTest.java`.
-- Rendering/FPS: use a native `VEYLON_SMOKE` or deterministic scene/capture run. Headless tick timings do not measure rendering.
+- Rendering/FPS: use a native `VEYLON_SMOKE` run (`run`, or a packaged build) or a deterministic scene, tour or capture run (`VEYLON_SCENE`, for example `urban_performance`, which needs `runQa`). Headless tick timings do not measure rendering.
 
 ## Workflow
 

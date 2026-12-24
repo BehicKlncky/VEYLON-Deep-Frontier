@@ -20,11 +20,11 @@ All paths below are relative to the repository root. Read `build.gradle`, `.gith
 .\gradlew.bat releaseArtifacts --no-daemon --console=plain
 ```
 
-Use `./gradlew` on macOS. This task includes the portable build, tests/doclint, fat JAR and app-image ZIP; it does not run hardware-calibrated performance gates. Use `--rerun-tasks` when a fresh execution is needed for release evidence rather than relying on up-to-date outputs.
+Use `./gradlew` on macOS. This task includes the portable build, tests/doclint, fat JAR and app-image ZIP, and `checkShippedJars`, which fails when a shipped JAR holds a class of the QA source set (`src/qa`); it does not run hardware-calibrated performance gates. Use `--rerun-tasks` when a fresh execution is needed for release evidence rather than relying on up-to-date outputs.
 
 - Build on each target platform: Windows x64, macOS arm64, macOS x64. A Windows package does not validate a macOS package. Follow the workflow's archive checks for launcher, bundled runtime, native classifier and Java options.
 - Preserve `--enable-native-access=ALL-UNNAMED` and macOS `-XstartOnFirstThread`. macOS packaging intentionally offsets the internal bundle major version while restoring the public marketing version; do not normalize those two values to match.
-- Use the QA section of `docs/DEVELOPING.md` for relevant native smoke/captures. Record actual environment, commands and final results; separate checks that passed from checks unavailable on this host.
+- Use the QA section of `docs/DEVELOPING.md` for relevant native smoke/captures. The smoke (`VEYLON_SMOKE`) ships: run it on the fat JAR and the unpacked app image, each in an empty working directory of its own. Scenes, tours and frontend routes do not ship: play them from the source tree with `runQa`. Record actual environment, commands and final results; separate checks that passed from checks unavailable on this host.
 - Run performance gates when the release scope requires them, using `veylon-performance`. A portable build passing is not evidence that performance or native visual checks passed.
 - Confirm expected ZIP names in `build/distributions/` against the workflow and target version. Report local artifact paths and remaining platform checks.
 
