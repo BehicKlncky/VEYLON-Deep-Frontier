@@ -38,9 +38,14 @@ final class HeadlessCityFrame {
     /**
      * The frame's planning ahead of the traveller, after its chunks as in the game. Apart from
      * {@link #stream}, so that the work it does ahead is told from what chunk generation still plans
-     * on demand.
+     * on demand. The frame's chunks count as quick here, whatever the host, so it never yields.
      */
     static void lookAhead(Game g) {
-        g.streaming.lookAhead();
+        lookAhead(g, 0);
+    }
+
+    /** The same after chunks and meshes that took so long: past 4 ms the game may leave it to a later frame. */
+    static void lookAhead(Game g, long spentNanos) {
+        g.streaming.lookAheadAfter(spentNanos);
     }
 }

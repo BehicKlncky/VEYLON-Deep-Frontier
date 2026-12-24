@@ -138,6 +138,14 @@ public final class LookAhead {
         return queued;
     }
 
+    /** Whether a unit waits that the streamed square itself needs, not only the way ahead of it. */
+    public boolean lacksNow() {
+        for (int i = 0; i < queued; i++) {
+            if (ranks[i] >>> 48 == 0) { return true; }
+        }
+        return false;
+    }
+
     /** Units that threw in this world. For tests: a frame passes over them and nothing else tells. */
     public int failures() {
         return failures;

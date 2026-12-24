@@ -10,8 +10,8 @@ import java.util.List;
  * The frame's streaming step: generates the missing chunks nearest the player within the frame's
  * generation budget, lets a generated city drop its farthest chunks once it holds too many
  * ({@link ChunkRetention}), rebuilds the nearest dirty meshes within the meshing budget, then plans
- * ahead of the traveller with what time is left ({@link LookAhead}), and times it so city QA can
- * attribute a frame (urban milestone 24). It runs once a frame on the main
+ * a little ahead of the traveller unless the frame has been long already ({@link LookAhead}), and
+ * times it so city QA can attribute a frame (urban milestone 24). It runs once a frame on the main
  * thread, after the control and simulation step and before rendering.
  */
 final class ChunkStreaming {
@@ -21,9 +21,9 @@ final class ChunkStreaming {
     static final int MESH_PER_FRAME = 3;
 
     /** A frame whose chunks and meshes took this long leaves its planning ahead to a later one, */
-    private static final long YIELD_NANOS = 4_000_000;
+    static final long YIELD_NANOS = 4_000_000;
     /** but not for more frames in a row than this. */
-    private static final int MAX_YIELDS = 4;
+    static final int MAX_YIELDS = 4;
     /**
      * Planning ahead looks at least this many chunks round the player: the slow tick asks for the
      * sites and encounters of regions within 96 and 112 blocks at the shortest render distance too.
@@ -73,19 +73,28 @@ final class ChunkStreaming {
         generationNanos = meshStart - startedAt;
         meshNanos = end - meshStart;
         generatedTotal += generatedLastFrame;
-        if (end - startedAt < YIELD_NANOS || ++yields > MAX_YIELDS) {
-            yields = 0;
-            lookAhead();
-        }
+        lookAheadAfter(end - startedAt);
         aheadNanos = System.nanoTime() - end;
     }
 
     /**
-     * Plans a little of what the way ahead of the player will need. Free of GL, so a headless
-     * journey plays it too. A new world, made or loaded, starts it over; the wilderness, whose
-     * settlements are state and not plans, has nothing to plan ahead.
+     * Plans ahead at the end of a frame, or leaves it to a later one when the frame's chunks and
+     * meshes have taken long. It is not left while the streamed square itself still lacks a plan:
+     * the next chunks would build that one anyway, all they need of it in one frame. Free of GL, so
+     * a headless journey plays it too.
      */
-    void lookAhead() {
+    void lookAheadAfter(long spentNanos) {
+        if (spentNanos >= YIELD_NANOS && !ahead.lacksNow() && ++yields <= MAX_YIELDS) { return; }
+        yields = 0;
+        lookAhead();
+    }
+
+    /**
+     * Plans a little of what the way ahead of the player will need. A new world, made or loaded,
+     * starts it over; the wilderness, whose settlements are state and not plans, has nothing to plan
+     * ahead.
+     */
+    private void lookAhead() {
         World world = game.world;
         if (world != aheadIn) {
             aheadIn = world;

@@ -1184,11 +1184,12 @@ long journey keeps. Nothing in it is saved, and no generator, plan or codec chan
   projectile. A dropped chunk therefore behaves as one a load has not brought back yet.
   The wilderness, whose trees and structures cross chunk borders, keeps every chunk.
 - **Planning ahead** (0.9.2 milestone 06). A frame's streaming ends with
-  `ChunkStreaming.lookAhead`, which needs no GL, so headless journeys play it too.
+  `ChunkStreaming.lookAheadAfter`, which needs no GL, so headless journeys play it too.
   `world.LookAhead` is a queue of at most 256 units of pure planning work. It starts
   units until 1 ms has passed, always at least one, and never cuts one short; a frame
-  whose chunks and meshes took over 4 ms leaves it to a later frame, four times in a row
-  at most. `world.TravelWindow` tells its sources what is wanted: the streamed square,
+  whose chunks and meshes took 4 ms or more leaves it to a later frame, four times in a
+  row at most, and not while the streamed square itself lacks a plan, which the next
+  chunks would build anyway. `world.TravelWindow` tells its sources what is wanted: the streamed square,
   four chunk rows (64 blocks) ahead in the direction the player's position has been
   moving, and one ring for a turn. The sources are asked only when the player enters
   another chunk, turns, jumps or changes the render distance, or when a finished unit

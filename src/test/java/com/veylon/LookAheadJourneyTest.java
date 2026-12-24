@@ -9,6 +9,7 @@ import com.veylon.qa.RuntimeBudgetSnapshot;
 import com.veylon.save.SaveSeal;
 import com.veylon.save.SaveSystem;
 import com.veylon.settlement.Settlement;
+import com.veylon.world.Chunk;
 import com.veylon.world.LookAhead;
 import com.veylon.world.World;
 import com.veylon.world.WorldKind;
@@ -38,12 +39,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Planning ahead of a traveller through the generated city (0.9.2 milestone 06): the ticks and the
  * chunks of a journey find their plans made, and a journey without it ends in the same world. The
  * gates count plans and read no clock. Where they do, the queue's own clock is one that lets a
- * single unit run in a frame, which is the least it does on the slowest host.
+ * single unit run in a frame, which is the least it does on the slowest host in a frame that does
+ * not yield; {@link Late} says which frames count as too long to plan ahead in.
  */
 class LookAheadJourneyTest {
     private static final long SEED = 20260731L;
     private static final float CRUISE_Y = 90f, STREET_Y = UrbanDatum.STREET_Y + 1;
     private static final int SECOND = 60;
+
+    /** The frames of a journey whose chunks and meshes count as having taken longer than planning ahead waits for. */
+    private enum Late { NEVER, WITH_CHUNKS, ALWAYS }
 
     /** Where a journey is after so many blocks. */
     private interface Way {
@@ -129,8 +134,35 @@ class LookAheadJourneyTest {
         journey("near turning", 7L, 4, fast, Way.turning(256), 62);
     }
 
-    /** After the first second, which streams what the world's making left out of the view. */
+    /**
+     * On a host whose frames are long the queue gets one frame in five, but every frame while the
+     * streamed square lacks a plan. While a wide first view fills, that keeps the chunks from planning
+     * for themselves; where every frame is long the way ahead falls behind, and the ticks still wait
+     * for nothing.
+     */
+    @Test
+    void framesThatAreLongAlreadyLeaveLittleToTheChunksAndNothingToTheTicks() {
+        float fast = PlayerMovementSystem.FLY_FAST_SPEED;
+        journey("yielding diagonal", SEED, 6, fast, Way.straight(1, -1), 62, Late.WITH_CHUNKS, 2, 10);
+        journey("yielding wide straight", 7L, 10, fast, Way.straight(1, 0), 62, Late.WITH_CHUNKS, 2, 20);
+        journey("yielding wide diagonal", SEED, 10, fast, Way.straight(1, -1), 62, Late.WITH_CHUNKS, 2, 20);
+        journey("late diagonal", SEED, 6, fast, Way.straight(1, -1), 62, Late.ALWAYS, 2, 10);
+        journey("late wide diagonal", SEED, 10, fast, Way.straight(1, -1), 62, Late.ALWAYS, 6, 100);
+    }
+
+    /** No frame long; its chunks plan at most two buildings, and nothing at the usual render distances. */
     private static void journey(String label, long seed, int renderDistance, float pace, Way way, int seconds) {
+        journey(label, seed, renderDistance, pace, way, seconds, Late.NEVER, 2, renderDistance <= 6 ? 0 : 20);
+    }
+
+    /**
+     * After the first second, which streams what the world's making left out of the view.
+     *
+     * @param aFrame the buildings one frame's chunks may plan
+     * @param inAll  the buildings all of them may; none allows no other plan either
+     */
+    private static void journey(String label, long seed, int renderDistance, float pace, Way way, int seconds,
+                                Late late, int aFrame, int inAll) {
         Counting g = new Counting();
         g.streaming.ahead = oneUnitAFrame();
         g.renderer.settings.renderDistance = renderDistance;
@@ -148,9 +180,10 @@ class LookAheadJourneyTest {
             PlanCounts before = g.world.urban.planned();
             HeadlessCityFrame.play(g, x0 + way.x(gone), CRUISE_Y, z0 + way.z(gone));
             PlanCounts played = g.world.urban.planned();
-            HeadlessCityFrame.stream(g);
+            int made = HeadlessCityFrame.stream(g);
             PlanCounts streamed = g.world.urban.planned();
-            HeadlessCityFrame.lookAhead(g);
+            boolean tooLong = late == Late.ALWAYS || late == Late.WITH_CHUNKS && made > 0;
+            HeadlessCityFrame.lookAhead(g, tooLong ? ChunkStreaming.YIELD_NANOS : 0);
             PlanCounts planned = g.world.urban.planned().since(streamed);
             elsewhere = elsewhere.plus(played.since(before));
             inGeneration = inGeneration.plus(streamed.since(played));
@@ -164,11 +197,72 @@ class LookAheadJourneyTest {
         System.out.println("[look-ahead] " + what);
         assertEquals(PlanCounts.NONE, g.inTicks, "no slow or medium tick plans anything, " + what);
         assertEquals(PlanCounts.NONE, elsewhere, "nor does the rest of the step, " + what);
-        assertTrue(most <= 2, "a frame's chunks planned " + most + " buildings, " + what);
-        if (renderDistance <= 6) { assertEquals(PlanCounts.NONE, inGeneration, "the chunks find every plan made, " + what); }
+        assertTrue(most <= aFrame, "a frame's chunks planned " + most + " buildings, " + what);
+        assertTrue(inGeneration.buildings() <= inAll, "the chunks planned " + inGeneration.buildings() + " buildings, " + what);
+        if (inAll == 0) { assertEquals(PlanCounts.NONE, inGeneration, "the chunks find every plan made, " + what); }
         assertTrue(inAhead.buildings() > 30 && inAhead.sites() > 0, "the way was unseen: " + what);
         RuntimeBudgetSnapshot snap = RuntimeBudgetSnapshot.capture(g);
         assertTrue(snap.withinHardLimits(), snap.occupancySummary());
+    }
+
+    // ---- when it runs ------------------------------------------------------------------------
+
+    /** Work without end, one unit a frame, so many steps ahead; counts its units. */
+    private static int[] endless(Game g, int steps) {
+        g.streaming.ahead = oneUnitAFrame();
+        HeadlessCityFrame.lookAhead(g); // the city's own source gives way to this one
+        int[] planned = {0};
+        LookAhead.Kind kind = new LookAhead.Kind() {
+            @Override public boolean ready(long key) { return key < planned[0]; }
+            @Override public boolean plan(long key) {
+                planned[0]++;
+                return false;
+            }
+        };
+        g.streaming.ahead.begin(List.of((window, queue) -> {
+            for (long key = 0; key < 100; key++) { queue.offer(kind, key, steps, 0); }
+        }));
+        HeadlessCityFrame.lookAhead(g); // the first unit, and the list of the others
+        assertEquals(1, planned[0]);
+        return planned;
+    }
+
+    @Test
+    void aLongFrameLeavesPlanningAheadToALaterOneFourTimesInARowAtMost() {
+        Game g = city(new Game(), SEED, GameMode.CREATIVE);
+        int[] planned = endless(g, 1);
+        for (int f = 0; f < 5; f++) { HeadlessCityFrame.lookAhead(g, ChunkStreaming.YIELD_NANOS - 1); }
+        assertEquals(6, planned[0], "a frame just short enough always plans");
+        for (int round = 1; round <= 3; round++) {
+            for (int f = 0; f < 4; f++) { HeadlessCityFrame.lookAhead(g, ChunkStreaming.YIELD_NANOS); }
+            assertEquals(5 + round, planned[0], "four long frames in a row plan nothing");
+            HeadlessCityFrame.lookAhead(g, ChunkStreaming.YIELD_NANOS);
+            assertEquals(6 + round, planned[0], "the fifth does");
+        }
+        HeadlessCityFrame.lookAhead(g, ChunkStreaming.YIELD_NANOS);
+        HeadlessCityFrame.lookAhead(g, 0);
+        for (int f = 0; f < 4; f++) { HeadlessCityFrame.lookAhead(g, ChunkStreaming.YIELD_NANOS); }
+        assertEquals(10, planned[0], "a frame that plans starts the count over");
+    }
+
+    @Test
+    void aLongFrameStillPlansWhatTheStreamedSquareLacks() {
+        Game g = city(new Game(), SEED, GameMode.CREATIVE);
+        int[] planned = endless(g, 0);
+        for (int f = 0; f < 10; f++) { HeadlessCityFrame.lookAhead(g, 10 * ChunkStreaming.YIELD_NANOS); }
+        assertEquals(11, planned[0]);
+    }
+
+    /** With every chunk there and none to mesh the game's own streaming step touches no GL, so it runs here. */
+    @Test
+    void theGamesStreamingStepPlansAhead() {
+        Game g = city(new Game(), SEED, GameMode.CREATIVE);
+        g.world.ensureChunks((int) g.player.pos.x, (int) g.player.pos.z, ChunkStreaming.generationRadius(g.renderer.renderRadius()), 10_000);
+        for (Chunk c : g.world.loadedChunks()) { c.dirty = false; }
+        PlanCounts before = g.world.urban.planned();
+        // One frame in five plans at the least, however slow the host.
+        for (int f = 0; f < 200; f++) { g.streaming.frame(); }
+        assertTrue(g.world.urban.planned().since(before).buildings() > 0, "nothing but the look-ahead plans here");
     }
 
     // ---- the same world ----------------------------------------------------------------------
@@ -298,7 +392,7 @@ class LookAheadJourneyTest {
     void aPlanThatFailsAheadDoesNotEndTheGame() {
         Game g = city(new Game(), SEED, GameMode.CREATIVE);
         int[] tried = {0};
-        g.streaming.lookAhead();
+        HeadlessCityFrame.lookAhead(g);
         LookAhead.Kind broken = new LookAhead.Kind() {
             @Override public boolean ready(long key) { return false; }
             @Override public boolean plan(long key) {
