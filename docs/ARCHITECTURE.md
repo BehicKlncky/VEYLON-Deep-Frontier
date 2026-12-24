@@ -1398,7 +1398,10 @@ floor. It validates the pure ground-floor plan and that each claim names a plann
 storey. Load replaces it without restocking, and missing/corrupt sections reject
 before publication. Respawn wakes the survivor at home first (see "Refuges, salvage
 and fortification"). Failing that it checks actual loaded colliders/support at y=41 in
-at most 4,225 cells within 32 blocks of the saved anchor, refusing if none is safe. It
+at most 4,225 cells within 32 blocks of the saved anchor. When every one of them is built
+over, the survivor wakes on the lowest place to stand above them, in the nearest column
+that has one, and the log says so; with no such place either, at the anchor itself. A
+respawn never fails, since a survivor left dead would only get the death card again. It
 retains the existing carried-inventory death policy.
 
 ### Urban infected encounters

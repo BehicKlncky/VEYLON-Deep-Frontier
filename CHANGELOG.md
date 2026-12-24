@@ -23,6 +23,12 @@ All notable user-facing changes to VEYLON: Deep Frontier are recorded here.
   `VEYLON_SCENE`, `VEYLON_FRONTEND` or `VEYLON_QA_SET_OPTIONS` set ignores them and
   prints one line that says so. The smoke test, `VEYLON_SMOKE`, is still in every build.
 
+### Fixed
+
+- Dying in a city whose ground floor is built over all around your refuge no longer
+  leaves you dead with the death card coming back every three seconds. You wake above
+  the blocks, and the log says so.
+
 ## [0.9.1] - 2026-11-27
 
 ### Added
