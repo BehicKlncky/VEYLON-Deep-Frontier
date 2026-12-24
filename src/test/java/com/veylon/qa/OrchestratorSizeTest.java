@@ -51,10 +51,11 @@ class OrchestratorSizeTest {
     private static final Map<String, Integer> BUDGETS = new LinkedHashMap<>(Map.of(
             "com/veylon/Game.java", 1_000,
             "com/veylon/QaHarness.java", 1_500,
-            "com/veylon/save/SaveSystem.java", 1_800,
+            "com/veylon/save/SaveSystem.java", 1_300,
             "com/veylon/settlement/SettlementManager.java", 1_500,
             "com/veylon/ai/FactionSystem.java", 1_400,
-            "com/veylon/world/WorldGenerator.java", 1_300));
+            "com/veylon/world/World.java", 920,
+            "com/veylon/world/WorldGenerator.java", 1_200));
 
     @Test
     void theOrchestratorAndTheLargestClassesStayWithinTheirLineBudgets() throws IOException {
