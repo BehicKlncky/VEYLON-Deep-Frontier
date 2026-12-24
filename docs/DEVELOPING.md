@@ -1141,9 +1141,13 @@ its reasons are in the
    world its predicate names and fail the load in `finishLoad` without it, or
    write it only when it holds something and let absence mean exactly "nothing".
    A city section applies to every city: ask `g.world.urban != null`.
-3. Let the writer read its own bytes back through the reader's checks before
-   returning them, and hold the read in `V3ExtensionSections.read` until the
-   sections it cross-checks are in, so the order sections appear in never matters.
+3. Let the writer parse its own bytes with the reader's checks before returning
+   them (a ledger of thousands of rows may pass each live record through the
+   reader's row check instead, as containers and population do). Ask `PlanFacts`
+   what the planners say of a place, and add its cell, building or site to
+   `UrbanLoadOrder` through the section's `names`. Hold the read in
+   `V3ExtensionSections.read` until the sections it cross-checks are in, so the
+   order sections appear in never matters.
 4. Add the fact to the integrated fixture (`IntegratedCityFixture.build` and
    `describe`) and the section to `UrbanSaveCorruptionTest.COUNT_AT` with the
    offset of its first count. Every round trip, revisit order, live-world load and

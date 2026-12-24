@@ -538,9 +538,18 @@ introduced the decision, and they keep their values because changing one would
 regenerate every city.
 
 City state lives in stable-id sections of the extension envelope, each with its own
-version, bounded counts and an explicit meaning when absent. The writer of every
-city section reads its own bytes back with the load's checks before the save is
-published. Sections are read in any order: those that cross-check others are
+version, bounded counts and an explicit meaning when absent. What a writer checks
+before the save is published differs by section:
+
+- `urban.sites`, `urban.compounds`, `urban.fortifications`, `urban.utilities`,
+  `urban.missions` and `urban.refuges` parse the bytes they wrote with the load's
+  checks.
+- `urban.containers` and `urban.population` pass every live record through the
+  checks the reader applies to its row, and parse no bytes.
+- `urban.discovery`, `urban.visits` and `world.fixtures` check their counts, and
+  `urban.meta` that the world's revisions are resolved.
+
+Sections are read in any order: those that cross-check others are
 held until every section is in (urban package 25 loads them shuffled).
 
 | Section | Version | Written by | When absent | Bounds |
@@ -571,18 +580,29 @@ contradiction between sections and a file over 128 MiB each fail the whole load.
 So does a section id this build does not know, since only another build could
 have written it (D-18). A load over a live world is first proved on a throwaway
 `Game`, so a refused load changes nothing in the session and never touches the
-file.
+file. The second pass takes over the plans and `PlanFacts` of the first
+(`UrbanWorldState.takePlans`): both are functions of the seed, so it plans again
+only what the caches had dropped.
+
+Before a city's block edits are applied, `UrbanLoadOrder` looks ahead at the places
+the sections name and plans them region by region, so that a save naming more
+regions than the caches hold does not plan a region once per section. It judges and
+restores nothing: every record still passes its section's checks, and edits are
+applied in the file's order. It is skipped when the checksum does not match.
 
 Saves are published from a sibling temporary file only after the whole payload
-is written, flushed and checked. Besides each section's own read-back, the core
+is written, flushed and checked. Besides the sections' checks above, the core
 writer refuses any count its reader bounds (4,000,000 block edits, 100,000
 general entries, 32,768 city crates, the inventory size) and any file over the
 128 MiB a load reads, since publishing either would replace the last good save
 with one nothing can open. A failed save, including a failed final replacement,
 keeps the previous file byte for byte and leaves no temporary file
-(`CorruptSaveResilienceTest`). The writers' read-back re-plans the places their
-rows name when the bounded plan caches have dropped them (urban D-246); it is
-kept as the guard on the last good save (urban D-250).
+(`CorruptSaveResilienceTest`). The writers' checks are the guard on the last good
+save (urban D-250). They compare each record with what the planners say of its
+place, which `world.urban.PlanFacts` keeps after the plans have left their caches,
+so a save does not plan the city explored again. Only a planner's answer is kept,
+never a value from a record, and a record that contradicts its fact still refuses
+the save (`PlanFactsSaveTest`).
 
 A city's facts survive complete round trips (`UrbanIntegratedSaveTest`): its
 extension sections are written again byte for byte after a load. The core's
@@ -1185,10 +1205,12 @@ long journey keeps. Nothing in it is saved, and no generator, plan or codec chan
 - **Caches.** `EncounterAnchors` keeps each region's threat budget in
   `UrbanWorldState.threatBudget` (24 regions, rebuilt identically); the encounter
   director asked for it once per parcel. The snapshot reports `threatBudgets`, and
-  `chunks={retained,unloaded}` in its occupancy line.
+  `chunks={retained,unloaded}` in its occupancy line. `UrbanWorldState.facts`
+  (`PlanFacts`) keeps the few numbers a save compares its records with, bounded by
+  the ledgers it describes and reported as `planFacts`; `forgetPlans` leaves it.
 - **QA.** `runQa` with `VEYLON_SCENE=urban_performance` (`UrbanPerformanceQaScene`)
-  reports measured legs; `cityPerformanceTest` runs `UrbanCityPerformanceTest` in its own worker under a
-  2 GiB heap.
+  reports measured legs; `cityPerformanceTest` runs `UrbanCityPerformanceTest` in its
+  own worker under a 2 GiB heap.
 
 ### Doors, windows and urban fixtures
 
