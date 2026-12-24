@@ -15,6 +15,7 @@ import com.veylon.world.urban.PlanVolume;
 import com.veylon.world.urban.SuperblockPlan;
 import com.veylon.world.urban.UrbanDatum;
 import com.veylon.world.urban.UrbanDistrict;
+import com.veylon.world.urban.UrbanIds;
 import com.veylon.world.urban.UrbanOverlay;
 import com.veylon.world.urban.UrbanSpecies;
 import com.veylon.world.urban.UrbanSurface;
@@ -24,7 +25,10 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -163,21 +167,34 @@ class UrbanDistrictGenerationTest {
 
     @Test
     void eachDistrictSpendsItsThreatBudgetOnUnheldBuildings() {
+        Map<BuildingPlan.Family, Integer> guards = new EnumMap<>(BuildingPlan.Family.class);
         for (long seed : new long[]{SEED, -4242L, 7L}) {
             World world = new World(seed, GEN);
             for (UrbanDistrict district : UrbanDistrict.values()) {
                 DistrictPlan plan = region(world, district);
                 DistrictRules.Profile rules = DistrictRules.of(district);
                 int anchors = 0;
+                boolean securedMissed = false, otherGuarded = false;
                 for (ParcelPlan parcel : plan.parcels()) {
-                    for (EncounterAnchors.Anchor anchor : EncounterAnchors.forParcel(world, parcel)) {
+                    BuildingPlan building = world.urban.buildingAt(parcel.x0(), parcel.z0());
+                    boolean secured = building.family() == BuildingPlan.Family.CLINIC
+                            || building.family() == BuildingPlan.Family.SECURITY;
+                    List<EncounterAnchors.Anchor> own = EncounterAnchors.forParcel(world, parcel);
+                    securedMissed |= secured && own.isEmpty() && building.variant() != BuildingPlan.Variant.OCCUPIED;
+                    otherGuarded |= !secured && !own.isEmpty();
+                    for (EncounterAnchors.Anchor anchor : own) {
                         assertEquals(anchor, EncounterAnchors.resolve(world, anchor.id()));
-                        BuildingPlan building = world.urban.buildingAt(parcel.x0(), parcel.z0());
                         assertEquals(building.id(), anchor.building());
                         assertNotEquals(BuildingPlan.Variant.OCCUPIED, building.variant(), "held buildings have none");
+                        if (secured && anchor.indoor()) {
+                            assertEquals(0, UrbanIds.roomIndex(anchor.id()), building.family() + " guards its lobby");
+                            guards.merge(building.family(), 1, Integer::sum);
+                        }
                         anchors++;
                     }
                 }
+                assertFalse(securedMissed && otherGuarded, "seed " + seed + " " + district
+                        + ": the budget serves clinics and security posts before any other building");
                 // The region's station and the quarantine's Veilmaws spend shares of the same budget.
                 anchors += EncounterAnchors.forStation(world, plan.rx, plan.rz).size();
                 for (int sb = 0; sb < 16; sb++) {
@@ -188,6 +205,8 @@ class UrbanDistrictGenerationTest {
                 assertTrue(anchors >= rules.threatMin() - 1, district + " budget spent: " + anchors);
             }
         }
+        assertEquals(EnumSet.of(BuildingPlan.Family.CLINIC, BuildingPlan.Family.SECURITY), guards.keySet(),
+                "both kinds of guarded building were met");
     }
 
     /** Whether a column lies under one of its region's growth carpets (the city's ecology, milestone 15). */

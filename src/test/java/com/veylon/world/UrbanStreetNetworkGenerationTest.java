@@ -3,10 +3,13 @@ package com.veylon.world;
 import com.veylon.world.urban.CityPlanner;
 import com.veylon.world.urban.DistrictPlan;
 import com.veylon.world.urban.ParcelPlan;
+import com.veylon.world.urban.RouteCatalogue;
+import com.veylon.world.urban.TransitNetwork;
 import com.veylon.world.urban.UrbanDatum;
 import com.veylon.world.urban.UrbanIds;
 import com.veylon.world.urban.UrbanSurface;
 import com.veylon.world.urban.UrbanSurfaceMaterials;
+import java.util.ArrayDeque;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -26,10 +29,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The city as chunks, through {@code World.getOrCreateChunk}: generation order changes nothing, no
- * wilderness feature reaches it, plan queries never generate a chunk and answer the ground rather
- * than the column top, and beyond the regions ids can name the city is the flat datum (DESIGN §11
- * determinism criteria).
+ * The city as chunks, through {@code World.getOrCreateChunk}: generation order changes nothing, the
+ * streets round the spawn are walkable and join it, no wilderness feature reaches the city, plan
+ * queries never generate a chunk and answer the ground rather than the column top, and beyond the
+ * regions ids can name the city is the flat datum (DESIGN §11 determinism criteria).
  */
 class UrbanStreetNetworkGenerationTest {
 
@@ -123,13 +126,90 @@ class UrbanStreetNetworkGenerationTest {
         return chunks;
     }
 
+    // ---- the streets as ground to walk ------------------------------------
+
+    @Test
+    void theStarterAreaHasAConnectedWalkableStreetNetwork() {
+        for (long seed : SEEDS) {
+            World world = new World(seed, World.GEN_URBAN_ECONOMY);
+            int[] spawn = world.urban.spawnColumn();
+            int sx = spawn[0], sz = spawn[1];
+            assertEquals(UrbanSurface.COURTYARD_PATH, world.urban.surfaceAt(sx, sz), "seed " + seed);
+            int radius = 7;
+            int x0 = (Math.floorDiv(sx, Chunk.SX) - radius) * Chunk.SX;
+            int z0 = (Math.floorDiv(sz, Chunk.SZ) - radius) * Chunk.SZ;
+            int size = (2 * radius + 1) * Chunk.SX;
+            for (int[] at : window(Math.floorDiv(x0, Chunk.SX), Math.floorDiv(z0, Chunk.SZ), 2 * radius + 1)) {
+                world.getOrCreateChunk(at[0], at[1]);
+            }
+            boolean[] reached = walk(world, sx, sz, x0, z0, size);
+            int streets = 0, parcels = 0;
+            boolean east = false, west = false, north = false, south = false;
+            for (int lz = 0; lz < size; lz++) {
+                for (int lx = 0; lx < size; lx++) {
+                    int x = x0 + lx, z = z0 + lz;
+                    UrbanSurface surface = world.urban.surfaceAt(x, z);
+                    parcels += surface.parcel ? 1 : 0;
+                    if (surface.publicWalkable && !walkable(world, x, z)) {
+                        // Only a wreck in the lane or a station's stair opening takes public ground.
+                        assertTrue(world.urban.wreckAt(x, STREET + 1, z) != null || world.urban.stationAt(x, z) != null,
+                                "public ground is walkable at " + x + "," + z + " (seed " + seed + ")");
+                        continue;
+                    }
+                    if (!surface.street) { continue; }
+                    streets++;
+                    assertTrue(reached[lz * size + lx], "street cell " + x + "," + z
+                            + " is cut off from the spawn (seed " + seed + ")");
+                    east |= x - sx >= 96;
+                    west |= sx - x >= 96;
+                    south |= z - sz >= 96;
+                    north |= sz - z >= 96;
+                }
+            }
+            assertTrue(streets > 10_000 && parcels > 10_000, "a city, not a placeholder");
+            assertTrue(east && west && north && south, "the network reaches 96 blocks every way");
+        }
+    }
+
+    /** Breadth-first over generated, walkable, public ground; parcels are never crossed. */
+    private static boolean[] walk(World world, int sx, int sz, int x0, int z0, int size) {
+        boolean[] seen = new boolean[size * size];
+        ArrayDeque<int[]> queue = new ArrayDeque<>();
+        seen[(sz - z0) * size + (sx - x0)] = true;
+        queue.add(new int[]{sx, sz});
+        int[][] steps = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!queue.isEmpty()) {
+            int[] at = queue.poll();
+            for (int[] step : steps) {
+                int x = at[0] + step[0], z = at[1] + step[1];
+                int lx = x - x0, lz = z - z0;
+                if (lx < 0 || lz < 0 || lx >= size || lz >= size || seen[lz * size + lx]) { continue; }
+                if (world.urban.surfaceAt(x, z).publicWalkable && walkable(world, x, z)) {
+                    seen[lz * size + lx] = true;
+                    queue.add(new int[]{x, z});
+                }
+            }
+        }
+        return seen;
+    }
+
+    /** Solid ground at the datum and two clear cells for the 1.8-block player above it. */
+    private static boolean walkable(World world, int x, int z) {
+        return world.isColumnLoaded(x, z) && world.getBlock(x, STREET, z).solid
+                && !world.getBlock(x, STREET + 1, z).solid && !world.getBlock(x, STREET + 2, z).solid;
+    }
+
     // ---- no wilderness, and the queries -----------------------------------
 
     @Test
     void theCityAddsNoWildernessFeatures() {
-        // Ores, resonant cores and basalt are the wilderness's own: no layer of the city stamps one.
+        // Blocks no layer of the city stamps: the wilderness's ores, relics, cave growth and weathered or
+        // camp ground. Water is not among them: the flooded district and its tunnels hold it.
         Set<BlockType> wild = EnumSet.of(BlockType.COAL_ORE, BlockType.COPPER_ORE, BlockType.IRON_ORE,
-                BlockType.SALTPETER_ORE, BlockType.SULFUR_ORE, BlockType.RUIN_CORE, BlockType.BASALT);
+                BlockType.SALTPETER_ORE, BlockType.SULFUR_ORE, BlockType.RUIN_CORE, BlockType.BASALT,
+                BlockType.DIRT, BlockType.SNOW, BlockType.ICE, BlockType.ASH, BlockType.BONE_PILE,
+                BlockType.RUIN_STONE, BlockType.CRATE, BlockType.GLOW_FUNGUS, BlockType.SCRAP_BLOCK,
+                BlockType.POD_HULL, BlockType.BERRY_BUSH, BlockType.HERB_PLANT);
         for (long seed : new long[]{SEEDS[0], SEEDS[3]}) {
             World world = new World(seed, World.GEN_URBAN_ECONOMY);
             for (int[] at : window(-6, -6, 13)) {
@@ -156,9 +236,14 @@ class UrbanStreetNetworkGenerationTest {
                     for (int lz = 0; lz < Chunk.SZ; lz++) {
                         int x = chunk.cx * Chunk.SX + lx;
                         int z = chunk.cz * Chunk.SZ + lz;
+                        boolean parcel = world.urban.parcelAt(x, z) != null;
                         for (int y = 0; y < Chunk.SY; y++) {
                             BlockType block = chunk.get(lx, y, lz);
                             assertFalse(wild.contains(block), block + " at " + x + "," + y + "," + z);
+                            if (y < STREET && !parcel && block != UrbanSurfaceMaterials.FILL) {
+                                assertTrue(underground(world, x, y, z, block),
+                                        "no cave or ore in the fill: " + block + " at " + x + "," + y + "," + z);
+                            }
                             if (block == UrbanSurfaceMaterials.TRUNK) {
                                 assertTrue(trunks.contains(World.key(x, z)), "unplanned trunk at " + x + "," + z);
                             }
@@ -168,6 +253,15 @@ class UrbanStreetNetworkGenerationTest {
             }
         }
     }
+
+    /** The two layers that open the fill outside a parcel: the transit network and the service passages. */
+    private static boolean underground(World world, int x, int y, int z, BlockType block) {
+        if (TransitNetwork.blockAt(world.urban::segment, x, y, z) == block) { return true; }
+        RouteCatalogue routes = world.urban.routes(Math.floorDiv(x, 256), Math.floorDiv(z, 256));
+        return y >= RouteCatalogue.SERVICE_Y - 1 && routes.corridors().stream().anyMatch(c ->
+                x >= c.x0() - 1 && x <= c.x1() + 1 && z >= c.z0() - 1 && z <= c.z1() + 1);
+    }
+
     @Test
     void groundAndRoofQueriesComeFromThePlanNotTheColumnTop() {
         World world = new World(SEEDS[0], World.GEN_URBAN_ECONOMY);

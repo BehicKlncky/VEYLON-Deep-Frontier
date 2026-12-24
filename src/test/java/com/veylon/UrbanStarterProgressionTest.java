@@ -230,6 +230,49 @@ class UrbanStarterProgressionTest {
         assertFalse(UrbanBootstrap.safe(g.world, home.offset(0, -4, 0)));
     }
 
+    @Test
+    void withNoRefugeLeftDeathWakesOnSafeGroundNearestTheStarterRefuge() {
+        Game g = session(7, GameMode.SURVIVAL);
+        Vec3i anchor = g.world.urban.refugeAnchor;
+        UrbanRefuges refuges = g.world.urban.refuges;
+        refuges.remove(refuges.homeFloor()); // given up at its bed
+        assertNull(refuges.home());
+        g.player.dead = true;
+        g.respawn();
+        assertFalse(g.player.dead, "a survivor without a refuge still wakes");
+        assertEquals(anchor.x() + .5f, g.player.pos.x, 1e-4f, "at the starter bed");
+        assertEquals(anchor.z() + .5f, g.player.pos.z, 1e-4f);
+
+        // Its floor gone: the nearest supported ground-floor cell, never a roof, a basement or a hole.
+        g.world.setBlock(anchor.x(), anchor.y() - 1, anchor.z(), BlockType.AIR, true);
+        g.player.dead = true;
+        g.respawn();
+        assertFalse(g.player.dead);
+        assertEquals(41.05f, g.player.pos.y, .001f);
+        Vec3i woke = new Vec3i((int) Math.floor(g.player.pos.x), 41, (int) Math.floor(g.player.pos.z));
+        assertNotEquals(anchor, woke);
+        assertTrue(UrbanBootstrap.safe(g.world, woke));
+        assertEquals(1, Math.max(Math.abs(woke.x() - anchor.x()), Math.abs(woke.z() - anchor.z())), "beside the bed: " + woke);
+    }
+
+    @Test
+    void aHomeWithNoSafeCellLeftFallsBackToTheStarterRefuge() {
+        Game g = session(7, GameMode.SURVIVAL);
+        BuildingPlan b = UrbanStarterSite.of(g.world.urban).refuge();
+        BuildingPlan.Floor ground = b.floors().stream().filter(f -> f.index() == 0).findFirst().orElseThrow();
+        for (BuildingPlan.Room room : ground.rooms()) {
+            ParcelPlan.Rect r = room.interior();
+            for (int x = r.x0(); x <= r.x1(); x++) {
+                for (int z = r.z0(); z <= r.z1(); z++) { g.world.setBlock(x, 41, z, BlockType.CONCRETE, true); }
+            }
+        }
+        g.player.dead = true;
+        g.respawn();
+        assertFalse(g.player.dead);
+        assertTrue(UrbanBootstrap.safe(g.world, new Vec3i((int) Math.floor(g.player.pos.x), 41,
+                (int) Math.floor(g.player.pos.z))));
+    }
+
     static Game session(long seed, GameMode mode) {
         Game g = new Game(); g.newWorld(seed, true, World.GEN_URBAN_ECONOMY, mode);
         g.appState = Game.AppState.PLAYING; g.player.onGround = true;

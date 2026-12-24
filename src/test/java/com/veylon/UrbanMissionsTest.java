@@ -435,4 +435,24 @@ class UrbanMissionsTest {
         }
         throw new AssertionError("no medicine in the dispensary");
     }
+
+    @Test
+    void raidersOfferNeitherTheRadioNorWorkAndHiddenCiviliansNoWork() {
+        for (SurvivorSites.Kind kind : new SurvivorSites.Kind[]{SurvivorSites.Kind.REFUGE, SurvivorSites.Kind.RAIDERS}) {
+            Game g = UrbanCommsTest.session(GameMode.SURVIVAL);
+            SurvivorSites.Site plan = SurvivorWorldArena.nearest(g, kind);
+            SurvivorWorldArena.standAt(g, plan.entry());
+            SurvivorWorldArena.slowTick(g);
+            Npc person = SurvivorWorldArena.live(SurvivorWorldArena.site(g, plan)).getFirst();
+            var options = g.npcScreen.siteOptions(g, person);
+            assertTrue(options.stream().noneMatch(o -> o.startsWith("[0]")), kind + " " + options);
+            assertFalse(g.npcScreen.performSiteChoice(g, person, 10), "a number the conversation does not offer");
+            if (kind == SurvivorSites.Kind.RAIDERS) {
+                assertTrue(options.stream().noneMatch(o -> o.startsWith("[9]")), kind + " " + options);
+                assertFalse(g.npcScreen.performSiteChoice(g, person, 9), "a number the conversation does not offer");
+            } else {
+                assertTrue(options.contains("[9] Ask about the old radio relay"), options.toString());
+            }
+        }
+    }
 }

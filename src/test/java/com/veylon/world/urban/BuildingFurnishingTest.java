@@ -16,6 +16,10 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BuildingFurnishingTest {
+    /** What a survivor finds to search in a walk-up (urban D-63). */
+    private static final int MAX_ROOM_FIXTURES = 6, MAX_ROOM_CONTAINERS = 3, MIN_FLAT_CONTAINERS = 3,
+            MAX_FLAT_CONTAINERS = 6;
+
     @Test
     void generatedProofRefusesUnloadedColumnsBeforeReadingTheirAir() {
         UrbanWorldState city = new UrbanWorldState(7, World.GEN_URBAN_ECONOMY);
@@ -68,6 +72,7 @@ class BuildingFurnishingTest {
                             AccessibilityValidator.Report report = AccessibilityValidator.inspect(plan);
                             assertTrue(report.ok(), family + " " + side + " " + variant + " " + size[0] + "x"
                                     + size[1] + " minimal=" + minimal + " " + report.summary());
+                            assertFurnishingBounds(plan);
                             assertEquals(plan, BuildingFurnishing.apply(BuildingTemplates.skeleton(parcel, family,
                                     variant, storeys, family == Family.APARTMENT, minimal)));
                             assertTrue(report.cellsExamined() <= PlanVolume.MAX_CELLS);
@@ -103,6 +108,7 @@ class BuildingFurnishingTest {
                     assertTrue(result.validation().ok());
                     assertTrue(AccessibilityValidator.inspect(result.plan(), district).ok(),
                             "seed=" + seed + " parcel=" + UrbanIds.format(parcel.id()));
+                    if (result.plan().family().walkUp()) { assertFurnishingBounds(result.plan()); }
                     for (BuildingPlan.Floor floor : result.plan().floors()) {
                         for (BuildingPlan.Room room : floor.rooms()) { functions.addAll(room.functions()); }
                     }
@@ -127,7 +133,7 @@ class BuildingFurnishingTest {
             for (BuildingPlan.Room room : floor.rooms()) {
                 List<Fixture> furnishings = plan.fixtures().stream()
                         .filter(f -> UrbanIds.parent(f.id()) == room.id()).toList();
-                assertTrue(furnishings.size() <= 6);
+                assertTrue(furnishings.size() <= MAX_ROOM_FIXTURES);
                 if (room.functions().contains(Function.BEDROOM)) {
                     assertTrue(furnishings.stream().anyMatch(f -> f.block() == BlockType.CAMP_BED));
                     Fixture wardrobe = furnishings.stream().filter(f -> f.kind() == FixtureKind.CONTAINER)
@@ -181,4 +187,25 @@ class BuildingFurnishingTest {
         assertTrue(AccessibilityValidator.inspect(damaged).ok());
     }
 
+    /** A walk-up's searchable budget: no room is crowded, and every flat holds three to six containers. */
+    private static void assertFurnishingBounds(BuildingPlan plan) {
+        for (BuildingPlan.Floor floor : plan.floors()) {
+            int flat = 0;
+            for (BuildingPlan.Room room : floor.rooms()) {
+                List<Fixture> furnishings = plan.fixtures().stream()
+                        .filter(f -> UrbanIds.parent(f.id()) == room.id()).toList();
+                int containers = (int) furnishings.stream().filter(f -> f.kind() == FixtureKind.CONTAINER).count();
+                String at = BuildingPlanner.identity(plan) + " room " + UrbanIds.format(room.id());
+                assertTrue(furnishings.size() <= MAX_ROOM_FIXTURES, at + " fixtures " + furnishings.size());
+                assertTrue(containers <= MAX_ROOM_CONTAINERS, at + " containers " + containers);
+                flat += containers;
+            }
+            boolean domestic = floor.index() >= 0 && floor.index() < plan.storeys()
+                    && (plan.family() == Family.APARTMENT || floor.index() > 0);
+            if (domestic) {
+                assertTrue(flat >= MIN_FLAT_CONTAINERS && flat <= MAX_FLAT_CONTAINERS,
+                        BuildingPlanner.identity(plan) + " storey " + floor.index() + " containers " + flat);
+            }
+        }
+    }
 }

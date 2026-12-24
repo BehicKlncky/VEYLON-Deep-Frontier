@@ -193,6 +193,7 @@ class UrbanEconomyCensusTest {
                     seed, days, all.n(ItemType.WATERSKIN_CLEAN), all.n(ItemType.BANDAGE), all.n(ItemType.IRON_PICKAXE),
                     all.n(ItemType.SCRAP), refuge.items);
             assertTrue(days >= 3 && days <= 12, context + ": the starter block holds " + days + " waking days of food");
+            assertTrue(all.n(ItemType.IRON_PICKAXE) <= 11, context + ": pry tools are found, not tripped over");
         }
     }
 
