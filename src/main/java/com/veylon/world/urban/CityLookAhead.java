@@ -52,26 +52,45 @@ public final class CityLookAhead implements LookAhead.Source {
             return city.holds(unit, key);
         }
 
+        /** An expression over every unit, so that a new one without its plan does not compile. */
         @Override public boolean plan(long key) {
-            switch (unit) {
-                case BUILDING -> city.buildingById(key);
-                case SEGMENT -> city.segment(TransitNetwork.northSouth(key), TransitNetwork.line(key), TransitNetwork.index(key));
-                default -> {
-                    int rx = UrbanIds.regionX(key), rz = UrbanIds.regionZ(key);
-                    switch (unit) {
-                        case DISTRICT -> city.regionPlan(rx, rz);
-                        case ROUTES -> {
-                            city.routes(rx, rz);
-                            city.sites(rx, rz); // which names the sites' buildings and plans none
-                        }
-                        case SITES -> city.sites(rx, rz).sites();
-                        case VEHICLES -> city.vehicles(rx, rz);
-                        case ECOLOGY -> city.ecology(rx, rz);
-                        default -> EncounterAnchors.threatBudget(world, city.regionPlan(rx, rz));
-                    }
+            // A segment's key is no id, so it holds no region to read.
+            int rx = unit == Unit.SEGMENT ? 0 : UrbanIds.regionX(key), rz = unit == Unit.SEGMENT ? 0 : UrbanIds.regionZ(key);
+            return switch (unit) {
+                case DISTRICT -> {
+                    city.regionPlan(rx, rz);
+                    yield true;
                 }
-            }
-            return unit == Unit.DISTRICT || unit == Unit.ROUTES;
+                case ROUTES -> {
+                    city.routes(rx, rz);
+                    city.sites(rx, rz); // which names the sites' buildings and plans none
+                    yield true;
+                }
+                case BUILDING -> {
+                    city.buildingById(key);
+                    yield false;
+                }
+                case SITES -> {
+                    city.sites(rx, rz).sites();
+                    yield false;
+                }
+                case SEGMENT -> {
+                    city.segment(TransitNetwork.northSouth(key), TransitNetwork.line(key), TransitNetwork.index(key));
+                    yield false;
+                }
+                case VEHICLES -> {
+                    city.vehicles(rx, rz);
+                    yield false;
+                }
+                case ECOLOGY -> {
+                    city.ecology(rx, rz);
+                    yield false;
+                }
+                case BUDGET -> {
+                    EncounterAnchors.threatBudget(world, city.regionPlan(rx, rz));
+                    yield false;
+                }
+            };
         }
 
         @Override public String toString() {

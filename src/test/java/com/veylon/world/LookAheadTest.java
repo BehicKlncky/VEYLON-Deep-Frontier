@@ -127,6 +127,7 @@ class LookAheadTest {
         for (int i = 0; i < 10; i++) { ahead.frame(8 + 16 * i, 8, 7); }
         assertEquals(List.of(0L, 2L), numbers.order);
         assertEquals(3, numbers.tried, "once each, though the sources offered it in every chunk");
+        assertEquals(1, ahead.failures());
         assertTrue(asked >= 10);
         ahead.begin(List.of((w, q) -> q.offer(numbers, 1, 0, 0)));
         stand();

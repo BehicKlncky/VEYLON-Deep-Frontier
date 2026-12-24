@@ -75,6 +75,7 @@ public final class LookAhead {
     private final Kind[] refusedKinds = new Kind[MAX_REFUSED];
     private final long[] refusedKeys = new long[MAX_REFUSED];
     private int refused;
+    private int failures;
 
     /** @param clock nanoseconds, {@code System::nanoTime} but in a test that wants every frame alike */
     public LookAhead(LongSupplier clock) {
@@ -87,7 +88,7 @@ public final class LookAhead {
         window.reset();
         clear();
         java.util.Arrays.fill(refusedKinds, null);
-        refused = 0;
+        refused = failures = 0;
     }
 
     private void clear() {
@@ -135,6 +136,11 @@ public final class LookAhead {
     /** Units waiting; never above {@link #MAX_QUEUED}. */
     public int queued() {
         return queued;
+    }
+
+    /** Units that threw in this world. For tests: a frame passes over them and nothing else tells. */
+    public int failures() {
+        return failures;
     }
 
     // ---- the queue ---------------------------------------------------------------------------
@@ -195,6 +201,7 @@ public final class LookAhead {
     }
 
     private void refuse(Kind kind, long key) {
+        failures++;
         refusedKinds[refused % MAX_REFUSED] = kind;
         refusedKeys[refused % MAX_REFUSED] = key;
         refused = (refused + 1) % MAX_REFUSED;

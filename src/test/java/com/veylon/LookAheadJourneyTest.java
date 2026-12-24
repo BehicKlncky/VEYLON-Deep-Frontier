@@ -158,6 +158,7 @@ class LookAheadJourneyTest {
             most = Math.max(most, streamed.since(played).buildings());
             queue = Math.max(queue, g.plansQueuedAhead());
         }
+        assertEquals(0, g.streaming.ahead.failures(), label + ": every unit could be planned");
         String what = label + " " + pace + " blocks/s, render distance " + renderDistance + ": step " + elsewhere
                 + " generation " + inGeneration + " ahead " + inAhead + " longest queue " + queue;
         System.out.println("[look-ahead] " + what);
