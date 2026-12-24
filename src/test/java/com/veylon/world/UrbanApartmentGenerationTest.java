@@ -8,6 +8,7 @@ import com.veylon.world.urban.DistrictPlan;
 import com.veylon.world.urban.ParcelPlan;
 import com.veylon.world.urban.PlanVolume;
 import com.veylon.world.urban.UrbanBuildingStamper;
+import com.veylon.world.urban.UrbanChunkStamper;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -116,6 +117,7 @@ class UrbanApartmentGenerationTest {
         Chunk chunk = world.getOrCreateChunk(cx, cz);
         assertTrue(adjacent.dirty);
         byte[] before = bytes(chunk);
+        UrbanChunkStamper.stamp(chunk, district, chunk.moisture);
         UrbanBuildingStamper.stamp(chunk, district, world.urban);
         assertArrayEquals(before, bytes(chunk));
         assertEquals(1, chunk.fullLightRebuilds, "generation finalises once");

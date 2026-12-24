@@ -5,11 +5,10 @@ import com.veylon.world.BlockType;
 /**
  * The block each planned surface stamps at the street datum.
  *
- * <p>{@link UrbanChunkStamper} lays this mapping first. {@link UrbanBuildingStamper}
- * then lays finished materials over the roadways, sidewalks, passages, plazas,
- * causeways and yards and stamps the buildings over their lots, so what a
- * finished city keeps from here is the lane marks, crosswalks, medians, alleys,
- * paths, lawns and tree beds, and the flat datum beyond the planned city.
+ * <p>{@link UrbanChunkStamper} lays this mapping, and nothing else decides the
+ * block of a surface. {@link UrbanBuildingStamper} then stamps the buildings over
+ * their lots, so no lot, entrance or stair-core block of the mapping shows in a
+ * finished city.
  *
  * <p>The mapping is part of the city's output: changing it changes what every
  * city generates.
@@ -27,20 +26,18 @@ public final class UrbanSurfaceMaterials {
     /** The block a surface stamps at the street datum. */
     public static BlockType blockFor(UrbanSurface surface) {
         return switch (surface) {
-            case ROADWAY -> BlockType.BASALT;
+            case ROADWAY -> BlockType.ASPHALT;
             case LANE_MARK -> BlockType.SAND;
             case CROSSWALK -> BlockType.CLAY;
-            case SIDEWALK, PASSAGE, PLAZA, DATUM -> BlockType.STONE_BRICK;
+            // A canal's causeway is paved like the squares.
+            case SIDEWALK, PASSAGE, PLAZA, ENTRANCE, BRIDGE -> BlockType.PAVING;
             case MEDIAN, COURTYARD, PARK, TREE_BED -> BlockType.GRASS;
             case ALLEY, COURTYARD_PATH, PARK_PATH -> BlockType.GRAVEL;
             case LOT -> BlockType.DIRT;
-            case LOT_EDGE -> BlockType.STONE;
-            case ENTRANCE -> BlockType.PLANK;
-            case STAIR_CORE -> BlockType.RUIN_STONE;
-            // The flooded and industrial districts' open superblocks.
+            case LOT_EDGE, STAIR_CORE, YARD -> BlockType.CONCRETE;
             case CANAL -> BlockType.WATER;
-            case BRIDGE -> BlockType.STONE_BRICK;
-            case YARD -> BlockType.GRAVEL;
+            // The flat datum beyond the planned city; no plan holds it.
+            case DATUM -> BlockType.STONE_BRICK;
             // A finished plan has no void; fill it solid rather than leave a hole.
             case VOID -> FILL;
         };

@@ -606,10 +606,10 @@ unaffected.
 - **Stamping** (`UrbanWorldState.stamp`): a chunk writes only its own blocks, so
   `pendingGen` stays empty. `UrbanChunkStamper` lays the plan of the one region that
   contains it: every surface is flush at the street datum (y 40) over stone fill,
-  with the planned trees. `UrbanBuildingStamper` then sets the streets' urban
-  materials and the buildings; `UrbanSurfaceMaterials` keeps the block of every
-  other surface. The overlays, the starter courtyard, routes, compounds, wrecks,
-  growth and the relay follow, in that order.
+  in the block `UrbanSurfaceMaterials` gives it, with the planned trees.
+  `UrbanBuildingStamper` then sets the buildings over their lots. The overlays, the
+  starter courtyard, routes, compounds, wrecks, growth and the relay follow, in that
+  order.
 - **Queries** (`UrbanWorldState`): `groundY`, `plannedRoofY` (a parcel's storey
   envelope, not its built roof), `surfaceAt`, `parcelAt`, `districtAt` and
   `spawnColumn` answer from the plan and never generate chunks. Use them, not
@@ -691,10 +691,9 @@ first basement.
 
 `UrbanBuildingStamper` intersects whole plans with each chunk and parcel. It
 writes only owned footprint cells, including AIR to carve B1, never the proposal's
-paving halo or a neighbour's chunk. It also maps streets to the real
-urban materials. Generation has no contents, fixture-state or cross-chunk edit
-side effects. `AccessibilityValidator.inspectGenerated` reads loaded actual
-blocks, including approach context, and applies the same physical proof without
+paving halo or a neighbour's chunk. Generation has no contents, fixture-state or
+cross-chunk edit side effects. `AccessibilityValidator.inspectGenerated` reads loaded
+actual blocks, including approach context, and applies the same physical proof without
 mistaking surrounding structures for geometry owned by the inspected plan.
 
 `ChunkBlockEdits` keeps the public delta-map contract with a per-chunk index.
