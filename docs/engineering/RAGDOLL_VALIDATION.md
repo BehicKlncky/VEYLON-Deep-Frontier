@@ -123,6 +123,9 @@ $env:VEYLON_SHOT = '1,2,3,5,8'
 .\gradlew.bat run
 ```
 
+That is the command of this record's revision. Since 0.9.2 the scenes play only with
+`runQa`: use it in place of `run` ([Developing](../DEVELOPING.md#qa-and-capture-runs)).
+
 Capture seconds 1/2/3/5 correspond to physics times 0.25/0.8/2/5 s; second 8
 repeats the final snapshot. The living fixtures use seconds 1/3/5 for fixed
 idle/walk/attack poses. Capture logs report zero GL and KHR errors.

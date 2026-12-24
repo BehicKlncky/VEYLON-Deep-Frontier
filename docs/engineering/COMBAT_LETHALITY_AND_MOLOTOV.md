@@ -268,6 +268,9 @@ regenerate them exactly.
 $env:VEYLON_SEED='20260919'; $env:VEYLON_SCENE='dismember_bomb'; $env:VEYLON_SHOT='2.2,4,9'; .\gradlew.bat run
 ```
 
+That is the command of this record's revision. Since 0.9.2 the scenes play only with
+`runQa`: use it in place of `run` ([Developing](../DEVELOPING.md#qa-and-capture-runs)).
+
 The dismemberment scenes were also captured at 1920×1080
 (`screenshots/p03_showcase_hd_*.png`, `p03_wall_hd_*.png`) and rerun for
 determinism (`p03_wall_determinism_*.png`): the same seed put every piece in
