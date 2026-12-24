@@ -217,15 +217,19 @@ published; an existing release is not overwritten.
 
 Automated OpenGL smoke test (opens a window and auto-exits; exercises save/load,
 equipment, fire and storm). It runs in the city; set `VEYLON_GENERATOR=wilderness` for
-the wilderness smoke, which also approaches a generated fortress:
+the wilderness smoke, which also approaches a generated fortress. The smoke ships with the
+game, so a packaged build runs it from the same variables:
 
 ```powershell
 $env:VEYLON_SMOKE = "30"; .\gradlew.bat run
 ```
 
-The default new-world path itself (title, NEW FRONTIER, play, F5, quit, relaunch, load)
-has a native route, `VEYLON_FRONTEND=route` then `route-load`, and every state of the
-slot picker has `route-slots`; see
+The game's own test scenes, tours and front-end routes are not part of what players get.
+They play only from the source tree, with the `runQa` task, which keeps its saves and
+settings under `build/qa` instead of yours. The default new-world path itself (title,
+NEW FRONTIER, play, F5, quit, relaunch, load) has a native route there,
+`VEYLON_FRONTEND=route` then `route-load`, and every state of the slot picker has
+`route-slots`; see
 [Developing](docs/DEVELOPING.md#default-path-acceptance-urban-package-26). No automated
 run autosaves unless `VEYLON_AUTOSAVE=on` asks; the autosave tour `urban_autosave` needs
 it (see [Developing](docs/DEVELOPING.md#autosave-qa-091-milestone-05)), and so does

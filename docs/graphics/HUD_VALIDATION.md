@@ -1,5 +1,9 @@
 # Gameplay HUD visual overhaul — 2026-09-18
 
+The dated sections below record their commands as they were run, with the `run` task.
+Since 0.9.2 the scenes and frontend routes play only with `runQa`: use it in place of
+`run` to repeat one ([Developing](../DEVELOPING.md#qa-and-capture-runs)).
+
 The HUD uses 280×18 logical-pixel vital bars, 56px hotbar slots with 42px item
 icons, semibold labels, dark panel skins and restrained teal/amber accents.
 Primary vitals have symbols, numbers, quarter marks and explicit LOW/CRITICAL
@@ -32,7 +36,7 @@ $env:VEYLON_RESOLUTION='1280x720'
 $env:VEYLON_UI_SCALE='1'
 $env:VEYLON_FULLSCREEN='0'
 $env:VEYLON_CAPTURE_TAG='hud_final_survival_720'
-.\gradlew.bat run
+.\gradlew.bat runQa -PveylonDataDir=build/qa/hud
 ```
 
 `hud_showcase` freezes the simulation on the deterministic meadow stage.
@@ -48,8 +52,9 @@ for the other checks. Use windowed captures: fullscreen follows the monitor's
 native resolution, which is 2560×1440 on this host. The existing renderer clamps
 requested 1.5 scale to 1.0 at 1280×720; it honors 1.5 at 1920×1080.
 
-Screenshots are in ignored `screenshots/`; logs/build output are in ignored
-`build/`. No generated artifacts are tracked.
+The command above writes its screenshots to `build/qa/hud/screenshots/`; those of the
+record below went to the checkout's `screenshots/`. Both are ignored, as are the logs and
+build output in `build/`. No generated artifacts are tracked.
 
 ## Validation record
 

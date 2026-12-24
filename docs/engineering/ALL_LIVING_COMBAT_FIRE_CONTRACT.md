@@ -15,6 +15,8 @@ record the change in this file. Class and method names for new code are proposal
 the implementing milestone records the real symbol.
 
 Paths are relative to `src/main/java/com/veylon/` unless they start with `src/` or `docs/`.
+The QA classes named here (`*QaScene`, `QaHarness`) moved to `src/qa/java/com/veylon/` in
+0.9.2 and play with `runQa`.
 
 ## 1. Requirements and fixed policies
 

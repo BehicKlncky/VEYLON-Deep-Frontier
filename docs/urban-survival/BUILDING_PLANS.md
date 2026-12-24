@@ -6,6 +6,8 @@ The diagrams, ids and fingerprints on this page were recorded in milestones 05 a
 and the commercial and civic templates shown here as layers of its buildings, and
 adds furnishings, shaped stairs, district variants and routes. The same commands
 now print the city's own plans, so their output differs from these examples.
+`BuildingPlanDiagnostics` is in the QA source set (`src/qa/java`) since 0.9.2; the
+command is in [Developing](../DEVELOPING.md#headless-building-plan-diagnostics).
 
 Milestone 05, 2026-10-10. These are outputs of the production headless
 `BuildingPlanDiagnostics` command, seed `20260731`, region `(0,0)`, ground floor.

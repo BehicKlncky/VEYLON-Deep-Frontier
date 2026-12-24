@@ -19,7 +19,9 @@ These are **tick** budgets, not frame budgets. Rendering needs a GL context the
 test JVM does not have, so what is timed is the simulation half of a frame —
 the fast/medium/slow tick buckets, settlement work and save serialization. A
 rendering regression will not show up here; `VEYLON_SMOKE` and the graphics
-captures cover that side.
+captures cover that side. The smoke ships with the game and runs with `run`; every
+`VEYLON_SCENE` named below, the performance tour included, needs `runQa` since 0.9.2
+([Developing](DEVELOPING.md#qa-and-capture-runs)).
 
 Each figure is the **fastest of 7 runs after 3 discarded warm-up runs**. The
 minimum is used deliberately: it is the run least disturbed by GC and OS
@@ -487,7 +489,7 @@ concurrent build work, on `011cdc3`'s code with the NEW FRONTIER layout fix:
 Every run: save and load, every hard limit, 139 of 139 item icons, 0 `glGetError`
 and 0 KHR errors. The wilderness figures match package 24's run on `0dd758c`
 (1,495 FPS, fortress 1,580). The city smoke streams no long approach, so a city's
-streaming cost is still measured by `VEYLON_SCENE=urban_performance` (above); the
+streaming cost is still measured by `VEYLON_SCENE=urban_performance` with `runQa` (above); the
 reference machine has not run either.
 
 ### Release run (v0.9.0, 2026-11-06)

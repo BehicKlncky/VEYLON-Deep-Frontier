@@ -12,6 +12,10 @@ All notable user-facing changes to VEYLON: Deep Frontier are recorded here.
   left exactly as it is. Start a new world to play this version.
 - The abandoned city and the wilderness are the only two worlds the game can make or
   open. The same seed still makes the same city and the same wilderness as in 0.9.1.
+- The game no longer contains the developers' test scenes, tours and front-end routes,
+  so the download is a little smaller. A packaged game that is started with
+  `VEYLON_SCENE`, `VEYLON_FRONTEND` or `VEYLON_QA_SET_OPTIONS` set ignores them and
+  prints one line that says so. The smoke test, `VEYLON_SMOKE`, is still in every build.
 
 ## [0.9.1] - 2026-11-27
 

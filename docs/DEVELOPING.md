@@ -12,13 +12,15 @@ Setup requirements (JDK 25, OpenGL 3.3, the proxy workaround) are in
 ## Running
 
 ```bash
-./gradlew run            # play the game
+./gradlew run            # play the game, as players get it
+./gradlew runQa          # the same game with the QA scenes, tours and
+                         # frontend routes (see "QA and capture runs")
 ./gradlew test           # the deterministic headless suite, in parallel workers
 ./gradlew performanceTest # 5 wall-clock benchmarks + the per-system tick
                           # profile; reference PC only
 ./gradlew cityPerformanceTest # the dense-city profile alone (performanceTest
                           # runs it first, in its own worker)
-./gradlew build          # compile + test + Javadoc/doclint
+./gradlew build          # compile + test + Javadoc/doclint, QA code included
 ./gradlew fatJar         # self-contained JAR in build/libs/
 ```
 
@@ -61,33 +63,55 @@ On Windows use `.\gradlew.bat`. Tests need no display or GPU — they construct
 ### QA and capture runs
 
 The game reads `VEYLON_*` environment variables for reproducible, unattended
-runs. All are inert when unset. `AutomatedRunDriver` and `QaHarness` read those
-below, except `VEYLON_NO_EFX`, which `AudioManager` reads. `VEYLON_AO` (renderer
-ambient-occlusion toggle) and `VEYLON_GL_DIAGNOSTICS` (GL debug output) are read
-by `Renderer` and `Window`.
+runs. All are inert when unset. Two Gradle tasks start it:
+
+- `run` starts the game players get, built from `src/main` alone. It knows the
+  variables of the first table below, and so does a packaged game.
+- `runQa` starts the same game with the `qa` source set (`src/qa/java`) on its
+  class path: the scenes, tours and frontend routes. It knows both tables.
+
+**Every `VEYLON_SCENE` and `VEYLON_FRONTEND` in this document needs `runQa`.** With
+one of the QA-only variables set, `run` stops and names `runQa` instead of opening
+an ordinary session. A packaged game ignores them, prints one line that names the
+ones it found, and goes on as if they were unset. Records of runs made before 0.9.2
+say `run`, which played the scenes then; repeat those commands with `runQa`.
+
+Variables of the shipped game, for `run`, `runQa` and packages:
 
 | Variable | Effect |
 |---|---|
-| `VEYLON_SEED` | Fixed seed of this session's scenes and staged screens, and the seed NEW FRONTIER offers at every opening, its rerolls (`R`) drawn from a generator seeded by it; a seed typed on NEW FRONTIER still makes that world. Read as NEW FRONTIER reads a typed seed (`world.WorldSeed`): trimmed, a whole number in the range of a `long` is the seed itself and any other text is hashed with `String.hashCode`. Without it NEW FRONTIER offers a new seed every time and scenes build a random one |
+| `VEYLON_SEED` | Fixed seed of the worlds automated runs, scenes and staged screens build, and the seed NEW FRONTIER offers at every opening, its rerolls (`R`) drawn from a generator seeded by it; a seed typed on NEW FRONTIER still makes that world. Read as NEW FRONTIER reads a typed seed (`world.WorldSeed`): trimmed, a whole number in the range of a `long` is the seed itself and any other text is hashed with `String.hashCode`. Without it NEW FRONTIER offers a new seed every time and automated worlds get a random one |
 | `VEYLON_GAME_MODE=survival\|creative` | Initial mode for automated world runs only; absent means Survival. Invalid values fail explicitly. Ignored for normal title sessions and frontend-only captures. |
 | `VEYLON_GENERATOR=wilderness\|urban-dev` | This session's new world, which NEW FRONTIER opens on, staged `VEYLON_FRONTEND` worlds use and automated worlds build. Absent is the ordinary default, the abandoned city (`WorldKind.DEFAULT`). `wilderness` is the legacy world NEW FRONTIER also offers (`WorldKind.WILDERNESS`). `urban-dev` is an alias of the city, kept because recorded QA commands name it, and needs an isolated data directory (see below). A scene made for the wilderness keeps it without a selector, so a new command needs `urban-dev` only to play such a scene in the city, as `day_curve` can. Any other value fails. The city tours' headless tests play the city. |
 | `VEYLON_SMOKE=<seconds>` | Release smoke gate on this session's world (the city unless `VEYLON_GENERATOR=wilderness`): a world edit and an equip, an isolated save and load, fire and storm, then a pass/fail report; in the wilderness also a generated-fortress approach. Throws on failure |
-| `VEYLON_SCENE=<name>` | Stage a deterministic benchmark scene (`day`, `pinefog`, `nightfire`, `ruin`, `toxic`, `ao_shadow`, `phase4`, `ashwolf`, `silhouette30`, `vfx_blood`, `vfx_mining`, `vfx_beacon`, `death_ragdoll_showcase`, `death_ragdoll_sequence`, `dismember_showcase`, `dismember_wall`, `dismember_bomb` (a real scrap bomb thrown into a group of six, one outside the lethal radius; it goes off at 2.4 s), `dismember_player` (the Survival player's own scrap bomb goes off at their feet at 1 s, then the game's own death card over their remains; see "Defect sweep QA" below), `fort_captive` (with `VEYLON_GAME_MODE=creative`: a generated fort's caged captive seen through a window of broken bars and set alight at 2 s; the same section), `day_curve` (the air the debug overlay reads at noon and at 03:00 of the next day, on the `day` scene's meadow site or, with `VEYLON_GENERATOR=urban-dev`, at the city's industrial yards; see "Day temperature QA" below), `dismember_species`, `dismember_species_wall` and `dismember_species_close` (every species, a guard and the player's remains blown apart at 1 s; open meadow, a step and a wall, and a close view of the small bodies), `molotov_ground`, `molotov_tree` and `molotov_rain` (a real fire bomb thrown at 0.5 s onto a dry clearing at dusk, beside a round tree that catches, or with rain from 3 s that puts the pool out; shots `0.7,1.2,3,7,11`, `1,4,10,20` and `2,3.5,5`), the burning-body scenes `body_fire_row`, `body_fire_row_night`, `body_fire_close`, `body_fire_out`, `body_fire_blast`, `body_fire_panic`, `body_fire_bird`, `body_fire_rain`, `body_fire_ragdoll` and `body_fire_player` (see "Burning bodies QA" below), `movement`, `inventory`, `ui_cycle`, `held_*`, `creative_flight` with `VEYLON_GAME_MODE=creative`, which flies east at Shift speed and prints a `[flight]` streaming report at 29 s, and the urban scenes `urban_streets`, `urban_intersection`, `urban_seam_walk`, `urban_fixtures`, `urban_fixtures_night`, `urban_apartments`, `urban_apartments_night`, `urban_apartments_lit_night`, `urban_apartments_manual`, `urban_apartments_manual_night`, `urban_loot`, the playable-slice route `urban_slice`, the catalogue walk `urban_catalogue`, the district tour `urban_districts`, the route tour `urban_underground`, the ecology tour `urban_ecology`, the survivor tour `urban_survivors`, the stronghold tour `urban_strongholds`, the refuge tour `urban_refuge`, the utility tour `urban_utilities`, the mission tour `urban_missions`, the onboarding tour `urban_onboarding`, the atmosphere tour `urban_atmosphere`, the performance tour `urban_performance` and the autosave tour `urban_autosave` (which also needs `VEYLON_AUTOSAVE=on`; see "Autosave QA" below) on the default city (see "Urban planning QA" below), and the save audit `save_audit` on any save placed in an isolated slot (see the same table)). A city scene (`urban_*`) and `save_audit` play this session's world and refuse to start without an isolated data directory; every other scene was made for the wilderness and builds it unless `VEYLON_GENERATOR` names a world |
+| `VEYLON_AUDIO_QA=1` | Load the audio device during the smoke: every second 24 footsteps, an explosion, three gunshots and a scheduled thunder, without gameplay effects, and a check that weather audio of the old world does not survive the load |
+| `VEYLON_MIN_FPS` | Stricter FPS gate layered over the mandatory 60 |
 | `VEYLON_SHOT="5,10"` | Capture screenshots at those elapsed seconds |
-| `VEYLON_FRONTEND=<name>` | Pin a front-end screen (`options`, `audio`, `autosave`, `controls`, `loading`, `death`, `victory`, `glyphs`, `newworld`). `slots` and `slots-new` open the slot picker on the data directory's slots as they are, to load and to start a new world, and change no file. `route` and then `route-load` play the default new-world path natively from the title over two launches, `route-refusal` plays slot 2 holding another version's save, and `route-slots` plays every state of the slot picker with a restore and both confirmations (see "Default-path acceptance" below); `route-session` and then `route-session-relaunch` play the seed, the way back to the title and the mouse settings (see "Session QA" below); `route-release`, then `route-release-relaunch` and, in a copy of the directory, `route-release-restore` play the release's acceptance scenario (see "Release acceptance QA" below). Staged worlds are this session's world, the city unless `VEYLON_GENERATOR=wilderness`. `pause` and `gamemode` stage a Survival world with the pause menu or the mode confirmation open; `pause-creative`, `gamemode-creative` and `victory-creative` stage a Creative world; `catalog`, `catalog-tools`, `catalog-search` (query "iron") and `catalog-inventory` open the Creative catalog; `worldcontrols` and `worldcontrols-held` open the Creative world controls, the second with dusk, a frozen clock, a locked storm and paused spawning already applied |
+| `VEYLON_CAPTURE_TAG` | Filename prefix for captures |
 | `VEYLON_RESOLUTION=1920x1080` | Framebuffer override |
 | `VEYLON_UI_SCALE`, `VEYLON_VSYNC`, `VEYLON_FULLSCREEN`, `VEYLON_SHADOWS` | Settings overrides |
-| `VEYLON_AUDIO_QA=1` | Add three positional audio reports per second to the smoke, without gameplay effects |
+| `VEYLON_AO=0` | Draw chunks without the vertex ambient occlusion baked into their meshes, for before-and-after captures |
+| `VEYLON_GL_DIAGNOSTICS=0` | Turn GL diagnostics off: the driver's debug messages (KHR) and the `glGetError` check of every frame, both on by default. The GL and KHR error counts of captures and of the smoke then stay 0 and prove nothing |
 | `VEYLON_NO_EFX=1` | Force the documented dry audio fallback for device QA |
-| `VEYLON_MIN_FPS` | Stricter FPS gate layered over the mandatory 60 |
-| `VEYLON_CAPTURE_TAG` | Filename prefix for captures |
-| `VEYLON_QA_SET_OPTIONS="fov=85,bloom=false"` | Mutate and save the graphics settings through the real APPLY path, to prove persistence across relaunch (the mouse settings' relaunch is `route-session-relaunch`'s) |
 | `VEYLON_AUTOSAVE=on\|off` | Whether the session may autosave (0.9.1 milestone 05). Absent, a player's session may and every automated one (any scene, capture, frontend screen or route, or the smoke) may not, so no automation writes an autosave into a slot unasked. `on` lets an automated run autosave under the player's settings; `off` stops a player's session from it. Any other value fails |
+
+QA-only variables, for `runQa`:
+
+| Variable | Effect |
+|---|---|
+| `VEYLON_SCENE=<name>` | Stage a deterministic benchmark scene (`day`, `pinefog`, `nightfire`, `ruin`, `toxic`, `ao_shadow`, `phase4`, `ashwolf`, `silhouette30`, `vfx_blood`, `vfx_mining`, `vfx_beacon`, `death_ragdoll_showcase`, `death_ragdoll_sequence`, `dismember_showcase`, `dismember_wall`, `dismember_bomb` (a real scrap bomb thrown into a group of six, one outside the lethal radius; it goes off at 2.4 s), `dismember_player` (the Survival player's own scrap bomb goes off at their feet at 1 s, then the game's own death card over their remains; see "Defect sweep QA" below), `fort_captive` (with `VEYLON_GAME_MODE=creative`: a generated fort's caged captive seen through a window of broken bars and set alight at 2 s; the same section), `day_curve` (the air the debug overlay reads at noon and at 03:00 of the next day, on the `day` scene's meadow site or, with `VEYLON_GENERATOR=urban-dev`, at the city's industrial yards; see "Day temperature QA" below), `dismember_species`, `dismember_species_wall` and `dismember_species_close` (every species, a guard and the player's remains blown apart at 1 s; open meadow, a step and a wall, and a close view of the small bodies), `molotov_ground`, `molotov_tree` and `molotov_rain` (a real fire bomb thrown at 0.5 s onto a dry clearing at dusk, beside a round tree that catches, or with rain from 3 s that puts the pool out; shots `0.7,1.2,3,7,11`, `1,4,10,20` and `2,3.5,5`), the burning-body scenes `body_fire_row`, `body_fire_row_night`, `body_fire_close`, `body_fire_out`, `body_fire_blast`, `body_fire_panic`, `body_fire_bird`, `body_fire_rain`, `body_fire_ragdoll` and `body_fire_player` (see "Burning bodies QA" below), `movement`, `inventory`, `ui_cycle`, `held_*`, `creative_flight` with `VEYLON_GAME_MODE=creative`, which flies east at Shift speed and prints a `[flight]` streaming report at 29 s, and the urban scenes `urban_streets`, `urban_intersection`, `urban_seam_walk`, `urban_fixtures`, `urban_fixtures_night`, `urban_apartments`, `urban_apartments_night`, `urban_apartments_lit_night`, `urban_apartments_manual`, `urban_apartments_manual_night`, `urban_loot`, the playable-slice route `urban_slice`, the catalogue walk `urban_catalogue`, the district tour `urban_districts`, the route tour `urban_underground`, the ecology tour `urban_ecology`, the survivor tour `urban_survivors`, the stronghold tour `urban_strongholds`, the refuge tour `urban_refuge`, the utility tour `urban_utilities`, the mission tour `urban_missions`, the onboarding tour `urban_onboarding`, the atmosphere tour `urban_atmosphere`, the performance tour `urban_performance` and the autosave tour `urban_autosave` (which also needs `VEYLON_AUTOSAVE=on`; see "Autosave QA" below) on the default city (see "Urban planning QA" below), and the save audit `save_audit` on any save placed in an isolated slot (see the same table)). A city scene (`urban_*`) and `save_audit` play this session's world and refuse to start without an isolated data directory; every other scene was made for the wilderness and builds it unless `VEYLON_GENERATOR` names a world |
+| `VEYLON_FRONTEND=<name>` | Pin a front-end screen (`options`, `audio`, `autosave`, `controls`, `loading`, `death`, `victory`, `glyphs`, `newworld`). `slots` and `slots-new` open the slot picker on the data directory's slots as they are, to load and to start a new world, and change no file. `route` and then `route-load` play the default new-world path natively from the title over two launches, `route-refusal` plays slot 2 holding another version's save, and `route-slots` plays every state of the slot picker with a restore and both confirmations (see "Default-path acceptance" below); `route-session` and then `route-session-relaunch` play the seed, the way back to the title and the mouse settings (see "Session QA" below); `route-release`, then `route-release-relaunch` and, in a copy of the directory, `route-release-restore` play the release's acceptance scenario (see "Release acceptance QA" below). Staged worlds are this session's world, the city unless `VEYLON_GENERATOR=wilderness`. `pause` and `gamemode` stage a Survival world with the pause menu or the mode confirmation open; `pause-creative`, `gamemode-creative` and `victory-creative` stage a Creative world; `catalog`, `catalog-tools`, `catalog-search` (query "iron") and `catalog-inventory` open the Creative catalog; `worldcontrols` and `worldcontrols-held` open the Creative world controls, the second with dusk, a frozen clock, a locked storm and paused spawning already applied |
+| `VEYLON_QA_SET_OPTIONS="fov=85,bloom=false"` | Mutate and save the graphics settings through the real APPLY path, to prove persistence across relaunch (the mouse settings' relaunch is `route-session-relaunch`'s) |
+
+`AutomatedRunDriver` reads the variables that choose a session and finds the QA
+tools; `ReleaseSmoke`, `SettingsOverrides`, `Renderer`, `Window` and `AudioManager`
+read the rest of the first table. How the two halves meet is in
+[ARCHITECTURE.md](ARCHITECTURE.md#source-sets-and-the-qa-seam).
 
 Example:
 
 ```bash
-VEYLON_SEED=20260716 VEYLON_SCENE=day VEYLON_SHOT=6 ./gradlew run
+VEYLON_SEED=20260716 VEYLON_SCENE=day VEYLON_SHOT=6 ./gradlew runQa
 ```
 
 #### Isolated QA data
@@ -102,14 +126,18 @@ slots and their backups are `saves/slot-N.sav`, `saves/slot-N.backup-1.sav` and
   `worker-<id>` directory inside it (see "Test workers, isolation and CI"
   above). `SaveSlotIsolationTest` checks both, and that every slot, backup and
   set-aside file resolves inside it.
-- For a native QA session pass `-PveylonDataDir=build/qa/<name>` to `run`. The
-  game then reads and writes only there, including F5 saves.
+- `-PveylonDataDir=build/qa/<name>` gives a session started with `run` or `runQa`
+  a data directory of its own. The game then reads and writes only there,
+  including F5 saves.
+- `runQa` without it uses `build/qa/session`, never the player's data. That
+  directory is kept between runs, so name a new one for a route that needs empty
+  slots and for evidence you want to keep. `run` without it plays on the player's
+  data.
 - `VEYLON_GENERATOR=urban-dev`, every city scene (`urban_*`), `save_audit` and the
   frontend routes (`route`, `route-load`, `route-refusal`, `route-slots`,
   `route-session`, `route-session-relaunch` and the three `route-release`
-  launches) refuse
-  to start unless the data directory is set and differs from the player's own
-  (`AppPaths.isolatedFromPlayerData`): each of them can press F5 into a slot.
+  launches) refuse to start unless the data directory is set and differs from the
+  player's own (`AppPaths.isolatedFromPlayerData`): each of them can press F5 into a slot.
   Automated sessions start on slot 1, and none of them autosaves unless
   `VEYLON_AUTOSAVE=on` asks.
 - The autosave settings, `veylon_autosave.properties`, and the mouse settings,
@@ -122,7 +150,7 @@ slots and their backups are `saves/slot-N.sav`, `saves/slot-N.backup-1.sav` and
 
 ```powershell
 $env:VEYLON_SEED='20260731'
-.\gradlew.bat run -PveylonDataDir=build/qa/urban
+.\gradlew.bat runQa -PveylonDataDir=build/qa/urban
 ```
 
 #### Default-path acceptance (urban package 26)
@@ -136,9 +164,9 @@ isolated directory, as a player quits and comes back:
 ```powershell
 $env:VEYLON_SEED='20260731'; $env:VEYLON_CAPTURE_TAG='route-survival'
 $env:VEYLON_FRONTEND='route'
-.\gradlew.bat run -PveylonDataDir=build/qa/route-survival
+.\gradlew.bat runQa -PveylonDataDir=build/qa/route-survival
 $env:VEYLON_FRONTEND='route-load'; $env:VEYLON_CAPTURE_TAG='route-survival-load'
-.\gradlew.bat run -PveylonDataDir=build/qa/route-survival
+.\gradlew.bat runQa -PveylonDataDir=build/qa/route-survival
 ```
 
 The first launch needs an empty slot 1. It captures the title, NEW FRONTIER on
@@ -189,12 +217,13 @@ and before deleting it, and `N` keeps it both times. Captures `01-title` to
 ```powershell
 $env:VEYLON_SEED='20261120'; $env:VEYLON_CAPTURE_TAG='slots-720p'
 $env:VEYLON_FRONTEND='route-slots'; $env:VEYLON_RESOLUTION='1280x720'
-.\gradlew.bat run -PveylonDataDir=build/qa/slots-720p
+.\gradlew.bat runQa -PveylonDataDir=build/qa/slots-720p
 ```
 
-The release smoke runs on the city by default; the wilderness smoke, with its
-fortress approach, needs `VEYLON_GENERATOR=wilderness`. Wilderness benchmark and
-capture scenes keep the wilderness without a selector. With
+The release smoke ships with the game, so `run` and a packaged build play it. It
+runs on the city by default; the wilderness smoke, with its fortress approach,
+needs `VEYLON_GENERATOR=wilderness`. Wilderness benchmark and capture scenes,
+played with `runQa`, keep the wilderness without a selector. With
 `VEYLON_GAME_MODE=creative` the smoke also flies east from 5.2 to 6.8 s and must
 cross a loaded chunk; in a city that flight starts two blocks above the highest
 roof on its way (printed as staged), since a flight from inside the refuge met its
@@ -225,7 +254,7 @@ options screen.
 ```powershell
 $env:VEYLON_SEED='20261120'; $env:VEYLON_AUTOSAVE='on'
 $env:VEYLON_SCENE='urban_autosave'; $env:VEYLON_CAPTURE_TAG='autosave-survival'
-.\gradlew.bat run -PveylonDataDir=build/qa/autosave-survival
+.\gradlew.bat runQa -PveylonDataDir=build/qa/autosave-survival
 ```
 
 #### Session QA (0.9.1 milestone 06)
@@ -249,9 +278,9 @@ same paths headlessly. Mouse look is off in every automated session, so the turn
 ```powershell
 $env:VEYLON_SEED='20261120'; $env:VEYLON_CAPTURE_TAG='session-720'
 $env:VEYLON_FRONTEND='route-session'; $env:VEYLON_RESOLUTION='1280x720'
-.\gradlew.bat run -PveylonDataDir=build/qa/session-720
+.\gradlew.bat runQa -PveylonDataDir=build/qa/session-720
 $env:VEYLON_FRONTEND='route-session-relaunch'; $env:VEYLON_CAPTURE_TAG='session-720-relaunch'
-.\gradlew.bat run -PveylonDataDir=build/qa/session-720
+.\gradlew.bat runQa -PveylonDataDir=build/qa/session-720
 ```
 
 #### Defect sweep QA (0.9.1 milestone 07)
@@ -275,9 +304,9 @@ victory cards themselves are the default-path route's `11-death` and the mission
 
 ```bash
 VEYLON_SEED=20261126 VEYLON_SCENE=fort_captive VEYLON_GAME_MODE=creative VEYLON_SHOT=1,2.4,3,6 \
-  ./gradlew.bat run -PveylonDataDir=build/qa/captive
+  ./gradlew.bat runQa -PveylonDataDir=build/qa/captive
 VEYLON_SEED=20261126 VEYLON_SCENE=dismember_player VEYLON_SHOT=0.9,1.3,2,3.5 \
-  ./gradlew.bat run -PveylonDataDir=build/qa/player-blast
+  ./gradlew.bat runQa -PveylonDataDir=build/qa/player-blast
 ```
 
 #### Day temperature QA (0.9.1 milestone 08)
@@ -295,9 +324,9 @@ holds every district and biome to the curve.
 
 ```bash
 VEYLON_SEED=20260731 VEYLON_SCENE=day_curve VEYLON_SHOT=2,4 \
-  ./gradlew.bat run -PveylonDataDir=build/qa/day-curve-meadow
+  ./gradlew.bat runQa -PveylonDataDir=build/qa/day-curve-meadow
 VEYLON_SEED=20260731 VEYLON_SCENE=day_curve VEYLON_GENERATOR=urban-dev VEYLON_SHOT=2,4 \
-  ./gradlew.bat run -PveylonDataDir=build/qa/day-curve-yards
+  ./gradlew.bat runQa -PveylonDataDir=build/qa/day-curve-yards
 ```
 
 #### Release acceptance QA (0.9.1 milestone 09)
@@ -330,18 +359,18 @@ world must be the one F5 saved, the damaged save set aside unchanged. Each launc
 mkdir -p build/qa/release-city/saves
 cp <0.9.0 save> build/qa/release-city/saves/veylon.sav
 VEYLON_SEED=20261127 VEYLON_AUTOSAVE=on VEYLON_FRONTEND=route-release \
-  ./gradlew.bat run -PveylonDataDir=build/qa/release-city
+  ./gradlew.bat runQa -PveylonDataDir=build/qa/release-city
 VEYLON_SEED=20261127 VEYLON_FRONTEND=route-release-relaunch \
-  ./gradlew.bat run -PveylonDataDir=build/qa/release-city
+  ./gradlew.bat runQa -PveylonDataDir=build/qa/release-city
 cp -r build/qa/release-city build/qa/release-city-restore
 VEYLON_SEED=20261127 VEYLON_FRONTEND=route-release-restore \
-  ./gradlew.bat run -PveylonDataDir=build/qa/release-city-restore
+  ./gradlew.bat runQa -PveylonDataDir=build/qa/release-city-restore
 ```
 
 #### Urban planning QA
 
-The urban scenes play the default city without a selector and need an isolated
-data directory; recorded commands that set `VEYLON_GENERATOR=urban-dev` play the
+The urban scenes play the default city without a selector and need `runQa` and an
+isolated data directory; recorded commands that set `VEYLON_GENERATOR=urban-dev` play the
 same city. With `VEYLON_GENERATOR=wilderness` the tours and `urban_starter_manual`
 fail at once, and the street, fixture, apartment, loot, infected and navigation
 scenes print a notice and stay inactive.
@@ -380,7 +409,7 @@ all expected to be 0) and the spawn column.
 ```powershell
 $env:VEYLON_SEED='20260731'
 $env:VEYLON_SCENE='urban_seam_walk'; $env:VEYLON_SHOT='3,9,14,25'
-.\gradlew.bat run -PveylonDataDir=build/qa/seam-walk
+.\gradlew.bat runQa -PveylonDataDir=build/qa/seam-walk
 ```
 
 Keep a shot at or after 25 s for the walk, because the run closes after its last
@@ -422,7 +451,7 @@ unsupported entries; the hard per-tick allowance is four queries / 2,800 nodes.
 For contextual scavenging QA, use seed `20260731` and
 `VEYLON_GAME_MODE=survival`. Set `VEYLON_SCENE=urban_loot`,
 `VEYLON_SHOT=1,4,6,10,14`, a distinct `VEYLON_CAPTURE_TAG`, and run
-`.\gradlew.bat run -PveylonDataDir=build/qa/urban-loot --console=plain`.
+`.\gradlew.bat runQa -PveylonDataDir=build/qa/urban-loot --console=plain`.
 Keep the last shot at 14 s so an interrupted search cannot evade the deadline.
 Unset frontend/smoke variables. Inspect hidden contents and progress during each
 search, ownership warnings, readable instructions and the remaining supplies.
@@ -439,7 +468,7 @@ For a fresh starter route through normal controls:
 $env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_starter_manual'
 $env:VEYLON_SHOT='5,1200'; $env:VEYLON_CAPTURE_TAG='urban-starter-normal-controls'
-.\gradlew.bat run -PveylonDataDir=build/qa/urban-starter-fresh --console=plain
+.\gradlew.bat runQa -PveylonDataDir=build/qa/urban-starter-fresh --console=plain
 ```
 
 Use a new directory for each fresh route. The scene forces Survival but does not
@@ -456,7 +485,7 @@ $env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_slice'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m11-slice-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
-.\gradlew.bat run -PveylonDataDir=build/qa/m11-slice-survival --console=plain
+.\gradlew.bat runQa -PveylonDataDir=build/qa/m11-slice-survival --console=plain
 ```
 
 Repeat with `creative` in the mode, tag and directory for the twin. The runner
@@ -488,7 +517,7 @@ $env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_catalogue'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m12-catalogue-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
-.\gradlew.bat run -PveylonDataDir=build/qa/m12-catalogue-survival --console=plain
+.\gradlew.bat runQa -PveylonDataDir=build/qa/m12-catalogue-survival --console=plain
 ```
 
 Repeat with `creative` for the twin; a Creative break removes the dispensary door
@@ -516,7 +545,7 @@ $env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_districts'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m13-districts-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
-.\gradlew.bat run -PveylonDataDir=build/qa/m13-districts-survival --console=plain
+.\gradlew.bat runQa -PveylonDataDir=build/qa/m13-districts-survival --console=plain
 ```
 
 Repeat with `creative` for the twin. The tour reads its stops from the frozen
@@ -554,7 +583,7 @@ $env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_underground'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m14-underground-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
-.\gradlew.bat run -PveylonDataDir=build/qa/m14-underground-survival --console=plain
+.\gradlew.bat runQa -PveylonDataDir=build/qa/m14-underground-survival --console=plain
 ```
 
 Repeat with `creative` for the twin. The tour reads its legs from the pure plans
@@ -590,7 +619,7 @@ $env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_ecology'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m15-ecology-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
-.\gradlew.bat run -PveylonDataDir=build/qa/m15-ecology-survival --console=plain
+.\gradlew.bat runQa -PveylonDataDir=build/qa/m15-ecology-survival --console=plain
 ```
 
 Repeat with `creative` for the twin. The tour reads its legs from the pure
@@ -631,7 +660,7 @@ $env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_survivors'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m16-survivors-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
-.\gradlew.bat run -PveylonDataDir=build/qa/m16-survivors-survival --console=plain
+.\gradlew.bat runQa -PveylonDataDir=build/qa/m16-survivors-survival --console=plain
 ```
 
 Repeat with `creative` for the twin. The tour reads its legs from the pure
@@ -677,7 +706,7 @@ $env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_strongholds'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m17-strongholds-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
-.\gradlew.bat run -PveylonDataDir=build/qa/m17-strongholds-survival --console=plain
+.\gradlew.bat runQa -PveylonDataDir=build/qa/m17-strongholds-survival --console=plain
 ```
 
 Repeat with `creative` for the twin. The tour reads its legs from the pure
@@ -738,7 +767,7 @@ $env:VEYLON_SEED='20260731'
 $env:VEYLON_GAME_MODE='survival'; $env:VEYLON_SCENE='urban_refuge'
 $env:VEYLON_RESOLUTION='1280x720'; $env:VEYLON_CAPTURE_TAG='m18-refuge-survival'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
-.\gradlew.bat run -PveylonDataDir=build/qa/m18-refuge-survival --console=plain
+.\gradlew.bat runQa -PveylonDataDir=build/qa/m18-refuge-survival --console=plain
 ```
 
 Repeat with `creative` for the twin. The tour reads its legs from pure plans
@@ -819,7 +848,7 @@ $env:VEYLON_SCENE = 'urban_apartments_manual'
 Remove-Item Env:VEYLON_SHOT -ErrorAction SilentlyContinue
 Remove-Item Env:VEYLON_FRONTEND -ErrorAction SilentlyContinue
 Remove-Item Env:VEYLON_SMOKE -ErrorAction SilentlyContinue
-.\gradlew.bat run -PveylonDataDir=build/qa/m06-manual --console=plain
+.\gradlew.bat runQa -PveylonDataDir=build/qa/m06-manual --console=plain
 ```
 
 Walk from the street through the front door (F), find the kitchen, climb to an
@@ -830,7 +859,7 @@ production movement and door commands with swept-clearance routing;
 `GeneratedApartmentTraversalTest` covers all four frontages and both modes.
 These are automated physical checks, distinct from the human native gate.
 
-For gameplay HUD work, use `VEYLON_SCENE=hud_showcase` with
+For gameplay HUD work, use `runQa` and `VEYLON_SCENE=hud_showcase` with
 `VEYLON_SHOT=3,7,11,16` for bow draw, reload, thrown weapon and mining states.
 `hud_showcase_night` and `hud_showcase_fog` reuse the same fixed HUD fixture over
 dark and foggy stages. Both Survival and Creative are supported. See
@@ -841,14 +870,17 @@ and headless layout checks.
 
 #### Headless building-plan diagnostics
 
-After `classes`, run the read-only diagnostic command with JDK 25:
+After `./gradlew qaClasses`, run the read-only diagnostic command with JDK 25 (on macOS the
+class path separator is `:`):
 
 ```powershell
-java -cp build/classes/java/main com.veylon.world.urban.BuildingPlanDiagnostics
+java -cp "build/classes/java/main;build/classes/java/qa" com.veylon.world.urban.BuildingPlanDiagnostics
 ```
 
-It plans the city's starter refuge and first commercial parcel for three seeds and prints
-ground-floor diagrams, room functions, stable identities/fingerprints,
+`BuildingPlanDiagnostics` and `CityPlanDiagnostics`, the city plan checks the urban
+scenes print, are developer tools in `src/qa/java/com/veylon/world/urban` and do not
+ship. The command plans the city's starter refuge and first commercial parcel for
+three seeds and prints ground-floor diagrams, room functions, stable identities/fingerprints,
 bounded accessibility counters and an intentionally invalid stair with its finite
 repair. It creates no world, save, GL or OpenAL resources. `BuildingPlanTraversalTest`
 stages proposal voxels only in headless worlds and drives real player movement up
@@ -969,8 +1001,8 @@ transfers, equipping) keeps the Survival rule in both modes and needs no gate.
    parent piece. Drawing the pieces needs nothing more: `FragmentModels`
    derives wound depths and culling bounds from the table and the model, and
    `SpeciesFragmentDrawTest` covers every `BodyFamily`. Add the type to the
-   row in `SpeciesDismemberQaScene` and capture it (see the lethal combat QA
-   section below). The family's ordinal and its pieces' ids are what
+   row in `SpeciesDismemberQaScene` (`src/qa/java/com/veylon`) and capture it (see
+   the lethal combat QA section below). The family's ordinal and its pieces' ids are what
    `world.remains` saves, so append the family, pin it and its piece names in
    `SerializedEnumOrderTest`, and only ever append pieces afterwards. A save
    stores each pose joint by joint and refuses a joint table it does not have,
@@ -1144,6 +1176,32 @@ A third world would be a new `WorldKind` with a stored id that no save has used 
 or 4–19, which named the generators 0.9.2 retired), its own branch in
 `WorldGenerator.generate` and its own pins.
 
+### A QA scene
+
+QA code lives in `src/qa/java/com/veylon`, in the package `com.veylon`, so it reaches
+the game's package-private state without anything becoming public. It never ships.
+
+1. Write the scene as a package-private class there, with a `stage(...)` that places it
+   and an `update(double elapsed)` that plays it. Return at once from `update` while the
+   scene is not staged: every scene is updated every frame. Name it as the others are named
+   (`...QaScene`, `...TourPlan`, `...Showcase`): `ShippedSourcesTest` knows QA classes by
+   their names, and `build` fails on one in `src/qa/java` that it does not recognise and on
+   one that is in `src/main/java`.
+2. A scene outside the city gets a field, a case in `QaHarness.applyBenchmarkScene` and
+   an `update` call in `QaHarness.updateShowcases`. A city scene is named `urban_*` and
+   goes into `UrbanQaScenes` in the same three places, with its name in the harness's
+   list of urban scenes. A tour played with ordinary keys extends `UrbanRouteScene`; one
+   that talks to people extends `UrbanPeopleScene`.
+3. Drive the game as a player does: press keys through `Input`, call the commands the
+   screens call, and print what is staged. End with a line that says `pass=true` or
+   `pass=false`, and ask for captures with `requestCapture` and the end of the run with
+   `finishScriptedRun`, both on `AutomatedRunDriver`.
+4. Do not call the scene from `src/main`: it does not compile. A scene that needs
+   something the game does not offer gets a package-private seam on the production
+   class. `QaTools` grows only when a scene must run at a new point of the frame.
+5. Add a headless test that stages the scene and steps `update`, so that `build` notices
+   when a change breaks it, and a row in the scene tables above with its command.
+
 ### Saves and the save epoch
 
 A build opens only saves of its own format and save epoch
@@ -1309,6 +1367,11 @@ those three points.
   from the same fixture. `SurvivalCreativeParityTest` and the `Creative*Test`
   classes are built in pairs for exactly that reason — a gate that accidentally
   fires in Survival is the failure mode worth catching.
+- Tests see both source sets, `main` and `qa`, so a scene has a headless twin and an
+  ordinary test may use a QA class as a fixture (`SaveAuditQaScene.durable`,
+  `FixtureShowcase`). The tests of QA classes are in `src/test/java` like all others and
+  run in `build`. A headless `Game` has no QA tools of its own: a test constructs
+  the harness or the scene it plays.
 - The suite is 2526 tests across 345 classes at 0.9.1.
 
 ---
@@ -1331,11 +1394,11 @@ Tracked honestly so nobody rediscovers them:
   or one facade per system would add indirection without narrowing that
   dependency and remains intentionally out of scope.
 
-Audio preferences use `veylon_audio.properties` in the same AppPaths directory as graphics preferences. Use V from the title or pause menu, or the title AUDIO button. `VEYLON_FRONTEND=audio` with `VEYLON_SHOT=2` captures the audio editor without a world; Apply saves and Back cancels live edits.
+Audio preferences use `veylon_audio.properties` in the same AppPaths directory as graphics preferences. Use V from the title or pause menu, or the title AUDIO button. With `runQa`, `VEYLON_FRONTEND=audio` with `VEYLON_SHOT=2` captures the audio editor without a world; Apply saves and Back cancels live edits.
 
 ## Physical rain QA and contributor rules (0.7.1)
 
-Use `VEYLON_SCENE=physical_rain`, `VEYLON_GAME_MODE=creative`, `VEYLON_SEED=711`
+Use `runQa` with `VEYLON_SCENE=physical_rain`, `VEYLON_GAME_MODE=creative`, `VEYLON_SEED=711`
 and `VEYLON_SHOT=4,9,14,19,24,29,34,39,44,49,54,59` for the 60-second native
 sequence. Five-second phases cover ordinary rain, storm, shelter entrance,
 elevated roof view, uneven terrain/foliage/water, moving at running speed, rapid
@@ -1360,7 +1423,7 @@ native captures; the ordinary rain sequence exercises live continuous updates.
 
 ## Death ragdoll QA and contributor rules (0.7.2)
 
-Use `VEYLON_SCENE=death_ragdoll_showcase`, `VEYLON_SEED=20260918` and
+Use `runQa` with `VEYLON_SCENE=death_ragdoll_showcase`, `VEYLON_SEED=20260918` and
 `VEYLON_SHOT=1,2,3,5,8` for the staged meadow: four animals and one settler
 killed from known directions on one frame. Shots 1, 2, 3 and 5 freeze the
 solver at 0.25, 0.8, 2.0 and 5.0 seconds; shot 8 repeats the last snapshot.
@@ -1426,7 +1489,7 @@ Contributor rules this feature adds:
 
 ## Lethal combat and molotov QA and contributor rules (0.8.0)
 
-Use `VEYLON_SEED=20260919` for every scene below; each one keeps the simulation
+Use `runQa` with `VEYLON_SEED=20260919` for every scene below; each one keeps the simulation
 paused and advances the systems it is about in fixed steps tied to elapsed
 wall-clock seconds, the way `rain_impact` does, so a shot requested at 1.2 s
 shows the same moment on every run.
@@ -1545,7 +1608,7 @@ change to them, and `gradlew performanceTest --tests
 
 ## Burning bodies QA and contributor rules
 
-Use `VEYLON_SEED=20260919`. Every scene sets bodies alight through
+Use `runQa` with `VEYLON_SEED=20260919`. Every scene sets bodies alight through
 `CombustionSystem.ignite` (a fire bomb breaking low on each body's near side)
 and steps in fixed 1/60 s steps tied to elapsed seconds; `VEYLON_SHOT` names
 files by whole seconds, so pick shots with different whole parts.

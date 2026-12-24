@@ -130,7 +130,7 @@ and serialized enum order are unchanged.
 
 ## Validation fixtures
 
-Use seed `20260918`, resolution `1600x900`, and shot times `1,2,3,5,8`:
+Use the `runQa` task, seed `20260918`, resolution `1600x900`, and shot times `1,2,3,5,8`:
 
 - `death_ragdoll_showcase`: four animals and a human.
 - `death_ragdoll_sequence`: close quadruped fall.

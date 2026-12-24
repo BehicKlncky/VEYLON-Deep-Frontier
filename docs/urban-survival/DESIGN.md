@@ -7,7 +7,7 @@ Companion records:
 - [PROGRESS.md](PROGRESS.md): package ledger, owners, gates and the milestone handoff.
 - [VALIDATION.md](VALIDATION.md): verified baseline with source citations, risk register, validation matrix and evidence log.
 
-**After 0.9.2.** Release 0.9.2 retired generators 4–19 and every selection between layouts, building templates, encounter catalogues and content revisions ([0.9.2 design](../roadmap/v0.9.2/DESIGN.md)). The city keeps stored generator id 20; the revision numbers left in its plans, saves and hash inputs are fixed values. Passages below about the retired generators and revisions are history.
+**After 0.9.2.** Release 0.9.2 retired generators 4–19 and every selection between layouts, building templates, encounter catalogues and content revisions ([0.9.2 design](../roadmap/v0.9.2/DESIGN.md)). The city keeps stored generator id 20; the revision numbers left in its plans, saves and hash inputs are fixed values. Passages below about the retired generators and revisions are history. It also moved the QA classes (scenes, tours, tour plans, frontend routes and the plan diagnostics) from `src/main/java` to `src/qa/java`, with the same packages: they no longer ship, and `runQa` plays them ([Architecture](../ARCHITECTURE.md#source-sets-and-the-qa-seam)).
 
 **Labels.**
 - **Existing**: verified in current source. `B-nn` ids point to the citations in [VALIDATION.md §2](VALIDATION.md#2-verified-baseline-at-923345f).
@@ -512,7 +512,7 @@ The candidate design seeds are the legacy fingerprint seeds `20260731`, `-4242` 
 
 ## 12. Interface map (D-16)
 
-Paths are relative to `src/main/java/com/veylon/`. Proposed objects are modest domain classes, not a framework. Pure plans live under `world` (proposed sub-package `world.urban`), because `world` and `item` are leaf domains and `settlement`, `entity` and `simulation` may depend on them (`docs/ARCHITECTURE.md` §1).
+Paths are relative to `src/main/java/com/veylon/`, and since 0.9.2 those of the QA row to `src/qa/java/com/veylon/` except `AutomatedRunDriver`. Proposed objects are modest domain classes, not a framework. Pure plans live under `world` (proposed sub-package `world.urban`), because `world` and `item` are leaf domains and `settlement`, `entity` and `simulation` may depend on them (`docs/ARCHITECTURE.md` §1).
 
 | Concern | Proposed object *[package]* | Existing owner or hook (verified) | Persistence |
 | --- | --- | --- | --- |

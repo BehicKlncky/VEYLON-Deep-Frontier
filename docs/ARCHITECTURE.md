@@ -33,8 +33,8 @@ Main.main
         ├── ai         FactionSystem
         ├── ui         Hud + one instance per screen, EventLog
         └── collaborators split out of Game (all in com.veylon)
-              QaHarness              opt-in benchmark/capture scaffolding
-              AutomatedRunDriver     VEYLON_* sessions and the release smoke gate
+              AutomatedRunDriver     VEYLON_* sessions, captures, the release smoke
+                                     (ReleaseSmoke) and the QA tools when present (QaTools)
               WorldBootstrap         reset, reseed, construct, spawn, camp, release
               FrontendController     title / options / slots / loading, and transitions
               SaveSession            save slots, the active slot, play time, autosave
@@ -49,7 +49,6 @@ Main.main
               InteractPromptBuilder  read-only HUD interaction hint
               AmbienceSystem         ambient particles and audio mix, and (BodyFireEffects)
                                      what burning bodies give off and how they sound
-              BodyFireQaScene        opt-in burning-body capture scenes
               AudioSceneState        bounded read-only environment/music observations
               FireAudioLocator       nearest loaded audible fire
               SleepSystem            sleep eligibility, quality, night effects
@@ -92,33 +91,65 @@ the data they draw. Nothing below `Game` should import `Game` *for state* — th
 `Game g` parameter is for calling back out (`g.log`, `g.audio`, cross-system
 notifications), not for reaching sideways into an unrelated subsystem.
 
+### Source sets and the QA seam
+
+| Source set | Holds | Class path |
+|---|---|---|
+| `main` (`src/main`) | the game players get, the release smoke included | `run`, the JARs, the distributions and the app image |
+| `qa` (`src/qa`) | scenes, tours, tour plans, frontend routes and the plan diagnostics (`world.urban.CityPlanDiagnostics`, `BuildingPlanDiagnostics`) | `main` and `qa`: `runQa` and every test task |
+| `test` (`src/test`) | the headless tests, those of QA classes included | `main`, `qa` and `test` |
+
+**`main` never refers to a QA class.** The compiler holds that, since `main` is compiled
+without `qa`, and `checkShippedJars`, part of `releaseArtifacts`, fails when a shipped JAR
+contains a file of the QA source set. Neither notices a QA class written in `src/main/java`;
+`ShippedSourcesTest` does, by its name. QA classes keep the package of what they drive,
+`com.veylon` almost always, so they reach package-private state and nothing has to become
+public for them.
+
+The two meet in one package-private interface, `QaTools`, whose methods all do nothing by
+default. `AutomatedRunDriver.configure` looks for a provider with `ServiceLoader`, once in a
+launch and never in a constructor, so a headless `Game` has none. The provider is
+`QaToolkit`, registered in `src/qa/resources/META-INF/services/com.veylon.QaTools`; it is
+public only because `ServiceLoader` asks for that. The toolkit creates `QaHarness` (the
+scenes), `FrontendCaptures` (the pinned screens) and `FrontendRouteQa` (the routes).
+Without a provider the driver keeps `QaTools.NONE`, prints one line that names the QA-only
+variables that are set (`VEYLON_SCENE`, `VEYLON_FRONTEND`, `VEYLON_QA_SET_OPTIONS`) and
+drops the scene and the screen before it decides whether the session is automated: a
+packaged game with only `VEYLON_SCENE` set opens the title for an ordinary player.
+
+What stays in `main` is what a packaged game needs: `ReleaseSmoke` and `SmokeFlight`, built
+only when `VEYLON_SMOKE` is set, `SettingsOverrides`, the seed, mode and world selectors, and
+the capture queue, which scenes and `VEYLON_SHOT` share.
+
 ---
 
 ## 2. Initialization flow
 
 `Game.run()`, in order:
 
-1. `qa.applyResolutionOverride()` — reads `VEYLON_RESOLUTION`, `VEYLON_UI_SCALE`,
+1. `SettingsOverrides.apply(renderer.settings)` — reads `VEYLON_RESOLUTION`, `VEYLON_UI_SCALE`,
    `VEYLON_VSYNC`, `VEYLON_FULLSCREEN`, `VEYLON_SHADOWS`. No-ops when unset.
 2. `window.setInitialWindowedSize(...)` then `window.create(...)` — creates the
    GLFW window and the OpenGL 3.3 core context.
 3. `renderer.init()` — compiles shaders, builds procedural textures and the
    material/icon atlases. **Requires a live GL context.**
 4. `window.setVsync(...)` / `setFullscreen(...)`, `ui.init()`, `audio.init()`.
-5. `sessionSeed = qa.configuredSeed()` — the seed of QA scenes and staged screens:
+5. `sessionSeed = automation.configuredSeed()` — the seed of automated worlds and staged screens:
    `VEYLON_SEED`'s, which NEW FRONTIER then offers at every opening, else random (see
    "Seeds of new worlds" below). The player's mouse settings are read here too
    (`controls`, from `veylon_controls.properties`).
-6. Branch on environment:
-   - **Automated** (`VEYLON_SMOKE` / `VEYLON_SCENE` / `VEYLON_SHOT` set):
-     `newWorld(seed, true, kind, mode)` with the session's world (the city
+6. `automation.configure()` finds the QA tools, if there are any (see "Source sets and the
+   QA seam" above), and branches on the environment:
+   - **Automated** (`VEYLON_SMOKE` or `VEYLON_SHOT` set, or `VEYLON_SCENE` with the QA
+     tools): `newWorld(seed, true, kind, mode)` with the session's world (the city
      unless `VEYLON_GENERATOR` says otherwise; a wilderness scene keeps the
-     wilderness), then `qa.applyBenchmarkScene(scene)`, then straight into
+     wilderness), then the QA tools stage the scene, then straight into
      `PLAYING` with the cursor captured.
    - **Normal**: `appState = TITLE`; the world is not created until the player
      picks New Game or Load. NEW FRONTIER chooses the world (the abandoned city,
-     or the wilderness labelled as the legacy world) and the mode.
-     `VEYLON_FRONTEND=route` drives this path natively from the title.
+     or the wilderness labelled as the legacy world) and the mode. With the QA tools,
+     `VEYLON_FRONTEND` pins a screen here or, as `route`, drives this path natively from
+     the title.
 7. Enter the main loop until `window.shouldClose()`.
 8. On exit: `renderer.delete()`, `ui.delete()`, `audio.shutdown()`,
    `window.destroy()`. A smoke run throws if any release gate failed.
@@ -182,8 +213,8 @@ A session with `VEYLON_SEED` offers that seed at every opening and draws its rer
 generator seeded by it, so automated runs stay deterministic. A seed the player types (`E`)
 replaces the offered one for that world; `world.WorldSeed` reads it, a whole number as
 itself and other text by `String.hashCode` after trimming, which is also how
-`QaHarness.configuredSeed` reads `VEYLON_SEED`. `Game.sessionSeed` remains the seed of QA
-scenes and staged screens only.
+`AutomatedRunDriver.configuredSeed` reads `VEYLON_SEED`. `Game.sessionSeed` remains the seed
+of automated worlds and staged screens only.
 
 ---
 
@@ -193,14 +224,16 @@ scenes and staged screens only.
 while (!window.shouldClose())
   ├─ dt = min(0.1, now - last)          frame delta is clamped
   ├─ frameProfiler.record(rawDt)
-  ├─ qa.recordFortressApproach(...)     inert outside a smoke run
+  ├─ automation.beforePoll(...)         the smoke's fortress approach; inert outside it
   ├─ window.poll()                      GLFW events -> Input edge state
-  ├─ qa.updateShowcases(elapsed)        inert unless a scene is selected
+  ├─ automation.beforeFrame(now)        a QA scene's step; inert without the QA tools
   ├─ frame(dt)                          ← everything below
-  ├─ qa.sampleRenderStats()
-  ├─ screenshot capture if scheduled
+  ├─ automation.afterFrame(now)         smoke render statistics, then a due capture
+  ├─ F2 screenshot if asked for
   ├─ window.swap(); input.endFrame()    endFrame clears per-frame edges
-  └─ FPS accounting, smoke phase machine
+  ├─ load or build a world, once the loading card has been shown
+  ├─ FPS accounting
+  └─ automation.endFrame(now)           a QA route's step, then the smoke's phases
 ```
 
 `frame(dt)`:
@@ -620,7 +653,7 @@ unaffected.
   persistent. `RuntimeBudgetSnapshot` reports the cache against its cap.
 - **Diagnostics**: `CityPlanDiagnostics.inspect` checks a region against its four
   neighbours (overlaps, parcel rules, routes, seams) with a bounded message list;
-  the urban QA scenes print it.
+  the urban QA scenes print it. It is a developer tool of the QA source set.
 - Regions beyond the range `UrbanIds` can name (about 33.5 million blocks out) are
   the flat street datum.
 
@@ -881,7 +914,7 @@ the gate and these timers only while a compound has bodies or a held gate, and
 clears the transient ones on dormancy. `urban.compounds` v1, required in every city
 save and read after `urban.sites`, holds what each compound remembers.
 
-Scripted urban QA routes extend `UrbanRouteScene`: a task queue played through the
+Scripted urban QA routes (in `src/qa/java`) extend `UrbanRouteScene`: a task queue played through the
 production input seam, mouse-look turns, bounded walking that opens doors with F,
 threat handling, forcing and captures. `urban_slice`, `urban_catalogue`,
 `urban_districts`, `urban_underground`, `urban_ecology`, `urban_survivors`,
@@ -1069,7 +1102,7 @@ district, and the tells of resting infected, folded Veilmaws, people turning hos
 and fed lamps. It examines at most 64 people and 64 creatures, follows 8 of each kind
 of tell and starts 2 sounds per pass, and never emits `WorldNoise`. Footsteps go
 through `engine.FootstepSurface`, whose loudness follows what the AI hears of a step.
-`VEYLON_SCENE=urban_atmosphere` holds the camera at fixed places for before-and-after
+With `runQa`, `VEYLON_SCENE=urban_atmosphere` holds the camera at fixed places for before-and-after
 captures and prints what a listener there is given.
 
 ### The survival economy
@@ -1086,8 +1119,8 @@ recipe that makes it (`recipeFor`), and `Dismantling` takes a worn or wrecked pi
 apart under any hold. `UrbanSiteDialogue.keepsBack` is a trader's reserve for the
 people its stash feeds; `Npc.painGuard`, run down by `InfectedAI.ready`, is an
 infected body's transient guard after a flinch; and `EncounterAnchors.starterThreat`
-leaves one starter apartment its encounter slots. `VEYLON_SCENE=urban_economy` plays
-two and a half real-time days.
+leaves one starter apartment its encounter slots. With `runQa`,
+`VEYLON_SCENE=urban_economy` plays two and a half real-time days.
 
 ### Dense-city streaming and chunk retention
 
@@ -1125,8 +1158,8 @@ keeps. Nothing in it is saved, and no generator, plan or codec changes.
   `UrbanWorldState.threatBudget` (16 regions, rebuilt identically); the encounter
   director asked for it once per parcel. The snapshot reports `threatBudgets`, and
   `chunks={retained,unloaded}` in its occupancy line.
-- **QA.** `VEYLON_SCENE=urban_performance` (`UrbanPerformanceQaScene`) reports measured
-  legs; `cityPerformanceTest` runs `UrbanCityPerformanceTest` in its own worker under a
+- **QA.** `runQa` with `VEYLON_SCENE=urban_performance` (`UrbanPerformanceQaScene`)
+  reports measured legs; `cityPerformanceTest` runs `UrbanCityPerformanceTest` in its own worker under a
   2 GiB heap.
 
 ### Doors, windows and urban fixtures
@@ -1462,7 +1495,9 @@ in a named collaborator:
 | Class | Owns |
 |---|---|
 | `WorldBootstrap` | reset, reseed, construct, dry-land spawn, starter camp, and releasing a world for the title |
-| `AutomatedRunDriver` | `VEYLON_*` scenes and captures, the smoke script and gate |
+| `AutomatedRunDriver` | `VEYLON_*` sessions: the seed, mode and world selectors, the capture queue, and finding and calling the QA tools (`QaTools`) |
+| `ReleaseSmoke` | the smoke script (`SmokeFlight` for its Creative flight), its render statistics, report and gate |
+| `SettingsOverrides` | the `VEYLON_*` graphics overrides, applied before the window opens |
 | `FrontendController` | title, graphics, audio, controls and autosave options, NEW FRONTIER's seeds, the slot picker, two-frame loading, the way back to the title and its question |
 | `SaveSession` | the save slots, the active slot F5 and F9 use, the play time a save records, and `Autosave` |
 | `HotkeyRouter` | global keys: screens, debug toggles, quick save/load, hotbar |
@@ -1476,10 +1511,20 @@ in a named collaborator:
 | `InteractPromptBuilder` | the `[F] …` hint (pure read — cannot change what F does) |
 | `AmbienceSystem` | ambient particles and the audio mix; `BodyFireEffects`, what burning bodies give off and their sound |
 | `SleepSystem` | sleep eligibility, quality scoring, night effects |
-| `QaHarness` | benchmark scenes, showcases, release smoke gate |
+
+The QA source set has its own owners, which players do not get:
+
+| Class (`src/qa/java`) | Owns |
+|---|---|
+| `QaToolkit` | the `QaTools` provider: which scene, screen or route a session plays, and its steps in the frame |
+| `QaHarness` | benchmark scenes and showcases, and the updates of every scene class |
+| `FrontendCaptures` | the front-end screens `VEYLON_FRONTEND` pins |
+| `FrontendRouteQa` | the native routes from the title |
 
 `OrchestratorSizeTest` holds `Game` under 1,000 lines, plus a budget on each of
-the next-largest classes. It drifts in one direction and for one reason: `Game`
+the next-largest classes, `QaHarness` and `FrontendRouteQa` included, and on
+`AutomatedRunDriver` and `ReleaseSmoke`, so that no scene grows back into what ships.
+`Game` drifts in one direction and for one reason: `Game`
 is the only object that can reach everything, so a feature spanning two systems
 is always easiest to write inline in a tick, and each one is individually small.
 The fix when it fails is to extract, keeping the public command on `Game` as a
