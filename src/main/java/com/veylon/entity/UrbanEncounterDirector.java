@@ -33,6 +33,8 @@ public final class UrbanEncounterDirector {
     public static final int MAX_PARCELS_PER_TICK = 16, MAX_SPAWNS_PER_TICK = 2;
     public static final int MAX_SNAPSHOTS_PER_TICK = 16;
     public static final float ACTIVATION = 96, DEACTIVATION = 130, SANCTUARY = 24, BREATHING_ROOM = 16;
+    /** How far on the map the scan looks for bodies to admit; a little beyond {@link #ACTIVATION}, which is in space. */
+    private static final float SCAN = 112;
     private static final int[][] REGIONS = {{0,0},{-1,0},{1,0},{0,-1},{0,1},{-1,-1},{1,-1},{-1,1},{1,1}};
     private static final int SUPERBLOCKS = StreetNetwork.SUPERBLOCKS_PER_SIDE * StreetNetwork.SUPERBLOCKS_PER_SIDE;
 
@@ -172,7 +174,8 @@ public final class UrbanEncounterDirector {
         while (lastParcels < MAX_PARCELS_PER_TICK && lastSpawns < MAX_SPAWNS_PER_TICK && !capped(g)) {
             int ax = rx + REGIONS[regionCursor][0], az = rz + REGIONS[regionCursor][1];
             if (!CityPlanner.isPlannable(ax, az)) { advanceRegion(); lastParcels++; continue; }
-            var parcels = g.world.urban.regionPlan(ax, az).parcels();
+            DistrictPlan district = g.world.urban.regionPlan(ax, az);
+            var parcels = district.parcels();
             // Parcels, then the region's station, then its sixteen superblocks' living slots.
             int ecologyStart = parcels.size() + 1;
             int end = ecologyStart + SUPERBLOCKS;
@@ -180,6 +183,7 @@ public final class UrbanEncounterDirector {
             if (parcelCursor == parcels.size()) {
                 // After its parcels, a region's transit station.
                 parcelCursor++; lastParcels++;
+                if (!mayScan(g, EncounterAnchors.stationGround(ax, az))) { continue; }
                 for (var anchor : EncounterAnchors.forStation(g.world, ax, az)) {
                     if (lastSpawns >= MAX_SPAWNS_PER_TICK) { break; }
                     if (tryNear(g, anchor)) { lastSpawns++; }
@@ -189,7 +193,9 @@ public final class UrbanEncounterDirector {
             if (parcelCursor >= ecologyStart) {
                 int superblock = parcelCursor - ecologyStart;
                 parcelCursor++; lastParcels++;
-                for (var anchor : EncounterAnchors.forEcology(g.world, ax, az, superblock)) {
+                // Every slot of a superblock lies inside its street-bounded block.
+                if (!mayScan(g, district.superblock(superblock).bounds())) { continue; }
+                for (var anchor : EncounterAnchors.forEcology(g.world, ax, az, superblock, (x, z) -> scanned(g, x, z))) {
                     if (lastSpawns >= MAX_SPAWNS_PER_TICK) { break; }
                     if (tryNear(g, anchor)) { lastSpawns++; }
                 }
@@ -197,7 +203,7 @@ public final class UrbanEncounterDirector {
             }
             var parcel = parcels.get(parcelCursor++); lastParcels++;
             float cx = (parcel.x0() + parcel.x1()) * 0.5f, cz = (parcel.z0() + parcel.z1()) * 0.5f;
-            if (g.player.distSqTo(cx, g.player.pos.y, cz) > 112 * 112
+            if (g.player.distSqTo(cx, g.player.pos.y, cz) > SCAN * SCAN
                     || !g.world.isColumnLoaded(cell(cx), cell(cz))) { continue; }
             for (var anchor : EncounterAnchors.forParcel(g.world, parcel)) {
                 if (lastSpawns >= MAX_SPAWNS_PER_TICK) { break; }
@@ -208,9 +214,22 @@ public final class UrbanEncounterDirector {
 
     /** Within the scan radius and loaded, then admitted if it may be. */
     private boolean tryNear(Game g, EncounterAnchors.Anchor anchor) {
-        var c = anchor.cell();
-        return g.player.distSqTo(c.x(), g.player.pos.y, c.z()) <= 112 * 112 && g.world.isColumnLoaded(c.x(), c.z())
-                && activate(g, anchor) != null;
+        return scanned(g, anchor.cell().x(), anchor.cell().z()) && activate(g, anchor) != null;
+    }
+
+    /** Whether the scan admits a body at a column: within its radius on the map, and loaded. */
+    private static boolean scanned(Game g, int x, int z) {
+        return g.player.distSqTo(x, g.player.pos.y, z) <= SCAN * SCAN && g.world.isColumnLoaded(x, z);
+    }
+
+    /**
+     * Whether any column of some ground may be {@link #scanned}. Asked before the station or the
+     * living slots of that ground are planned; the scan takes its step either way.
+     */
+    private static boolean mayScan(Game g, ParcelPlan.Rect ground) {
+        float x = g.player.pos.x, z = g.player.pos.z;
+        return StreetNetwork.distSqToCells(x, z, ground.x0(), ground.z0(), ground.x1(), ground.z1())
+                <= StreetNetwork.skipReachSq(x, z, SCAN);
     }
 
     /** Whether no more bodies may be admitted this tick: only when every kind is at its cap. */

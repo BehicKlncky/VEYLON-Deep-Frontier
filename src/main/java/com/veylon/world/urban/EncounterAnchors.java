@@ -208,6 +208,21 @@ public final class EncounterAnchors {
      * more. Every slot belongs to the superblock's ecology site id. Empty beyond the planned city.
      */
     public static List<Anchor> forEcology(World world, int rx, int rz, int superblock) {
+        return forEcology(world, rx, rz, superblock, (x, z) -> true);
+    }
+
+    /** Columns a caller can use a body at. */
+    @FunctionalInterface
+    public interface Columns {
+        boolean include(int x, int z);
+    }
+
+    /**
+     * As {@link #forEcology(World, int, int, int)}, but for a roof flock none of whose Skitterwings
+     * appears in a wanted column: that one is left out before the building under it is planned. The
+     * other slots are all there, wanted or not.
+     */
+    public static List<Anchor> forEcology(World world, int rx, int rz, int superblock, Columns wanted) {
         if (!CityPlanner.isPlannable(rx, rz)) { return List.of(); }
         DistrictPlan district = world.urban.regionPlan(rx, rz);
         long site = UrbanIds.building(UrbanIds.parcel(district.districtId,
@@ -216,11 +231,12 @@ public final class EncounterAnchors {
         for (EcologySites.Slot s : world.urban.ecology(rx, rz).slots(superblock)) {
             out.add(new Anchor(s.encounterId(), site, s.cell(), false, s.species(), s.habitat()));
         }
-        roofFlock(world, district, superblock, site, out);
+        roofFlock(world, district, superblock, site, out, wanted);
         return out;
     }
 
-    private static void roofFlock(World world, DistrictPlan district, int superblock, long site, List<Anchor> out) {
+    private static void roofFlock(World world, DistrictPlan district, int superblock, long site, List<Anchor> out,
+                                  Columns wanted) {
         SuperblockPlan sb = district.superblock(superblock);
         if (sb.kind() != SuperblockPlan.Kind.COURTYARD_HOUSING || district.district == UrbanDistrict.QUARANTINE
                 || district.rx == 0 && district.rz == 0 && superblock == CityPlanner.STARTER_BLOCK
@@ -236,10 +252,13 @@ public final class EncounterAnchors {
             }
         }
         if (tallest == null) { return; }
+        int cx = (tallest.x0() + tallest.x1()) / 2, cz = (tallest.z0() + tallest.z1()) / 2;
+        boolean any = false;
+        for (int i = 0; i < EcologySites.FLOCK; i++) { any |= wanted.include(cx - 1 + 2 * i, cz); }
+        if (!any) { return; }
         BuildingPlan plan = world.urban.buildingAt(tallest.x0(), tallest.z0());
         if (plan == null || !plan.family().walkUp() || plan.storeys() < 3) { return; }
         int roof = plan.roofY();
-        int cx = (tallest.x0() + tallest.x1()) / 2, cz = (tallest.z0() + tallest.z1()) / 2;
         Habitat air = Habitat.area(tallest.x0(), tallest.z0(), tallest.x1(), tallest.z1(), roof + 2, roof + 10);
         for (int i = 0; i < EcologySites.FLOCK; i++) {
             out.add(new Anchor(EcologySites.encounterId(district, superblock, EcologySites.ROOM_ROOF, i), site,
@@ -249,11 +268,29 @@ public final class EncounterAnchors {
 
     /** The station of the one candidate segment a region owns, or null when that segment is absent. */
     public static TransitStation ownedStation(World world, int rx, int rz) {
-        int ns = TransitNetwork.candidate(rx) ? rx : rx + 1, ew = TransitNetwork.candidate(rz) ? rz : rz + 1;
-        boolean nsOwner = java.util.Arrays.equals(TransitNetwork.region(true, ns, rz,
-                TransitNetwork.ownerPositive(true, rz)), new int[]{rx, rz});
-        TransitNetwork.Segment s = nsOwner ? world.urban.segment(true, ns, rz) : world.urban.segment(false, ew, rx);
+        TransitNetwork.Frame f = ownedFrame(rx, rz);
+        TransitNetwork.Segment s = world.urban.segment(f.northSouth(), f.line(), f.index());
         return s.present() ? s.station() : null;
+    }
+
+    /**
+     * The ground both slots of a region's station lie on if it has one: the region's half of the
+     * avenue along the one candidate segment it owns. Plans nothing.
+     */
+    public static ParcelPlan.Rect stationGround(int rx, int rz) {
+        TransitNetwork.Frame f = ownedFrame(rx, rz);
+        int m = TransitNetwork.BAND - 1, a = StreetNetwork.REGION_SIZE - 1;
+        return new ParcelPlan.Rect(Math.min(f.x(0, 0), f.x(m, a)), Math.min(f.z(0, 0), f.z(m, a)),
+                Math.max(f.x(0, 0), f.x(m, a)), Math.max(f.z(0, 0), f.z(m, a)));
+    }
+
+    /** The one candidate segment a region owns, on the region's side of its line. */
+    private static TransitNetwork.Frame ownedFrame(int rx, int rz) {
+        int ns = TransitNetwork.candidate(rx) ? rx : rx + 1, ew = TransitNetwork.candidate(rz) ? rz : rz + 1;
+        boolean positive = TransitNetwork.ownerPositive(true, rz);
+        return java.util.Arrays.equals(TransitNetwork.region(true, ns, rz, positive), new int[]{rx, rz})
+                ? new TransitNetwork.Frame(true, ns, rz, positive)
+                : new TransitNetwork.Frame(false, ew, rx, TransitNetwork.ownerPositive(false, rx));
     }
 
     /** Resolves against the plan, never accepts a merely well-shaped arbitrary id. */
@@ -261,7 +298,9 @@ public final class EncounterAnchors {
         UrbanIds.requireKind(id, UrbanIds.Kind.ENCOUNTER);
         if (EcologySites.isEcologyId(id)) {
             int superblock = UrbanIds.parcelIndex(id) / ParcelPlan.SLOTS_PER_SUPERBLOCK;
-            for (Anchor anchor : forEcology(world, UrbanIds.regionX(id), UrbanIds.regionZ(id), superblock)) {
+            // Only a roof flock's own id needs the building under it.
+            boolean roof = UrbanIds.roomIndex(id) == EcologySites.ROOM_ROOF;
+            for (Anchor anchor : forEcology(world, UrbanIds.regionX(id), UrbanIds.regionZ(id), superblock, (x, z) -> roof)) {
                 if (anchor.id == id) { return anchor; }
             }
             throw new IllegalArgumentException("encounter has no planned ecology anchor");
