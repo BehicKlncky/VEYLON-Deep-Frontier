@@ -49,7 +49,7 @@ public class PauseMenu {
         }
         oy += 12;
 
-        for (String line : controls(city, g.world.urban != null)) {
+        for (String line : controls(city)) {
             ui.textShadow(x0 + 36, oy, 1.3f, line, 0.85f, 0.88f, 0.92f, 1f);
             oy += 22;
         }
@@ -102,10 +102,9 @@ public class PauseMenu {
 
     /**
      * The controls reference and the goal lines: the wilderness's own for its worlds, unchanged, and
-     * in a city what its keys do there and what its survival is about (urban milestone 21). The
-     * relay is named when {@code relay} is true, as it is for every city.
+     * in a city what its keys do there and what its survival is about (urban milestone 21).
      */
-    static String[] controls(boolean city, boolean relay) {
+    static String[] controls(boolean city) {
         if (!city) {
             return WILDERNESS.clone();
         }
@@ -126,8 +125,7 @@ public class PauseMenu {
                 "",
                 "City: search buildings and carry supplies home; noise draws the",
                 "infected. Crouch and F on a bed claims a refuge: bar its doors.",
-                relay ? "Help survivors for work, and restore the city's old radio relay."
-                        : "Help the survivors you find; they remember what you do.",
+                "Help survivors for work, and restore the city's old radio relay.",
         };
     }
 }

@@ -347,9 +347,6 @@ public final class UrbanUtilities {
         if (kind == Kind.GENERATOR && generatorOf(building) != null) {
             return "This building's wiring already has a generator";
         }
-        if (kind == Kind.RADIO && (w.urban == null)) {
-            return "Nothing on the air in this city answers a radio";
-        }
         return null;
     }
 

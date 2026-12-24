@@ -5,8 +5,6 @@ import com.veylon.save.LoadResult;
 import com.veylon.save.SaveSlots;
 import com.veylon.ui.CityMap;
 import com.veylon.world.World;
-import com.veylon.world.urban.DistrictRules;
-import com.veylon.world.urban.UrbanDistrict;
 
 import java.util.Objects;
 
@@ -183,12 +181,6 @@ public final class SaveSession {
         if (CityMap.applies(world)) {
             String district = CityMap.districtName(world, x, z);
             return (district == null ? "Beyond the city plan" : district) + " · " + CityMap.hereLine(game);
-        }
-        if (world.urban != null) {
-            UrbanDistrict district = world.urban.districtAt(x, z);
-            if (district != null) {
-                return DistrictRules.of(district).displayName();
-            }
         }
         return world.biomeAt(x, z).displayName;
     }

@@ -140,16 +140,14 @@ class CityOnboardingScreensTest {
 
     @Test
     void thePauseMenuKeepsTheWildernessReferenceAndGivesACityItsOwn() {
-        String[] wild = PauseMenu.controls(false, false);
+        String[] wild = PauseMenu.controls(false);
         assertTrue(Arrays.stream(wild).anyMatch(l -> l.contains("Repair the distress beacon")), "the wilderness keeps its own goals");
         assertTrue(Arrays.stream(wild).anyMatch(l -> l.contains("Map (POIs)")));
-        String[] city = PauseMenu.controls(true, true);
+        String[] city = PauseMenu.controls(true);
         assertTrue(Arrays.stream(city).noneMatch(l -> l.contains("beacon") || l.contains("blueprint")), "no wilderness goals");
         assertTrue(Arrays.stream(city).anyMatch(l -> l.contains("Map, journal, floor sketch")));
         assertTrue(Arrays.stream(city).anyMatch(l -> l.contains("Crouch + LMB")), "salvage is taught");
         assertTrue(Arrays.stream(city).anyMatch(l -> l.contains("radio relay")));
-        assertTrue(Arrays.stream(PauseMenu.controls(true, false)).noneMatch(l -> l.contains("radio relay")),
-                "a city without a relay never promises one");
         ToDoubleFunction<String> line = regular(1.3f);
         for (String l : city) { assertTrue(line.applyAsDouble(l) <= 600 - 72, "fits the 600-wide panel: " + l); }
     }
