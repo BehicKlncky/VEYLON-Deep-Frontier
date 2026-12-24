@@ -2,6 +2,8 @@
 
 Decision log, compatibility policy and open owner questions for the roadmap in [DESIGN.md](DESIGN.md). Recorded by milestone 01 on 2026-10-07 against `923345f`. Milestone 02 added D-32 to D-38 and the notes marked **02** in C-1, C-2, §3 and P-05, the same day. Milestone 03 added D-39 to D-47 and the notes marked **03** on 2026-10-08. Milestone 04 added D-48 to D-56 and the notes marked **04**, also on 2026-10-08. `B-nn` ids refer to verified facts in [VALIDATION.md §2](VALIDATION.md#2-verified-baseline-at-923345f).
 
+**After 0.9.2.** Release 0.9.2 retired generators 4–19 and every selection between layouts, building templates, encounter catalogues and content revisions ([0.9.2 design](../roadmap/v0.9.2/DESIGN.md)). The city keeps stored generator id 20; the revision numbers left in its plans, saves and hash inputs are fixed values. Decisions below about the retired generators and revisions are history and stay as they were recorded.
+
 **Status vocabulary.**
 - **Adopted**: in force. The owner may steer it later.
 - **Owner**: a product decision for the owner. The stated default applies until answered.

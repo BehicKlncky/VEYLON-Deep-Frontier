@@ -7,6 +7,8 @@ Companion records:
 - [PROGRESS.md](PROGRESS.md): package ledger, owners, gates and the milestone handoff.
 - [VALIDATION.md](VALIDATION.md): verified baseline with source citations, risk register, validation matrix and evidence log.
 
+**After 0.9.2.** Release 0.9.2 retired generators 4–19 and every selection between layouts, building templates, encounter catalogues and content revisions ([0.9.2 design](../roadmap/v0.9.2/DESIGN.md)). The city keeps stored generator id 20; the revision numbers left in its plans, saves and hash inputs are fixed values. Passages below about the retired generators and revisions are history.
+
 **Labels.**
 - **Existing**: verified in current source. `B-nn` ids point to the citations in [VALIDATION.md §2](VALIDATION.md#2-verified-baseline-at-923345f).
 - **Proposed**: designed here and built by the package named in brackets, for example *[05]*.

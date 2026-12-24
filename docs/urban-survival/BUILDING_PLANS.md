@@ -1,6 +1,13 @@
 # Building plan examples — template revision 1
 
-Milestone 05, 2026-10-10. These are fresh outputs of the production headless
+The diagrams, ids and fingerprints on this page were recorded in milestones 05 and
+12, when generators 6 and 11 made these plans. 0.9.2 retired both generators
+([0.9.2 design](../roadmap/v0.9.2/DESIGN.md)). The city keeps the walk-up skeleton
+and the commercial and civic templates shown here as layers of its buildings, and
+adds furnishings, shaped stairs, district variants and routes. The same commands
+now print the city's own plans, so their output differs from these examples.
+
+Milestone 05, 2026-10-10. These are outputs of the production headless
 `BuildingPlanDiagnostics` command, seed `20260731`, region `(0,0)`, ground floor.
 The apartment is the actual reserved refuge parcel (frontage west), the shop the
 first commercial parcel (frontage north). World north is at the top. `#` is a
@@ -105,8 +112,9 @@ room/landing anchor and interaction target needs both entry and exit reachabilit
 flights additionally need real swept clearance in both directions. All unlocked
 doors are evaluated after opening, while locked doors remain solid. Occupied
 variants lock the front and retain an unlatched rear route. Saved touched states
-override the planned lock, including explicit unlock; 06 will connect defaults to
-stamped fixtures. No key-only-behind-its-lock dependency exists in this family.
+override the planned lock, including explicit unlock; a stamped door without a
+saved state has its planned lock. No key-only-behind-its-lock dependency exists in
+this family.
 
 An intentionally obstructed departure ceiling on the first example remains
 reachable by the other stair lane, but the declared flight's clearance is invalid.
@@ -117,26 +125,26 @@ invalid stair fixture: ok=false violations=1 cells=8398 transitions=4925 reachab
 finite repair: attempts=2 ok=true violations=0 cells=8398 transitions=4927 reachable=1420 escapable=1420 diagnostics=[]
 ```
 
-`BuildingPlannerTest` pins geometry and reservation fingerprints for both families
-at seeds `20260731`, `-4242` and `7`. Its 768 nominal-size/family/orientation/variant/
-seed cases and 4,112 actual parcels in the frozen six-seed/eight-region matrix are
-headless plan evidence. `BuildingPlanTraversalTest` additionally drives production
-player movement on staged proposal stairs up and down in Survival and Creative.
-Native plan-debug captures are optional for 05 and were not run. Generated,
-furnished street-to-basement/roof exploration and native day/night evidence are
+`BuildingPlannerTest` checks 768 nominal-size/family/orientation/variant/seed cases
+of the skeleton and every parcel of the city in the frozen six-seed/eight-region
+matrix. The city's building plans are pinned by `WorldGeneratorFingerprintTest`.
+These are headless plan evidence. `BuildingPlanTraversalTest` additionally drives
+production player movement on staged proposal stairs up and down in Survival and
+Creative.
+Native plan-debug captures were optional for 05 and were not run. Generated,
+furnished street-to-basement/roof exploration and native day/night evidence were
 milestone 06 gates. No screenshot, manual exploration or integrated furnishing
 claim is made by these diagrams.
 
 # Commercial and civic catalogue — template revision 5
 
-Milestone 12, 2026-10-14. Generator 11 stamps building template 5
+Milestone 12, 2026-10-14. Generator 11 stamped building template 5
 ([D-98–D-101](DECISIONS.md#milestone-12--commercial-and-civic-buildings-2026-10-14-to-2026-10-16)).
 The diagrams below are the ground floors of the first building of each family
-near the origin for seed `20260731`, printed by the production diagnostics
+near the origin of that city for seed `20260731`, printed by the diagnostics
 command (`BuildingPlanDiagnostics.main` with the argument `catalogue`). The
 office block, a 27 × 27 five-storey plan downtown, repeats the school's desk
-islands on every floor and is left out for length. Its fingerprint is pinned
-with the others in `CivicCatalogueTest`.
+islands on every floor and is left out for length.
 
 Symbols are as above, plus `L` for a locked door, `R` for a rack upright and
 `=` for security bars. Non-solid furniture (beds, basins, bedrolls, debris)
@@ -296,8 +304,8 @@ room=8 [WAREHOUSE] at=184, 41, 73
 reservation of these plans in both directions. A secured room is reached only
 through its forced phase: with locks solid it must be unreachable, its corridor
 side must be on an ordinary route, and with the door broken every reservation
-inside must be reachable and escapable. `CivicCatalogueTest` checks 1,344
-family proposals over sizes, frontages, variants, storeys and the minimal
-fallback, and every parcel of the frozen six-seed, eight-region matrix (4,112
-plans). `BuildingPlanDiagnostics.familyMatrix` and `catalogue` name any failing
-template by identity.
+inside must be reachable and escapable. `CivicCatalogueTest` checks family
+proposals over sizes, frontages, variants, storeys and the minimal fallback, and
+`BuildingPlannerTest` every parcel of the frozen six-seed, eight-region matrix.
+`BuildingPlanDiagnostics.familyMatrix` and `catalogue` name any failing template by
+identity.
