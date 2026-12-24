@@ -11,8 +11,8 @@ Resume at the first milestone below that is not complete.
 | 03 One city generator | Complete | `1ffe8d0` to `b3b4444` (66 commits, listed in its section), `14cc31d` |
 | 04 World kinds and generation pins | Complete | `a4f41be`, `33935fd`, `3d4e593`, `68b35c2`, `bd91810` |
 | 05 QA tooling out of the shipped game | Complete | `d42f4ec` to `c0861e9` (10 commits, listed in its section), `8cfaa9e` |
-| 06 Smooth travel and faster saves | Complete | `4aa75e9` to `c5ba083` (39 commits, listed in its section), the records commit |
-| 07 Playtest kit | Not started | |
+| 06 Smooth travel and faster saves | Complete | `4aa75e9` to `c5ba083` (39 commits, listed in its section), `d67341e` |
+| 07 Playtest kit | Complete | `ec9a321` to `18dd392` (28 commits, listed in its section), the records commit |
 | 08 Integration and release preparation | Not started | |
 
 ## Milestone 01 — Retirement audit and plan
@@ -1208,7 +1208,7 @@ VEYLON_GENERATOR=urban-dev VEYLON_SEED=20260731 VEYLON_SCENE=urban_performance V
 | `d4bfcc3` | feat(qa): press F5 twice at the end of the performance tour |
 | `2656078` | test(performance): hold the city profile to its targets |
 | `c5ba083` | docs(performance): record planning ahead and the faster saves |
-| the records commit | docs(roadmap): record milestone 06 of 0.9.2 |
+| `d67341e` | docs(roadmap): record milestone 06 of 0.9.2 |
 
 No commit carries a co-author line. At the owner's request they are pushed to `origin/main`.
 
@@ -1226,3 +1226,184 @@ No commit carries a co-author line. At the owner's request they are pushed to `o
 
 07 adds the playtest journal, its report and the tester's guide. Journaling must not change the
 simulation: the same seeded run with and without it ends identically.
+
+## Milestone 07 — Playtest kit
+
+**Status:** complete on 2026-12-24. **Base:** milestone 06's records commit `d67341e`.
+
+### What was done
+
+1. **A journal the player switches on** (`87c6905`, `4b348bd`, `e76825c`). `PlaytestJournal` writes
+   what happens in a tester's world to `playtest/journal.txt` in the data directory, one plain-text
+   line an event: where a session began and ended, the needs and the pack each morning, health lost
+   by source and district, deaths, containers by kind, building and district, sleeps, refuges,
+   missions, every relay stage, the wilderness's beacon and requests, saves, and a change of mode. A
+   file is full at 1 MiB, and three are kept.
+2. **Off until chosen** (`ec9a321`, `b0afbd8`). The switch is the third row of the AUTOSAVE options,
+   on the title and over a paused world. While it is off there is neither file nor folder. An
+   automated run writes one only with `VEYLON_JOURNAL=on`.
+3. **Harm has a name** (`9b2177d`, `a482708`). `Player.hurtPhysical` and its neighbours take a
+   `HarmSource`, so new damage has to say what it is. The sums are kept with the journal on and off,
+   and nothing in the simulation reads them.
+4. **The report** (`e890348`). `gradlew playtestReport --args="file-or-folder ..."` sums up one or
+   more journals in the order of the questions of urban DESIGN §16.5. It belongs to the QA source
+   set and does not ship.
+5. **The guide** (`95cc3b4`). [docs/PLAYTESTING.md](../../PLAYTESTING.md) tells a player who is no
+   developer how to switch the journal on, what it holds and does not hold, where the files are,
+   what to send and which questions to answer. The Windows archive contains it.
+6. **Two defects found on the way** (DESIGN B23 and B24). Somebody who died in a city where every
+   ground-floor cell around the refuge was built over stayed dead, and the death card came back
+   every three seconds (`6b3393b`). And after an autosave that had failed, the question on the way
+   to the title named less unsaved play than there was (`18dd392`).
+7. **What four reviews found**, fixed before the merge: seventeen findings, none refuted. The most
+   important: the report counted play the journal never saw when a load went back into it, the guide
+   promised that nothing typed is in the file although a number typed as a seed is the seed, an Off
+   that could not be stored was forgotten at the next launch, and the test that compares a session
+   with the journal on and off looked at neither the random streams nor the chunks. It compares both
+   now, and five deliberately broken journals fail it.
+
+### Why the journal changes nothing
+
+It reads what the systems already hold, draws no random number, writes nothing to the event log
+(whose tail is saved), generates no chunk and never asks for a settlement or site in a way that
+registers one. `PlaytestSessionTest` plays one seeded session of each world with the journal on and
+off: save bytes, a per-frame trace, every random stream, the chunks and the settlements are equal.
+One review went further and drove 19 seeded sessions of 250 random acts, about 290,000 frames and
+200 deaths, on the code before the milestone and with the journal off, on, toggled, rotating and
+unwritable: all alike. An idle frame allocates nothing.
+
+### Native evidence
+
+All with `runQa` at 1280 × 720 on the owner's host. Every run ended with 0 GL and 0 KHR errors; logs
+and summaries are in `build/v092-m07/native/` and `build/v092-m07-release-native/`.
+
+| Run | Journal | Result |
+| --- | --- | --- |
+| `VEYLON_FRONTEND=autosave`, one capture | the player's choice, none made | The third row reads "Playtest journal", "Off", with its note "Notes deaths, searches and food in a text file on this computer. Nothing is sent." |
+| `route`, then `route-load`, seed 20261126 | `VEYLON_JOURNAL=on` | `pass=true` twice; three sessions in one file: the start, a wardrobe searched, F5, the staged death and the respawn, the load back, the quit and the relaunch |
+| `route` again | not set | `pass=true`; neither a file nor a folder |
+| `route-release`, its relaunch and its restore, in both worlds and both modes, seed 20261127, twelve launches | `VEYLON_JOURNAL=on` | `pass=true` each; the genuine 0.9.0 save beside the slots stayed as it was; four journals of 17 to 18 lines |
+
+The first session of the Survival city, as it is in the file
+(`build/qa/v092-m07-release-city-survival/playtest/journal.txt`):
+
+```text
+start day=1 time=08:00 play=0 version=development format=1 session=20261224T124127Z-1 utc=2026-12-24T12:41:27Z from=new world=city seed=1788257347 mode=survival marked=false slot=1 area=residential at=66,41,85 relay=none
+container day=1 time=08:11 play=7 how=searched kind=wardrobe block=cabinet building=apartment owner=abandoned result=found area=residential at=67,41,84
+sleep day=1 time=23:16 play=8 bed=true quality=0.85 refuge=exposed area=residential
+wake day=2 time=01:17 play=9 reason=rested minutes=121 fatigue=0
+save day=2 time=01:18 play=9 trigger=wake ok=true ms=15
+end day=2 time=01:19 play=10 session=20261224T124127Z-1 utc=2026-12-24T12:41:38Z reason=title unsaved=0
+```
+
+`./gradlew.bat playtestReport --args="…"` over the five folders read every line: 5 journals, 27
+sessions, 9 worlds, 14 loads whose play it counts apart. Two of its sections:
+
+```text
+2. Is one building a day the right rhythm?
+  buildings searched 2, 2.7 a day, 1.0 containers in each
+  containers 2, 2.7 a day, most 1 (world 1, day 1); 100% held something
+  kind      residential  all  a day
+  wardrobe            2    2    2.7
+  sleeps 1: 1 in a camp bed, 0 in a refuge shut tight, quality 0.85; woken: rested 1
+
+3. Is the threat fair, at the start and after it?
+  before the first morning (3 worlds): 0 deaths, health lost a world: none
+  worlds without a death 3 of 3; longest life 0.7 days
+```
+
+These are scripted minutes, not play: they show that the chain works, and say nothing about the
+balance.
+
+### Where this differs from the plan
+
+- **A death reads the source that took the last health**, not the last thing that hit: several
+  drains can share a tick.
+- **The journal's switch lives on the AUTOSAVE screen**, not on one of its own: both concern what
+  the game writes by itself.
+- **A frame compares the facts that have many writers** (the area, the mode, the morning, the relay,
+  the missions, the beacon, the request) instead of observing each writer. The event log could not
+  serve: it is worded for the player, and its tail is saved.
+- **A wilderness container is noted each time it is opened**, since the wilderness knows no search.
+
+### Changed paths
+
+- Production (`src/main/java`), 34 files. New: `PlaytestJournal`, `PlaytestFormat`,
+  `PlaytestJournalFile`, `entity/HarmSource`, `entity/HarmTally`, `save/PlaytestSettings`. Changed:
+  the session and the frame (`SaveSession`, `Game`, `AutomatedRunDriver`, `Main`, `HotkeyRouter`,
+  `WorldBootstrap`, `SmokeFlight`), the options and the way to the title (`FrontendController`,
+  `ui/AutosaveOptionsScreen`, `Autosave`), what does harm (`entity/Player`,
+  `entity/CombustionSystem`, `combat/ExplosionSystem`, `combat/ProjectileSystem` and eight classes
+  of `ai`), what the journal hears of (`CrateTransactionSystem`, `SleepSystem`, `RefugeSystem`,
+  `PlayerBlockActions`, `PlayerLifeCycle`) and the respawn (`UrbanBootstrap`).
+- QA: `qa/PlaytestReport` and `qa/PlaytestReportInput`, both new.
+- Tests: 24 files. New classes: `PlaytestFormatTest`, `PlaytestJournalFileTest`,
+  `PlaytestJournalTest`, `PlaytestSessionTest`, `HarmSourceCallersTest`, `UrbanBlockedRespawnTest`,
+  `entity/HarmTallyTest`, `qa/PlaytestReportTest`, `save/PlaytestSettingsTest`; new helpers:
+  `PlaytestSample`, `ScriptedPlay`, `SimulationStreams`, `save/SessionSave`.
+- Build: `build.gradle` (the `playtestReport` task and the guide in the Windows archive) and
+  `.gitignore` (the journal's folder and its settings file).
+- Documents: `docs/PLAYTESTING.md` (new), README, CHANGELOG, AGENTS.md, `docs/ARCHITECTURE.md`,
+  `docs/DEVELOPING.md`, `docs/urban-survival/DESIGN.md`, DESIGN (§9) and this file.
+- Ignored by Git: `build/v092-m07/` (the scripts, logs and journals named above), the data
+  directories `build/qa/v092-m07-*`, the refreshed `graphify-out/` and the pack's status line for
+  07.
+
+### Validation
+
+| Revision | Check | Result |
+| --- | --- | --- |
+| each commit | the tests its message names, on the tree before 06 was finished; the whole series again below | passed |
+| the tree of `7d93db8` | four independent reviews: does the journal change a run, is the report right, is the promise about private data kept, can a player follow the guide | 17 findings, none refuted; all fixed or answered in `f6f5240` to `bb21923` and in the six commits after the report |
+| `18dd392` | `./gradlew.bat build checkShippedJars appImageZip --console=plain` | BUILD SUCCESSFUL in 4m 17s: 2,695 tests in 369 classes, 0 failed, 2 skipped (both need symbolic links); no QA class in either JAR; the archive holds `Veylon/docs/PLAYTESTING.md`, equal to the source |
+| `18dd392` | `ReturnToTitleRoutingTest` on the old counter | failed as it must: "under a minute" instead of "10 min" |
+| `18dd392` | the native runs above | 16 launches: every route `pass=true`, 0 GL and 0 KHR errors |
+| the records commit | every relative link and anchor of the repository's Markdown files; `git diff --check` | 285 checked, 0 broken; clean |
+
+### Commits
+
+| Commit | Subject |
+| --- | --- |
+| `ec9a321` | feat(save): keep the player's choice about the playtest journal |
+| `87c6905` | feat(playtest): define the journal's lines and its file |
+| `9b2177d` | feat(playtest): add the sums of health lost by source |
+| `4b348bd` | feat(playtest): add the journal that turns play into lines |
+| `a482708` | refactor(entity): name what takes the player's health where it is taken |
+| `e76825c` | feat(playtest): write the journal from play |
+| `b0afbd8` | feat(ui): turn the playtest journal on from the autosave options |
+| `6b3393b` | fix(urban): wake the survivor when the whole ground floor is blocked |
+| `c92a1c1` | docs(urban): record that a respawn in the city never fails |
+| `e890348` | feat(qa): add the report on playtest journals |
+| `db44555` | fix(qa): count no unwritten play when a load goes back into it |
+| `8cc9903` | fix(qa): end the report's first evening where the journal skips it |
+| `172bb27` | fix(qa): report claimed refuges when nobody slept |
+| `3a437a8` | fix(qa): name the files the playtest report could not use |
+| `ad0ec91` | fix(qa): leave out real days when a tester's clock went back |
+| `8cd5ed9` | fix(qa): take a journal's UTC stamp only as the game writes it |
+| `95cc3b4` | docs(playtest): add the guide for playtesters |
+| `6e4d90f` | build(release): put the playtest guide in the Windows archive |
+| `7d93db8` | docs(playtest): describe the journal and its report for developers |
+| `f6f5240` | fix(playtest): count unsaved play from the last save that was written |
+| `5965743` | fix(playtest): write a lost format line again and read it anywhere |
+| `19002e8` | fix(ui): say when the choice about the playtest journal was not stored |
+| `fdb1dbe` | test(playtest): compare streams, chunks and settlements with the journal off |
+| `646a273` | docs(playtest): say that a seed typed as a number is in the journal |
+| `7af3cd0` | docs(playtest): correct the relay question and the list of what is written |
+| `a2615d3` | docs(playtest): say which file to download and how to open it on a Mac |
+| `bb21923` | docs(playtest): describe the lost format line and a choice not stored |
+| `18dd392` | fix(ui): name all the unsaved play before returning to the title |
+| the records commit | docs(roadmap): record milestone 07 of 0.9.2 |
+
+No commit carries a co-author line. At the owner's request they are pushed to `origin/main`.
+
+### Limitations and pending gates
+
+- No person has tested with it yet: the guide's steps on a Mac come from macOS's general behaviour
+  and were not followed on one, and whether testers understand the questions is for the first of
+  them to show (urban D-80).
+- The other options files (graphics, audio, controls, autosave) still say nothing when they cannot
+  be written; only the journal's choice does.
+
+### Next: milestone 08
+
+08 audits the release as a whole, finishes the documents and prepares the version.
