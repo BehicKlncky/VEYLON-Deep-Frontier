@@ -47,7 +47,6 @@ public final class UrbanRefuges {
 
     private final List<Claim> claims = new ArrayList<>();
     private long home = UrbanIds.NONE;
-    private boolean sectionRestored;
 
     /** Every claim, in the order they were made. */
     public List<Claim> claims() {
@@ -113,16 +112,11 @@ public final class UrbanRefuges {
         home = floor;
     }
 
-    public boolean sectionRestored() {
-        return sectionRestored;
-    }
-
     /** Load only: the validated claims of {@code urban.refuges} version 2 and their home. */
     public void restore(List<Claim> saved, long savedHome) {
         if (saved.size() > MAX_CLAIMS) { throw new IllegalArgumentException("too many claims"); }
         claims.clear();
         claims.addAll(saved);
         home = savedHome;
-        sectionRestored = true;
     }
 }

@@ -74,7 +74,6 @@ final class UrbanRefugesSection {
             Vec3i anchor = present == 1 ? SaveSystem.readVec(in) : null;
             validate(game, building, anchor);
             List<UrbanRefuges.Claim> claims = new ArrayList<>();
-            long home = UrbanIds.NONE;
             int count = SaveSystem.readCount(in, "claimed refuges", UrbanRefuges.MAX_CLAIMS);
             for (int i = 0; i < count; i++) {
                 long floor = in.readLong();
@@ -84,7 +83,7 @@ final class UrbanRefugesSection {
                 double minute = in.readDouble();
                 claims.add(claim(game, claims, floor, sleep, minute));
             }
-            home = in.readLong();
+            long home = in.readLong();
             boolean homeIsClaim = false;
             for (UrbanRefuges.Claim c : claims) { homeIsClaim |= c.floor == home; }
             if (claims.isEmpty() ? home != UrbanIds.NONE : !homeIsClaim) {

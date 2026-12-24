@@ -94,30 +94,16 @@ final class V3ExtensionSections {
             sections.add(new V3Section(FixtureStatesSection.ID, FixtureStatesSection.write(g)));
         }
         if (g.world.isUrban()) {
-            if (com.veylon.entity.UrbanEncounterDirector.manages(g.world)) {
-                sections.add(new V3Section(UrbanPopulationSection.ID, UrbanPopulationSection.write(g)));
-            }
+            sections.add(new V3Section(UrbanPopulationSection.ID, UrbanPopulationSection.write(g)));
             // Every city records its layout and content numbers; the wilderness has none.
             sections.add(new V3Section(UrbanMetaSection.ID, UrbanMetaSection.write(g)));
             sections.add(new V3Section(UrbanRefugesSection.ID, UrbanRefugesSection.write(g)));
-            if (com.veylon.world.urban.UrbanContainers.manages(g.world)) {
-                sections.add(new V3Section(UrbanContainersSection.ID, UrbanContainersSection.write(g)));
-            }
-            if (com.veylon.settlement.UrbanSiteDirector.manages(g.world)) {
-                sections.add(new V3Section(UrbanSitesSection.ID, UrbanSitesSection.write(g)));
-            }
-            if (UrbanCompoundsSection.manages(g)) {
-                sections.add(new V3Section(UrbanCompoundsSection.ID, UrbanCompoundsSection.write(g)));
-            }
-            if (UrbanFortificationsSection.manages(g)) {
-                sections.add(new V3Section(UrbanFortificationsSection.ID, UrbanFortificationsSection.write(g)));
-            }
-            if (UrbanUtilitiesSection.manages(g)) {
-                sections.add(new V3Section(UrbanUtilitiesSection.ID, UrbanUtilitiesSection.write(g)));
-            }
-            if (UrbanMissionsSection.manages(g)) {
-                sections.add(new V3Section(UrbanMissionsSection.ID, UrbanMissionsSection.write(g)));
-            }
+            sections.add(new V3Section(UrbanContainersSection.ID, UrbanContainersSection.write(g)));
+            sections.add(new V3Section(UrbanSitesSection.ID, UrbanSitesSection.write(g)));
+            sections.add(new V3Section(UrbanCompoundsSection.ID, UrbanCompoundsSection.write(g)));
+            sections.add(new V3Section(UrbanFortificationsSection.ID, UrbanFortificationsSection.write(g)));
+            sections.add(new V3Section(UrbanUtilitiesSection.ID, UrbanUtilitiesSection.write(g)));
+            sections.add(new V3Section(UrbanMissionsSection.ID, UrbanMissionsSection.write(g)));
             if (UrbanDiscoverySection.present(g)) {
                 sections.add(new V3Section(UrbanDiscoverySection.ID, UrbanDiscoverySection.write(g)));
             }
