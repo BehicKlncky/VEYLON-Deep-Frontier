@@ -113,7 +113,7 @@ class UrbanEcologySaveTest {
         assertTrue(g.entities.encounters.resident(unseen.id()).dead());
         assertTrue(SaveSystem.save(g, save));
         assertTrue(SaveSystem.load(g, save));
-        assertTrue(g.entities.encounters.resident(unseen.id()).dead(), "the migration is saved as a tombstone");
+        assertTrue(g.entities.encounters.resident(unseen.id()).dead(), "the withered Veilmaw is saved as a tombstone");
     }
 
     /** The byte offsets of each row of a version-2 payload. */
