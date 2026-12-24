@@ -20,8 +20,9 @@ final class UrbanInfectedQaScene {
 
     UrbanInfectedQaScene(Game game) { this.game = game; }
 
+    /** Stages one of the two scenes; {@link UrbanQaScenes#stage} has already turned the wilderness away. */
     void stage(boolean indoor) {
-        if (game.world.urban == null || game.gameMode() != GameMode.SURVIVAL) {
+        if (game.gameMode() != GameMode.SURVIVAL) {
             throw new IllegalStateException("infected QA needs the city in Survival");
         }
         for (var parcel : game.world.urban.regionPlan(0, 0).parcels()) {

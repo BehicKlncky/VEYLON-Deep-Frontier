@@ -22,8 +22,9 @@ final class UrbanLootQaScene {
 
     UrbanLootQaScene(Game game) { this.game=game; }
 
+    /** Stages the scene; {@link UrbanQaScenes#stage} has already turned the wilderness away. */
     void stage() {
-        if (!UrbanContainers.manages(game.world) || game.gameMode()!=GameMode.SURVIVAL) {
+        if (game.gameMode()!=GameMode.SURVIVAL) {
             System.out.println("[urban-qa] urban_loot needs the city in Survival; scene inactive"); return;
         }
         kitchen=select(BuildingPlan.Variant.INTACT);

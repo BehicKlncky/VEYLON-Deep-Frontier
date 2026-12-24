@@ -19,9 +19,9 @@ final class UrbanNavigationQaScene {
 
     UrbanNavigationQaScene(Game game) { this.game = game; }
 
+    /** Stages the scene; {@link UrbanQaScenes#stage} has already turned the wilderness away. */
     void stage() {
-        if (game.world.urban == null
-                || game.gameMode() != GameMode.SURVIVAL) {
+        if (game.gameMode() != GameMode.SURVIVAL) {
             throw new IllegalStateException("navigation QA needs the city in Survival");
         }
         BuildingPlan plan = game.world.urban.regionPlan(0, 0).parcels().stream()
