@@ -316,10 +316,12 @@ class CityPlannerTest {
         int size = StreetNetwork.REGION_SIZE;
         byte[] surfaces = new byte[size * size];
         byte[] parcels = new byte[size * size];
+        byte[] overlays = new byte[size * size];
         for (int lz = 0; lz < size; lz++) {
             for (int lx = 0; lx < size; lx++) {
                 surfaces[lz * size + lx] = plan.surfaceAt(plan.originX() + lx, plan.originZ() + lz).code;
                 parcels[lz * size + lx] = (byte) plan.parcelIndexAt(plan.originX() + lx, plan.originZ() + lz);
+                overlays[lz * size + lx] = plan.overlayAt(plan.originX() + lx, plan.originZ() + lz).code;
             }
         }
         for (int[] cell : cells) {
@@ -333,7 +335,7 @@ class CityPlannerTest {
         int[] eastWest = {plan.eastWestLine(1), plan.eastWestLine(2), plan.eastWestLine(3)};
         return new DistrictPlan(plan.seed, plan.rx, plan.rz, plan.district,
                 northSouth, eastWest, plan.superblocks(), plan.parcels(), plan.trees(), surfaces, parcels,
-                plan.refuge(), plan.spawnAnchor(), plan.overlapConflicts(), plan.fallbackSuperblocks());
+                plan.refuge(), plan.spawnAnchor(), plan.overlapConflicts(), plan.fallbackSuperblocks(), overlays);
     }
 
     @Test

@@ -27,7 +27,7 @@ import java.util.List;
  */
 public final class CompoundClaims {
     /** The claims of a region without compounds. */
-    public static final CompoundClaims NONE = new CompoundClaims(null, null);
+    private static final CompoundClaims NONE = new CompoundClaims(null, null);
     /** Share of industrial regions beyond the third ring that keep a raider yard. */
     static final double RAIDER_SHARE = 0.25;
     private static final int DOMAIN = UrbanDomains.STRONGHOLDS;

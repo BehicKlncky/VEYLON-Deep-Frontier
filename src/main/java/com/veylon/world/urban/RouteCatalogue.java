@@ -143,11 +143,6 @@ public final class RouteCatalogue {
         hiddenCellar = chooseCellar(seed);
     }
 
-    /** The catalogue of a region as if no compound claimed its parcels. Pure. */
-    public static RouteCatalogue of(long seed, DistrictPlan district) {
-        return new RouteCatalogue(seed, district, CompoundClaims.NONE);
-    }
-
     /**
      * The catalogue of a region with its compounds' claims (milestone 17). Pure; callers cache it with
      * the region plan. A compound's claimed parcels are planned held, or
@@ -158,12 +153,10 @@ public final class RouteCatalogue {
         return new RouteCatalogue(seed, district, claims);
     }
 
-    /** The template-seven facts of a non-starter parcel: family, storeys, basement and variant. */
-    public static Expect expect(long seed, DistrictPlan district, ParcelPlan parcel) {
-        return expect(seed, district, parcel, CompoundClaims.NONE);
-    }
-
-    /** As {@link #expect(long, DistrictPlan, ParcelPlan)}, with a compound's claim on the variant. */
+    /**
+     * The template-seven facts of a non-starter parcel: family, storeys, basement and variant, with a
+     * compound's claim on the variant.
+     */
     public static Expect expect(long seed, DistrictPlan district, ParcelPlan parcel, CompoundClaims claims) {
         Family family = DistrictCatalogue.family(seed, district, parcel);
         int storeys = family.walkUp() ? Math.min(family == Family.SHOP ? 2 : BuildingTemplates.MAX_STOREYS,
@@ -175,7 +168,7 @@ public final class RouteCatalogue {
                 alongX ? parcel.width() : parcel.depth(), alongX ? parcel.depth() : parcel.width());
     }
 
-    /** The compounds that claim this region's parcels; {@link CompoundClaims#NONE} when none does. */
+    /** The compounds that claim this region's parcels; it claims nothing when the region has none. */
     public CompoundClaims claims() { return claims; }
 
     public List<Corridor> corridors() { return List.copyOf(corridors); }

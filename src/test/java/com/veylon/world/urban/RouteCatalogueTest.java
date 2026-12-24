@@ -40,7 +40,7 @@ class RouteCatalogueTest {
     record Region(DistrictPlan district, RouteCatalogue routes, Map<Integer, BuildingPlan> plans) { }
 
     static Region plan(long seed, DistrictPlan district) {
-        RouteCatalogue routes = RouteCatalogue.of(seed, district);
+        RouteCatalogue routes = RouteCatalogue.of(seed, district, CompoundClaims.of(seed, district));
         Map<Integer, BuildingPlan> plans = new HashMap<>();
         for (ParcelPlan parcel : district.parcels()) {
             BuildingPlanner.Result result = BuildingPlanner.planRoutes(parcel, district, routes);
@@ -76,7 +76,8 @@ class RouteCatalogueTest {
     void theCatalogueIsPureAndEveryApartmentOutsideTheStarterHasABasement() {
         for (long seed : SEEDS) {
             for (DistrictPlan district : regions(seed).values()) {
-                RouteCatalogue a = RouteCatalogue.of(seed, district), b = RouteCatalogue.of(seed, district);
+                RouteCatalogue a = RouteCatalogue.of(seed, district, CompoundClaims.of(seed, district));
+                RouteCatalogue b = RouteCatalogue.of(seed, district, CompoundClaims.of(seed, district));
                 assertEquals(a.corridors(), b.corridors());
                 assertEquals(a.fireEscapes(), b.fireEscapes());
                 assertEquals(a.connectors(), b.connectors());

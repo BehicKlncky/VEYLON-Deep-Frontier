@@ -339,9 +339,6 @@ public final class CityPlanDiagnostics {
          * side of a quarantine cordon has a checkpoint.
          */
         void checkOverlays() {
-            if (!plan.hasOverlays()) {
-                return;
-            }
             int size = StreetNetwork.REGION_SIZE;
             boolean[] nearParcel = new boolean[size * size];
             int reach = DistrictOverlays.PARCEL_CLEARANCE - 1;
@@ -465,9 +462,9 @@ public final class CityPlanDiagnostics {
             }
             // A residential or commercial region has at most one park or plaza, the other districts
             // at most two open superblocks (canals, yards, or a square and a park). The limit is two
-            // for every plan with overlays, and one for a plan a test builds without them.
+            // for every region.
             int open = parks + plazas + canals + yards;
-            int limit = (plan.hasOverlays() ? 2 : 1) + plan.fallbackSuperblocks();
+            int limit = 2 + plan.fallbackSuperblocks();
             if (open > limit) {
                 parcelRules++;
                 note("%d open superblocks; this region allows %d", open, limit);

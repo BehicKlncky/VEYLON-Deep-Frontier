@@ -43,16 +43,7 @@ public final class DistrictPlan {
     private final int[] spawnAnchor;
     private final int overlapConflicts;
     private final int fallbackSuperblocks;
-    /** The district overlays; null only for a plan a test builds without them. */
     private final byte[] overlay;
-
-    DistrictPlan(long seed, int rx, int rz, UrbanDistrict district,
-                 int[] northSouthLines, int[] eastWestLines, List<SuperblockPlan> superblocks,
-                 List<ParcelPlan> parcels, List<Tree> trees, byte[] surface, byte[] parcelIndex,
-                 ParcelPlan refuge, int[] spawnAnchor, int overlapConflicts, int fallbackSuperblocks) {
-        this(seed, rx, rz, district, northSouthLines, eastWestLines, superblocks, parcels,
-                trees, surface, parcelIndex, refuge, spawnAnchor, overlapConflicts, fallbackSuperblocks, null);
-    }
 
     DistrictPlan(long seed, int rx, int rz, UrbanDistrict district,
                  int[] northSouthLines, int[] eastWestLines, List<SuperblockPlan> superblocks,
@@ -82,20 +73,13 @@ public final class DistrictPlan {
         this.overlay = overlay;
     }
 
-    /** True when the plan carries its district overlays, as every plan the city makes does. */
-    public boolean hasOverlays() {
-        return overlay != null;
-    }
-
     /**
-     * The district overlay on a column of this region; {@link UrbanOverlay#NONE} everywhere in
-     * a plan a test builds without overlays.
+     * The district overlay on a column of this region.
      *
      * @throws IllegalArgumentException for a column of another region
      */
     public UrbanOverlay overlayAt(int x, int z) {
-        int c = cell(x, z);
-        return overlay == null ? UrbanOverlay.NONE : UrbanOverlay.fromCode(overlay[c]);
+        return UrbanOverlay.fromCode(overlay[cell(x, z)]);
     }
 
     public int originX() {

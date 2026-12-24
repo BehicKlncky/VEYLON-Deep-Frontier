@@ -21,9 +21,6 @@ public final class UrbanOverlayStamper {
     }
 
     public static void stamp(Chunk chunk, DistrictPlan district) {
-        if (!district.hasOverlays()) {
-            return;
-        }
         int x0 = chunk.cx * Chunk.SX;
         int z0 = chunk.cz * Chunk.SZ;
         for (int lz = 0; lz < Chunk.SZ; lz++) {

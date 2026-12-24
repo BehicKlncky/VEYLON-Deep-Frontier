@@ -157,15 +157,8 @@ public final class EncounterAnchors {
     /**
      * The parcel indices a region's budget occupies: half its district's anchor
      * budget in buildings, less the spawn region's starter slots, chosen among unheld buildings
-     * outside the starter superblock, clinics and security posts first. Pure.
-     */
-    public static List<Integer> budget(long seed, DistrictPlan district) {
-        return budget(seed, district, CompoundClaims.NONE);
-    }
-
-    /**
-     * As {@link #budget(long, DistrictPlan)}, with the region's compound claims on each
-     * parcel's variant: a compound's held buildings are never candidates.
+     * outside the starter superblock, clinics and security posts first. The region's compound claims
+     * decide each parcel's variant, so a compound's held buildings are never candidates. Pure.
      */
     public static List<Integer> budget(long seed, DistrictPlan district, CompoundClaims claims) {
         DistrictRules.Profile rules = DistrictRules.of(district.district);
