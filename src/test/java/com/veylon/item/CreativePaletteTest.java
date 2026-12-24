@@ -112,16 +112,18 @@ class CreativePaletteTest {
     void noLootTradeOrGameplayCodeNamesAPaletteConstant() throws IOException {
         Pattern names = Pattern.compile("\\b(" + String.join("|",
                 CreativePalette.items().stream().map(Enum::name).toList()) + ")\\b");
-        Path root = sourceRoot();
         List<String> mentions = new ArrayList<>();
-        try (Stream<Path> files = Files.walk(root)) {
-            for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
-                String relative = root.relativize(file).toString().replace('\\', '/');
-                if (PALETTE_DECLARATION_SITES.contains(relative)) {
-                    continue;
-                }
-                if (names.matcher(Files.readString(file, StandardCharsets.UTF_8)).find()) {
-                    mentions.add(relative);
+        // The QA scenes stage loot and trades too, so their source set keeps the rule as well.
+        for (Path root : List.of(sourceRoot("main"), sourceRoot("qa"))) {
+            try (Stream<Path> files = Files.walk(root)) {
+                for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
+                    String relative = root.relativize(file).toString().replace('\\', '/');
+                    if (PALETTE_DECLARATION_SITES.contains(relative)) {
+                        continue;
+                    }
+                    if (names.matcher(Files.readString(file, StandardCharsets.UTF_8)).find()) {
+                        mentions.add(relative);
+                    }
                 }
             }
         }
@@ -130,14 +132,14 @@ class CreativePaletteTest {
                 + "name one. Named in: " + mentions);
     }
 
-    private static Path sourceRoot() {
-        Path candidate = Path.of("src", "main", "java");
+    private static Path sourceRoot(String sourceSet) {
+        Path candidate = Path.of("src", sourceSet, "java");
         if (Files.isDirectory(candidate)) {
             return candidate;
         }
         Path fromModule = Path.of("..").resolve(candidate);
         assertTrue(Files.isDirectory(fromModule),
-                "cannot find src/main/java from " + Path.of("").toAbsolutePath());
+                "cannot find " + candidate + " from " + Path.of("").toAbsolutePath());
         return fromModule;
     }
 }

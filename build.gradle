@@ -76,6 +76,26 @@ dependencies {
     testImplementation 'org.junit.platform:junit-platform-launcher:1.11.4'
 }
 
+// The QA scenes, tours, tour plans and frontend routes (docs/roadmap/v0.9.2 D-04 and D-17). They keep
+// the package com.veylon and so reach the game's package-private state, but only `runQa` and the tests
+// put them on a class path. The JARs, the distributions and the app image are built from `main`, which
+// `checkShippedJars` verifies.
+sourceSets {
+    qa {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+    test {
+        compileClasspath += sourceSets.qa.output
+        runtimeClasspath += sourceSets.qa.output
+    }
+}
+
+configurations {
+    qaImplementation.extendsFrom implementation
+    qaRuntimeOnly.extendsFrom runtimeOnly
+}
+
 application {
     mainClass = 'com.veylon.Main'
     applicationDefaultJvmArgs = launcherJvmArgs
@@ -121,14 +141,36 @@ tasks.withType(Test).configureEach { Test task ->
     }
 }
 
-// Native QA isolation: `-PveylonDataDir=build/qa/<name>` gives a game launched
-// with `run` its own settings, saves and captures. The city's QA scenes and
-// the `urban-dev` selector refuse to start without it.
+// Native QA isolation: `-PveylonDataDir=build/qa/<name>` gives a game launched with `run` or `runQa`
+// its own settings, saves and captures.
+def qaDataDir = providers.gradleProperty('veylonDataDir')
+// These work only with the QA source set (QaTools.VARIABLES). The shipped game ignores them, so a
+// recorded `run` command that sets one would open an ordinary session on the checkout's own saves.
+def qaOnlyVariables = ['VEYLON_SCENE', 'VEYLON_FRONTEND', 'VEYLON_QA_SET_OPTIONS']
+
+// `run` starts what players get.
 tasks.named('run', JavaExec) {
-    def qaDataDir = providers.gradleProperty('veylonDataDir')
     if (qaDataDir.present) {
         systemProperty 'veylon.dataDir', file(qaDataDir.get()).absolutePath
     }
+    doFirst {
+        def named = qaOnlyVariables.findAll { environment[it]?.toString()?.trim() }
+        if (named) {
+            throw new GradleException("Set in the environment: ${named.join(', ')}. `run` starts the shipped game, " +
+                    'which has no QA scenes or routes. Use `runQa` with the same variables and options.')
+        }
+    }
+}
+
+// The same game with the QA source set on its class path. Without -PveylonDataDir its saves and
+// captures go to build/qa/session, not to the player's data directory.
+tasks.register('runQa', JavaExec) {
+    group = 'application'
+    description = 'Runs the game with the QA scenes, tours and frontend routes on its class path.'
+    classpath = sourceSets.qa.runtimeClasspath
+    mainClass = application.mainClass
+    jvmArgs launcherJvmArgs
+    systemProperty 'veylon.dataDir', file(qaDataDir.getOrElse('build/qa/session')).absolutePath
 }
 
 // The portable suite runs in parallel worker JVMs, each with its own data
@@ -161,7 +203,18 @@ tasks.named('test', Test) {
 // verification lifecycle must exercise doclint instead of leaving javadoc as
 // an optional task that release packaging never sees.
 tasks.named('check') {
-    dependsOn tasks.named('javadoc')
+    dependsOn tasks.named('javadoc'), 'qaJavadoc'
+}
+
+// Nearly every QA type is package-private, which the task above would skip, so this one goes down to
+// package level.
+tasks.register('qaJavadoc', Javadoc) {
+    group = 'verification'
+    description = 'Checks the comments of the QA source set with doclint.'
+    source = sourceSets.qa.allJava
+    classpath = sourceSets.qa.output + sourceSets.qa.compileClasspath
+    destinationDir = layout.buildDirectory.dir('docs/qaJavadoc').get().asFile
+    options.memberLevel = JavadocMemberLevel.PACKAGE
 }
 
 tasks.register('performanceTest', Test) {
@@ -255,6 +308,37 @@ tasks.register('fatJar', Jar) {
     exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
 }
 
+// Players must not receive QA code: a shipped JAR that holds any file of the QA source set fails the
+// release. The distributions and the app image contain the thin JAR.
+tasks.register('checkShippedJars') {
+    group = 'verification'
+    description = 'Fails when a shipped JAR contains anything of the QA source set.'
+    def shippedJars = files(tasks.named('jar'), tasks.named('fatJar'))
+    def qaOutput = sourceSets.qa.output
+    inputs.files(shippedJars, qaOutput)
+    doLast {
+        def qaFiles = [] as Set
+        qaOutput.asFileTree.visit { entry ->
+            if (!entry.directory) {
+                qaFiles << entry.relativePath.pathString
+            }
+        }
+        if (qaFiles.isEmpty()) {
+            throw new GradleException('The QA source set is empty, so this check proves nothing')
+        }
+        shippedJars.each { jar ->
+            new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                def names = zip.entries().collect { it.name }
+                def leaked = names.findAll { it in qaFiles }
+                if (leaked) {
+                    throw new GradleException("${jar.name} contains QA files: ${leaked.take(10)}")
+                }
+                logger.lifecycle("${jar.name}: ${names.size()} entries, none of the ${qaFiles.size()} QA files")
+            }
+        }
+    }
+}
+
 // Platform-specific executable bundle via jpackage (requires a JDK with jpackage on PATH).
 tasks.register('cleanJpackage', Delete) {
     delete layout.buildDirectory.dir("jpackage/${appImageDirectoryName}")
@@ -340,7 +424,7 @@ if (isMacOs) {
 }
 
 tasks.register('releaseArtifacts') {
-    dependsOn 'build', 'fatJar', 'appImageZip'
+    dependsOn 'build', 'fatJar', 'appImageZip', 'checkShippedJars'
     group = 'distribution'
     description = 'Builds and tests every artifact intended for a release.'
 }

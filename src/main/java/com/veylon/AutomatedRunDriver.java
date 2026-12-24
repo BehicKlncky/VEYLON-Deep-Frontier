@@ -9,6 +9,7 @@ import com.veylon.world.WorldSeed;
 import java.util.ArrayDeque;
 import java.util.Locale;
 import java.util.Random;
+import java.util.function.UnaryOperator;
 
 /**
  * Drives the {@code VEYLON_*} automated sessions: benchmark scenes, timed
@@ -19,22 +20,24 @@ import java.util.Random;
  * constructs this, calls {@link #configure()}, and every per-frame hook after
  * that returns immediately.
  *
- * <p>It sits in {@code com.veylon} rather than {@code com.veylon.qa} for the
- * same reason {@link QaHarness} does: it drives {@code Game.appState} and the
- * screen fields, which are package-private on purpose.
+ * <p>The scenes, screens and routes themselves are {@linkplain QaTools QA tools}, which the shipped
+ * game does not contain. What stays here works in a package too: the smoke, {@code VEYLON_SHOT}'s
+ * timed captures, the session's seed, world and mode, and the queue that writes captures in order.
+ *
+ * <p>It sits in {@code com.veylon} rather than {@code com.veylon.qa} because it drives
+ * {@code Game.appState} and the screen fields, which are package-private on purpose.
  */
 final class AutomatedRunDriver {
 
     private final Game game;
 
-    // Session configuration, read once from the environment.
+    /** The QA tools of this build; {@link QaTools#NONE} until {@link #configure} looks for them. */
+    QaTools qa = QaTools.NONE;
+    /** What the environment made of this session; nothing automated until {@link #configure} reads it. */
+    private Session session = new Session(false, null, null, "shot");
+    private double[] shotMarks = new double[0];
     /** The release smoke, or null in every session {@code VEYLON_SMOKE} did not ask for. */
     private ReleaseSmoke smoke;
-    private String scene;
-    private String frontendScreen;
-    private boolean frontendQa;
-    private double[] shotMarks = new double[0];
-    private String capturePrefix = "shot";
 
     // Session progress.
     /** Wall-clock origin of the session, so phases can be scheduled against it. */
@@ -43,16 +46,66 @@ final class AutomatedRunDriver {
     /** Labelled captures a scripted scene requested, written after their frames render. */
     private final ArrayDeque<String> sceneCaptures = new ArrayDeque<>();
     private static final int MAX_SCENE_CAPTURES = 16;
-    private boolean sceneSession;
     private boolean finishAfterCaptures;
-    /** The native default-path route ({@code VEYLON_FRONTEND=route}), or null. */
-    private FrontendRouteQa frontendRoute;
-    /** The scenes, showcases and the options script; inert until a variable selects one. */
-    private final QaHarness qa;
+
+    /**
+     * What the environment asks a session to be, as far as this build can serve it.
+     *
+     * @param automated     whether a scene, capture, screen, route or the smoke drives it
+     * @param scene         {@code VEYLON_SCENE}, or null
+     * @param frontend      {@code VEYLON_FRONTEND}, or null
+     * @param capturePrefix what the names of its captures begin with
+     */
+    record Session(boolean automated, String scene, String frontend, String capturePrefix) {
+
+        /**
+         * Without QA tools the scene and the frontend screen are dropped before anything is decided
+         * from them. Otherwise a shipped game that finds one set would start an automated session
+         * with nothing staged, without autosave and mouse look, and name its captures after a scene
+         * it never showed.
+         *
+         * @param env the environment by variable name, null for one that is unset
+         */
+        static Session of(UnaryOperator<String> env, QaTools tools) {
+            boolean shipped = tools == QaTools.NONE;
+            String scene = shipped ? null : env.apply("VEYLON_SCENE");
+            String frontend = shipped ? null : env.apply("VEYLON_FRONTEND");
+            boolean automated = env.apply("VEYLON_SMOKE") != null || named(scene)
+                    || named(env.apply("VEYLON_SHOT")) || named(frontend);
+            return new Session(automated, scene, frontend,
+                    prefix(env.apply("VEYLON_CAPTURE_TAG"), scene, frontend, tools));
+        }
+
+        private static String prefix(String tag, String scene, String frontend, QaTools tools) {
+            if (named(tag)) {
+                return tag.trim().replaceAll("[^A-Za-z0-9._-]", "_");
+            }
+            if (named(scene)) {
+                return tools.capturePrefix(scene);
+            }
+            if (named(frontend)) {
+                return "frontend_" + frontend.trim().toLowerCase(Locale.ROOT);
+            }
+            return "shot";
+        }
+
+        private static boolean named(String value) {
+            return value != null && !value.isBlank();
+        }
+
+        /** Whether a frontend screen or route was asked for, which starts on the title. */
+        boolean onFrontend() {
+            return named(frontend);
+        }
+
+        /** Whether the session starts in a new world: a scene, the smoke or a timed capture. */
+        boolean inWorld() {
+            return automated && !onFrontend();
+        }
+    }
 
     AutomatedRunDriver(Game game) {
         this.game = game;
-        qa = new QaHarness(game);
     }
 
     /**
@@ -78,51 +131,43 @@ final class AutomatedRunDriver {
      *         manual apartment QA retains ordinary player controls
      */
     boolean configure() {
-        String smokeEnv = System.getenv("VEYLON_SMOKE");
-        scene = System.getenv("VEYLON_SCENE");
-        String shotEnv = System.getenv("VEYLON_SHOT");
-        frontendScreen = System.getenv("VEYLON_FRONTEND");
-        frontendQa = frontendScreen != null && !frontendScreen.isBlank();
-        boolean automated = smokeEnv != null || (scene != null && !scene.isBlank())
-                || (shotEnv != null && !shotEnv.isBlank()) || frontendQa;
+        qa = QaTools.find();
+        String ignored = qa == QaTools.NONE ? QaTools.ignoredLine(System::getenv) : null;
+        if (ignored != null) {
+            System.out.println(ignored);
+        }
+        qa.attach(game, this);
+        session = Session.of(System::getenv, qa);
         // Milestone 05: no scene, capture, route or smoke run autosaves unless VEYLON_AUTOSAVE=on asks.
         // Decided before any scene stages, since a scene may need to know.
-        game.saves.autosave().startSession(automated, System.getenv("VEYLON_AUTOSAVE"));
+        game.saves.autosave().startSession(session.automated(), System.getenv("VEYLON_AUTOSAVE"));
         String selector = System.getenv("VEYLON_GENERATOR");
         WorldKind kind = configuredWorld(selector, AppPaths.isolatedFromPlayerData());
         game.frontend.newWorldKind = kind;
 
-        sceneSession = automated && !frontendQa;
-        if (sceneSession) {
-            kind = sceneWorld(scene, selector, kind, AppPaths.isolatedFromPlayerData());
-        }
-        if (sceneSession) {
+        String scene = session.scene();
+        if (session.inWorld()) {
+            kind = qa.sceneWorld(scene, selector, kind, AppPaths.isolatedFromPlayerData());
             game.newWorld(game.sessionSeed, true, kind,
-                    UrbanApartmentQaScene.manualNavigation(scene) ? GameMode.SURVIVAL
+                    qa.manualScene(scene) ? GameMode.SURVIVAL
                             : configuredGameMode(System.getenv("VEYLON_GAME_MODE")));
-            qa.applyBenchmarkScene(scene);
+            qa.stageScene(scene);
             game.appState = Game.AppState.PLAYING;
             game.window.captureCursor(true, game.input);
         } else {
             game.appState = Game.AppState.TITLE;
             game.window.captureCursor(false, game.input);
-            if (frontendQa) {
-                String screen = frontendScreen.trim().toLowerCase(Locale.ROOT);
-                if (FrontendRouteQa.names(screen)) {
-                    frontendRoute = new FrontendRouteQa(game, this, screen,
-                            configuredGameMode(System.getenv("VEYLON_GAME_MODE")));
-                } else {
-                    new FrontendCaptures(game).openForQa(screen);
-                }
+            if (session.onFrontend()) {
+                qa.openFrontend(session.frontend().trim().toLowerCase(Locale.ROOT));
             }
         }
 
+        String smokeEnv = System.getenv("VEYLON_SMOKE");
         if (smokeEnv != null) {
             smoke = new ReleaseSmoke(game, smokeEnv, "1".equals(System.getenv("VEYLON_AUDIO_QA")));
         }
-        shotMarks = parseShotMarks(shotEnv);
-        capturePrefix = resolveCapturePrefix();
-        return automated && !UrbanApartmentQaScene.manualNavigation(scene);
+        shotMarks = parseShotMarks(System.getenv("VEYLON_SHOT"));
+        return session.automated() && !qa.manualScene(scene);
     }
 
     /** Strict, locale-independent parsing is only invoked for automated worlds. */
@@ -173,30 +218,6 @@ final class AutomatedRunDriver {
         return WorldKind.CITY;
     }
 
-    /**
-     * The world a scripted scene plays. A city tour ({@code urban_*}) and the save audit play the
-     * session's world, and only from an isolated data directory, since they press F5 into the
-     * ordinary slot path, as they always did behind {@code urban-dev}. Every other scene was made
-     * for the wilderness and keeps it unless {@code VEYLON_GENERATOR} names a world.
-     *
-     * @param sessionWorld the session's world from {@link #configuredWorld}
-     */
-    static WorldKind sceneWorld(String scene, String selector, WorldKind sessionWorld,
-                                boolean isolatedDataDirectory) {
-        if (scene == null || scene.isBlank()) {
-            return sessionWorld;
-        }
-        String name = scene.trim().toLowerCase(Locale.ROOT);
-        if (name.startsWith("urban_") || name.equals("save_audit")) {
-            if (sessionWorld == WorldKind.CITY && !isolatedDataDirectory) {
-                throw new IllegalStateException("VEYLON_SCENE=" + name + " plays a city and saves into the"
-                        + " slot: run with -Dveylon.dataDir=<dir> (Gradle: -PveylonDataDir=build/qa/<name>)");
-            }
-            return sessionWorld;
-        }
-        return selector == null || selector.isBlank() ? WorldKind.WILDERNESS : sessionWorld;
-    }
-
     /** {@code VEYLON_SHOT="5,10"} captures the framebuffer at those elapsed seconds. */
     private static double[] parseShotMarks(String shotEnv) {
         if (shotEnv == null || shotEnv.isBlank()) {
@@ -214,38 +235,22 @@ final class AutomatedRunDriver {
         return marks;
     }
 
-    private String resolveCapturePrefix() {
-        String tag = System.getenv("VEYLON_CAPTURE_TAG");
-        if (tag != null && !tag.isBlank()) {
-            return tag.trim().replaceAll("[^A-Za-z0-9._-]", "_");
-        }
-        if (scene != null && !scene.isBlank()) {
-            return scene.equals("urban_apartments") || scene.equals("urban_apartments_night")
-                    || scene.equals("urban_apartments_lit_night")
-                    ? scene + "_scripted_camera" : scene;
-        }
-        if (frontendQa) {
-            return "frontend_" + frontendScreen.trim().toLowerCase(Locale.ROOT);
-        }
-        return "shot";
-    }
-
     /** A scripted scene asks for a labelled capture of the frame about to render; inert headless. */
     void requestCapture(String label) {
-        if ((sceneSession || frontendRoute != null) && sceneCaptures.size() < MAX_SCENE_CAPTURES) {
+        if (session.automated() && sceneCaptures.size() < MAX_SCENE_CAPTURES) {
             sceneCaptures.add(label.replaceAll("[^A-Za-z0-9._-]", "_"));
         }
     }
 
     /** Closes a scripted scene's session once its queued captures are written; inert headless. */
     void finishScriptedRun() {
-        finishAfterCaptures = sceneSession;
+        finishAfterCaptures = session.inWorld();
     }
 
     /** Captures any screenshot due by {@code now}, after the frame has rendered. */
     private void captureDueScreenshots(double now) {
         if (!sceneCaptures.isEmpty()) {
-            capture(capturePrefix + "_" + sceneCaptures.remove());
+            capture(session.capturePrefix() + "_" + sceneCaptures.remove());
         } else if (finishAfterCaptures) {
             game.window.requestClose();
         }
@@ -253,7 +258,7 @@ final class AutomatedRunDriver {
         if (shotIndex >= shotMarks.length || elapsed < shotMarks[shotIndex]) {
             return;
         }
-        capture(capturePrefix + "_" + (int) shotMarks[shotIndex] + "s");
+        capture(session.capturePrefix() + "_" + (int) shotMarks[shotIndex] + "s");
         shotIndex++;
         if (shotIndex >= shotMarks.length && smoke == null) {
             game.window.requestClose();
@@ -262,8 +267,8 @@ final class AutomatedRunDriver {
 
     private void capture(String name) {
         ScreenshotUtil.capture(game.window.framebufferWidth(), game.window.framebufferHeight(), name);
-        System.out.println("[capture] name=" + name + " tag=" + capturePrefix
-                + " scene=" + (scene == null ? "frontend" : scene)
+        System.out.println("[capture] name=" + name + " tag=" + session.capturePrefix()
+                + " scene=" + (session.scene() == null ? "frontend" : session.scene())
                 + " framebuffer=" + game.window.framebufferWidth()
                 + "x" + game.window.framebufferHeight()
                 + " particles=" + game.renderer.particlesDrawn
@@ -285,17 +290,17 @@ final class AutomatedRunDriver {
 
     /** After the poll and before the frame: a scene presses this frame's keys and moves its camera. */
     void beforeFrame(double now) {
-        qa.updateShowcases(now - sessionStart);
+        qa.beforeFrame(now - sessionStart);
     }
 
     /** On the title's graphics options, before the screen reads its input. */
     void beforeOptions(float dt) {
-        qa.updateTitleOptionsQa(dt);
+        qa.beforeOptions(dt);
     }
 
     /** In play once the camera is placed: a showcase may set what a paused frame has just cleared. */
     void afterCamera(float dt) {
-        qa.updateMiningShowcase(dt);
+        qa.afterCamera(dt);
     }
 
     /** Once the frame has rendered: the smoke's statistics, then any capture that is due. */
@@ -309,9 +314,7 @@ final class AutomatedRunDriver {
     /** Last in the frame, after its input has ended: the keys a route presses belong to the next one. */
     void endFrame(double now) {
         double elapsed = now - sessionStart;
-        if (frontendRoute != null) {
-            frontendRoute.advance(elapsed);
-        }
+        qa.endFrame(elapsed);
         if (smoke != null) {
             smoke.advance(elapsed, now);
         }

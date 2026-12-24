@@ -57,24 +57,25 @@ class UrbanDevelopmentSelectorTest {
     @Test
     void scenesPlayTheWorldTheyWereMadeForAndCityScenesOnlyFromAnIsolatedDirectory() {
         WorldKind city = WorldKind.DEFAULT;
-        assertEquals(city, AutomatedRunDriver.sceneWorld("urban_slice", null, city, true));
-        assertEquals(city, AutomatedRunDriver.sceneWorld("Save_Audit", null, city, true));
+        QaTools tools = new QaToolkit();
+        assertEquals(city, tools.sceneWorld("urban_slice", null, city, true));
+        assertEquals(city, tools.sceneWorld("Save_Audit", null, city, true));
         for (String scene : new String[]{"urban_missions", "save_audit", "urban_apartments_manual"}) {
             IllegalStateException unsafe = assertThrows(IllegalStateException.class,
-                    () -> AutomatedRunDriver.sceneWorld(scene, null, city, false), scene);
+                    () -> tools.sceneWorld(scene, null, city, false), scene);
             assertTrue(unsafe.getMessage().contains("veylon.dataDir"), unsafe.getMessage());
         }
         assertEquals(WorldKind.WILDERNESS,
-                AutomatedRunDriver.sceneWorld("urban_slice", "wilderness", WorldKind.WILDERNESS, false),
+                tools.sceneWorld("urban_slice", "wilderness", WorldKind.WILDERNESS, false),
                 "a city scene on the wilderness saves nothing of a city; it reports itself inactive");
         assertEquals(WorldKind.WILDERNESS,
-                AutomatedRunDriver.sceneWorld("day", null, city, false),
+                tools.sceneWorld("day", null, city, false),
                 "a wilderness scene keeps its world when no selector names one");
         assertEquals(WorldKind.WILDERNESS,
-                AutomatedRunDriver.sceneWorld("hud_showcase", "", city, false));
-        assertEquals(city, AutomatedRunDriver.sceneWorld("day", "urban-dev", city, true),
+                tools.sceneWorld("hud_showcase", "", city, false));
+        assertEquals(city, tools.sceneWorld("day", "urban-dev", city, true),
                 "a selector that names a world wins");
-        assertEquals(city, AutomatedRunDriver.sceneWorld(null, null, city, false),
+        assertEquals(city, tools.sceneWorld(null, null, city, false),
                 "smoke and timed captures play the session's world");
     }
 

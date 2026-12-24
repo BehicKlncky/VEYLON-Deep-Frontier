@@ -43,19 +43,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class OrchestratorSizeTest {
 
     /**
-     * Line budgets. {@code Game} is the one with a stated architectural
-     * contract; the others are the largest classes in the codebase, held at
-     * roughly their present size so the next one to sprawl is noticed while it
-     * is still a refactor rather than a rewrite.
+     * Line budgets by path under {@code src}. {@code Game} is the one with a
+     * stated architectural contract; the others are the largest classes in the
+     * codebase, held at roughly their present size so the next one to sprawl is
+     * noticed while it is still a refactor rather than a rewrite.
+     *
+     * <p>{@code AutomatedRunDriver} and {@code ReleaseSmoke} are not large. They
+     * are all the shipped game keeps of its automated sessions, and a scene that
+     * grew back into either would show here first.
      */
     private static final Map<String, Integer> BUDGETS = new LinkedHashMap<>(Map.of(
-            "com/veylon/Game.java", 1_000,
-            "com/veylon/QaHarness.java", 1_500,
-            "com/veylon/save/SaveSystem.java", 1_300,
-            "com/veylon/settlement/SettlementManager.java", 1_500,
-            "com/veylon/ai/FactionSystem.java", 1_400,
-            "com/veylon/world/World.java", 920,
-            "com/veylon/world/WorldGenerator.java", 1_200));
+            "main/java/com/veylon/Game.java", 1_000,
+            "main/java/com/veylon/AutomatedRunDriver.java", 360,
+            "main/java/com/veylon/ReleaseSmoke.java", 475,
+            "main/java/com/veylon/save/SaveSystem.java", 1_300,
+            "main/java/com/veylon/settlement/SettlementManager.java", 1_500,
+            "main/java/com/veylon/ai/FactionSystem.java", 1_400,
+            "main/java/com/veylon/world/World.java", 920,
+            "main/java/com/veylon/world/WorldGenerator.java", 1_200,
+            "qa/java/com/veylon/QaHarness.java", 1_100,
+            "qa/java/com/veylon/FrontendRouteQa.java", 1_500));
 
     @Test
     void theOrchestratorAndTheLargestClassesStayWithinTheirLineBudgets() throws IOException {
@@ -90,24 +97,24 @@ class OrchestratorSizeTest {
     void theBudgetsPointAtRealFiles() {
         // A budget map full of typos would pass the test above by checking
         // nothing, so prove the paths resolve and the counter counts.
-        Path game = sourceRoot().resolve("com/veylon/Game.java");
+        Path game = sourceRoot().resolve("main/java/com/veylon/Game.java");
         assertTrue(Files.exists(game), "Game.java must be where the budget says it is");
         assertTrue(countLinesUnchecked(game) > 200,
                 "the line counter is not counting: " + game);
     }
 
     /**
-     * Locates {@code src/main/java} from the working directory, which Gradle
+     * Locates {@code src} from the working directory, which Gradle
      * sets to the project root but an IDE may not.
      */
     private static Path sourceRoot() {
-        Path candidate = Path.of("src", "main", "java");
-        if (Files.isDirectory(candidate)) {
+        Path candidate = Path.of("src");
+        if (Files.isDirectory(candidate.resolve("main"))) {
             return candidate;
         }
         Path fromModule = Path.of("..").resolve(candidate);
-        assertTrue(Files.isDirectory(fromModule),
-                "cannot find src/main/java from " + Path.of("").toAbsolutePath());
+        assertTrue(Files.isDirectory(fromModule.resolve("main")),
+                "cannot find src from " + Path.of("").toAbsolutePath());
         return fromModule;
     }
 

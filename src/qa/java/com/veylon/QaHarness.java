@@ -22,12 +22,11 @@ import org.joml.Vector3f;
 import java.util.Locale;
 
 /**
- * Opt-in QA, benchmark and capture scaffolding for {@link Game}.
+ * The scenes and showcases of {@code VEYLON_SCENE}, and the options script of
+ * {@code VEYLON_QA_SET_OPTIONS}, for {@link Game}.
  *
- * <p>Every entry point here is inert unless a {@code VEYLON_*} environment
- * variable selects it, so a normal player session never touches this code.
- * It is kept out of {@code Game} because it is roughly a quarter of the
- * orchestrator's volume while carrying none of its gameplay responsibility.
+ * <p>The shipped game does not contain this class; {@link QaToolkit} calls it in
+ * a QA build, where every entry point is inert unless its variable is set.
  *
  * <p>The harness deliberately reaches into {@code Game} package-private state:
  * it emulates player input and world edits that the production code paths
