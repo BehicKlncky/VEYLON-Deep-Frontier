@@ -239,7 +239,7 @@ public final class CityPlanner {
         }
 
         /** True for the four districts beyond residential and commercial, which plan by their own rules. */
-        boolean newDistrict() {
+        boolean plansByOwnRules() {
             return district != UrbanDistrict.RESIDENTIAL && district != UrbanDistrict.COMMERCIAL;
         }
 
@@ -322,7 +322,7 @@ public final class CityPlanner {
                     free.add(s);
                 }
             }
-            if (newDistrict()) {
+            if (plansByOwnRules()) {
                 return districtKinds(free);
             }
             if (district == UrbanDistrict.COMMERCIAL) {
@@ -659,7 +659,7 @@ public final class CityPlanner {
         }
 
         void assignUses() {
-            if (newDistrict()) {
+            if (plansByOwnRules()) {
                 districtUses();
                 return;
             }
@@ -742,7 +742,7 @@ public final class CityPlanner {
             if (starter && draft.superblock == STARTER_BLOCK
                     && draft.use == Use.RESIDENTIAL) { return 3; }
             long key = draft.index();
-            if (newDistrict()) {
+            if (plansByOwnRules()) {
                 // Flooded and industrial blocks stay low; civic and quarantine rows rise to five.
                 int[] range = switch (draft.use) {
                     case RESIDENTIAL -> district == UrbanDistrict.CIVIC || district == UrbanDistrict.QUARANTINE

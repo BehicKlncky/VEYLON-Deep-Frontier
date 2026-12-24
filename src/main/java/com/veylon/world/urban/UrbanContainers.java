@@ -116,10 +116,10 @@ public final class UrbanContainers {
             return player(position,block);
         }
         if (entries.containsKey(plan.fixture.id())) { return null; }
-        boolean legacy = world.crateContents.containsKey(position);
-        Entry entry = generated(world,plan,legacy ? State.SEARCHED : State.UNSEARCHED);
+        boolean kept = world.crateContents.containsKey(position);
+        Entry entry = generated(world,plan,kept ? State.SEARCHED : State.UNSEARCHED);
         put(entry);
-        if (!legacy) {
+        if (!kept) {
             Inventory rolled = firstRoll(world, plan);
             if (rolled != null) { world.crateContents.put(position,rolled); }
         }
