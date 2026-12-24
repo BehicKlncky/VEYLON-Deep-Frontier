@@ -17,6 +17,7 @@ import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.DistrictMap;
 import com.veylon.world.urban.DistrictPlan;
 import com.veylon.world.urban.ParcelPlan;
+import com.veylon.world.urban.PlanCounts;
 import com.veylon.world.urban.StreetNetwork;
 import com.veylon.world.urban.UrbanDistrict;
 import org.junit.jupiter.api.MethodOrderer;
@@ -29,6 +30,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -36,6 +38,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -44,7 +47,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * lists and CPU meshing per chunk in each district; the streaming half of a frame at walking and
  * flight pace; the simulation half in an apartment, a basement, a transit platform, a stronghold
  * yard, a quarantine growth site and a storm with a building fire; and a long journey's retained
- * chunks, heap and save growth (urban milestone 24).
+ * chunks, heap and save growth (urban milestone 24). Two more measure what 0.9.2 milestone 06
+ * improves: the slow ticks of travel into unseen regions, counted and timed one by one, and saves
+ * and loads of a city as more of it is explored.
  *
  * <p>Rendering needs a GL context the test JVM does not have, so GPU work, uploads, draw calls and
  * frame pacing come from the native {@code urban_performance} scene instead. Meshing here is the
@@ -65,6 +70,22 @@ class UrbanCityPerformanceTest {
     static final float CRUISE_Y = 90f;
     /** One frame at 60 fps, in milliseconds. */
     static final double FRAME_MS = 1000.0 / 60.0;
+
+    // ---- Targets of 0.9.2 milestone 06: NOT SET YET ---------------------------------------------
+    // Each is a bound its test asserts, wide open until the milestone's after-figures are taken on
+    // an idle host. Set them here; the tests need no other change.
+    /** Slow ticks over 8.33 ms on one leg, each tick at its fastest over the repetitions. */
+    static final int TARGET_SLOW_TICKS_OVER_HALF_A_FRAME = Integer.MAX_VALUE;
+    /** The same in the worst single repetition of the leg, which also counts a tick late only once. */
+    static final int TARGET_SLOW_TICKS_OVER_HALF_A_FRAME_IN_ONE_RUN = Integer.MAX_VALUE;
+    /** Whole buildings planned inside the slow ticks of one leg, in its worst repetition; no clock involved. */
+    static final long TARGET_BUILDINGS_PLANNED_IN_SLOW_TICKS = Long.MAX_VALUE;
+    /** Median milliseconds of a cold save after eight kilometres. */
+    static final double TARGET_COLD_SAVE_MS = Double.POSITIVE_INFINITY;
+    /** Median cold save after eight kilometres over the median after one. */
+    static final double TARGET_COLD_SAVE_GROWTH = Double.POSITIVE_INFINITY;
+    /** Median load into a fresh game after eight kilometres over the median after one. */
+    static final double TARGET_LOAD_GROWTH = Double.POSITIVE_INFINITY;
 
     // ------------------------------------------------------------------
     // 1. Startup
@@ -469,6 +490,449 @@ class UrbanCityPerformanceTest {
     }
 
     // ------------------------------------------------------------------
+    // 6. Slow ticks across regions nobody has seen
+    // ------------------------------------------------------------------
+
+    /** Frames from 240, 120 and 60 fps: a slow tick longer than the last alone drops a frame. */
+    private static final double[] OVER_MS = {1000.0 / 240, 1000.0 / 120, 1000.0 / 60};
+    /** Frames of the first second, which hold the opening burst of chunks and the first medium tick's relay. */
+    private static final int OPENING_FRAMES = 60;
+    /** Times each leg is flown or walked, each in a new world. */
+    private static final int REPETITIONS = 3;
+    /** Blocks between the turns of the turning flight: two regions. */
+    private static final int TURN_BLOCKS = 512;
+
+    /** The way a leg goes: the offset from its start after so many blocks. */
+    private enum Way {
+        STRAIGHT {
+            @Override float x(float blocks) { return blocks; }
+            @Override float z(float blocks) { return 0; }
+        },
+        /** Crosses into five unseen regions at a corner instead of three at an edge. */
+        DIAGONAL {
+            @Override float x(float blocks) { return blocks * (float) Math.sqrt(.5); }
+            @Override float z(float blocks) { return blocks * (float) Math.sqrt(.5); }
+        },
+        /** East, south, east, south: every heading is wrong again after {@link #TURN_BLOCKS}. */
+        TURNING {
+            @Override float x(float blocks) {
+                int turns = (int) (blocks / TURN_BLOCKS);
+                return (turns + 1) / 2 * TURN_BLOCKS + (turns % 2 == 0 ? blocks % TURN_BLOCKS : 0);
+            }
+            @Override float z(float blocks) {
+                int turns = (int) (blocks / TURN_BLOCKS);
+                return turns / 2 * TURN_BLOCKS + (turns % 2 == 1 ? blocks % TURN_BLOCKS : 0);
+            }
+        };
+        abstract float x(float blocks);
+        abstract float z(float blocks);
+    }
+
+    /**
+     * Travel into regions nobody has seen, at every pace and in the shapes a planner finds hardest,
+     * each leg {@value #REPETITIONS} times in a new Creative city above the roofs. No chunk is
+     * meshed, nothing is saved. What the figures of a leg mean:
+     * <ul>
+     *   <li>{@code slow-tick}: how long each slow tick took by itself, which comes once in ten seconds;
+     *       {@code simulation}, {@code generation}, {@code look-ahead} and {@code cpu-frame} are the
+     *       control and simulation step it runs in, the frame's chunk generation, its planning ahead of
+     *       the traveller, and all three together. Before milestone 06 nothing plans ahead.</li>
+     *   <li>{@code over8.33={raw=5/6/5 paired=5}}: how many took longer than that many milliseconds in
+     *       each repetition, and how many did even at their fastest. The fastest is the fair figure only
+     *       while tick 7 does the same work every time, so that a pause of the host is all that differs.
+     *       A planner with a time budget ends that: work that falls into another frame each time leaves
+     *       every frame a repetition in which it was cheap, and {@code paired} hides what all three paid.
+     *       Then judge {@code generation}, {@code look-ahead} and {@code cpu-frame} by {@code raw}.</li>
+     *   <li>{@code pairs}: {@code alike} if every tick or frame planned the same in each repetition, or how
+     *       many did not, which is when {@code paired} may not be trusted. It sees whole plans only.</li>
+     *   <li>{@code plans in}: the plans built inside slow ticks, inside medium ticks, by chunk generation
+     *       on demand, ahead of demand and elsewhere in the step, by kind: the work itself, which no
+     *       other program can disturb. {@code buildings=49/47/49} is a count the repetitions do not
+     *       agree on; a single number is the same in all.</li>
+     *   <li>{@code gcs}, {@code gcMs}: the collections of each repetition after its first second, and
+     *       their milliseconds, which are in the frames they fell into.</li>
+     *   <li>{@code first-second}: the longest frame of the first second and what it planned, kept out of
+     *       every other figure, because the city's start is not travel.</li>
+     * </ul>
+     */
+    @Test
+    @Order(6)
+    void slowTicksAcrossUnseenRegions() {
+        // Unmeasured: the first kilometre of a JVM is the compiler's.
+        new Journey(PlayerMovementSystem.FLY_FAST_SPEED, Way.STRAIGHT, 1_000).travel();
+        // The straight legs are shorter than wanted, so that this test and the next stay under about 70
+        // seconds together; the output says so. The last number is the length to restore with more time.
+        slowTicks("walk", PlayerMovementSystem.WALK_SPEED, Way.STRAIGHT, 2_048, 4_000);
+        slowTicks("sprint", PlayerMovementSystem.SPRINT_SPEED, Way.STRAIGHT, 2_048, 4_000);
+        slowTicks("flight", PlayerMovementSystem.FLY_FAST_SPEED, Way.STRAIGHT, 6_000, 8_000);
+        slowTicks("flight-diagonal", PlayerMovementSystem.FLY_FAST_SPEED, Way.DIAGONAL, 2_000, 2_000);
+        slowTicks("flight-turning", PlayerMovementSystem.FLY_FAST_SPEED, Way.TURNING, 2_048, 2_048);
+    }
+
+    private void slowTicks(String label, float speed, Way way, int blocks, int wanted) {
+        List<Journey> runs = new ArrayList<>();
+        for (int i = 0; i < REPETITIONS; i++) {
+            Journey run = new Journey(speed, way, blocks);
+            run.travel();
+            runs.add(run);
+        }
+        Journey first = runs.getFirst();
+        report("slow", "%s speed=%.1f b/s blocks=%d%s frames=%d seams=%d slowTicks=%d mediumTicks=%d repetitions=%d gcs=%s gcMs=%s",
+                label, speed, blocks, blocks < wanted ? " (shortened from " + wanted + ")" : "", first.frame.length, first.seams,
+                first.slow.length, first.mediumTicks, REPETITIONS,
+                counts(runs, r -> r.gcs), counts(runs, r -> r.gcMs));
+        Late slow = overs(label, "slow-tick", runs.stream().map(r -> r.slow).toList());
+        overs(label, "simulation", runs.stream().map(r -> r.step).toList());
+        overs(label, "generation", runs.stream().map(r -> r.generation).toList());
+        overs(label, "look-ahead", runs.stream().map(r -> r.lookAhead).toList());
+        overs(label, "cpu-frame", runs.stream().map(r -> r.frame).toList());
+        report("slow", "%s plans in slow-ticks %s %s", label, plans(runs, r -> r.inSlow), buildings(runs, r -> r.slow));
+        report("slow", "%s plans in medium-ticks %s", label, plans(runs, r -> r.inMedium));
+        report("slow", "%s plans in generation %s %s", label, plans(runs, r -> r.inGeneration), buildings(runs, r -> r.generation));
+        report("slow", "%s plans in look-ahead %s %s", label, plans(runs, r -> r.inLookAhead), buildings(runs, r -> r.lookAhead));
+        report("slow", "%s plans in the rest of the step %s", label, plans(runs, r -> r.elsewhere));
+        report("slow", "%s first-second longest cpu-frame=%s simulation=%s generation=%s look-ahead=%s medium-tick=%sms; planned in medium-ticks %s in generation %s in look-ahead %s in the rest %s",
+                label, each(runs, r -> r.openingFrame), each(runs, r -> r.openingStep), each(runs, r -> r.openingGeneration),
+                each(runs, r -> r.openingLookAhead), each(runs, r -> r.openingMedium), plans(runs, r -> r.openingInMedium),
+                plans(runs, r -> r.openingInGeneration), plans(runs, r -> r.openingInLookAhead), plans(runs, r -> r.openingElsewhere));
+        for (Journey run : runs) {
+            assertEquals(first.slow.length, run.slow.length, label + ": a repetition runs the same slow ticks");
+        }
+        int due = (int) (blocks / speed / SimulationScheduler.SLOW_DT);
+        assertTrue(Math.abs(first.slow.length - due) <= 1, label + ": one slow tick in ten seconds, " + due + " due: " + first.slow.length);
+        assertTrue(first.mediumTicks > first.slow.length, label + ": medium ticks are counted: " + first.mediumTicks);
+        assertTrue(first.inGeneration.plus(first.inSlow).plus(first.inLookAhead).buildings() > 0, label + ": the way is unseen, so somebody plans its buildings");
+        assertTrue(slow.paired <= TARGET_SLOW_TICKS_OVER_HALF_A_FRAME,
+                label + ": slow ticks over half a frame at their fastest: " + slow.paired);
+        assertTrue(slow.worstRun <= TARGET_SLOW_TICKS_OVER_HALF_A_FRAME_IN_ONE_RUN,
+                label + ": slow ticks over half a frame in one repetition: " + slow.worstRun);
+        long planned = runs.stream().mapToLong(r -> r.inSlow.buildings()).max().orElse(0);
+        assertTrue(planned <= TARGET_BUILDINGS_PLANNED_IN_SLOW_TICKS,
+                label + ": buildings planned inside the slow ticks of one repetition: " + planned);
+    }
+
+    /** What took longer than half a frame: at its fastest over the repetitions, and in the worst of them. */
+    private record Late(int paired, int worstRun) { }
+
+    /** Prints one quantity over the repetitions with its counts over each threshold, and whether the repetitions planned alike. */
+    private static Late overs(String label, String quantity, List<Cost[]> costs) {
+        Samples all = new Samples();
+        List<double[]> runs = costs.stream().map(run -> Arrays.stream(run).mapToDouble(Cost::ms).toArray()).toList();
+        double[] fastest = runs.getFirst().clone();
+        for (double[] run : runs) {
+            for (int i = 0; i < run.length; i++) {
+                all.add(run[i]);
+                fastest[i] = Math.min(fastest[i], run[i]);
+            }
+        }
+        int unlike = 0;
+        for (int i = 0; i < fastest.length; i++) {
+            PlanCounts first = costs.getFirst()[i].plans;
+            for (Cost[] run : costs) {
+                if (!run[i].plans.equals(first)) {
+                    unlike++;
+                    break;
+                }
+            }
+        }
+        StringBuilder counts = new StringBuilder();
+        for (double ms : OVER_MS) {
+            counts.append(String.format(Locale.ROOT, " over%.2f={raw=%s paired=%d}", ms,
+                    String.join("/", runs.stream().map(r -> Integer.toString(over(r, ms))).toList()), over(fastest, ms)));
+        }
+        report("slow", "%s %s %s pairedMax=%.3f%s pairs=%s", label, quantity, all, Arrays.stream(fastest).max().orElse(0), counts,
+                unlike == 0 ? "alike" : unlike + " of " + fastest.length + " planned otherwise: judge by raw");
+        return new Late(over(fastest, FRAME_MS / 2), runs.stream().mapToInt(r -> over(r, FRAME_MS / 2)).max().orElse(0));
+    }
+
+    private static int over(double[] values, double ms) {
+        return (int) Arrays.stream(values).filter(v -> v > ms).count();
+    }
+
+    private static String each(List<Journey> runs, java.util.function.ToDoubleFunction<Journey> figure) {
+        return String.join("/", runs.stream().map(r -> String.format(Locale.ROOT, "%.1f", figure.applyAsDouble(r))).toList());
+    }
+
+    /** A count of each repetition, or the one number they share. */
+    private static <T> String counts(List<T> runs, java.util.function.ToLongFunction<T> count) {
+        List<String> each = runs.stream().map(r -> Long.toString(count.applyAsLong(r))).toList();
+        return each.stream().distinct().count() == 1 ? each.getFirst() : String.join("/", each);
+    }
+
+    private static String plans(List<Journey> runs, java.util.function.Function<Journey, PlanCounts> where) {
+        return plans(runs.stream().map(where).toArray(PlanCounts[]::new));
+    }
+
+    private static String plans(PlanCounts... runs) {
+        List<PlanCounts> p = List.of(runs);
+        return "{regions=" + counts(p, PlanCounts::regions) + " routes=" + counts(p, PlanCounts::routes)
+                + " buildings=" + counts(p, PlanCounts::buildings) + " sites=" + counts(p, PlanCounts::sites)
+                + " segments=" + counts(p, PlanCounts::segments) + " budgets=" + counts(p, PlanCounts::budgets)
+                + " ecologies=" + counts(p, PlanCounts::ecologies) + " vehicles=" + counts(p, PlanCounts::vehicles)
+                + " relays=" + counts(p, PlanCounts::relays) + "}";
+    }
+
+    /** How many of a leg's ticks or frames planned a building, and the most that one of them planned. */
+    private static String buildings(List<Journey> runs, java.util.function.Function<Journey, Cost[]> part) {
+        List<Cost[]> costs = runs.stream().map(part).toList();
+        return "planningABuilding=" + counts(costs, run -> Arrays.stream(run).filter(c -> c.plans.buildings() > 0).count())
+                + " of " + costs.getFirst().length
+                + " mostBuildings=" + counts(costs, run -> Arrays.stream(run).mapToLong(c -> c.plans.buildings()).max().orElse(0));
+    }
+
+    private static long collections() {
+        return ManagementFactory.getGarbageCollectorMXBeans().stream().mapToLong(b -> Math.max(0, b.getCollectionCount())).sum();
+    }
+
+    private static long collectionMillis() {
+        return ManagementFactory.getGarbageCollectorMXBeans().stream().mapToLong(b -> Math.max(0, b.getCollectionTime())).sum();
+    }
+
+    /** One slow tick, frame or part of a frame: how long it took and what it planned. */
+    private record Cost(double ms, PlanCounts plans) {
+        Cost {
+            // Nearly every frame plans nothing: they share one count.
+            if (plans.equals(PlanCounts.NONE)) { plans = PlanCounts.NONE; }
+        }
+    }
+
+    /**
+     * One leg travelled once. It keeps the figures and nothing of the game they were measured in: that
+     * holds its city by many ways, and the next repetition must not run beside a dead one in the heap.
+     */
+    private static final class Journey {
+        private final float speed;
+        private final Way way;
+        /** Every frame after the first second, and its three parts. */
+        final Cost[] step, generation, lookAhead, frame;
+        /** Every slow tick, once the leg is travelled. */
+        Cost[] slow;
+        PlanCounts inSlow = PlanCounts.NONE, inMedium = PlanCounts.NONE, inGeneration = PlanCounts.NONE,
+                inLookAhead = PlanCounts.NONE, elsewhere = PlanCounts.NONE;
+        PlanCounts openingInMedium, openingInGeneration, openingInLookAhead, openingElsewhere;
+        double openingFrame, openingStep, openingGeneration, openingLookAhead, openingMedium;
+        int seams, mediumTicks;
+        /** Garbage collections after the first second, and their milliseconds. */
+        long gcs, gcMs;
+        private PlanCounts lastSlow = PlanCounts.NONE;
+
+        Journey(float speed, Way way, int blocks) {
+            this.speed = speed;
+            this.way = way;
+            int frames = Math.round(blocks / speed / DT) - OPENING_FRAMES;
+            step = new Cost[frames];
+            generation = new Cost[frames];
+            lookAhead = new Cost[frames];
+            frame = new Cost[frames];
+        }
+
+        void travel() { new City().travel(); }
+
+        /** The game itself, which notes what its own ticks plan. */
+        private final class City extends Game {
+            @Override public void mediumTick(float dt) {
+                PlanCounts before = world.urban.planned();
+                super.mediumTick(dt);
+                inMedium = inMedium.plus(world.urban.planned().since(before));
+            }
+
+            @Override public void slowTick(float dt) {
+                PlanCounts before = world.urban.planned();
+                super.slowTick(dt);
+                lastSlow = world.urban.planned().since(before);
+                inSlow = inSlow.plus(lastSlow);
+            }
+
+            void travel() {
+                newWorld(SEED, true, WorldKind.CITY, GameMode.CREATIVE);
+                appState = AppState.PLAYING;
+                player.abilities.setFlying(true);
+                float x0 = player.pos.x, z0 = player.pos.z;
+                long region = region();
+                long mediumsBefore = scheduler.mediumTicks();
+                List<Cost> slows = new ArrayList<>();
+                for (int f = -OPENING_FRAMES; f < frame.length; f++) {
+                    if (f == 0) {
+                        openingInMedium = inMedium;
+                        openingInGeneration = inGeneration;
+                        openingInLookAhead = inLookAhead;
+                        openingElsewhere = elsewhere;
+                        inMedium = inGeneration = inLookAhead = elsewhere = PlanCounts.NONE;
+                        mediumsBefore = scheduler.mediumTicks();
+                        gcs = -collections();
+                        gcMs = -collectionMillis();
+                    }
+                    float gone = speed * DT * (f + OPENING_FRAMES + 1);
+                    long slowsBefore = scheduler.slowTicks();
+                    PlanCounts before = world.urban.planned(), ticked = inSlow.plus(inMedium);
+                    long t0 = System.nanoTime();
+                    HeadlessCityFrame.play(this, x0 + way.x(gone), CRUISE_Y, z0 + way.z(gone));
+                    double stepMs = ms(t0);
+                    PlanCounts stepped = world.urban.planned();
+                    elsewhere = elsewhere.plus(stepped.since(before).since(inSlow.plus(inMedium).since(ticked)));
+                    long t1 = System.nanoTime();
+                    HeadlessCityFrame.stream(this);
+                    double generationMs = ms(t1);
+                    PlanCounts generated = world.urban.planned().since(stepped);
+                    inGeneration = inGeneration.plus(generated);
+                    long t2 = System.nanoTime();
+                    HeadlessCityFrame.lookAhead(this);
+                    double lookAheadMs = ms(t2);
+                    PlanCounts ahead = world.urban.planned().since(stepped).since(generated);
+                    inLookAhead = inLookAhead.plus(ahead);
+                    if (scheduler.slowTicks() > slowsBefore) { slows.add(new Cost(scheduler.slowNanos() / 1e6, lastSlow)); }
+                    if (region != region()) {
+                        region = region();
+                        seams++;
+                    }
+                    if (f < 0) {
+                        openingStep = Math.max(openingStep, stepMs);
+                        openingGeneration = Math.max(openingGeneration, generationMs);
+                        openingLookAhead = Math.max(openingLookAhead, lookAheadMs);
+                        openingFrame = Math.max(openingFrame, stepMs + generationMs + lookAheadMs);
+                        openingMedium = Math.max(openingMedium, scheduler.mediumNanos() / 1e6);
+                        continue;
+                    }
+                    step[f] = new Cost(stepMs, stepped.since(before));
+                    generation[f] = new Cost(generationMs, generated);
+                    lookAhead[f] = new Cost(lookAheadMs, ahead);
+                    frame[f] = new Cost(stepMs + generationMs + lookAheadMs, world.urban.planned().since(before));
+                }
+                gcs += collections();
+                gcMs += collectionMillis();
+                slow = slows.toArray(Cost[]::new);
+                mediumTicks = (int) (scheduler.mediumTicks() - mediumsBefore);
+                RuntimeBudgetSnapshot snap = RuntimeBudgetSnapshot.capture(this);
+                assertTrue(snap.withinHardLimits(), snap.occupancySummary());
+            }
+
+            private long region() {
+                return World.key(StreetNetwork.regionOf((int) Math.floor(player.pos.x)), StreetNetwork.regionOf((int) Math.floor(player.pos.z)));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 7. Saving and loading a city as more of it is explored
+    // ------------------------------------------------------------------
+
+    /**
+     * A flight of eight kilometres that searches one building in each, saved and loaded after 1, 2,
+     * 4 and 8. What the figures of a kilometre mean:
+     * <ul>
+     *   <li>{@code cold-save}: a save with no plan in the caches, as an autosave meets a city whose
+     *       earlier places were left long ago; {@code warm-save}: one straight after another, so what is
+     *       left is writing. Both go through the slot, with the backups rotated.</li>
+     *   <li>{@code fresh-load}: the save opened from the title, with no world to protect.</li>
+     *   <li>{@code f9-load}: the save opened over the world being played, which is read twice, first into
+     *       an isolated game that proves it; {@code first} is over the journey's own full world, the rest
+     *       over the one just loaded.</li>
+     *   <li>{@code plans}: the plans one of them built, by kind; for a load those of the world that stays,
+     *       so F9's proof plans about as many again. The journey goes on in the world F9 opened, whose
+     *       slow ticks start over: it meets other people than the journey of the test above.</li>
+     *   <li>{@code growth}: how much longer the median took after eight kilometres than after one, as a
+     *       ratio and for each place the save gained.</li>
+     *   <li>{@code discarded}: the saves and loads before the first kilometre's figures, which warm the
+     *       compiler up and count nowhere. A slow first kilometre would make the growth look small.</li>
+     * </ul>
+     * They warm up most of the way, not all of it: only the unfiltered {@code cityPerformanceTest}, where
+     * six tests have run before this one, gives a growth that a target may be set from or held against.
+     */
+    @Test
+    @Order(7)
+    void saveAndLoadAcrossAnExploredCity(@TempDir Path dir) throws Exception {
+        Game g = city(GameMode.CREATIVE);
+        g.player.abilities.setFlying(true);
+        com.veylon.save.SaveSlots slots = new com.veylon.save.SaveSlots(dir.resolve("saves"));
+        g.saves.useSlots(slots);
+        g.saves.activate(1);
+        Path save = slots.current(1);
+        float x = g.player.pos.x, z = g.player.pos.z, speed = PlayerMovementSystem.FLY_FAST_SPEED;
+        Samples coldAtOne = null, loadAtOne = null, cold = null, load = null;
+        int placesAtOne = 0, places = 0, searched = 0;
+        for (int km = 1; km <= 8; km++) {
+            for (int f = 0; f < Math.round(1000f / speed / DT); f++) {
+                x += speed * DT;
+                HeadlessCityFrame.frame(g, x, CRUISE_Y, z);
+            }
+            searched += searchNearestBuilding(g, (int) x, (int) z);
+            if (Integer.bitCount(km) != 1) { continue; }
+            RuntimeBudgetSnapshot snap = RuntimeBudgetSnapshot.capture(g);
+            places = snap.urbanEncounterRecords() + snap.urbanSiteRecords() + snap.visitedPlaces() + g.world.urban.containers.size();
+            if (km == 1) {
+                Samples coldSaves = new Samples(), loads = new Samples();
+                for (int i = 0; i < 10; i++) {
+                    g.world.urban.forgetPlans();
+                    timedSave(g, coldSaves);
+                }
+                for (int i = 0; i < 5; i++) { timedLoad(save, loads); }
+                report("save", "km=1 discarded cold-save %s fresh-load %s", spread(coldSaves), spread(loads));
+            }
+            cold = new Samples();
+            load = new Samples();
+            Samples warm = new Samples(), over = new Samples();
+            PlanCounts coldPlans = null, warmPlans = null, loadPlans = null;
+            for (int i = 0; i < 5; i++) {
+                g.world.urban.forgetPlans();
+                coldPlans = timedSave(g, cold);
+            }
+            for (int i = 0; i < 3; i++) { warmPlans = timedSave(g, warm); }
+            long bytes = Files.size(save);
+            for (int i = 0; i < 3; i++) { loadPlans = timedLoad(save, load); }
+            int chunks = g.world.loadedCount();
+            for (int i = 0; i < 3; i++) {
+                long t = System.nanoTime();
+                assertTrue(g.saves.openActive().loaded(), "F9 opens the slot over the live city");
+                over.add(ms(t));
+            }
+            g.player.abilities.setFlying(true);
+            report("save", "km=%d bytes=%d places=%d (encounters=%d sites=%d visits=%d containers=%d) edits=%d searched=%d retained=%d",
+                    km, bytes, places, snap.urbanEncounterRecords(), snap.urbanSiteRecords(), snap.visitedPlaces(),
+                    g.world.urban.containers.size(), g.world.changedBlocks.size(), searched, chunks);
+            report("save", "km=%d cold-save %s plans=%s", km, spread(cold), plans(coldPlans));
+            report("save", "km=%d warm-save %s plans=%s", km, spread(warm), plans(warmPlans));
+            report("save", "km=%d fresh-load %s plans=%s", km, spread(load), plans(loadPlans));
+            report("save", "km=%d f9-load %s first=%.1f plans=%s", km, spread(over), over.first(), plans(g.world.urban.planned()));
+            if (km == 1) {
+                coldAtOne = cold;
+                loadAtOne = load;
+                placesAtOne = places;
+            }
+        }
+        double saveGrowth = cold.pct(.5) / coldAtOne.pct(.5), loadGrowth = load.pct(.5) / loadAtOne.pct(.5);
+        int gained = Math.max(1, places - placesAtOne);
+        report("save", "growth 1 to 8 km: cold-save x%.2f, %.3fms a place; fresh-load x%.2f, %.3fms a place; %d places gained",
+                saveGrowth, (cold.pct(.5) - coldAtOne.pct(.5)) / gained, loadGrowth, (load.pct(.5) - loadAtOne.pct(.5)) / gained,
+                places - placesAtOne);
+        assertTrue(places > placesAtOne, "the journey explores: " + placesAtOne + " places, then " + places);
+        assertTrue(cold.pct(.5) <= TARGET_COLD_SAVE_MS, "cold save after eight kilometres: " + spread(cold));
+        assertTrue(saveGrowth <= TARGET_COLD_SAVE_GROWTH, "cold saves grow with the city explored: x" + saveGrowth);
+        assertTrue(loadGrowth <= TARGET_LOAD_GROWTH, "loads grow with the city explored: x" + loadGrowth);
+    }
+
+    /** Saves into the active slot, adds its milliseconds to {@code into} and returns what it planned. */
+    private static PlanCounts timedSave(Game g, Samples into) {
+        PlanCounts before = g.world.urban.planned();
+        long t = System.nanoTime();
+        assertTrue(g.saves.saveActive(), "the travelled city saves into its slot");
+        into.add(ms(t));
+        return g.world.urban.planned().since(before);
+    }
+
+    /** Loads a save into a fresh game, adds its milliseconds to {@code into} and returns what it planned. */
+    private static PlanCounts timedLoad(Path save, Samples into) {
+        Game fresh = new Game();
+        long t = System.nanoTime();
+        assertTrue(SaveSystem.load(fresh, save), "the travelled city loads");
+        into.add(ms(t));
+        return fresh.world.urban.planned();
+    }
+
+    private static String spread(Samples s) {
+        return String.format(Locale.ROOT, "{n=%d min=%.1f median=%.1f max=%.1f}ms", s.count(), s.pct(0), s.pct(.5), s.pct(1));
+    }
+
+    // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
 
@@ -520,6 +984,8 @@ class UrbanCityPerformanceTest {
         }
 
         int count() { return n; }
+
+        double first() { return v[0]; }
 
         double pct(double fraction) {
             if (n == 0) { return 0; }
