@@ -137,16 +137,12 @@ class WorldGeneratorFingerprintTest {
 
     @Test
     void generatedTerrainMatchesTheRecordedFingerprint() {
-        assertTerrainPinned(World.GEN_CAVE_IDENTITIES, TERRAIN_FINGERPRINTS);
-    }
-
-    private static void assertTerrainPinned(int generatorVersion, long[] recorded) {
         List<String> moved = new ArrayList<>();
         for (int i = 0; i < SEEDS.length; i++) {
-            long actual = WorldFingerprints.terrain(SEEDS[i], generatorVersion);
-            if (actual != recorded[i]) {
+            long actual = WorldFingerprints.terrain(SEEDS[i], World.GEN_CAVE_IDENTITIES);
+            if (actual != TERRAIN_FINGERPRINTS[i]) {
                 moved.add(String.format("seed %d: recorded 0x%016xL, generated 0x%016xL",
-                        SEEDS[i], recorded[i], actual));
+                        SEEDS[i], TERRAIN_FINGERPRINTS[i], actual));
             }
         }
         assertTrue(moved.isEmpty(), () -> """
@@ -161,8 +157,8 @@ class WorldGeneratorFingerprintTest {
                 refactor or optimization must be bit-identical. Only the generators
                 new worlds use (3 and 20) may change on purpose: re-record their pins
                 and let SaveEpochGuardTest decide whether the save epoch must rise.""".formatted(
-                generatorVersion, moved.size(), SEEDS.length, String.join("\n  ", moved),
-                generatorVersion));
+                World.GEN_CAVE_IDENTITIES, moved.size(), SEEDS.length, String.join("\n  ", moved),
+                World.GEN_CAVE_IDENTITIES));
     }
 
     @Test

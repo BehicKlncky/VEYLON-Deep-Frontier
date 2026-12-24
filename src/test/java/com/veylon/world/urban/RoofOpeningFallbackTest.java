@@ -29,9 +29,8 @@ class RoofOpeningFallbackTest {
 
     @Test
     void theTwoParcelsThatCouldNotBePlannedPlanAsTheyWereMeantToBe() {
-        int generator = World.GEN_URBAN_ECONOMY;
         for (Case c : CASES) {
-            World w = new World(c.seed(), generator);
+            World w = new World(c.seed(), World.GEN_URBAN_ECONOMY);
             w.urban.resolveContentRevision();
             DistrictPlan district = w.urban.regionPlan(c.rx(), c.rz());
             RouteCatalogue routes = w.urban.routes(c.rx(), c.rz());
@@ -55,7 +54,7 @@ class RoofOpeningFallbackTest {
             assertEquals(expect.basement(), plan.basement());
             assertFalse(declares(plan, notch.first()), "no route is declared at the notch");
             assertEquals(c.fingerprint(), BuildingPlanDiagnostics.fingerprint(plan),
-                    "generator " + generator + " parcel " + UrbanIds.format(parcel.id()) + " is pinned");
+                    "parcel " + UrbanIds.format(parcel.id()) + " is pinned");
         }
     }
 
