@@ -28,11 +28,10 @@ import java.util.List;
  *       mostly damaged or stripped and never held.</li>
  * </ul>
  *
- * <p>The starter superblock and the refuge are always walk-ups. Walk-ups there and in the other
- * superblocks of the residential and commercial districts take their variant from the walk-ups'
- * own rule ({@link BuildingPlanner}); the other districts weight it. A family that does not fit
- * its parcel falls back along {@link CivicCatalogue}'s chain, ending at the walk-up, which fits
- * every parcel.
+ * <p>The starter superblock and the refuge are always walk-ups and stand intact
+ * ({@link BuildingPlanner}). The other walk-ups of the residential and commercial districts draw
+ * their variant evenly; the other districts weight it. A family that does not fit its parcel
+ * falls back along {@link CivicCatalogue}'s chain, ending at the walk-up, which fits every parcel.
  */
 public final class DistrictCatalogue {
     private static final int DOMAIN = UrbanDomains.DISTRICT_CATALOGUE;
@@ -135,15 +134,6 @@ public final class DistrictCatalogue {
     }
 
     /**
-     * The variant of a walk-up outside the residential and commercial districts, or null where
-     * the walk-up keeps the variant of its own rule ({@link BuildingPlanner}).
-     */
-    public static Variant walkUpVariant(long seed, DistrictPlan district, ParcelPlan parcel) {
-        int[] weights = weights(district.district);
-        return weights == null || UrbanStarterSite.isNeighbour(parcel) ? null : roll(seed, parcel, weights);
-    }
-
-    /**
      * The variant a parcel's building is planned with, without planning it: what encounter
      * selection needs for every parcel of a region. The finite repair may still replace a
      * failing candidate with an intact one, never with a held one.
@@ -153,12 +143,11 @@ public final class DistrictCatalogue {
         if (!family.walkUp()) {
             return variant(seed, district, parcel);
         }
-        Variant variant = walkUpVariant(seed, district, parcel);
-        if (variant != null) {
-            return variant;
+        if (UrbanStarterSite.isNeighbour(parcel)) {
+            return Variant.INTACT; // as BuildingPlanner builds the starter superblock
         }
-        // The walk-ups' own rule (BuildingPlanner): the starter superblock is intact.
-        return UrbanStarterSite.isNeighbour(parcel) ? Variant.INTACT
+        int[] weights = weights(district.district);
+        return weights != null ? roll(seed, parcel, weights)
                 : Variant.values()[UrbanHash.range(0, 3, seed, UrbanDomains.BUILDING_SELECTION,
                         UrbanSalts.BUILDING_VARIANT, parcel.id(), 0, 0)];
     }

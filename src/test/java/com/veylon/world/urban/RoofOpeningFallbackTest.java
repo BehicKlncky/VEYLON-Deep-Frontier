@@ -41,7 +41,7 @@ class RoofOpeningFallbackTest {
             assertTrue(expect.facesBulkhead(notch.first()) && expect.facesBulkhead(notch.second()),
                     "the recorded opening faces the stair house");
 
-            BuildingPlanner.Result result = BuildingPlanner.planRoutes(c.seed(), parcel, district, routes);
+            BuildingPlanner.Result result = BuildingPlanner.planRoutes(parcel, district, routes);
             assertTrue(result.attempts() > BuildingPlanner.MAX_ATTEMPTS
                     && result.attempts() <= 2 * BuildingPlanner.MAX_ATTEMPTS, "planned in the last pass");
             assertEquals(result.attempts() - 1, result.repairs().size(), "every failed attempt is named");

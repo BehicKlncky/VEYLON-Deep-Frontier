@@ -16,7 +16,7 @@ package com.veylon.world.urban;
  * one is never edited or reused.
  */
 public final class UrbanSalts {
-    /** An infected body's first heading and the pick of {@link EncounterAnchors#selected}. */
+    /** The first heading of an encounter's body, infected or animal. */
     public static final long ENCOUNTERS = 0x5645_494c_504f_5055L;
 
     /** Offset of a north-south local street line from its nominal position. */
@@ -53,8 +53,6 @@ public final class UrbanSalts {
     public static final long TREE_HEIGHT = 0x5654_5245_455f_4854L;
     /** A walk-up's abandonment or occupation variant where its district weights none. */
     public static final long BUILDING_VARIANT = 0x5642_5549_4c44_5641L;
-    /** A walk-up's first basement; its result never shows, because every apartment the city builds has one. */
-    public static final long BUILDING_BASEMENT = 0x5642_5549_4c44_4241L;
     /** Which supplies of its table a container holds; like the two below, never a simulation RNG draw. */
     public static final long LOOT_PRESENCE = 0x564c_4f4f_545f_5052L;
     public static final long LOOT_COUNT = 0x564c_4f4f_545f_434eL;

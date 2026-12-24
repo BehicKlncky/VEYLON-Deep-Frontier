@@ -201,7 +201,7 @@ public final class UrbanWorldState {
         // The family follows the parcel's own (pure, cached) district plan, and its routes come from
         // the region's cached catalogue.
         return buildingPlans.get(UrbanIds.building(parcel.id(), 0), ignored ->
-                BuildingPlanner.planRoutes(seed, parcel, planAt(x, z), routes(StreetNetwork.regionOf(x),
+                BuildingPlanner.planRoutes(parcel, planAt(x, z), routes(StreetNetwork.regionOf(x),
                         StreetNetwork.regionOf(z))).plan());
     }
 

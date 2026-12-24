@@ -108,7 +108,7 @@ public final class BuildingPlanDiagnostics {
                 seed, rx, rz, district.district, district.parcels().size()));
         for (ParcelPlan parcel : district.parcels()) {
             try {
-                BuildingPlanner.Result result = BuildingPlanner.planRoutes(seed, parcel, district, routes);
+                BuildingPlanner.Result result = BuildingPlanner.planRoutes(parcel, district, routes);
                 templates.merge(result.plan().family() + "/" + result.plan().template(), 1, Integer::sum);
                 if (result.attempts() > 1) {
                     repaired++;
@@ -198,7 +198,7 @@ public final class BuildingPlanDiagnostics {
             DistrictPlan district = urban.regionPlan(0, 0);
             for (ParcelPlan.Use use : new ParcelPlan.Use[]{ParcelPlan.Use.REFUGE, ParcelPlan.Use.COMMERCIAL}) {
                 ParcelPlan parcel = district.parcels().stream().filter(p -> p.use() == use).findFirst().orElseThrow();
-                BuildingPlanner.Result result = BuildingPlanner.planRoutes(seed, parcel, district, urban.routes(0, 0));
+                BuildingPlanner.Result result = BuildingPlanner.planRoutes(parcel, district, urban.routes(0, 0));
                 BuildingPlan plan = result.plan();
                 System.out.printf(Locale.ROOT, "seed=%d id=%s fingerprint=0x%016x attempts=%d%n%s%n%s%n",
                         seed, UrbanIds.format(plan.id()), fingerprint(plan), result.attempts(),
@@ -241,7 +241,7 @@ public final class BuildingPlanDiagnostics {
             for (ParcelPlan parcel : district.parcels()) {
                 if (DistrictCatalogue.family(seed, district, parcel) == family) {
                     RouteCatalogue routes = RouteCatalogue.of(seed, district, CompoundClaims.of(seed, district));
-                    return BuildingPlanner.planRoutes(seed, parcel, district, routes).plan();
+                    return BuildingPlanner.planRoutes(parcel, district, routes).plan();
                 }
             }
         }

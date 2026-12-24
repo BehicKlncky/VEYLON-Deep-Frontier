@@ -633,7 +633,7 @@ wildlife"). The wilderness has both.
 ### Building plans and physical accessibility
 
 `BuildingPlanner.planRoutes` derives a whole immutable `BuildingPlan` from the
-seed, the parcel, its district plan and the region's routes. It builds in steps,
+parcel, its district plan and the region's routes. It builds in steps,
 which `UrbanRevision` numbers (`BUILDING_TEMPLATE_*`): the bare walk-up skeleton
 (1, `BuildingTemplates`), its furnishings (2, `BuildingFurnishing`), shaped stairs
 (3, `BuildingStairShapes`) and the finished walk-up (4, `UrbanStarterSite.furnish`);

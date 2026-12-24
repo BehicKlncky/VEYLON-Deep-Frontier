@@ -39,7 +39,7 @@ class DistrictCatalogueTest {
                 Map<Variant, Integer> variants = new EnumMap<>(Variant.class);
                 Map<Table, Integer> open = new EnumMap<>(Table.class);
                 for (ParcelPlan parcel : plan.parcels()) {
-                    BuildingPlanner.Result result = BuildingPlanner.planRoutes(seed, parcel, plan, routes);
+                    BuildingPlanner.Result result = BuildingPlanner.planRoutes(parcel, plan, routes);
                     BuildingPlan building = result.plan();
                     AccessibilityValidator.Report report = AccessibilityValidator.inspect(building, plan);
                     assertTrue(report.ok(), () -> BuildingPlanner.identity(building) + " " + report.summary());

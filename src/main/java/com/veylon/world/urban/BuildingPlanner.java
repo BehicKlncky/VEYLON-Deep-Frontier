@@ -18,46 +18,15 @@ public final class BuildingPlanner {
     private BuildingPlanner() { }
 
     /**
-     * A template-four walk-up: the family follows the parcel's use, the variant and basement hash
-     * with {@link UrbanDomains#BUILDING_SELECTION}, and the starter block's neighbours stand intact over their
-     * basements. Recomputable without world state, content rolls, chunks or random streams.
+     * A building of the starter superblock, the refuge included: a finished walk-up (template four)
+     * without routes, a shop on a commercial lot and an apartment house on any other. It stands
+     * intact, and an apartment house has its first basement.
      */
-    private static Result planWalkUp(long seed, ParcelPlan parcel) {
+    private static Result planStarter(ParcelPlan parcel) {
         Family family = parcel.use() == ParcelPlan.Use.COMMERCIAL ? Family.SHOP : Family.APARTMENT;
         int storeys = family == Family.SHOP ? Math.min(2, parcel.maxStoreys()) : Math.min(5, parcel.maxStoreys());
-        Variant variant = Variant.values()[UrbanHash.range(0, 3, seed, UrbanDomains.BUILDING_SELECTION,
-                UrbanSalts.BUILDING_VARIANT, parcel.id(), 0, 0)];
-        boolean basement = family == Family.APARTMENT && UrbanHash.range(0, 1, seed,
-                UrbanDomains.BUILDING_SELECTION, UrbanSalts.BUILDING_BASEMENT, parcel.id(), 0, 0) == 1;
-        if (UrbanStarterSite.isNeighbour(parcel)) {
-            variant = Variant.INTACT;
-            basement = family == Family.APARTMENT;
-        }
-        return repair(BuildingTemplates.propose(parcel, family, variant, storeys, basement, false));
-    }
-
-    /**
-     * A building without routes: the family and variant follow the parcel's district
-     * ({@link DistrictCatalogue}), and the plan is a finished walk-up (template four) or a
-     * commercial or civic family (template five). Only the starter superblock, the refuge
-     * included, is planned here; its buildings are walk-ups that keep {@link #planWalkUp}'s variant.
-     */
-    private static Result planDistrict(long seed, ParcelPlan parcel, DistrictPlan district) {
-        Family family = DistrictCatalogue.family(seed, district, parcel);
-        if (family.walkUp()) {
-            Variant variant = DistrictCatalogue.walkUpVariant(seed, district, parcel);
-            if (variant == null) { return planWalkUp(seed, parcel); }
-            // A walk-up's own storeys and basement, with the district's abandonment variant.
-            int storeys = family == Family.SHOP ? Math.min(2, parcel.maxStoreys()) : Math.min(5, parcel.maxStoreys());
-            boolean basement = family == Family.APARTMENT && UrbanHash.range(0, 1, seed,
-                    UrbanDomains.BUILDING_SELECTION, UrbanSalts.BUILDING_BASEMENT, parcel.id(), 0, 0) == 1;
-            return repair(BuildingTemplates.propose(parcel, family, variant, storeys, basement, false));
-        }
-        int storeys = CivicTemplates.envelope(family).storeys(parcel);
-        BuildingPlan candidate = BuildingTemplates.propose(parcel, family,
-                DistrictCatalogue.variant(seed, district, parcel), storeys, CivicCatalogue.basement(seed, family, parcel),
-                false);
-        return repair(candidate);
+        return repair(BuildingTemplates.propose(parcel, family, Variant.INTACT, storeys,
+                family == Family.APARTMENT, false));
     }
 
     /**
@@ -73,10 +42,8 @@ public final class BuildingPlanner {
      * could not be planned at all. A parcel with a valid plan among the first three attempts never
      * reaches this step.
      */
-    public static Result planRoutes(long seed, ParcelPlan parcel, DistrictPlan district, RouteCatalogue routes) {
-        if (UrbanStarterSite.isNeighbour(parcel) || parcel.use() == ParcelPlan.Use.REFUGE) {
-            return planDistrict(seed, parcel, district);
-        }
+    public static Result planRoutes(ParcelPlan parcel, DistrictPlan district, RouteCatalogue routes) {
+        if (UrbanStarterSite.isNeighbour(parcel)) { return planStarter(parcel); }
         RouteCatalogue.Expect expect = routes.expected(parcel.index());
         RouteCatalogue.Features features = routes.features(parcel.index());
         boolean flooded = district.district == UrbanDistrict.FLOODED;

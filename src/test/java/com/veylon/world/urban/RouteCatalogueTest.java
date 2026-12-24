@@ -43,7 +43,7 @@ class RouteCatalogueTest {
         RouteCatalogue routes = RouteCatalogue.of(seed, district);
         Map<Integer, BuildingPlan> plans = new HashMap<>();
         for (ParcelPlan parcel : district.parcels()) {
-            BuildingPlanner.Result result = BuildingPlanner.planRoutes(seed, parcel, district, routes);
+            BuildingPlanner.Result result = BuildingPlanner.planRoutes(parcel, district, routes);
             assertTrue(result.validation().ok(), () -> BuildingPlanner.identity(result.plan()) + " "
                     + result.validation().summary());
             plans.put(parcel.index(), result.plan());

@@ -12,11 +12,11 @@ package com.veylon.world.urban;
  * content revision a save records. Each part keeps its own name.
  */
 public final class UrbanDomains {
-    /** An infected body's first heading and the pick of {@link EncounterAnchors#selected}. */
+    /** The first heading of an encounter's body, infected or animal. */
     public static final int ENCOUNTERS = 1;
     /** The street lattice, the superblock subdivisions and the street trees. */
     public static final int STREETS = 2;
-    /** A walk-up's abandonment variant and first basement. */
+    /** A walk-up's abandonment variant where its district weights none. */
     public static final int BUILDING_SELECTION = 2;
     /** Container rolls and the starter block's reservations. */
     public static final int LOOT = 4;

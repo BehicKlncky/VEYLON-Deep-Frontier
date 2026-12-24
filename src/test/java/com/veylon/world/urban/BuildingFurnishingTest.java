@@ -99,7 +99,7 @@ class BuildingFurnishingTest {
                 DistrictPlan district = city.regionPlan(coordinate[0], coordinate[1]);
                 RouteCatalogue routes = city.routes(coordinate[0], coordinate[1]);
                 for (ParcelPlan parcel : district.parcels()) {
-                    BuildingPlanner.Result result = BuildingPlanner.planRoutes(seed, parcel, district, routes);
+                    BuildingPlanner.Result result = BuildingPlanner.planRoutes(parcel, district, routes);
                     assertTrue(result.validation().ok());
                     assertTrue(AccessibilityValidator.inspect(result.plan(), district).ok(),
                             "seed=" + seed + " parcel=" + UrbanIds.format(parcel.id()));

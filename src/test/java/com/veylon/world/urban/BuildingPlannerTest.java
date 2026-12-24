@@ -62,7 +62,7 @@ class BuildingPlannerTest {
                 DistrictPlan district = city.regionPlan(coordinate[0], coordinate[1]);
                 RouteCatalogue routes = city.routes(coordinate[0], coordinate[1]);
                 for (ParcelPlan parcel : district.parcels()) {
-                    BuildingPlanner.Result result = BuildingPlanner.planRoutes(seed, parcel, district, routes);
+                    BuildingPlanner.Result result = BuildingPlanner.planRoutes(parcel, district, routes);
                     assertTrue(result.attempts() <= BuildingPlanner.MAX_ATTEMPTS);
                     AccessibilityValidator.Report report = AccessibilityValidator.inspect(result.plan(), district);
                     assertTrue(report.ok(), "seed=" + seed + " region=" + district.rx + "," + district.rz

@@ -52,18 +52,11 @@ public final class EncounterAnchors {
         return 6;
     }
 
-    public static boolean selected(World world, ParcelPlan parcel) {
-        return parcel.use() == ParcelPlan.Use.RESIDENTIAL
-                && (UrbanStarterSite.isNeighbour(parcel)
-                || UrbanHash.range(0, 15, world.seed, UrbanDomains.ENCOUNTERS, UrbanSalts.ENCOUNTERS,
-                        parcel.id(), 0, 0) == 0);
-    }
-
     public static List<Anchor> forParcel(World world, ParcelPlan parcel) {
         if (!UrbanStarterSite.isNeighbour(parcel)) {
             return budgeted(world, parcel);
         }
-        if (!selected(world, parcel) || parcel.index() != starterThreat(world)) { return List.of(); }
+        if (parcel.index() != starterThreat(world)) { return List.of(); }
         return walkUp(world.urban.buildingAt(parcel.x0(), parcel.z0()));
     }
 
