@@ -9,15 +9,19 @@ import com.veylon.qa.RuntimeBudgetSnapshot;
 import com.veylon.save.SaveSeal;
 import com.veylon.save.SaveSystem;
 import com.veylon.settlement.Settlement;
+import com.veylon.simulation.SimulationScheduler;
 import com.veylon.world.Chunk;
 import com.veylon.world.LookAhead;
 import com.veylon.world.World;
 import com.veylon.world.WorldKind;
+import com.veylon.world.urban.DistrictPlan;
 import com.veylon.world.urban.EncounterAnchors;
 import com.veylon.world.urban.ParcelPlan;
 import com.veylon.world.urban.PlanCounts;
+import com.veylon.world.urban.RouteCatalogue;
 import com.veylon.world.urban.StreetNetwork;
 import com.veylon.world.urban.SurvivorSites;
+import com.veylon.world.urban.TransitNetwork;
 import com.veylon.world.urban.UrbanDatum;
 import com.veylon.world.urban.UrbanWorldState;
 import org.junit.jupiter.api.Test;
@@ -30,6 +34,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -169,7 +174,7 @@ class LookAheadJourneyTest {
         city(g, seed, GameMode.CREATIVE);
         float x0 = g.player.pos.x, z0 = g.player.pos.z;
         PlanCounts elsewhere = PlanCounts.NONE, inGeneration = PlanCounts.NONE, inAhead = PlanCounts.NONE;
-        long most = 0;
+        long most = 0, mostAhead = 0;
         int queue = 0;
         for (int f = 1; f <= seconds * SECOND; f++) {
             if (f == SECOND + 1) {
@@ -189,6 +194,7 @@ class LookAheadJourneyTest {
             inGeneration = inGeneration.plus(streamed.since(played));
             inAhead = inAhead.plus(planned);
             most = Math.max(most, streamed.since(played).buildings());
+            mostAhead = Math.max(mostAhead, planned.buildings());
             queue = Math.max(queue, g.plansQueuedAhead());
         }
         assertEquals(0, g.streaming.ahead.failures(), label + ": every unit could be planned");
@@ -197,12 +203,36 @@ class LookAheadJourneyTest {
         System.out.println("[look-ahead] " + what);
         assertEquals(PlanCounts.NONE, g.inTicks, "no slow or medium tick plans anything, " + what);
         assertEquals(PlanCounts.NONE, elsewhere, "nor does the rest of the step, " + what);
+        // The queue never cuts a unit short, so whatever a unit plans is one frame's cost.
+        assertTrue(mostAhead <= 1, "one unit planned " + mostAhead + " buildings, " + what);
         assertTrue(most <= aFrame, "a frame's chunks planned " + most + " buildings, " + what);
         assertTrue(inGeneration.buildings() <= inAll, "the chunks planned " + inGeneration.buildings() + " buildings, " + what);
         if (inAll == 0) { assertEquals(PlanCounts.NONE, inGeneration, "the chunks find every plan made, " + what); }
         assertTrue(inAhead.buildings() > 30 && inAhead.sites() > 0, "the way was unseen: " + what);
         RuntimeBudgetSnapshot snap = RuntimeBudgetSnapshot.capture(g);
         assertTrue(snap.withinHardLimits(), snap.occupancySummary());
+    }
+
+    /**
+     * Standing at four corners of regions, where the encounter scan goes round nine of them. It meets
+     * each region's station and living slots in time, and plans none that is out of its reach.
+     */
+    @Test
+    void noTickPlansAnythingRoundAPlayerWhoStands() {
+        for (int[] corner : new int[][]{{0, 0}, {3, -2}, {-5, 4}, {8, 8}}) {
+            Counting g = city(new Counting(), SEED, GameMode.CREATIVE);
+            float x = StreetNetwork.regionOrigin(corner[0]) + .5f, z = StreetNetwork.regionOrigin(corner[1]) + .5f;
+            int frames = 0;
+            do {
+                HeadlessCityFrame.frame(g, x, CRUISE_Y, z);
+                frames++;
+            } while ((g.plansQueuedAhead() > 0 || frames < 5 * SECOND) && frames < 60 * SECOND);
+            assertEquals(0, g.plansQueuedAhead(), "the surroundings are planned");
+            g.inTicks = PlanCounts.NONE;
+            // A quarter of an hour, in which the scan comes round to every region more than once.
+            for (int i = 0; i < 90; i++) { g.slowTick(SimulationScheduler.SLOW_DT); }
+            assertEquals(PlanCounts.NONE, g.inTicks, "at the corner of region " + corner[0] + "," + corner[1]);
+        }
     }
 
     // ---- when it runs ------------------------------------------------------------------------
@@ -322,6 +352,7 @@ class LookAheadJourneyTest {
         UrbanWorldState ahead = g.world.urban, onDemand = fresh.urban;
         PlanCounts before = ahead.planned();
         int rx = StreetNetwork.regionOf((int) Math.floor(g.player.pos.x)), rz = StreetNetwork.regionOf((int) Math.floor(g.player.pos.z));
+        int tunnels = 0;
         for (int dz = -1; dz <= 1; dz++) {
             for (int dx = 1; dx >= -1; dx--) {
                 for (ParcelPlan p : ahead.regionPlan(rx + dx, rz + dz).parcels()) {
@@ -332,11 +363,46 @@ class LookAheadJourneyTest {
                 assertEquals(b.sites(), a.sites());
                 assertEquals(b.compounds(), a.compounds());
                 assertEquals(onDemand.ecology(rx + dx, rz + dz).slots(), ahead.ecology(rx + dx, rz + dz).slots());
+                assertEquals(onDemand.ecology(rx + dx, rz + dz).growthSites(), ahead.ecology(rx + dx, rz + dz).growthSites());
+                assertEquals(onDemand.vehicles(rx + dx, rz + dz).wrecks(), ahead.vehicles(rx + dx, rz + dz).wrecks());
+                same(onDemand.routes(rx + dx, rz + dz), ahead.routes(rx + dx, rz + dz), ahead.regionPlan(rx + dx, rz + dz));
+                for (boolean northSouth : new boolean[]{true, false}) {
+                    int line = northSouth ? rx + dx : rz + dz, index = northSouth ? rz + dz : rx + dx;
+                    if (same(onDemand.segment(northSouth, line, index), ahead.segment(northSouth, line, index))) { tunnels++; }
+                }
                 assertEquals(EncounterAnchors.forStation(fresh, rx + dx, rz + dz), EncounterAnchors.forStation(g.world, rx + dx, rz + dz));
             }
         }
-        long planned = onDemand.planned().buildings(), again = ahead.planned().since(before).buildings();
-        assertTrue(planned - again > 100, "a good part of these was planned ahead: all but " + again + " of " + planned);
+        assertTrue(tunnels > 0, "precondition: a tunnel to compare");
+        PlanCounts planned = onDemand.planned(), again = ahead.planned().since(before);
+        assertTrue(planned.buildings() - again.buildings() > 100 && again.routes() < 9 && again.vehicles() < 9
+                && again.ecologies() < 9 && again.budgets() < 9, "a good part of these was planned ahead: " + again + " of " + planned);
+    }
+
+    private static void same(RouteCatalogue a, RouteCatalogue b, DistrictPlan district) {
+        assertEquals(a.corridors(), b.corridors());
+        assertEquals(a.connectors(), b.connectors());
+        assertEquals(a.fireEscapes(), b.fireEscapes());
+        assertEquals(a.hiddenCellar(), b.hiddenCellar());
+        assertEquals(a.claims().stronghold(), b.claims().stronghold());
+        assertEquals(a.claims().raiders(), b.claims().raiders());
+        for (ParcelPlan p : district.parcels()) {
+            assertEquals(a.expected(p.index()), b.expected(p.index()));
+            assertEquals(a.features(p.index()), b.features(p.index()));
+        }
+    }
+
+    /** Returns whether a tunnel runs there, so that there was something to compare. */
+    private static boolean same(TransitNetwork.Segment a, TransitNetwork.Segment b) {
+        assertEquals(List.of(a.northSouth(), a.line(), a.index(), a.present(), a.flooded(), a.plugLow(), a.plugHigh()),
+                List.of(b.northSouth(), b.line(), b.index(), b.present(), b.flooded(), b.plugLow(), b.plugHigh()));
+        assertArrayEquals(a.mounds(), b.mounds());
+        assertEquals(a.station() == null, b.station() == null);
+        if (a.station() != null) {
+            assertEquals(List.of(a.station().frame(), a.station().start(), a.station().flooded(), a.station().variant(), a.station().plan()),
+                    List.of(b.station().frame(), b.station().start(), b.station().flooded(), b.station().variant(), b.station().plan()));
+        }
+        return a.present();
     }
 
     // ---- when nothing is to be done ----------------------------------------------------------
@@ -449,5 +515,11 @@ class LookAheadJourneyTest {
         assertEquals(0, g.plansQueuedAhead(), "the wilderness has nothing to plan ahead");
         assertEquals(settlements, g.world.settlements.size(), "least of all its settlements, which are state");
         assertFalse(g.world.isUrban());
+
+        city(g, SEED, GameMode.CREATIVE);
+        for (int i = 0; i < 3; i++) { HeadlessCityFrame.lookAhead(g); }
+        assertTrue(g.plansQueuedAhead() > 0);
+        g.frontend.returnToTitle();
+        assertEquals(0, g.plansQueuedAhead(), "the title has no way ahead");
     }
 }
