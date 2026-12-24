@@ -8,7 +8,6 @@ import com.veylon.entity.Carcass;
 import com.veylon.entity.Creature;
 import com.veylon.entity.Creature.CreatureType;
 import com.veylon.entity.Entity;
-import com.veylon.entity.FragmentAnatomy;
 import com.veylon.entity.GameMode;
 import com.veylon.entity.Npc;
 import com.veylon.entity.NpcAppearance;

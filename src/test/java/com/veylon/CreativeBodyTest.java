@@ -9,7 +9,6 @@ import com.veylon.item.EquipSlot;
 import com.veylon.item.ItemStack;
 import com.veylon.item.ItemType;
 import com.veylon.save.SaveSystem;
-import com.veylon.world.BlockType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;

@@ -11,7 +11,6 @@ import com.veylon.settlement.NpcArchetype;
 import com.veylon.settlement.CounterattackMission;
 import com.veylon.settlement.Settlement;
 import com.veylon.util.Vec3i;
-import com.veylon.world.BlockType;
 
 import java.util.List;
 

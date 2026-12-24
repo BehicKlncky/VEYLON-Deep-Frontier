@@ -1,7 +1,6 @@
 package com.veylon.settlement;
 
 import com.veylon.Game;
-import com.veylon.ai.FactionSystem;
 import com.veylon.ai.Quest;
 import com.veylon.entity.Npc;
 import com.veylon.item.ItemStack;

@@ -26,7 +26,6 @@ import com.veylon.world.urban.UrbanMissions.Kind;
 import com.veylon.world.urban.UrbanMissions.Mission;
 import com.veylon.world.urban.UrbanMissions.Status;
 import com.veylon.world.urban.UrbanStarterSite;
-import com.veylon.world.urban.UrbanUtilities;
 import com.veylon.world.urban.UrbanUtilities.Device;
 import com.veylon.world.urban.VehicleSites;
 import org.junit.jupiter.api.Test;

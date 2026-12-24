@@ -9,8 +9,6 @@ import com.veylon.world.BlockType;
 import com.veylon.world.World;
 import com.veylon.world.urban.UrbanDatum;
 import com.veylon.world.urban.UrbanRevision;
-import com.veylon.world.urban.UrbanSurface;
-import com.veylon.world.urban.UrbanSurfaceMaterials;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
