@@ -5,10 +5,12 @@ import com.veylon.world.BlockType;
 /**
  * The block each planned surface stamps at the street datum.
  *
- * <p>{@link UrbanChunkStamper} lays this mapping, and nothing else decides the
- * block of a surface. {@link UrbanBuildingStamper} then stamps the buildings over
- * their lots, so no lot, entrance or stair-core block of the mapping shows in a
- * finished city.
+ * <p>{@link UrbanChunkStamper} lays this mapping, and later passes replace part
+ * of it. {@link UrbanBuildingStamper} stamps the buildings over their lots, so no
+ * lot, entrance or stair-core block of the mapping shows in a finished city.
+ * {@link UrbanOverlayStamper} changes the ground of checkpoints, contamination and
+ * overgrowth, {@link UrbanRouteStamper} opens the sidewalk over a station's stair,
+ * and {@link UrbanEcologyStamper} spreads a growth site's membrane.
  *
  * <p>The mapping is part of the city's output: changing it changes what every
  * city generates.
