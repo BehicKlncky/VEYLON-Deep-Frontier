@@ -2,7 +2,7 @@
 
 One section per milestone of the 0.9.2 prompt pack (`build/release-roadmap/v0.9.2-clean-slate/`,
 ignored by Git). Decisions, the retirement inventory and its plan are in [DESIGN.md](DESIGN.md).
-Resume at the first milestone below that is not complete.
+0.9.2 is complete; its release is the tag `v0.9.2`.
 
 | Milestone | Status | Commits |
 | --- | --- | --- |
@@ -12,8 +12,8 @@ Resume at the first milestone below that is not complete.
 | 04 World kinds and generation pins | Complete | `a4f41be`, `33935fd`, `3d4e593`, `68b35c2`, `bd91810` |
 | 05 QA tooling out of the shipped game | Complete | `d42f4ec` to `c0861e9` (10 commits, listed in its section), `8cfaa9e` |
 | 06 Smooth travel and faster saves | Complete | `4aa75e9` to `c5ba083` (39 commits, listed in its section), `d67341e` |
-| 07 Playtest kit | Complete | `ec9a321` to `18dd392` (28 commits, listed in its section), the records commit |
-| 08 Integration and release preparation | Not started | |
+| 07 Playtest kit | Complete | `ec9a321` to `18dd392` (28 commits, listed in its section), `526a263` |
+| 08 Integration and release preparation | Complete | `efeb4b8` to `14daf94` (15 commits, listed in its section), the records commit |
 
 ## Milestone 01 — Retirement audit and plan
 
@@ -1392,7 +1392,7 @@ balance.
 | `a2615d3` | docs(playtest): say which file to download and how to open it on a Mac |
 | `bb21923` | docs(playtest): describe the lost format line and a choice not stored |
 | `18dd392` | fix(ui): name all the unsaved play before returning to the title |
-| the records commit | docs(roadmap): record milestone 07 of 0.9.2 |
+| `526a263` | docs(roadmap): record milestone 07 of 0.9.2 |
 
 No commit carries a co-author line. At the owner's request they are pushed to `origin/main`.
 
@@ -1407,3 +1407,244 @@ No commit carries a co-author line. At the owner's request they are pushed to `o
 ### Next: milestone 08
 
 08 audits the release as a whole, finishes the documents and prepares the version.
+
+## Milestone 08 — Integration and release preparation
+
+**Status:** complete on 2026-12-24. Every gate of this milestone is met and 0.9.2 is prepared for
+release. **Base:** `main` at `526a263`, the records commit of 07.
+
+### What was done
+
+1. **The audit** of the acceptance contract (00 §4), below: every item is met. Eight readings of
+   everything since `v0.9.1` looked for changed behaviour in the worlds, in play and in saves, for
+   leftovers, for QA code in the game, for what would go differently on a Mac, and for wrong
+   statements in the documents and the release texts; three more tried to refute what they found. Of
+   19 findings 16 stood. None was a regression, and none held the release back. Two are defects
+   older than 0.9.2, fixed here and in the ledger: B25, the order in which the victims of a blast
+   are logged (`4392fb9`), and B26, the timers of a wilderness camp that outlived their world
+   (`ca463c6`). Two are leftovers, of which one is gone and one stays (see the limitations). One is
+   a gap in the release procedure, now described (`1d0c951`). The other eleven were statements in
+   the documents and the release notes, all corrected.
+2. **Leftovers.** The names, messages and comments that still spoke of "save v3", 0.8's format, are
+   gone (`efeb4b8`): `V3ExtensionSections` is `ExtensionSections`. A request to recover supplies no
+   longer accepts the settlement-wide target that only older saves named (`baa3eaf`). The numbers
+   that stay are hash inputs, plan data and save bytes (D-08 to D-10).
+3. **The final acceptance scenario**, natively, in both worlds and both modes, with the playtest
+   journal on and a genuine 0.9.1 save beside the slots, and each release given the other's save.
+4. **The same worlds and the same play as 0.9.1**, compared by digest, by played traces and by
+   native captures.
+5. **Epoch 2 released:** `SaveEpochGuardTest`'s `RELEASED` holds epoch 2 and its digest
+   `64219ef6d743cb9580ea47c07e67e449f429450838ebb01bedbf8e0046144c85` (`1743e30`).
+6. **The release smoke**, from the source tree, the fat JAR and the unpacked `Veylon.exe`, and the
+   performance tasks.
+7. **macOS before the tag.** The verify workflow now builds on macOS arm64 too when a push holds a
+   release's preparation (`888fa86`). A tag builds and publishes on all three platforms at once, so
+   a failure that only macOS shows would otherwise appear after the tag.
+8. **Documents, version and notes:** the README's 0.9.2 paragraph, its save statements and artifact
+   names; ARCHITECTURE, DEVELOPING and the save skill on the released epoch; a closing note at the
+   head of the urban PROGRESS and VALIDATION; the release figures in PERFORMANCE_BENCHMARKS;
+   `build.gradle` and `ReleaseVersionTest` at 0.9.2; CHANGELOG's `[0.9.2] - 2026-12-24`; and
+   `docs/releases/v0.9.2.md`, which says first that saves of 0.9.1 do not open, why, and what to do.
+
+### The acceptance contract
+
+"The release tree" here and below is the tree of `14daf94`. After its build and its runs only
+`docs/PERFORMANCE_BENCHMARKS.md`, the release notes and this file were written.
+
+| Item (00 §4) | Evidence | Status |
+| --- | --- | --- |
+| 1. New worlds generate what 0.9.1 generated for the same seed and play the same; their saves round-trip | The guard's four generation and layout inputs are those recorded for epoch 2 in 02, and `generation.*` are 0.9.1's own (D-12). Eight worlds equal 0.9.1's in every digest, and 16 played sessions equal 0.9.1's line by line once B25 and B26 are fixed there too (below). `CityJourneyOutcomeTest` holds who appears when; every slot of the final scenario loaded as it was saved | Met |
+| 2. Only generators 3 and 20; no revision selects anything; no code only for an old generator | `WorldKind` names the two; the audit's search found no code that serves only an old generator. What it found of old saves is gone, or harmless and named in the limitations | Met |
+| 3. No tour or capture scene in the shipped JAR and app image; the smoke works on packages; tours run from a documented launcher | `checkShippedJars` in the release build, the archive's listing, the smokes of the JAR and the `Veylon.exe`, and every scene, tour and route of the release tree here through `runQa` | Met |
+| 4. No slow tick above the target in fast travel, and the save of a long-explored city within its target, on the owner's host | `cityPerformanceTest` asserts both (06): on the release tree no slow tick of its five journeys reached 8.33 ms (the slowest took 1.3 ms), and a cold save after 8 km took 12.7 ms, against 16.67. In the native tour the slowest slow tick of ten minutes of fast travel, half of them in Creative, took 6.8 ms and no frame reached 16.67 ms | Met |
+| 5. The journal records a session locally and gives a readable report | The four sessions below and `playtestReport` | Met |
+
+### The final scenario, natively
+
+On the owner's host (AMD Ryzen 5 5600X, NVIDIA GeForce RTX 3060 Ti, driver 621.01, OpenGL 3.3.0),
+1280 × 720, seed 20261127, by `build/v092-m08/native08.sh` with `VEYLON_JOURNAL=on`, each in its own
+new directory `build/qa/v092-m08-final-<tag>/`. Beside the slots lies the save the matching 0.9.1
+run wrote in 0.9.1's milestone 09 (format 4, epoch 1), as `saves/veylon.sav`, which the route also
+copies into slot 3; its checks still call it 0.9.0's. Logs and summary:
+`build/v092-m08-final-native/`.
+
+| World and mode | `route-release` | Its relaunch | Its restore | 0.9.1's save |
+| --- | --- | --- | --- | --- |
+| City, Survival | `pass=true`, 35 s, 21 captures | `pass=true`, 11 s, 4 captures | `pass=true`, 9 s, 3 captures | unchanged |
+| City, Creative | `pass=true`, 34 s, 21 captures | `pass=true`, 11 s, 4 captures | `pass=true`, 9 s, 3 captures | unchanged |
+| Wilderness, Survival | `pass=true`, 30 s, 20 captures | `pass=true`, 11 s, 4 captures | `pass=true`, 8 s, 3 captures | unchanged |
+| Wilderness, Creative | `pass=true`, 30 s, 20 captures | `pass=true`, 11 s, 4 captures | `pass=true`, 9 s, 3 captures | unchanged |
+
+- Every launch ended with 0 `glGetError` and 0 KHR errors.
+- Each first launch typed "safe saves" (seed 1788257347) and began that world in slot 1; in the city
+  it searched a wardrobe of the refuge and took a stack from it. It slept two hours, and the
+  autosave of the waking wrote slot 1 in 15.5 to 16.8 ms. It began a second world in slot 2, saved
+  it with F5, went back to the title both ways, and loaded both slots exactly as they were saved.
+  0.9.1's save in slot 3 was shown as another version and refused, and both files stayed as they
+  were. Each relaunch loaded both slots again; each restore got a damaged slot 2 back from its
+  backup.
+- **The journal** recorded each session: 156 lines in eight files, four of them the copies the
+  restores ran in. The report over the four first directories (`gradlew playtestReport`,
+  `build/v092-m08/playtest-report.txt`) read every line: 4 journals, 24 sessions, 8 worlds, and 11
+  loads whose taken-back play it counts apart.
+- **Each release given the other's save** (`build/v092-m08/refusal08.sh`): 0.9.2 refused slot 1 of
+  0.9.1's Survival city from slot 2 (`route-refusal`, `pass=true`). The tagged 0.9.1 refused the new
+  one, "This save was written by a newer version of VEYLON. Update the game.", offered the empty
+  slot and began a new city there. Neither file changed by a byte. 0.9.1's own route calls that run
+  `pass=false`, since it waits for the words about an older save; every other check of it passed.
+
+### The same worlds and the same play as 0.9.1
+
+**By digest.** Milestone 03's comparison (`build/v092-m03c/diff/compare.sh`) on the release tree:
+four cities and four wildernesses, seeds 20260731, −4242, 7 and 991, equal 0.9.1's in every block,
+plan, first container roll, encounter anchor and survivor site it covers.
+
+**Wider, by the audit,** on the code of `888fa86`, from which the release differs only by the
+audit's own fixes. Programs compiled against both versions' classes compared every field of the
+city's plans and every block in 298 regions of eight seeds, among them the smallest and the largest
+a `long` holds, negative coordinates and the edges of the plannable range; the buildings of 600
+regions up to 100,000 regions out; the starter regions of 120 seeds; the relays of 160; and 45
+places of the wilderness in nine seeds. All are equal. So are the bytes of seven states saved by
+both versions, but for the epoch, the checksum and the summary; and of 2,818 damaged saves each was
+accepted or refused alike.
+
+**By playing.** A headless player (`build/v092-m08/audit/play-audit/src/PlayProbe.java`) gives two
+builds the same seed and the same inputs. It writes every log line and prompt, and once a second the
+player, the HUD, the map, the weather, every person and creature to the last bit, the containers,
+the block edits and the settlements. It walks, teleports, searches, talks, crafts, bars doors,
+throws bombs, sleeps, dies, changes the mode, saves and loads. In 16 sessions of 5.9 simulated hours
+together, 13 in the city and 3 in the wilderness, in Survival and Creative, the 153,291 lines of
+0.9.2 are those of 0.9.1 with the two fixes B25 and B26 added and nothing else
+(`build/v092-m08/replay/`). Against 0.9.1 as released, in the 15 sessions the audit had played on
+it, only what those two defects did differs: the order of two log lines in one city, and the camps
+of the wilderness after their first load.
+
+**On screen.** `build/v092-m08/native-gen.sh` captured 42 views from 0.9.1 and from the release tree
+at the same places and moments (1280 × 720, seeds 20260731 and −4242): five of the wilderness,
+twelve of the city's streets, fixtures and flats, and the 25 of `urban_atmosphere`. In a view 0 to
+1.32 % of the pixels differ by more than 8 of 255, 0.17 % in the median; between two runs of 0.9.1
+itself it is 0 to 1.54 % and 0.20 %. What differs moves by the wall clock: rain, leaves, clouds,
+people. Every run ended with 0 GL and 0 KHR errors.
+
+### Release smoke and performance
+
+By `build/v092-m08/measure08.sh`, the release tree and the tagged 0.9.1 in turn, and by
+`native-perf08.sh`, the release tree alone, one after the other with nothing else running. The
+figures are in
+[PERFORMANCE_BENCHMARKS](../../PERFORMANCE_BENCHMARKS.md#release-run-v092-2026-12-24), the logs in
+`build/v092-m08/measure/` and `build/v092-m08/tour/`.
+
+- `performanceTest`: the rain gates, the city profile with 06's targets and nine of ten benchmarks
+  pass. The durable `save` gate fails at 5.835 ms against 2.20, this host's gap since 0.7.4; the
+  tagged 0.9.1 fails it at 5.832 ms.
+- The 30-second smoke from the source tree: the city 1,045.6 FPS (0.9.1: 1,025.6), the Creative city
+  1,085.5 (1,073.0), the wilderness 1,469.4 (1,463.7) and its fortress approach 1,544.7 (1,537.7),
+  all with their gates passed and 0 GL and KHR errors.
+- The native tour, in Survival and in Creative: `pass=true` twice. F5 after the journey took 50.1
+  and 52.4 ms as the first save of its process, and 16.8 and 17.3 ms again; F9 152.2 and 167.2 ms.
+
+### The release artifacts
+
+`gradlew.bat releaseArtifacts --rerun-tasks --no-daemon --console=plain` on the release tree
+(Windows 11 Pro x64, Temurin 25.0.4.1+1; log `build/v092-m08/release-build.log`): BUILD SUCCESSFUL
+in 4m 34s, 2,697 tests in 369 classes, no failures or errors, two skipped (both need a symbolic
+link), with Javadoc/doclint for the game and the QA code. `checkShippedJars` found none of the 284
+QA files in the 815 entries of `veylon-0.9.2.jar` or the 3,653 of `veylon-0.9.2-all.jar`.
+
+`build/v092-tools/package-check.sh` then checked the archive as `release-build.yml` checks it
+(summary `build/v092-m08-package-summary.txt`): `veylon-0.9.2-windows-x64.zip`, 56,289,647 bytes
+against 0.9.1's 56,921,039, with `Veylon.exe`, the bundled runtime (25.0.4.1), the Windows natives,
+`--enable-native-access=ALL-UNNAMED` and `docs/PLAYTESTING.md`. The one class of its JAR in a
+package named `qa`, `RuntimeBudgetSnapshot`, is the smoke's. Each started with its working directory
+set to an empty one of its own, 30 seconds, seed 20260910, VSync off:
+
+| Smoke | Result |
+| --- | --- |
+| Fat JAR, city | 1,032.3 FPS, p99 1.27 ms, longest frame 9.94 ms |
+| `Veylon.exe`, city | 1,021.3 FPS, p99 1.27 ms, 9.68 ms |
+| `Veylon.exe`, wilderness | 1,472.5 FPS, p99 1.01 ms, 14.80 ms |
+| `Veylon.exe`, Creative city | 1,089.4 FPS, p99 1.21 ms, 6.54 ms |
+| `Veylon.exe`, city, with `VEYLON_SCENE=day`, `VEYLON_FRONTEND=route` and `VEYLON_QA_SET_OPTIONS=1` | 1,030.8 FPS; it printed "[qa] ignored: VEYLON_SCENE, VEYLON_FRONTEND, VEYLON_QA_SET_OPTIONS (the shipped game has no QA tools; run them from the source tree with gradlew runQa)" and played the smoke |
+
+Every one saved and loaded through its own folder of slots, drew 139 of 139 item icons and ended
+with 0 `glGetError` and 0 KHR errors. macOS packages come from the tag workflow alone.
+
+### Changed paths
+
+- Production (`src/main/java`), 11 files: the two fixes in `combat/ExplosionSystem` (B25),
+  `ai/FactionSystem` and `WorldBootstrap` (B26); `save/V3ExtensionSections`, now
+  `save/ExtensionSections`; and names, messages and comments in `save/SaveSystem`,
+  `save/BodiesSection`, `save/UrbanLoadOrder`, `entity/Npc`, `item/ItemStack`,
+  `settlement/Settlement` and `world/World`.
+- Tests (`src/test/java`), 11 files: `SaveEpochGuardTest` (epoch 2), `BlastLethalityTest` (B25),
+  `WorldSeedDeterminismTest` (B26), `ReleaseVersionTest`, and seven that name the extension's
+  sections: `SaveEnvelope`, `SerializedEnumOrderTest`, `ActiveExplosivePersistenceTest`,
+  `CorruptSaveResilienceTest`, `CreativeSaveSections`, `QuestTargetPersistenceTest` and
+  `UrbanMetaSectionTest`.
+- Build and CI: `build.gradle` (the version) and `.github/workflows/verify.yml`.
+- Skills: `veylon-performance`, `veylon-release` and `veylon-save-compatibility`.
+- Documents: README, CHANGELOG, `docs/releases/v0.9.2.md` (new), `docs/ARCHITECTURE.md`,
+  `docs/DEVELOPING.md`, `docs/PERFORMANCE_BENCHMARKS.md`, the urban PROGRESS and VALIDATION, DESIGN
+  and this file.
+- Ignored by Git: `build/v092-m08/` (the scripts, the logs, the audit's findings and programs),
+  `build/v092-m08-final-native/`, `build/v092-m08-package*`, the data directories
+  `build/qa/v092-m08-*`, the refreshed `graphify-out/` and the pack's status line for 08.
+
+### Validation
+
+| Revision | Check | Result |
+| --- | --- | --- |
+| each commit | the tests its message names | passed |
+| the code of `888fa86` | the audit: eight readings, three readers who tried to refute their findings, and the audit's own comparisons with 0.9.1 (`build/v092-m08/audit/`) | 19 findings, 16 stood, none a regression; all fixed or named below |
+| the last three commits | three more readers held the release notes, the records, every figure and the commit series against the logs | ten corrections to the texts, all made; nothing against the commits or the tag's workflow |
+| the release tree | `gradlew.bat releaseArtifacts --rerun-tasks --no-daemon --console=plain` | BUILD SUCCESSFUL in 4m 34s: 2,697 tests in 369 classes, 0 failed, 2 skipped (both need a symbolic link); no QA class in either JAR |
+| the release tree | the Verify workflow, run 51600806668 (#21) | Windows x64 and macOS arm64 passed (14m 17s and 11m 17s). On `888fa86` and `1d0c951` Windows had passed and no macOS runner was free, so the tree went to a temporary branch, `check/v0.9.2-macos`, which is deleted |
+| the release tree | `compare.sh`, `replay08.sh`, `native-gen.sh` against 0.9.1 | 8 worlds and 16 played sessions equal; 42 views alike |
+| the release tree | `native08.sh`, `refusal08.sh`, `playtestReport` | 12 launches and the refusal in both directions as above; every line of the four first journals read |
+| the release tree | `package-check.sh` on the release build's artifacts | the archive's checks and five smokes passed |
+| the release tree and `v0.9.1` | `measure08.sh`, and `native-perf08.sh` on the release tree | as above; no budget changed |
+| the records commit | every relative link and anchor of the repository's Markdown files; `git diff --check` | 292 checked, 0 broken; clean |
+
+### Commits
+
+| Commit | Subject |
+| --- | --- |
+| `efeb4b8` | refactor(save): drop the old format number from the extension's names |
+| `888fa86` | build(ci): build a release's preparation on macOS too |
+| `1743e30` | test(save): record epoch 2 as released with 0.9.2 |
+| `c59f2c6` | docs(save): record epoch 2 as released |
+| `e1ff3e8` | docs(urban): say in the records that generators 4 to 19 are gone |
+| `4392fb9` | fix(combat): report the people a blast hit in the order it reached them |
+| `ca463c6` | fix(world): reset the camp's timers with the rest of the world |
+| `baa3eaf` | refactor(faction): drop the settlement-wide target of a recovery request |
+| `1dbbd3c` | docs(roadmap): record the two defects the release audit found |
+| `631d41e` | docs(performance): name what performanceTest runs and the rain task |
+| `c095ad1` | docs(architecture): correct the building plan cache's bound |
+| `1212f65` | docs(architecture): say that every pause menu screen pauses the world |
+| `1d0c951` | docs(developing): say when a release preparation needs another macOS run |
+| `5144568` | docs(performance): record the 0.9.2 release measurements |
+| `14daf94` | chore(release): prepare v0.9.2 |
+| the records commit | docs(roadmap): record milestone 08 of 0.9.2 |
+
+No commit carries a co-author line. At the owner's request they are pushed to `origin/main`, and the
+tag `v0.9.2` follows on the records commit once the verify workflow has passed on it.
+
+### Limitations and pending gates
+
+- macOS packages, and anything on macOS x64, are first built by the tag workflow. Nobody has played
+  this release on a Mac.
+- The reference machine of the performance budgets has not run this release, and the durable-save
+  gate still fails on this host.
+- The headless player that compared the two releases records neither sounds nor anything drawn, and
+  did not finish a broadcast.
+- Two harmless leftovers wait for a later milestone. `UrbanContainers.touch` still keeps an
+  inventory that has no entry, which the game no longer makes. And the save reader takes a city
+  without `urban.discovery` or `urban.visits` as one where nothing was found or visited (0.9.1
+  D-18), although every city writes both.
+- No person has tested with the playtest journal yet (07).
+
+### Next
+
+The release itself: the annotated tag `v0.9.2` ("VEYLON 0.9.2 - Clean Slate"), which the tag
+workflow builds, checks and publishes for Windows x64, macOS Apple Silicon and macOS Intel. Then
+0.9.3, the next milestone pack of the roadmap.
