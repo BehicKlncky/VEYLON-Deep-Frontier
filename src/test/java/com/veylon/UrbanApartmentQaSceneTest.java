@@ -29,7 +29,7 @@ class UrbanApartmentQaSceneTest {
     @Test
     void fullQaDispatchReportsTheStreetPlanBeforeShowingGeneratedApartments() {
         Game game = game(20260731);
-        assertDoesNotThrow(() -> game.qa.applyBenchmarkScene("urban_apartments"));
+        assertDoesNotThrow(() -> new QaHarness(game).applyBenchmarkScene("urban_apartments"));
         assertTrue(game.world.loadedCount() > 0);
         assertTrue(game.world.changedBlocks.isEmpty());
     }

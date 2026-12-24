@@ -200,9 +200,6 @@ public class Game implements SimulationScheduler.Ticks, World.BlockListener {
     /** Counted here because world teardown owns it; the smoke report reads it. */
     long chunkMeshDeletes;
 
-    /** Opt-in benchmark, capture and release-smoke scaffolding. Inert without VEYLON_* env. */
-    final QaHarness qa = new QaHarness(this);
-
     /** Reset, reseed, construct and camp placement for every new or loaded world, and its release. */
     final WorldBootstrap bootstrap = new WorldBootstrap(this);
     final GameModeController gameModes = new GameModeController(this);
@@ -213,9 +210,8 @@ public class Game implements SimulationScheduler.Ticks, World.BlockListener {
     /** What saves need beyond the world: its play time and the words for its place. */
     public final SaveSession saves = new SaveSession(this);
 
-    /** VEYLON_* benchmark scenes, timed captures and the release smoke gate. */
+    /** The sessions VEYLON_* variables start: scenes, captures, routes and the release smoke. */
     final AutomatedRunDriver automation = new AutomatedRunDriver(this);
-    final CreativeQaScenes creativeQa = new CreativeQaScenes(this);
 
     /** Global keys: screens, debug overlays, quick save/load, hotbar. */
     private final HotkeyRouter hotkeys = new HotkeyRouter(this);
@@ -335,7 +331,7 @@ public class Game implements SimulationScheduler.Ticks, World.BlockListener {
     }
 
     public void run() {
-        qa.applyResolutionOverride();
+        SettingsOverrides.apply(renderer.settings);
         window.setInitialWindowedSize(renderer.settings.windowWidth, renderer.settings.windowHeight);
         window.create("VEYLON: Deep Frontier", input);
         renderer.init();
@@ -345,7 +341,7 @@ public class Game implements SimulationScheduler.Ticks, World.BlockListener {
         }
         ui.init();
         audio.init();
-        sessionSeed = qa.configuredSeed();
+        sessionSeed = automation.configuredSeed();
         controls.copyFrom(com.veylon.input.ControlSettings.loadOrDefaults());
         automatedRun = automation.configure();
 
@@ -364,7 +360,7 @@ public class Game implements SimulationScheduler.Ticks, World.BlockListener {
             automation.beforePoll(rawDt, now);
 
             window.poll();
-            qa.updateShowcases(automation.elapsed(now));
+            automation.beforeFrame(now);
             frame(dt);
             automation.afterFrame(now);
             if (pendingScreenshot) {
@@ -374,7 +370,7 @@ public class Game implements SimulationScheduler.Ticks, World.BlockListener {
             }
             window.swap();
             input.endFrame();
-            if (frontend.loadingFramePresented() && !qa.staticLoadingQa()) {
+            if (frontend.loadingFramePresented()) {
                 frontend.completeLoading();
             }
             countFrame(rawDt);
@@ -562,7 +558,7 @@ public class Game implements SimulationScheduler.Ticks, World.BlockListener {
         // Camera follows the player eye, or watches a lethal blast's remains from clear of them.
         lifeCycle.placeCamera();
         player.yaw = camera.yaw;
-        qa.updateMiningShowcase(dt);
+        automation.afterCamera(dt);
         audio.setListener(camera.position.x, camera.position.y, camera.position.z, camera.yaw);
         audio.update(dt);
 

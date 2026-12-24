@@ -27,7 +27,7 @@ class WorldSeedTest {
 
     @Test
     void anyOtherTextIsHashedAsVeylonSeedHashesIt() {
-        // The rule QaHarness.configuredSeed applied to VEYLON_SEED before 0.9.1 milestone 06.
+        // The rule VEYLON_SEED was read by before 0.9.1 milestone 06.
         for (String text : new String[]{"deep frontier", "  Varrow  ", "Çığ İĞÜÖŞ", "1.5", "12 34",
                 "9223372036854775808", "0x10", "seed-7"}) {
             assertEquals((long) text.trim().hashCode(), WorldSeed.of(text), text);

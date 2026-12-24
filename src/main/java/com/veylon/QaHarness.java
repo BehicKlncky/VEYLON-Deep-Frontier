@@ -17,11 +17,9 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.Raycaster;
 import com.veylon.world.World;
-import com.veylon.world.WorldSeed;
 import org.joml.Vector3f;
 
 import java.util.Locale;
-import java.util.Random;
 
 /**
  * Opt-in QA, benchmark and capture scaffolding for {@link Game}.
@@ -57,11 +55,11 @@ final class QaHarness {
     private final DayCurveQaScene dayCurveScene;
     private final HudQaScene hudScene;
     private final UrbanQaScenes urbanScene;
+    private final CreativeQaScenes creativeScene;
 
     // Showcase toggles.
     private boolean heldCycleShowcase;
     private boolean uiCycleShowcase;
-    private boolean staticLoadingQa;
     private boolean benchmarkMovement;
     private boolean miningShowcase;
     private float miningShowcaseElapsed;
@@ -86,83 +84,12 @@ final class QaHarness {
         dayCurveScene = new DayCurveQaScene(game);
         hudScene = new HudQaScene(game);
         urbanScene = new UrbanQaScenes(game);
+        creativeScene = new CreativeQaScenes(game);
     }
 
     // ------------------------------------------------------------------
-    // Session configuration
+    // Options script
     // ------------------------------------------------------------------
-
-    /**
-     * Resolves the seed of this session's scenes and staged screens, honouring {@code VEYLON_SEED}
-     * for reproducible runs ({@link WorldSeed} reads it as NEW FRONTIER reads a typed seed). A
-     * seed it names is also the one NEW FRONTIER opens on, and its rerolls follow from it.
-     */
-    long configuredSeed() {
-        String configured = System.getenv("VEYLON_SEED");
-        if (configured == null || configured.isBlank()) {
-            return new Random().nextLong();
-        }
-        long seed = WorldSeed.of(configured);
-        game.frontend.seeds = NewWorldSeeds.fixed(seed);
-        System.out.println("[world] deterministic seed " + seed);
-        return seed;
-    }
-
-    /** Optional QA-only framebuffer/window override, e.g. VEYLON_RESOLUTION=1920x1080. */
-    void applyResolutionOverride() {
-        GraphicsSettings settings = game.renderer.settings;
-        String configured = System.getenv("VEYLON_RESOLUTION");
-        if (configured != null && !configured.isBlank()) {
-            String[] parts = configured.trim().toLowerCase(Locale.ROOT).split("x");
-            try {
-                if (parts.length != 2) throw new NumberFormatException("expected WIDTHxHEIGHT");
-                int width = Integer.parseInt(parts[0].trim());
-                int height = Integer.parseInt(parts[1].trim());
-                if (width < 960 || height < 540 || width > 7680 || height > 4320) {
-                    throw new NumberFormatException("outside supported range");
-                }
-                settings.windowWidth = width;
-                settings.windowHeight = height;
-                settings.fullscreen = false;
-                System.out.println("[settings] QA resolution override " + width + "x" + height);
-            } catch (NumberFormatException e) {
-                System.err.println("[settings] ignoring invalid VEYLON_RESOLUTION='" + configured + "'");
-            }
-        }
-        String uiScale = System.getenv("VEYLON_UI_SCALE");
-        if (uiScale != null && !uiScale.isBlank()) {
-            try {
-                settings.uiScale = Math.max(0.75f,
-                        Math.min(1.5f, Float.parseFloat(uiScale.trim())));
-                System.out.println("[settings] QA UI scale override " + settings.uiScale);
-            } catch (NumberFormatException e) {
-                System.err.println("[settings] ignoring invalid VEYLON_UI_SCALE='" + uiScale + "'");
-            }
-        }
-        String vsync = System.getenv("VEYLON_VSYNC");
-        if (vsync != null && !vsync.isBlank()) {
-            settings.vsync = !(vsync.equals("0") || vsync.equalsIgnoreCase("false")
-                    || vsync.equalsIgnoreCase("off"));
-            System.out.println("[settings] QA VSync override " + settings.vsync);
-        }
-        String fullscreen = System.getenv("VEYLON_FULLSCREEN");
-        if (fullscreen != null && !fullscreen.isBlank()) {
-            settings.fullscreen = !(fullscreen.equals("0")
-                    || fullscreen.equalsIgnoreCase("false")
-                    || fullscreen.equalsIgnoreCase("off"));
-            System.out.println("[settings] QA fullscreen override " + settings.fullscreen);
-        }
-        String shadows = System.getenv("VEYLON_SHADOWS");
-        if (shadows != null && !shadows.isBlank()) {
-            try {
-                settings.shadowQuality = Math.max(0,
-                        Math.min(2, Integer.parseInt(shadows.trim())));
-                System.out.println("[settings] QA shadow override " + settings.shadowQuality);
-            } catch (NumberFormatException e) {
-                System.err.println("[settings] ignoring invalid VEYLON_SHADOWS='" + shadows + "'");
-            }
-        }
-    }
 
     /**
      * QA relaunch-persistence hook (VEYLON_QA_SET_OPTIONS="fov=85,bloom=false"):
@@ -214,15 +141,6 @@ final class QaHarness {
         }
     }
 
-    /** True when VEYLON_FRONTEND=loading pins the loading screen for a static capture. */
-    boolean staticLoadingQa() {
-        return staticLoadingQa;
-    }
-
-    void setStaticLoadingQa(boolean value) {
-        staticLoadingQa = value;
-    }
-
     // ------------------------------------------------------------------
     // Per-frame hooks
     // ------------------------------------------------------------------
@@ -244,7 +162,7 @@ final class QaHarness {
         if (uiCycleShowcase) {
             updateUiCycle(elapsed);
         }
-        game.creativeQa.updateFlightScene(elapsed);
+        creativeScene.updateFlightScene(elapsed);
         rainScene.update(elapsed);
         ragdollScene.update(elapsed);
         dismemberScene.update(elapsed);
@@ -491,7 +409,7 @@ final class QaHarness {
                 uiCycleShowcase = true;
                 updateUiCycle(0);
             }
-            case "creative_flight" -> game.creativeQa.stageFlightScene();
+            case "creative_flight" -> creativeScene.stageFlightScene();
             case "urban_streets", "urban_intersection", "urban_seam_walk", "urban_fixtures", "urban_refuge",
                  "urban_fixtures_night", "urban_apartments", "urban_apartments_night", "urban_underground", "urban_ecology",
                  "urban_apartments_manual", "urban_apartments_manual_night", "urban_slice", "urban_districts",

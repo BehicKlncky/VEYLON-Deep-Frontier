@@ -2,16 +2,14 @@ package com.veylon;
 
 import com.veylon.entity.PlayerMovementSystem;
 import com.veylon.gfx.FrameProfiler;
-import com.veylon.simulation.TimePreset;
-import com.veylon.simulation.WeatherSystem;
 import com.veylon.world.Chunk;
 
 import java.util.Locale;
 
 /**
- * Creative-only native QA: the measured flight of {@code VEYLON_SCENE=creative_flight} and the staged
- * catalog and world-control screens. The flight's observations never influence the simulation or
- * consume an outcome RNG stream; the release smoke flies its own ({@link SmokeFlight}).
+ * Creative-only native QA: the measured flight of {@code VEYLON_SCENE=creative_flight}. Its
+ * observations never influence the simulation or consume an outcome RNG stream; the release smoke
+ * flies its own ({@link SmokeFlight}).
  */
 final class CreativeQaScenes {
     /** VEYLON_SCENE=creative_flight flies from this time until the report. */
@@ -75,36 +73,6 @@ final class CreativeQaScenes {
         game.camera.yaw = EAST_YAW;
         flight.set(EAST_YAW, true, false, false, false, true, false, climb, false);
         fly(flightStep(elapsed));
-    }
-
-    /** VEYLON_FRONTEND catalog captures: the first tab, a category, a live search or the inventory tab. */
-    void openCatalogForQa(String variant) {
-        com.veylon.ui.CreativeCatalogScreen screen = game.creativeCatalogScreen;
-        screen.reset();
-        switch (variant) {
-            case "catalog-tools" -> screen.selectCategory(com.veylon.item.CreativeCatalog.Category.TOOLS);
-            case "catalog-search" -> screen.search("iron");
-            case "catalog-inventory" -> screen.showInventory();
-            default -> {
-            }
-        }
-        game.uiMode = Game.UiMode.CREATIVE_CATALOG;
-    }
-
-    /**
-     * VEYLON_FRONTEND world-control captures: the screen as it opens, or with
-     * every control engaged so the ON states and the log lines are visible.
-     */
-    void openWorldControlsForQa(String variant) {
-        game.uiMode = Game.UiMode.PAUSE;
-        game.creativeControls.openScreen();
-        if ("worldcontrols-held".equals(variant)) {
-            game.creativeControls.setTime(TimePreset.DUSK);
-            game.creativeControls.toggleDaylightFreeze();
-            game.creativeControls.setWeather(WeatherSystem.Weather.STORM);
-            game.creativeControls.toggleWeatherLock();
-            game.creativeControls.toggleSpawning();
-        }
     }
 
     private float flightStep(double elapsed) {

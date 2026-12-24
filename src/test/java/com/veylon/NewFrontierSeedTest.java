@@ -75,7 +75,7 @@ class NewFrontierSeedTest {
     @Test
     void aSessionThatNamesItsSeedOpensOnItEveryTimeAndRerollsAlikeEveryRun() {
         Game a = title(), b = title();
-        a.frontend.seeds = NewWorldSeeds.fixed(SEED); // what VEYLON_SEED does (QaHarness.configuredSeed)
+        a.frontend.seeds = NewWorldSeeds.fixed(SEED); // what VEYLON_SEED does (AutomatedRunDriver.configuredSeed)
         b.frontend.seeds = NewWorldSeeds.fixed(SEED);
         for (int opening = 1; opening <= 3; opening++) {
             for (Game g : new Game[]{a, b}) {

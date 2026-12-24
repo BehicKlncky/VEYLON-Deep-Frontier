@@ -71,11 +71,16 @@ final class FrontendController {
     private WorldKind chosenKind = WorldKind.DEFAULT;
     /**
      * The seeds NEW FRONTIER offers (0.9.1 milestone 06): new ones every time, unless
-     * {@code VEYLON_SEED} names the session's ({@code QaHarness.configuredSeed}).
+     * {@code VEYLON_SEED} names the session's ({@code AutomatedRunDriver.configuredSeed}).
      */
     NewWorldSeeds seeds = NewWorldSeeds.random();
-    /** The seed chosen on the new-frontier screen; transient, consumed by one load. */
-    private long chosenSeed;
+    /**
+     * The seed chosen on the new-frontier screen; transient, consumed by one load. Package-private
+     * for one QA capture alone: {@code slots-new} opens the picker with the session's seed chosen.
+     */
+    long chosenSeed;
+    /** Holds a presented loading screen instead of loading, for a QA capture of it. */
+    boolean loadingHeld;
 
     FrontendController(Game game) {
         this.game = game;
@@ -221,7 +226,7 @@ final class FrontendController {
     }
 
     private void updateOptions(float dt) {
-        game.qa.updateTitleOptionsQa(dt);
+        game.automation.beforeOptions(dt);
         GraphicsOptionsScreen.Result result = game.graphicsOptionsScreen.update(game);
         if (result.action() == GraphicsOptionsScreen.Action.APPLY) {
             applyGraphicsOptions(result);
@@ -369,7 +374,7 @@ final class FrontendController {
 
     /** True when the run loop should now do the synchronous load work. */
     boolean loadingFramePresented() {
-        return game.appState == Game.AppState.LOADING && loadingPresented;
+        return game.appState == Game.AppState.LOADING && loadingPresented && !loadingHeld;
     }
 
     /**
@@ -456,67 +461,5 @@ final class FrontendController {
         game.bootstrap.releaseWorld();
         game.appState = Game.AppState.TITLE;
         game.titleScreen.notice("");
-    }
-
-    /**
-     * Opens a specific screen for the VEYLON_FRONTEND QA captures. A
-     * {@code -creative} suffix stages the world in Creative; {@code slots} and
-     * {@code slots-new} open the slot picker on the data directory's slots as they
-     * are, to load and to start a new world, and change no file. Staged worlds use the
-     * session's new world, so the {@code VEYLON_GENERATOR} selector applies to them too.
-     */
-    void openForQa(String screen) {
-        GameMode qaMode = screen.endsWith("-creative") ? GameMode.CREATIVE : GameMode.SURVIVAL;
-        switch (screen) {
-            case "audio" -> {
-                game.audioOptionsScreen.open(game.audio.settings);
-                game.appState = Game.AppState.TITLE_AUDIO_OPTIONS;
-            }
-            case "autosave" -> applyTitle(TitleScreen.Action.AUTOSAVE);
-            case "controls" -> applyTitle(TitleScreen.Action.CONTROLS);
-            case "options" -> {
-                game.graphicsOptionsScreen.open(game.renderer.settings,
-                        game.window.windowedWidth(), game.window.windowedHeight());
-                game.appState = Game.AppState.TITLE_OPTIONS;
-            }
-            case "loading" -> {
-                game.appState = Game.AppState.LOADING;
-                game.qa.setStaticLoadingQa(true);
-            }
-            case "newworld" -> openNewFrontier();
-            case "slots" -> openSlots(SlotPickerScreen.Purpose.LOAD);
-            case "slots-new" -> {
-                chosenSeed = game.sessionSeed; // a world started from here is staged like the others
-                openSlots(SlotPickerScreen.Purpose.NEW);
-            }
-            case "pause", "pause-creative", "gamemode", "gamemode-creative" -> {
-                game.newWorld(game.sessionSeed, true, newWorldKind, qaMode);
-                game.appState = Game.AppState.PLAYING;
-                game.uiMode = Game.UiMode.PAUSE;
-                if (screen.startsWith("gamemode")) {
-                    game.gameModes.openScreen();
-                }
-            }
-            case "worldcontrols", "worldcontrols-held" -> {
-                game.newWorld(game.sessionSeed, true, newWorldKind, GameMode.CREATIVE);
-                game.appState = Game.AppState.PLAYING;
-                game.creativeQa.openWorldControlsForQa(screen);
-            }
-            case "catalog", "catalog-tools", "catalog-search", "catalog-inventory" -> {
-                game.newWorld(game.sessionSeed, true, newWorldKind, GameMode.CREATIVE);
-                game.appState = Game.AppState.PLAYING;
-                game.creativeQa.openCatalogForQa(screen);
-            }
-            case "death", "victory", "victory-creative" -> {
-                game.newWorld(game.sessionSeed, true, newWorldKind, qaMode);
-                game.appState = "death".equals(screen)
-                        ? Game.AppState.DEATH : Game.AppState.VICTORY;
-                game.deathTimer = 30f;
-            }
-            case "glyphs" -> game.titleScreen.notice(
-                    "Türkçe glif doğrulama: Çığ, İĞÜÖŞ, çğıöşü");
-            default -> {
-            }
-        }
     }
 }

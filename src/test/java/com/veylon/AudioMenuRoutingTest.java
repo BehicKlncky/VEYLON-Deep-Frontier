@@ -22,7 +22,7 @@ class AudioMenuRoutingTest {
     }
 
     @Test void titleAudioIsAWorldlessFrontendState() {
-        var game = new Game(); game.frontend.openForQa("audio");
+        var game = new Game(); new FrontendCaptures(game).openForQa("audio");
         assertEquals(Game.AppState.TITLE_AUDIO_OPTIONS, game.appState);
         assertTrue(game.frontend.owns(game.appState)); assertFalse(game.appState.rendersWorld());
         assertNull(game.world); assertNull(game.player);

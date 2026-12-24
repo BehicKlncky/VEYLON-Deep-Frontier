@@ -4,9 +4,11 @@ import com.veylon.gfx.ScreenshotUtil;
 import com.veylon.entity.GameMode;
 import com.veylon.util.AppPaths;
 import com.veylon.world.WorldKind;
+import com.veylon.world.WorldSeed;
 
 import java.util.ArrayDeque;
 import java.util.Locale;
+import java.util.Random;
 
 /**
  * Drives the {@code VEYLON_*} automated sessions: benchmark scenes, timed
@@ -45,8 +47,28 @@ final class AutomatedRunDriver {
     private boolean finishAfterCaptures;
     /** The native default-path route ({@code VEYLON_FRONTEND=route}), or null. */
     private FrontendRouteQa frontendRoute;
+    /** The scenes, showcases and the options script; inert until a variable selects one. */
+    private final QaHarness qa;
+
     AutomatedRunDriver(Game game) {
         this.game = game;
+        qa = new QaHarness(game);
+    }
+
+    /**
+     * Resolves the seed of this session's scenes and staged screens, honouring {@code VEYLON_SEED}
+     * for reproducible runs ({@link WorldSeed} reads it as NEW FRONTIER reads a typed seed). A
+     * seed it names is also the one NEW FRONTIER opens on, and its rerolls follow from it.
+     */
+    long configuredSeed() {
+        String configured = System.getenv("VEYLON_SEED");
+        if (configured == null || configured.isBlank()) {
+            return new Random().nextLong();
+        }
+        long seed = WorldSeed.of(configured);
+        game.frontend.seeds = NewWorldSeeds.fixed(seed);
+        System.out.println("[world] deterministic seed " + seed);
+        return seed;
     }
 
     /**
@@ -78,7 +100,7 @@ final class AutomatedRunDriver {
             game.newWorld(game.sessionSeed, true, kind,
                     UrbanApartmentQaScene.manualNavigation(scene) ? GameMode.SURVIVAL
                             : configuredGameMode(System.getenv("VEYLON_GAME_MODE")));
-            game.qa.applyBenchmarkScene(scene);
+            qa.applyBenchmarkScene(scene);
             game.appState = Game.AppState.PLAYING;
             game.window.captureCursor(true, game.input);
         } else {
@@ -90,7 +112,7 @@ final class AutomatedRunDriver {
                     frontendRoute = new FrontendRouteQa(game, this, screen,
                             configuredGameMode(System.getenv("VEYLON_GAME_MODE")));
                 } else {
-                    game.frontend.openForQa(screen);
+                    new FrontendCaptures(game).openForQa(screen);
                 }
             }
         }
@@ -261,6 +283,21 @@ final class AutomatedRunDriver {
         }
     }
 
+    /** After the poll and before the frame: a scene presses this frame's keys and moves its camera. */
+    void beforeFrame(double now) {
+        qa.updateShowcases(now - sessionStart);
+    }
+
+    /** On the title's graphics options, before the screen reads its input. */
+    void beforeOptions(float dt) {
+        qa.updateTitleOptionsQa(dt);
+    }
+
+    /** In play once the camera is placed: a showcase may set what a paused frame has just cleared. */
+    void afterCamera(float dt) {
+        qa.updateMiningShowcase(dt);
+    }
+
     /** Once the frame has rendered: the smoke's statistics, then any capture that is due. */
     void afterFrame(double now) {
         if (smoke != null) {
@@ -278,11 +315,6 @@ final class AutomatedRunDriver {
         if (smoke != null) {
             smoke.advance(elapsed, now);
         }
-    }
-
-    /** Seconds since the session began; drives showcase and capture scheduling. */
-    double elapsed(double now) {
-        return now - sessionStart;
     }
 
     /** Marks the wall-clock origin every scheduled phase is measured from. */

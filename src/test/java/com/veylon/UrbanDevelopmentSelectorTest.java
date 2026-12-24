@@ -180,14 +180,14 @@ class UrbanDevelopmentSelectorTest {
         Game urban = new Game();
         urban.sessionSeed = SEED;
         urban.frontend.newWorldKind = WorldKind.CITY;
-        urban.frontend.openForQa("pause");
+        new FrontendCaptures(urban).openForQa("pause");
         assertEquals(WorldKind.CITY, urban.world.kind,
                 "VEYLON_FRONTEND staging must not silently fall back to the default");
         assertEquals(Game.UiMode.PAUSE, urban.uiMode);
 
         Game ordinary = new Game();
         ordinary.sessionSeed = SEED;
-        ordinary.frontend.openForQa("pause-creative");
+        new FrontendCaptures(ordinary).openForQa("pause-creative");
         assertEquals(WorldKind.DEFAULT, ordinary.world.kind);
         assertTrue(ordinary.world.isUrban(), "an ordinary staged capture shows the city");
         assertEquals(GameMode.CREATIVE, ordinary.gameMode());
@@ -195,7 +195,7 @@ class UrbanDevelopmentSelectorTest {
         Game wild = new Game();
         wild.sessionSeed = SEED;
         wild.frontend.newWorldKind = AutomatedRunDriver.configuredWorld("wilderness", false);
-        wild.frontend.openForQa("pause");
+        new FrontendCaptures(wild).openForQa("pause");
         assertEquals(WorldKind.WILDERNESS, wild.world.kind);
     }
 

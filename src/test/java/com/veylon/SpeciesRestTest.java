@@ -23,9 +23,10 @@ class SpeciesRestTest {
     void onTheOpenMeadowNoLongPieceComesToRestStandingOnItsEnd() {
         Game game = new Game();
         game.newWorld(20_261_126L, true, WorldKind.WILDERNESS, GameMode.SURVIVAL);
-        game.qa.applyBenchmarkScene("dismember_species");
+        QaHarness qa = new QaHarness(game);
+        qa.applyBenchmarkScene("dismember_species");
         for (double t = 0; t <= 9.0; t += 0.1) {
-            game.qa.updateShowcases(t);
+            qa.updateShowcases(t);
         }
         assertEquals(0, game.fragments.liveCount(), "precondition: everything has come to rest");
         Matrix3f m = new Matrix3f();
