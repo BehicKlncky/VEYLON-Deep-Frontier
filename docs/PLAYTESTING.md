@@ -24,8 +24,8 @@ It is not the journal on the city map (`M`), which lists your missions and is al
 | It holds | It does not hold |
 | --- | --- |
 | The game's version, and the date and time (in UTC) at which you began and stopped playing | Your name, or the name of your computer or account |
-| The world: city or wilderness, Survival or Creative, its seed as a number, and which save slot it is in | The names or places of files and folders on your computer |
-| Where in the game's world things happened: the district and the position | Anything you typed, such as the words you chose as a seed |
+| The world: city or wilderness, Survival or Creative, its seed as a number (if you typed a whole number as the seed, that number), and which save slot it is in | The names or places of files and folders on your computer |
+| Where in the game's world things happened: the district and the position | Words you typed as a seed, or any other text you typed |
 | What hurt you and how much, and what killed you | What you say, your screen, your mouse or your keys |
 | The containers you searched, and what kind they were | Anything about other programs |
 | Food, water, health and tiredness each morning in the game | |
@@ -40,6 +40,10 @@ death day=2 time=09:10 play=944 cause=veilbound area=residential place=none at=1
 
 It says that on the second day at ten past nine, after 944 seconds of play, one of the
 Veilbound killed the player in the residential district.
+
+If you type a whole number as the seed of a new world, that number is in the file. Do not use a
+phone number, a birthday or anything else private there. If you type words, the game makes a
+number from them, and only that number is in the file.
 
 The journal does not change the game. The same things happen with it on or off.
 

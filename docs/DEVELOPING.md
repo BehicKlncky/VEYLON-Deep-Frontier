@@ -1020,8 +1020,9 @@ caller.
 3. Keep the journal's rules: no random number, no `Game.log`, no
    `World.settlementAt`, `World.settlementForRegion` or `UrbanSiteDirector.site`, which
    register what they return, no city plan the game has not just asked for, and no
-   chunk. No path, name, typed text or exception message in a value. A frame with
-   nothing to write allocates nothing, so build the line inside `write`'s supplier.
+   chunk. No path, name, typed text or exception message in a value; the seed, which may
+   be a number the player typed, is the only exception. A frame with nothing to write
+   allocates nothing, so build the line inside `write`'s supplier.
 4. Pin the line's exact text in `PlaytestJournalTest`. Add the event to `ScriptedPlay`:
    `PlaytestSessionTest` plays it with the journal on and off, which must give the same
    saves, and checks that every event was written.

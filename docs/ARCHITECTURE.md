@@ -676,8 +676,9 @@ journal". [PLAYTESTING.md](PLAYTESTING.md) is the guide for testers.
   staging and the release smoke's Creative check use it. The sums are written, one line a source, when the area or the mode changes, each
   morning and before a death, a sleep, a save and the end of the session.
 - **What a line may hold.** ASCII, `Locale.ROOT`, no spaces inside a value. No path, no name
-  of a person, user or computer, no text the player typed and no exception message, which can
-  hold a path; a value that is not plain is written as `unfit`.
+  of a person, user or computer, no exception message, which can hold a path, and no text the
+  player typed, except that a whole number typed as a seed is the world's seed (`WorldSeed`) and
+  so is in the start line. A value that is not plain is written as `unfit`.
 - **Failure.** Each line reaches the file at once, but is not forced to the disk. A write that
   fails stops the journal until the next session, with one line on stderr and a note on the
   autosave options screen, and never throws into the frame.

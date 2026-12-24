@@ -14,8 +14,9 @@ import java.util.regex.Pattern;
  * <p>One event is one line: {@code <event> day=2 time=06:00 play=912 key=value ...}, in ASCII with
  * single spaces. {@code play} is whole real seconds of play in this world, over every session. A
  * value holds no space, no slash and no quote, and anything else that is not plain becomes
- * {@value #UNFIT}, so no path or typed text can reach the file. Events, keys and values are only
- * ever added: a reader skips the ones it does not know.
+ * {@value #UNFIT}, so no path can reach the file. No event is given text the player typed; the one
+ * exception is the world's seed, which is the number itself where a whole number was typed. Events,
+ * keys and values are only ever added: a reader skips the ones it does not know.
  */
 public final class PlaytestFormat {
 
@@ -53,7 +54,9 @@ public final class PlaytestFormat {
         /** How the session began: a {@link From}. */
         FROM,
         /** The world kind's label. */
-        WORLD, SEED,
+        WORLD,
+        /** The world's seed: a number the player typed as typed, words only as their hash. */
+        SEED,
         /** The game mode's id. */
         MODE,
         /** Whether the world has ever been in Creative. */
