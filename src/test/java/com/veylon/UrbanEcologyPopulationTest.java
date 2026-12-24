@@ -120,7 +120,7 @@ class UrbanEcologyPopulationTest {
         g.world.setBlock(otherNode.x(), otherNode.y(), otherNode.z(), BlockType.ASH, true);
         assertNull(g.entities.encounters.tryActivateCreature(g, b));
         assertNotNull(g.entities.encounters.resident(b.id()));
-        assertTrue(g.entities.encounters.resident(b.id()).dead(), "explicit migration: withered, not respawned");
+        assertTrue(g.entities.encounters.resident(b.id()).dead(), "withered with its node, never to appear");
     }
 
     @Test

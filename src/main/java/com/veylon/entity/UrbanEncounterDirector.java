@@ -261,7 +261,8 @@ public final class UrbanEncounterDirector {
      * The creature gate: the Veilmaw and city wildlife, each against its own active
      * cap. Ground species need loaded support and clearance, flying ones clear air; both keep the
      * player's breathing room and appear out of view. A Veilmaw whose node is gone has withered
-     * with it: its record becomes a tombstone, and it never appears (explicit migration).
+     * with it: its record becomes a tombstone, which a save keeps like any other death, and it
+     * never appears.
      */
     public Creature tryActivateCreature(Game g, EncounterAnchors.Anchor anchor) {
         UrbanSpecies species = anchor.species();
