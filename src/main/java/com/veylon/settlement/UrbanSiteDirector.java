@@ -36,8 +36,8 @@ import java.util.PriorityQueue;
  *   <li><b>Noise.</b> People hiding in a refuge can be heard through its wall from within
  *       {@value #NOISE_RADIUS} blocks, unless fear keeps them silent ({@link #listen}).</li>
  * </ul>
- * All of it runs on the main thread inside the slow tick, with bounded work: nine regions' plans
- * to register from, the registered sites, and a step budget.
+ * All of it runs on the main thread inside the slow tick, with bounded work: the plans of the
+ * regions within reach to register from, the registered sites, and a step budget.
  */
 public final class UrbanSiteDirector {
     public static final float ACTIVATE = SettlementManager.ACTIVATE_RADIUS, DEACTIVATE = SettlementManager.DEACTIVATE_RADIUS;
@@ -168,12 +168,19 @@ public final class UrbanSiteDirector {
         }
     }
 
-    /** Registers the planned sites of the player's region and its neighbours that lie within reach. */
+    /**
+     * Registers the planned sites of the player's region and its neighbours that lie within reach. A
+     * site's anchor lies in its own region, so a region that is itself out of reach is not asked for
+     * its sites: that would plan them, and up to a dozen buildings, up to 256 blocks too early.
+     */
     private void registerNear(Game g) {
-        int rx = StreetNetwork.regionOf((int) Math.floor(g.player.pos.x));
-        int rz = StreetNetwork.regionOf((int) Math.floor(g.player.pos.z));
+        float x = g.player.pos.x, z = g.player.pos.z;
+        int rx = StreetNetwork.regionOf((int) Math.floor(x));
+        int rz = StreetNetwork.regionOf((int) Math.floor(z));
+        double reach = StreetNetwork.skipReachSq(x, z, ACTIVATE);
         for (int[] d : REGIONS) {
-            if (!CityPlanner.isPlannable(rx + d[0], rz + d[1])) { continue; }
+            if (!CityPlanner.isPlannable(rx + d[0], rz + d[1])
+                    || StreetNetwork.distSqToRegion(x, z, rx + d[0], rz + d[1]) > reach) { continue; }
             for (SurvivorSites.Site plan : g.world.urban.sites(rx + d[0], rz + d[1]).sites()) {
                 Vec3i a = plan.anchor();
                 if (g.player.distSqTo(a.x() + .5f, a.y(), a.z() + .5f) <= ACTIVATE * ACTIVATE
@@ -204,6 +211,9 @@ public final class UrbanSiteDirector {
         int x = (int) Math.floor(g.player.pos.x), y = (int) Math.floor(g.player.pos.y + .01f);
         int z = (int) Math.floor(g.player.pos.z);
         if (s.compound()) {
+            // Its lots, yard and porch all lie in its superblock, which the record knows: a compound
+            // the player is nowhere near is not looked up, which could plan its region again.
+            if (!s.plan.bounds().contains(x, z)) { return false; }
             com.veylon.world.urban.CompoundSites.Compound c = s.compoundPlan(g.world.urban);
             return c != null && c.zoneAt(x, y, z) != com.veylon.world.urban.CompoundSites.Zone.OUTSIDE;
         }

@@ -88,6 +88,31 @@ public final class StreetNetwork {
     }
 
     /**
+     * The square of the distance on the map from a point to an inclusive rectangle of cells, 0
+     * inside it: never more than to a point anywhere in one of the cells.
+     */
+    public static double distSqToCells(float x, float z, int x0, int z0, int x1, int z1) {
+        double dx = Math.max(0, Math.max(x0 - (double) x, x - (x1 + 1.0)));
+        double dz = Math.max(0, Math.max(z0 - (double) z, z - (z1 + 1.0)));
+        return dx * dx + dz * dz;
+    }
+
+    /** As {@link #distSqToCells}, to the cells of a region. */
+    public static double distSqToRegion(float x, float z, int rx, int rz) {
+        int x0 = regionOrigin(rx), z0 = regionOrigin(rz);
+        return distSqToCells(x, z, x0, z0, x0 + REGION_SIZE - 1, z0 + REGION_SIZE - 1);
+    }
+
+    /**
+     * How far a distance test that may only skip work must look for what lies within {@code reach}
+     * of a point: a block more, and as much more as the coordinates' own rounding could hide far out.
+     */
+    public static double skipReachSq(float x, float z, float reach) {
+        double r = reach + 1 + 4 * (double) Math.ulp(Math.max(Math.abs(x), Math.abs(z)));
+        return r * r;
+    }
+
+    /**
      * The centre line of local street {@code k} (1..3) of a region along one
      * axis: the first cell of its east or south half.
      *
