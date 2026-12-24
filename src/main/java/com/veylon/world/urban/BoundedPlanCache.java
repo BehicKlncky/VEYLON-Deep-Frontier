@@ -24,6 +24,7 @@ public final class BoundedPlanCache<K, V> {
 
     private final int capacity;
     private final LinkedHashMap<K, V> entries;
+    private long planned;
 
     /**
      * @throws IllegalArgumentException unless {@code capacity} is positive
@@ -52,6 +53,7 @@ public final class BoundedPlanCache<K, V> {
         if (plan == null) {
             plan = Objects.requireNonNull(planner.apply(key), "planner returned no plan");
             entries.put(key, plan);
+            planned++;
         }
         return plan;
     }
@@ -62,6 +64,14 @@ public final class BoundedPlanCache<K, V> {
 
     public int capacity() {
         return capacity;
+    }
+
+    /**
+     * Plans built since the cache was made: every miss, a plan rebuilt after eviction counted
+     * again. An instrument for tests and QA, which {@link #clear} leaves alone.
+     */
+    public long planned() {
+        return planned;
     }
 
     public void clear() {

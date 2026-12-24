@@ -44,6 +44,22 @@ class BoundedPlanCacheTest {
     }
 
     @Test
+    void theCountIsOfPlansBuiltNotOfLookups() {
+        BoundedPlanCache<Long, String> cache = new BoundedPlanCache<>(1);
+        assertEquals(0, cache.planned());
+        cache.get(1L, BoundedPlanCacheTest::plan);
+        cache.get(1L, BoundedPlanCacheTest::plan);
+        assertEquals(1, cache.planned(), "a hit plans nothing");
+        cache.get(2L, BoundedPlanCacheTest::plan);
+        cache.get(1L, BoundedPlanCacheTest::plan);
+        assertEquals(3, cache.planned(), "an evicted plan is built, and counted, again");
+        assertThrows(NullPointerException.class, () -> cache.get(3L, key -> null));
+        assertEquals(3, cache.planned(), "a planner that fails built nothing");
+        cache.clear();
+        assertEquals(3, cache.planned(), "clearing forgets the plans, not the count");
+    }
+
+    @Test
     void misuseFailsLoudly() {
         assertThrows(IllegalArgumentException.class, () -> new BoundedPlanCache<Long, String>(0));
         BoundedPlanCache<Long, String> cache = new BoundedPlanCache<>(4);

@@ -84,6 +84,8 @@ public final class UrbanWorldState {
     /** The world's relay mast, planned once on first need (milestone 20). */
     private RelaySites.Site relay;
     private boolean relayPlanned;
+    /** Times the relay was planned, for {@link #planned}. */
+    private long relaysPlanned;
     /**
      * The starter refuge and its ground-floor respawn anchor (milestone 08): the
      * fallback respawn behind the claimed refuges, and its ground floor is the first claim.
@@ -283,6 +285,7 @@ public final class UrbanWorldState {
         if (!relayPlanned) {
             relay = RelaySites.plan(seed, this);
             relayPlanned = true;
+            relaysPlanned++;
         }
         return relay;
     }
@@ -348,6 +351,34 @@ public final class UrbanWorldState {
     /** Region plans currently cached; never above {@value #MAX_REGION_PLANS}. */
     public int cachedRegionPlans() {
         return regionPlans.size();
+    }
+
+    /**
+     * The plans built since this state was made, by kind: planned, not looked up. An instrument
+     * for tests and QA; nothing in the game may ask what is planned already.
+     */
+    public PlanCounts planned() {
+        return new PlanCounts(regionPlans.planned(), routeCatalogues.planned(), buildingPlans.planned(),
+                survivorSites.planned(), transitSegments.planned(), threatBudgets.planned(),
+                ecologySites.planned(), vehicleSites.planned(), relaysPlanned);
+    }
+
+    /**
+     * Drops every cached plan and the relay, as if all had been evicted. For tests and QA: the
+     * plans come back identical, so nothing but time may differ afterwards. {@link #planned}
+     * counts on.
+     */
+    public void forgetPlans() {
+        regionPlans.clear();
+        buildingPlans.clear();
+        routeCatalogues.clear();
+        transitSegments.clear();
+        ecologySites.clear();
+        survivorSites.clear();
+        vehicleSites.clear();
+        threatBudgets.clear();
+        relay = null;
+        relayPlanned = false;
     }
 
     /** The planned surface of a column; {@link UrbanSurface#DATUM} where nothing is planned. */

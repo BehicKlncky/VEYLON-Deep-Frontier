@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -70,6 +71,40 @@ class RelaySitesTest {
             System.out.println("[relay] seed=" + seed + " region=" + r.rx() + "," + r.rz() + " building="
                     + UrbanIds.format(b.id()) + " " + b.family() + " " + b.variant() + " storeys=" + b.storeys()
                     + " cabinet=" + r.relay() + " stand=" + r.stand());
+        }
+    }
+
+    @Test
+    void forgottenPlansComeBackTheSameAndAreCountedAgain() {
+        UrbanWorldState city = new World(SEEDS[0], WorldKind.CITY).urban;
+        assertEquals(PlanCounts.NONE, city.planned(), "a new state has planned nothing");
+        RelaySites.Site relay = city.relay();
+        PlanCounts first = city.planned();
+        assertEquals(1, first.relays());
+        assertTrue(first.regions() > 0 && first.routes() > 0 && first.buildings() > 0, first.toString());
+        assertSame(relay, city.relay());
+        assertEquals(first, city.planned(), "asking again plans nothing");
+
+        city.forgetPlans();
+        assertEquals(0, city.cachedRegionPlans() + city.cachedBuildingPlans() + city.cachedRoutePlans()
+                + city.cachedSitePlans() + city.cachedEcologyPlans() + city.cachedVehiclePlans() + city.cachedThreatBudgets());
+        assertEquals(first, city.planned(), "forgetting is no planning");
+        assertEquals(relay, city.relay(), "the relay is planned again where it stood");
+        assertEquals(first, city.planned().since(first), "by the same plans");
+        assertEquals(city.planned(), first.plus(first));
+    }
+
+    /** No plan cache is left out, so a count of nothing means that nothing was planned. */
+    @Test
+    void everyKindOfPlanIsCounted() {
+        World world = new World(SEEDS[0], WorldKind.CITY);
+        world.getOrCreateChunk(20, 20); // region 1,1
+        EncounterAnchors.forParcel(world, world.urban.regionPlan(1, 1).parcels().getFirst()); // its threat budget
+        world.urban.relay();
+        PlanCounts p = world.urban.planned();
+        for (long count : new long[]{p.regions(), p.routes(), p.buildings(), p.sites(), p.segments(), p.budgets(),
+                p.ecologies(), p.vehicles(), p.relays()}) {
+            assertTrue(count > 0, p.toString());
         }
     }
 
