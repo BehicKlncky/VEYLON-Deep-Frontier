@@ -165,8 +165,8 @@ final class PlaytestReportInput {
     static final class Entry {
         final Line line;
         final Session session;
-        /** Play before this start was never written: the journal was off. */
-        private final boolean gap;
+        /** Seconds of play before this start that were never written: the journal was off. */
+        final long unseen;
         /** Whether it happened in Survival. */
         boolean survival;
         /** Days of the clock passed in Survival, in this world and journal, up to here. */
@@ -174,10 +174,15 @@ final class PlaytestReportInput {
         /** Seconds of play up to here, without the stretches in Creative. */
         long played;
 
-        private Entry(Line line, Session session, boolean gap) {
+        private Entry(Line line, Session session, long unseen) {
             this.line = line;
             this.session = session;
-            this.gap = gap;
+            this.unseen = unseen;
+        }
+
+        /** Whether the journal was off just before it, so that nobody knows what passed since the line before. */
+        boolean gap() {
+            return unseen > 0;
         }
     }
 
@@ -195,10 +200,10 @@ final class PlaytestReportInput {
         final List<Entry> events = new ArrayList<>();
         /** What a load undid. */
         final List<Entry> takenBack = new ArrayList<>();
-        /** Loads that undid something, and the seconds of play they undid. */
+        /** Loads that undid something, and the written seconds of play they undid. */
         int rewinds;
         long secondsTakenBack;
-        /** Seconds of play the journal never saw, after its own beginning. */
+        /** Seconds of the play that still holds which the journal never saw, after its own beginning. */
         long unseen;
         /** Relay stages that were reached while the journal was off. */
         final Set<RelayStage> reachedUnseen = EnumSet.noneOf(RelayStage.class);
@@ -225,22 +230,19 @@ final class PlaytestReportInput {
         }
 
         private void open(Line start, Session session) {
-            boolean gap = false;
-            if (!events.isEmpty()) {
-                long before = last().line.play;
-                gap = start.play > before + 1;
-                unseen += gap ? start.play - before : 0;
-                takeBack(start.play, LOADS.contains(start.get(Key.FROM)));
-            }
+            long skipped = events.isEmpty() ? 0 : takeBack(start.play, LOADS.contains(start.get(Key.FROM)));
+            unseen += skipped;
             sessions.add(session);
-            events.add(new Entry(start, session, gap));
+            events.add(new Entry(start, session, skipped));
         }
 
         /**
          * The world goes on from {@code play}. The save a load opened wrote its own line at that
          * second; without one, as for a world's first save, only the seconds can tell.
+         *
+         * @return the seconds between what is left and {@code play} that were never written
          */
-        private void takeBack(long play, boolean loaded) {
+        private long takeBack(long play, boolean loaded) {
             int keep = events.size();
             while (keep > 0 && events.get(keep - 1).line.play > play) {
                 keep--;
@@ -254,13 +256,21 @@ final class PlaytestReportInput {
             }
             keep = Math.max(keep, 1); // the world's own beginning stays
             List<Entry> undone = events.subList(keep, events.size());
-            long lost = last().line.play - play;
+            long left = events.get(keep - 1).line.play, end = last().line.play;
+            // It may go back to a moment with the journal off, or past one: neither was seen.
+            long skipped = play > end || !undone.isEmpty() && undone.getFirst().gap() ? play - left : 0;
+            long lost = end - Math.max(play, left);
+            for (Entry e : undone) {
+                unseen -= e.unseen;
+                lost -= Math.min(e.unseen, e.line.play - play);
+            }
             if (lost > 0 || undone.stream().anyMatch(e -> e.line.event != Event.END)) {
                 rewinds++;
                 secondsTakenBack += Math.max(0, lost);
             }
             takenBack.addAll(undone);
             undone.clear();
+            return skipped > 1 ? skipped : 0; // a second may be lost to rounding
         }
 
         /** Goes along what still holds and says which mode every stretch was played in. */
@@ -269,7 +279,7 @@ final class PlaytestReportInput {
             boolean survival = true;
             Entry before = null;
             for (Entry e : events) {
-                if (before != null && !e.gap) {
+                if (before != null && !e.gap()) {
                     double days = Math.max(0, e.line.minute - before.line.minute) / (double) TimeConstants.MINUTES_PER_DAY;
                     long seconds = Math.max(0, e.line.play - before.line.play);
                     if (survival) {
@@ -453,7 +463,7 @@ final class PlaytestReportInput {
             astray++;
             return open;
         }
-        open.world.events.add(new Entry(line, open, false));
+        open.world.events.add(new Entry(line, open, 0));
         open.lastPlay = Math.max(open.lastPlay, line.play);
         if (line.event == Event.END) {
             open.end = line;

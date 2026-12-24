@@ -311,6 +311,34 @@ class PlaytestReportTest {
     }
 
     @Test
+    void aLoadIntoPlayWithTheJournalOffCountsOnlyWhatWasWritten() throws IOException {
+        String again = "20261225T210000Z-2";
+        List<String> lines = new ArrayList<>(List.of(
+                city("day=1 time=08:00 play=0", A, "2026-12-24T10:15:30Z", "new", "none"),
+                end("day=1 time=18:40 play=400", A, "2026-12-24T10:22:10Z", "disabled"),
+                city("day=4 time=08:00 play=2700", B, "2026-12-25T20:00:00Z", "enabled", "none"),
+                "damage day=4 time=09:00 play=2738 source=veilbound amount=40.0 area=residential",
+                end("day=4 time=10:00 play=2775", B, "2026-12-25T20:01:15Z", "load")));
+        int whole = lines.size();
+        // The save was made at 2250, while nothing was written.
+        lines.add(city("day=3 time=20:00 play=2250", again, "2026-12-25T21:00:00Z", "reload", "none"));
+        lines.add(end("day=3 time=21:36 play=2310", again, "2026-12-25T21:01:00Z", "title"));
+        assertSays(report(journal("journal.txt", lines.toArray(String[]::new))),
+                "taken back by 1 load: 1m of play with 0 deaths, 0 containers and 40 health lost; counted only here",
+                "never written: 30m of play between sessions, with the journal off",
+                "1 1 city 20260731 1 new day 3 0.5 7m 2 0 -");
+
+        // Back past that stretch: it no longer holds, and the play before it was written to the end.
+        lines.subList(whole, lines.size()).clear();
+        lines.add(city("day=1 time=16:00 play=300", again, "2026-12-25T21:00:00Z", "reload", "none"));
+        lines.add(end("day=1 time=17:36 play=360", again, "2026-12-25T21:01:00Z", "title"));
+        String past = report(journal("journal.txt", lines.toArray(String[]::new)));
+        assertSays(past, "taken back by 1 load: 2m of play with 0 deaths, 0 containers and 40 health lost; counted only here",
+                "1 1 city 20260731 1 new day 1 0.4 6m 2 0 -");
+        assertFalse(past.contains("never written"), past);
+    }
+
+    @Test
     void theBandScanIsToldFromABroadcastWithCodes() throws IOException {
         String[] air = {"relay day=2 time=08:00 play=900 stage=broadcast_started",
                 "death day=2 time=09:00 play=937 cause=people area=civic place=none at=1,1,1 food=5 water=5",
