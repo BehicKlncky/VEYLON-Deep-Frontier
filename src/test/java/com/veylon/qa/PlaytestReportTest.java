@@ -468,6 +468,18 @@ class PlaytestReportTest {
     }
 
     @Test
+    void refugesAreCountedWithoutASleep() throws IOException {
+        String claim = " building=apartment floor=1 claims=2 area=residential at=18,45,-33";
+        String report = report(journal("journal.txt",
+                city("day=1 time=08:00 play=0", A, "2026-12-24T10:15:30Z", "new", "none"),
+                "claim day=1 time=09:36 play=60 action=claimed" + claim,
+                "claim day=1 time=09:36 play=60 action=home" + claim,
+                end("day=1 time=10:40 play=100", A, "2026-12-24T10:17:10Z", "title")));
+        assertSays(report, "refuges: 1 claimed, 0 given up, home chosen 1 time");
+        assertFalse(report.contains("sleeps"), report);
+    }
+
+    @Test
     void buildingsAreToldApartByTheCitysOwnPlan() throws IOException {
         UrbanWorldState city = new UrbanWorldState(PlaytestSample.SEED);
         List<ParcelPlan> homes = city.regionPlan(0, 0).parcels().stream()

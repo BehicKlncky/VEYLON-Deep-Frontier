@@ -427,19 +427,18 @@ public final class PlaytestReport {
 
     private void nights(Group g) {
         List<Fact> sleeps = g.of(Event.SLEEP);
-        if (sleeps.isEmpty()) {
-            return;
+        if (!sleeps.isEmpty()) {
+            Map<String, Integer> woken = new TreeMap<>();
+            g.of(Event.WAKE).forEach(f -> woken.merge(f.line().get(Key.REASON), 1, Integer::sum));
+            out("  sleeps %d: %d in a camp bed, %d in a refuge shut tight, quality %s; woken: %s", sleeps.size(),
+                    sleeps.stream().filter(f -> "true".equals(f.line().get(Key.BED))).count(),
+                    sleeps.stream().filter(f -> f.line().is(Key.REFUGE, PlaytestFormat.Refuge.TIGHT)).count(),
+                    average(sleeps, Key.QUALITY, 2), woken.isEmpty() ? "never" : join(woken, Object::toString));
         }
-        Map<String, Integer> woken = new TreeMap<>();
-        g.of(Event.WAKE).forEach(f -> woken.merge(f.line().get(Key.REASON), 1, Integer::sum));
-        out("  sleeps %d: %d in a camp bed, %d in a refuge shut tight, quality %s; woken: %s", sleeps.size(),
-                sleeps.stream().filter(f -> "true".equals(f.line().get(Key.BED))).count(),
-                sleeps.stream().filter(f -> f.line().is(Key.REFUGE, PlaytestFormat.Refuge.TIGHT)).count(),
-                average(sleeps, Key.QUALITY, 2), woken.isEmpty() ? "never" : join(woken, Object::toString));
         List<Fact> claims = g.of(Event.CLAIM);
         if (!claims.isEmpty()) {
-            out("  refuges: %d claimed, %d given up, home chosen %d times", with(claims, Claimed.CLAIMED),
-                    with(claims, Claimed.RELEASED), with(claims, Claimed.HOME));
+            out("  refuges: %d claimed, %d given up, home chosen %s", with(claims, Claimed.CLAIMED),
+                    with(claims, Claimed.RELEASED), count(with(claims, Claimed.HOME), "time"));
         }
     }
 
