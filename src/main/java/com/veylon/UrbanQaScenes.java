@@ -229,7 +229,7 @@ final class UrbanQaScenes {
         }
         if (!world.isUrban()) {
             System.out.println("[urban-qa] " + scene
-                    + " needs VEYLON_GENERATOR=urban-dev (the street network); scene inactive");
+                    + " needs the city, not the wilderness; scene inactive");
             return;
         }
         game.time.totalMinutes = 12 * 60;

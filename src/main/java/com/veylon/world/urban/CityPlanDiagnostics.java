@@ -469,7 +469,7 @@ public final class CityPlanDiagnostics {
             int limit = (plan.hasOverlays() ? 2 : 1) + plan.fallbackSuperblocks();
             if (open > limit) {
                 parcelRules++;
-                note("%d open superblocks; this layout allows %d", open, limit);
+                note("%d open superblocks; this region allows %d", open, limit);
             }
             return new Report(plan.seed, plan.rx, plan.rz, plan.district,
                     streetCells, routeCells, parcelCells, openCells, parcels, courtyards, shopRows, parks,

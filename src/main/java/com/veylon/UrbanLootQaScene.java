@@ -24,7 +24,7 @@ final class UrbanLootQaScene {
 
     void stage() {
         if (!UrbanContainers.manages(game.world) || game.gameMode()!=GameMode.SURVIVAL) {
-            System.out.println("[urban-qa] loot requires generated urban Survival; inactive"); return;
+            System.out.println("[urban-qa] urban_loot needs the city in Survival; scene inactive"); return;
         }
         kitchen=select(BuildingPlan.Variant.INTACT);
         owned=select(BuildingPlan.Variant.OCCUPIED);

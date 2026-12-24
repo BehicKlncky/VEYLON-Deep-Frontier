@@ -72,7 +72,7 @@ final class AutosaveQaScene extends UrbanPeopleScene {
         }
         World world = game.world;
         if (!RefugeSystem.applies(world)) {
-            throw new IllegalStateException("urban_autosave needs a city with refuges");
+            throw new IllegalStateException("urban_autosave needs the city, not the wilderness");
         }
         flat = abandonedFlat(world);
         bed = flat.fixtures().stream()

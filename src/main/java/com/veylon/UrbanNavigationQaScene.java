@@ -22,7 +22,7 @@ final class UrbanNavigationQaScene {
     void stage() {
         if (game.world.urban == null
                 || game.gameMode() != GameMode.SURVIVAL) {
-            throw new IllegalStateException("navigation QA requires urban-dev Survival");
+            throw new IllegalStateException("navigation QA needs the city in Survival");
         }
         BuildingPlan plan = game.world.urban.regionPlan(0, 0).parcels().stream()
                 .map(p -> game.world.urban.buildingAt(p.x0(), p.z0()))

@@ -22,7 +22,7 @@ final class UrbanInfectedQaScene {
 
     void stage(boolean indoor) {
         if (game.world.urban == null || game.gameMode() != GameMode.SURVIVAL) {
-            throw new IllegalStateException("infected QA requires urban-dev Survival");
+            throw new IllegalStateException("infected QA needs the city in Survival");
         }
         for (var parcel : game.world.urban.regionPlan(0, 0).parcels()) {
             for (var a : EncounterAnchors.forParcel(game.world, parcel)) {

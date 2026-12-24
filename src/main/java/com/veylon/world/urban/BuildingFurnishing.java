@@ -78,7 +78,7 @@ public final class BuildingFurnishing {
 
     static BuildingPlan apply(BuildingPlan original) {
         if (original.templateRevision() != BuildingTemplates.REVISION) {
-            throw new IllegalArgumentException("furnishing requires the frozen revision-one structure");
+            throw new IllegalArgumentException("furnishing requires the bare walk-up skeleton (template one)");
         }
         PlanVolume.Builder voxels = original.voxels().edit();
         List<Fixture> fixtures = new ArrayList<>();

@@ -53,7 +53,7 @@ final class UrbanVisitsSection {
     }
 
     static void read(byte[] payload, Game g) throws IOException {
-        if (!present(g)) { throw new IOException("unexpected " + ID + " in a world without missions"); }
+        if (!present(g)) { throw new IOException("unexpected " + ID + " in a world without a city"); }
         try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {
             if (in.available() < 8 || in.readInt() != VERSION) { throw new IOException("unsupported or truncated " + ID); }
             List<Long> districts = ids(in, "walked districts", UrbanVisits.MAX_DISTRICTS, UrbanVisits::isDistrict);

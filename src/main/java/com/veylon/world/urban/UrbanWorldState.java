@@ -137,7 +137,7 @@ public final class UrbanWorldState {
     public void resolveContentRevision(int revision) {
         // The city rolls the economy's supplies alone (milestone 23).
         if (revision != UrbanRevision.ECONOMY_CONTENT) {
-            throw new IllegalArgumentException("economy layout requires urban content revision "
+            throw new IllegalArgumentException("the city requires urban content revision "
                     + UrbanRevision.ECONOMY_CONTENT);
         }
         if (contentRevision != UNRESOLVED) {

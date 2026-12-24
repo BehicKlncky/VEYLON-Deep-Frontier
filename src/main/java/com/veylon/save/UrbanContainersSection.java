@@ -47,7 +47,7 @@ final class UrbanContainersSection {
     }
 
     static void read(byte[] payload, Game game) throws IOException {
-        if (!UrbanContainers.manages(game.world)) { throw new IOException(ID+" requires generated interiors"); }
+        if (!UrbanContainers.manages(game.world)) { throw new IOException("unexpected "+ID+" in a world without a city"); }
         DataInputStream in=new DataInputStream(new ByteArrayInputStream(payload));
         if (in.available()<20 || in.readInt()!=VERSION) { throw new IOException("unsupported or truncated "+ID); }
         int content=in.readInt();

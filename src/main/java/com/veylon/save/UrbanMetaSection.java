@@ -64,14 +64,12 @@ final class UrbanMetaSection {
             }
             if (layoutRevision != urban.layoutRevision()) {
                 throw new IOException("urban layout revision " + layoutRevision
-                        + " does not match generator " + game.world.generatorVersion
-                        + ", which builds layout revision " + urban.layoutRevision());
+                        + " is not the city's, " + urban.layoutRevision());
             }
             int written = UrbanRevision.ECONOMY_CONTENT;
             if (contentRevision != written) {
-                throw new IOException("urban content revision " + contentRevision + " under generator "
-                        + game.world.generatorVersion + ", whose worlds this build writes with "
-                        + written);
+                throw new IOException("urban content revision " + contentRevision
+                        + " is not the city's, " + written);
             }
             try {
                 urban.resolveContentRevision(contentRevision);
