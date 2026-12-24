@@ -158,6 +158,38 @@ class UrbanIntegratedSaveTest {
         }
     }
 
+    /**
+     * A load scans a chunk for lights once, as it generates it, and again only when the save holds a
+     * lantern; either way its lists hold what a full scan finds, the lit work lamp and the lit
+     * lantern included.
+     */
+    @Test
+    void aLoadedCitysLightListsHoldWhatAFullScanFinds() throws Exception {
+        Game plain = load(saved);
+        assertTrue(plain.world.loadedChunks().stream().allMatch(c -> c.fullLightRebuilds == 1), "one scan a chunk");
+        assertTrue(lights(plain).stream().anyMatch(l -> l.startsWith(at(facts.lamp()))), "the lit work lamp is listed");
+        Game lit = load(saved);
+        Vec3i lantern = lit.world.urban.refuges.home().sleep;
+        lit.world.setBlock(lantern.x(), lantern.y(), lantern.z(), BlockType.LANTERN, true);
+        lit.world.addLanternFuel(lantern, 300f);
+        assertTrue(lit.world.setLanternLit(lantern, true));
+        lit = load(save(lit));
+        assertTrue(lights(lit).stream().anyMatch(l -> l.startsWith(at(lantern))), "the lit lantern is listed");
+        for (Game g : List.of(plain, lit)) {
+            List<String> listed = lights(g);
+            g.world.refreshLoadedLights();
+            assertEquals(lights(g), listed);
+        }
+    }
+
+    private static String at(Vec3i cell) {
+        return "[" + cell.x() + ", " + cell.y() + ", " + cell.z() + ",";
+    }
+
+    private static List<String> lights(Game g) {
+        return g.world.loadedChunks().stream().flatMap(c -> c.lights.stream()).map(java.util.Arrays::toString).sorted().toList();
+    }
+
     private static Map<Long, String> chunks(Game g) throws Exception {
         Map<Long, String> out = new java.util.TreeMap<>();
         for (Chunk c : g.world.loadedChunks()) { out.put(World.key(c.cx, c.cz), hash(c)); }

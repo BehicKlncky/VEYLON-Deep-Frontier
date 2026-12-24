@@ -302,7 +302,7 @@ final class V3ExtensionSections {
             throw new IOException("too many v3 extension sections: " + sectionCount);
         }
         Set<String> seen = new HashSet<>();
-        boolean restoredLanterns = false;
+        boolean rescanLights = false;
         byte[] remains = null;
         byte[] containers = null;
         byte[] population = null;
@@ -325,8 +325,10 @@ final class V3ExtensionSections {
                 throw new IOException("truncated v3 extension section: " + id);
             }
             if (V3_SECTION_LANTERNS.equals(id)) {
-                readLanternSection(payload, g);
-                restoredLanterns = true;
+                // A chunk's lights are listed as it is generated or edited, all but a lantern's, whose
+                // flame is only read here. The wilderness is rescanned always: its generator also
+                // places blocks in chunks that are listed already.
+                rescanLights = readLanternSection(payload, g) > 0 || !g.world.isUrban();
             } else if (V3_SECTION_PARTY_STATE.equals(id)) {
                 readPartyStateSection(payload, g);
             } else if (V3_SECTION_COUNTERATTACKS.equals(id)) {
@@ -395,7 +397,7 @@ final class V3ExtensionSections {
         if (utilities != null) { UrbanUtilitiesSection.read(utilities, g); }
         // The objective names sites and the relay by their plans, which need nothing loaded.
         if (urbanMissions != null) { UrbanMissionsSection.read(urbanMissions, g); }
-        if (restoredLanterns) {
+        if (rescanLights) {
             g.world.refreshLoadedLights();
         }
     }
@@ -471,7 +473,8 @@ final class V3ExtensionSections {
         }
     }
 
-    private static void readLanternSection(byte[] payload, Game g) throws IOException {
+    /** Restores the lanterns' fuel and flames; returns how many the save holds. */
+    private static int readLanternSection(byte[] payload, Game g) throws IOException {
         try (DataInputStream section = new DataInputStream(new ByteArrayInputStream(payload))) {
             int sectionVersion = section.readInt();
             if (sectionVersion != LANTERN_SECTION_VERSION) {
@@ -496,6 +499,7 @@ final class V3ExtensionSections {
             if (section.available() != 0) {
                 throw new IOException("unexpected bytes after lantern section");
             }
+            return count;
         }
     }
 
