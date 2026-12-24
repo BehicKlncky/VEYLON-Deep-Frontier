@@ -16,8 +16,9 @@ Setup requirements (JDK 25, OpenGL 3.3, the proxy workaround) are in
 ./gradlew runQa          # the same game with the QA scenes, tours and
                          # frontend routes (see "QA and capture runs")
 ./gradlew test           # the deterministic headless suite, in parallel workers
-./gradlew performanceTest # 5 wall-clock benchmarks + the per-system tick
-                          # profile; reference PC only
+./gradlew performanceTest # the wall-clock benchmarks + the per-system tick
+                          # profile, after the rain and city profiles;
+                          # reference PC only
 ./gradlew cityPerformanceTest # the dense-city profile alone (performanceTest
                           # runs it first, in its own worker)
 ./gradlew build          # compile + test + Javadoc/doclint, QA code included
@@ -1538,7 +1539,7 @@ are wall-clock scheduled, so particle pixels vary with frame cadence; the stage,
 seed and phase inputs are repeatable. Headless tests use fixed time steps.
 
 Run `gradlew test --tests '*PhysicalRainTest'` and the reference-machine
-`gradlew performanceTest --tests '*RainPerformanceTest'` during development.
+`gradlew rainPerformanceTest` during development.
 Keep new environmental physics in the packed particle arrays, use world-aware
 updates in gameplay/QA, and keep all hot-loop scratch bounded. An impact must
 come from loaded voxel traversal, never a predicted heightmap splash. Keep

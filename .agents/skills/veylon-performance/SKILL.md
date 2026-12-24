@@ -11,6 +11,7 @@ All paths below are relative to the repository root. Read `docs/PERFORMANCE_BENC
 
 - Simulation cost: `src/test/java/com/veylon/qa/TickProfileTest.java` locates subsystem costs; `PerformanceBenchmarkTest.java` measures whole-cycle and durable save/load budgets.
 - Rain: `src/test/java/com/veylon/engine/RainPerformanceTest.java`, run in its isolated worker through `rainPerformanceTest`.
+- City streaming, slow ticks, saves and loads: `src/test/java/com/veylon/UrbanCityPerformanceTest.java`, run in its isolated worker through `cityPerformanceTest`.
 - Audio: relevant `*PerformanceTest` under `src/test/java/com/veylon/engine`; native submission additionally requires an audio QA run.
 - Ragdolls/fragments: allocation tests under `src/test/java/com/veylon/entity`; runtime capacity invariants live in `src/test/java/com/veylon/qa/RuntimeBoundsTest.java`.
 - Rendering/FPS: use a native `VEYLON_SMOKE` run (`run`, or a packaged build) or a deterministic scene, tour or capture run (`VEYLON_SCENE`, for example `urban_performance`, which needs `runQa`). Headless tick timings do not measure rendering.
@@ -25,9 +26,10 @@ All paths below are relative to the repository root. Read `docs/PERFORMANCE_BENC
    .\gradlew.bat performanceTest --console=plain
    .\gradlew.bat performanceTest --tests "com.veylon.qa.TickProfileTest" --console=plain
    .\gradlew.bat rainPerformanceTest --console=plain
+   .\gradlew.bat cityPerformanceTest --console=plain
    ```
 
-   Choose the command needed; do not run all three automatically. `performanceTest` depends on `rainPerformanceTest`, even when filtering the parent task. The main performance task excludes rain-tagged tests to preserve calibration.
+   Choose the command needed; do not run all four automatically. `performanceTest` depends on `rainPerformanceTest` and `cityPerformanceTest`, even when filtering the parent task. The main performance task excludes the tests tagged for those two to preserve calibration.
 4. Keep timed measurements and native smoke runs free of concurrent builds or benchmarks. Preserve/restore task-specific `VEYLON_*` environment overrides. Inspect the final smoke report; an early window exit is not a pass.
 5. Verify affected correctness/allocation invariants and run the portable build after code changes. For worldgen optimization, include `WorldGeneratorFingerprintTest` so faster generation cannot silently reshape saved worlds.
 6. Record measured values, budgets and failures separately. Update the existing benchmark document only with relevant new evidence, identifying the host and revision.
