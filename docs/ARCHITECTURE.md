@@ -648,9 +648,9 @@ unaffected.
   `World.surfaceHeight`, which reports whatever is highest, a tree crown or a
   roof. `World.isColumnLoaded` tells an unloaded column from air
   without generating it.
-- **Bounds**: at most `UrbanWorldState.MAX_REGION_PLANS` (16) plans are cached, in
-  `BoundedPlanCache`; an evicted plan is rebuilt identically. Plans hold nothing
-  persistent. `RuntimeBudgetSnapshot` reports the cache against its cap.
+- **Bounds**: at most `UrbanWorldState.MAX_REGION_PLANS` (24) plans are cached, in
+  `BoundedPlanCache`, and `MAX_BUILDING_PLANS` (512) buildings; an evicted plan is
+  rebuilt identically. Plans hold nothing persistent. `RuntimeBudgetSnapshot` reports the cache against its cap.
 - **Diagnostics**: `CityPlanDiagnostics.inspect` checks a region against its four
   neighbours (overlaps, parcel rules, routes, seams) with a bounded message list;
   the urban QA scenes print it. It is a developer tool of the QA source set.
@@ -1125,8 +1125,8 @@ leaves one starter apartment its encounter slots. With `runQa`,
 ### Dense-city streaming and chunk retention
 
 Urban package 24 moves the frame's streaming step out of `Game` into `ChunkStreaming`
-(generation, retention and mesh rebuilds, each timed) and bounds what a long journey
-keeps. Nothing in it is saved, and no generator, plan or codec changes.
+(generation, retention, mesh rebuilds and planning ahead, each timed) and bounds what a
+long journey keeps. Nothing in it is saved, and no generator, plan or codec changes.
 
 - **Chunk storage.** `World.chunks` is a `ChunkMap`: open addressing on the packed key
   with a multiplicative hash. The old `HashMap<Long, Chunk>` hashed every key to
@@ -1154,8 +1154,36 @@ keeps. Nothing in it is saved, and no generator, plan or codec changes.
   a compound's running gate (`UrbanSiteDirector.heldCells`), and every body, piece and
   projectile. A dropped chunk therefore behaves as one a load has not brought back yet.
   The wilderness, whose trees and structures cross chunk borders, keeps every chunk.
+- **Planning ahead** (0.9.2 milestone 06). A frame's streaming ends with
+  `ChunkStreaming.lookAhead`, which needs no GL, so headless journeys play it too.
+  `world.LookAhead` is a queue of at most 256 units of pure planning work. It starts
+  units until 1 ms has passed, always at least one, and never cuts one short; a frame
+  whose chunks and meshes took over 4 ms leaves it to a later frame, four times in a row
+  at most. `world.TravelWindow` tells its sources what is wanted: the streamed square,
+  four chunk rows (64 blocks) ahead in the direction the player's position has been
+  moving, and one ring for a turn. The sources are asked only when the player enters
+  another chunk, turns, jumps or changes the render distance, or when a finished unit
+  names new work, so an idle frame costs a few comparisons. `CityLookAhead` is the city's
+  source: district plans, route catalogues, buildings, sites, transit segments, wrecks,
+  ecologies and threat budgets, the ones `UrbanWorldState.stamp` and the slow tick ask
+  for. The queue knows no city; a new kind of plan is a new `LookAhead.Kind` that a source
+  offers.
+  The queue decides when a plan is built, never what it is or what anybody gets: whoever
+  needs a plan that is not there builds it on the spot, and no other code may ask whether
+  one is cached. Only pure plans belong in it. Registering a site, generating a chunk or
+  planning a wilderness settlement (`World.settlementForRegion` registers it) are state,
+  and their order is part of a save. A unit that throws is not tried again and does not
+  end the frame; the caller that needs the plan meets the exception.
+  `LookAheadJourneyTest` holds a journey with and without the queue to the same people
+  and the same save bytes, and counts the plans its ticks and chunks still build.
+- **Asking late and little.** The directors measure before they plan: `UrbanSiteDirector`
+  asks only regions within its activation distance for their sites, and
+  `UrbanEncounterDirector` passes a station or superblock out of its scan without planning
+  it, at the same cursor steps. `districtAt` answers from `DistrictMap`, the relay is
+  ranked by `RouteCatalogue.expected` and planned while the world is made or loaded, and
+  the starter site is kept once planned.
 - **Caches.** `EncounterAnchors` keeps each region's threat budget in
-  `UrbanWorldState.threatBudget` (16 regions, rebuilt identically); the encounter
+  `UrbanWorldState.threatBudget` (24 regions, rebuilt identically); the encounter
   director asked for it once per parcel. The snapshot reports `threatBudgets`, and
   `chunks={retained,unloaded}` in its occupancy line.
 - **QA.** `runQa` with `VEYLON_SCENE=urban_performance` (`UrbanPerformanceQaScene`)
