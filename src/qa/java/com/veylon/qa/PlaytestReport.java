@@ -15,6 +15,7 @@ import com.veylon.qa.PlaytestReportInput.Journal;
 import com.veylon.qa.PlaytestReportInput.Line;
 import com.veylon.qa.PlaytestReportInput.Session;
 import com.veylon.qa.PlaytestReportInput.World;
+import com.veylon.simulation.TimeConstants;
 import com.veylon.world.WorldKind;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.UrbanMissions;
@@ -69,6 +70,8 @@ public final class PlaytestReport {
     private static final int MORNING_ROWS = 10;
     /** Below this a morning's food or water is called low, of 100. */
     private static final int LOW = 30;
+    /** The clock at day 2, 06:00, when the first night is over. */
+    private static final int FIRST_MORNING = TimeConstants.MINUTES_PER_DAY + 6 * TimeConstants.MINUTES_PER_HOUR;
     /** Harm that comes from what was eaten and drunk, or was not. */
     private static final Set<String> WANT = Set.of(HarmSource.STARVATION.id, HarmSource.DEHYDRATION.id,
             HarmSource.FOOD_POISONING.id);
@@ -451,20 +454,29 @@ public final class PlaytestReport {
             out("  no world was begun in these journals, so its start is not known");
         } else {
             Map<String, Double> harm = new TreeMap<>();
-            int deaths = 0;
+            int deaths = 0, partly = 0;
             for (World w : begun) {
+                boolean missed = false;
                 for (Entry e : w.events) {
-                    if (e.line.event() == Event.MORNING) {
-                        break; // by the line and not the hour: the night's harm is written just before it
+                    missed |= e.gap();
+                    // By the line and not the hour: the night's harm is written just before it. A journal
+                    // switched on again on a later day has no such line for the first morning.
+                    if (e.line.event() == Event.MORNING
+                            || e.line.event() == Event.START && e.line.minute() >= FIRST_MORNING) {
+                        break;
                     }
                     if (e.survival && e.line.event() == Event.DAMAGE) {
                         harm.merge(source(e.line), e.line.number(Key.AMOUNT) / begun.size(), Double::sum);
                     }
                     deaths += e.survival && e.line.event() == Event.DEATH ? 1 : 0;
                 }
+                partly += missed ? 1 : 0;
             }
             out("  before the first morning (%s): %s, health lost a world: %s", count(begun.size(), "world"),
                     count(deaths, "death"), harm.isEmpty() ? "none" : largest(harm));
+            if (partly > 0) {
+                out("  the journal was off for a part of that time in %s", count(partly, "world"));
+            }
         }
         firstDeaths(g);
         Grid deaths = new Grid();

@@ -429,6 +429,21 @@ class PlaytestReportTest {
                 morning("day=2 time=06:00 play=825", 40, 40, 2),
                 "damage day=2 time=06:01 play=826 source=veilbound amount=40.0 area=residential")),
                 "before the first morning (1 world): 0 deaths, health lost a world: cold 12.5");
+
+        // Switched off in the evening and on again on a later day: that day's harm is not the start's.
+        String again = "20261224T103000Z-2";
+        String off = report(journal("journal.txt",
+                city("day=1 time=08:00 play=0", A, "2026-12-24T10:15:30Z", "new", "none"),
+                "damage day=1 time=09:36 play=60 source=fall amount=5.0 area=residential",
+                end("day=1 time=10:40 play=100", A, "2026-12-24T10:17:10Z", "disabled"),
+                city("day=1 time=16:00 play=300", again, "2026-12-24T10:30:00Z", "enabled", "none"),
+                "damage day=1 time=17:36 play=360 source=cold amount=2.5 area=residential",
+                end("day=1 time=18:40 play=400", again, "2026-12-24T10:31:40Z", "disabled"),
+                city("day=4 time=08:00 play=2700", B, "2026-12-25T20:00:00Z", "enabled", "none"),
+                "damage day=4 time=09:36 play=2760 source=veilbound amount=40.0 area=residential",
+                end("day=4 time=10:40 play=2800", B, "2026-12-25T20:01:40Z", "title")));
+        assertSays(off, "before the first morning (1 world): 0 deaths, health lost a world: fall 5.0, cold 2.5",
+                "the journal was off for a part of that time in 1 world");
     }
 
     @Test
