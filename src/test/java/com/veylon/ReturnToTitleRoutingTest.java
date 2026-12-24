@@ -46,7 +46,6 @@ class ReturnToTitleRoutingTest {
         Game g = playing();
         byte[] saved = read(slots.current(1));
         g.saves.countPlay(125);
-        g.saves.autosave().stageElapsed(125);
         HotkeyRouter router = new HotkeyRouter(g);
         route(g, router, GLFW_KEY_R);
         assertEquals(Game.UiMode.NONE, g.uiMode, "during play R is the reload key, not the way out");
@@ -132,6 +131,30 @@ class ReturnToTitleRoutingTest {
     }
 
     @Test
+    void anAutosaveThatFailedDoesNotHideTheUnsavedPlay() {
+        Game g = playing();
+        for (int i = 0; i < 20; i++) {
+            g.playStep(0.05f, 0.05f); // until the survivor stands: no autosave is written in the air
+        }
+        Autosave autosave = g.saves.autosave();
+        autosave.permit(true);
+        double interval = autosave.settings().intervalSeconds();
+        g.saves.countPlay(interval);
+        autosave.stageElapsed(interval);
+        for (int i = 0; i <= ExplosionSystem.MAX_ACTIVE_FUSES; i++) {
+            g.world.kegFuses.put(new Vec3i(i, 1, 0), 1f); // more lit kegs than a save may hold
+        }
+        for (int i = 0; i < 100 && !lastLine(g).endsWith(Autosave.failedLine(1)); i++) {
+            autosave.frame(0.05f);
+        }
+        assertTrue(lastLine(g).endsWith(Autosave.failedLine(1)), "precondition: the autosave failed: " + lastLine(g));
+        assertTrue(autosave.sinceSave() < 1, "precondition: the interval runs again");
+        ask(g);
+        assertEquals("Since slot 1 was last saved: 10 min of play.", g.frontend.returnPrompt.unsavedLine(),
+                "the slot holds none of the last ten minutes");
+    }
+
+    @Test
     void aWorldInNoSlotSaysWhereSavingPutsIt() {
         Game g = new Game();
         g.saves.useSlots(slots);
@@ -161,6 +184,10 @@ class ReturnToTitleRoutingTest {
         assertEquals(SaveSlots.State.READY, slots.describe(1).state());
         g.appState = Game.AppState.PLAYING;
         return g;
+    }
+
+    private static String lastLine(Game g) {
+        return g.eventLog.recent(1).getFirst();
     }
 
     /** Escape, then R: the question, over the paused world. */

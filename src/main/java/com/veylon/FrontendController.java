@@ -321,7 +321,7 @@ final class FrontendController {
      * before returning to the title, over the paused world.
      */
     void openReturnPrompt() {
-        returnPrompt.open(game.saves.activeSlot(), game.saves.bound(), game.saves.autosave().secondsSinceSave());
+        returnPrompt.open(game.saves.activeSlot(), game.saves.bound(), game.saves.unsavedPlaySeconds());
         game.uiMode = Game.UiMode.RETURN_TO_TITLE;
     }
 

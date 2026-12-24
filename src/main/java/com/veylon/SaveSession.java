@@ -178,8 +178,9 @@ public final class SaveSession {
     }
 
     /**
-     * Real seconds of play that no save of the live world holds. A save that failed changes nothing
-     * here, while {@link Autosave#secondsSinceSave} starts again after a failed autosave too.
+     * Real seconds of play that no save of the live world holds: what returning to the title without
+     * saving would lose. A save that failed changes nothing here, while the autosave's interval
+     * ({@link Autosave#sinceSave}) starts again after a failed autosave too.
      */
     double unsavedPlaySeconds() {
         return playSeconds - savedPlaySeconds;

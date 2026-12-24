@@ -40,6 +40,9 @@ All notable user-facing changes to VEYLON: Deep Frontier are recorded here.
 - Dying in a city whose ground floor is built over all around your refuge no longer
   leaves you dead with the death card coming back every three seconds. You wake above
   the blocks, and the log says so.
+- The question on the way back to the title names all the play that returning without
+  saving would lose. After an autosave that failed it counted from the failed attempt
+  and so named less.
 
 ## [0.9.1] - 2026-11-27
 

@@ -175,14 +175,6 @@ public final class Autosave {
         sinceSave = seconds;
     }
 
-    /**
-     * Real seconds of play since the live world's slot was last written, whether or not autosave is
-     * on: what returning to the title without saving would lose (0.9.1 milestone 06).
-     */
-    public double secondsSinceSave() {
-        return sinceSave;
-    }
-
     // ------------------------------------------------------------------
     // The frame
     // ------------------------------------------------------------------
@@ -312,7 +304,10 @@ public final class Autosave {
         return lastMillis;
     }
 
-    /** Real seconds of play since the live world's slot was last written. */
+    /**
+     * Real seconds of play in the running interval, whether or not autosave is on. An autosave that
+     * failed starts it again too, so what a player would lose is {@link SaveSession#unsavedPlaySeconds}.
+     */
     public double sinceSave() {
         return sinceSave;
     }
