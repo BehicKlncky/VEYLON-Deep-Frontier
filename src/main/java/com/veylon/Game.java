@@ -197,7 +197,7 @@ public class Game implements SimulationScheduler.Ticks, World.BlockListener {
     private boolean automatedRun;
     long sessionSeed;
     float deathTimer;
-    /** Counted here because world teardown owns it; the QA report reads it. */
+    /** Counted here because world teardown owns it; the smoke report reads it. */
     long chunkMeshDeletes;
 
     /** Opt-in benchmark, capture and release-smoke scaffolding. Inert without VEYLON_* env. */
@@ -361,14 +361,12 @@ public class Game implements SimulationScheduler.Ticks, World.BlockListener {
             last = now;
             totalTime = now;
             frameProfiler.record(rawDt);
-            // Only ever active inside a smoke run; the harness owns the guard.
-            qa.recordFortressApproach(rawDt, now);
+            automation.beforePoll(rawDt, now);
 
             window.poll();
             qa.updateShowcases(automation.elapsed(now));
             frame(dt);
-            qa.sampleRenderStats();
-            automation.captureDueScreenshots(now);
+            automation.afterFrame(now);
             if (pendingScreenshot) {
                 pendingScreenshot = false;
                 com.veylon.gfx.ScreenshotUtil.capture(
@@ -380,7 +378,7 @@ public class Game implements SimulationScheduler.Ticks, World.BlockListener {
                 frontend.completeLoading();
             }
             countFrame(rawDt);
-            automation.advanceSmokeRun(now);
+            automation.endFrame(now);
         }
         renderer.delete();
         ui.delete();

@@ -2,11 +2,7 @@ package com.veylon;
 
 import com.veylon.gfx.ScreenshotUtil;
 import com.veylon.entity.GameMode;
-import com.veylon.item.ItemType;
-import com.veylon.save.SaveSlots;
-import com.veylon.simulation.WeatherSystem;
 import com.veylon.util.AppPaths;
-import com.veylon.world.BlockType;
 import com.veylon.world.WorldKind;
 
 import java.util.ArrayDeque;
@@ -14,7 +10,7 @@ import java.util.Locale;
 
 /**
  * Drives the {@code VEYLON_*} automated sessions: benchmark scenes, timed
- * screenshot captures, front-end captures and the release smoke gate.
+ * screenshot captures, front-end captures and the {@linkplain ReleaseSmoke release smoke}.
  *
  * <p>All of it is inert unless the corresponding environment variable is set,
  * which is the whole reason it can live outside the play loop. A normal run
@@ -24,32 +20,17 @@ import java.util.Locale;
  * <p>It sits in {@code com.veylon} rather than {@code com.veylon.qa} for the
  * same reason {@link QaHarness} does: it drives {@code Game.appState} and the
  * screen fields, which are package-private on purpose.
- *
- * <h2>The smoke gate</h2>
- *
- * <p>{@code VEYLON_SMOKE=<seconds>} runs a scripted session and then throws if
- * anything went wrong, so a broken build fails packaging rather than shipping.
- * The script exercises the parts most likely to break silently: a world edit
- * and an equip, an isolated save, a load of that save, an ignited log stack
- * under a forced storm to stress fire and weather together, and a fortress
- * approach. Its phases are wall-clock scheduled rather than frame-counted, so
- * the same script covers the same ground on fast and slow machines.
  */
 final class AutomatedRunDriver {
-
-    private static final double MIN_SMOKE_SECONDS = 6;
 
     private final Game game;
 
     // Session configuration, read once from the environment.
-    private boolean smoke;
-    /** Optional device exercise emits sound only; it cannot damage entities or change terrain. */
-    private boolean audioQa;
-    private double nextAudioProbe;
+    /** The release smoke, or null in every session {@code VEYLON_SMOKE} did not ask for. */
+    private ReleaseSmoke smoke;
     private String scene;
     private String frontendScreen;
     private boolean frontendQa;
-    private double smokeSeconds = MIN_SMOKE_SECONDS;
     private double[] shotMarks = new double[0];
     private String capturePrefix = "shot";
 
@@ -57,10 +38,6 @@ final class AutomatedRunDriver {
     /** Wall-clock origin of the session, so phases can be scheduled against it. */
     private double sessionStart;
     private int shotIndex;
-    private int smokePhase;
-    private boolean smokeSaveOk;
-    private boolean smokeLoadOk;
-    private String smokeGateFailure;
     /** Labelled captures a scripted scene requested, written after their frames render. */
     private final ArrayDeque<String> sceneCaptures = new ArrayDeque<>();
     private static final int MAX_SCENE_CAPTURES = 16;
@@ -68,14 +45,6 @@ final class AutomatedRunDriver {
     private boolean finishAfterCaptures;
     /** The native default-path route ({@code VEYLON_FRONTEND=route}), or null. */
     private FrontendRouteQa frontendRoute;
-    /**
-     * The release smoke's own folder of slots (0.9.1 milestone 04): it saves into and loads slot 1
-     * there through the slots' own path, backups included, and never touches the player's slots,
-     * since it runs without an isolated data directory.
-     */
-    private final SaveSlots smokeSlots =
-            new SaveSlots(AppPaths.dataDirectory().resolve("build/qa/smoke-slots"));
-
     AutomatedRunDriver(Game game) {
         this.game = game;
     }
@@ -87,13 +56,12 @@ final class AutomatedRunDriver {
      *         manual apartment QA retains ordinary player controls
      */
     boolean configure() {
-        smoke = System.getenv("VEYLON_SMOKE") != null;
-        audioQa = "1".equals(System.getenv("VEYLON_AUDIO_QA"));
+        String smokeEnv = System.getenv("VEYLON_SMOKE");
         scene = System.getenv("VEYLON_SCENE");
         String shotEnv = System.getenv("VEYLON_SHOT");
         frontendScreen = System.getenv("VEYLON_FRONTEND");
         frontendQa = frontendScreen != null && !frontendScreen.isBlank();
-        boolean automated = smoke || (scene != null && !scene.isBlank())
+        boolean automated = smokeEnv != null || (scene != null && !scene.isBlank())
                 || (shotEnv != null && !shotEnv.isBlank()) || frontendQa;
         // Milestone 05: no scene, capture, route or smoke run autosaves unless VEYLON_AUTOSAVE=on asks.
         // Decided before any scene stages, since a scene may need to know.
@@ -127,13 +95,8 @@ final class AutomatedRunDriver {
             }
         }
 
-        if (smoke) {
-            try {
-                smokeSeconds = Math.max(MIN_SMOKE_SECONDS,
-                        Double.parseDouble(System.getenv("VEYLON_SMOKE")));
-            } catch (NumberFormatException ignored) {
-                // An unparseable duration means "just run the default length".
-            }
+        if (smokeEnv != null) {
+            smoke = new ReleaseSmoke(game, smokeEnv, "1".equals(System.getenv("VEYLON_AUDIO_QA")));
         }
         shotMarks = parseShotMarks(shotEnv);
         capturePrefix = resolveCapturePrefix();
@@ -258,7 +221,7 @@ final class AutomatedRunDriver {
     }
 
     /** Captures any screenshot due by {@code now}, after the frame has rendered. */
-    void captureDueScreenshots(double now) {
+    private void captureDueScreenshots(double now) {
         if (!sceneCaptures.isEmpty()) {
             capture(capturePrefix + "_" + sceneCaptures.remove());
         } else if (finishAfterCaptures) {
@@ -270,7 +233,7 @@ final class AutomatedRunDriver {
         }
         capture(capturePrefix + "_" + (int) shotMarks[shotIndex] + "s");
         shotIndex++;
-        if (shotIndex >= shotMarks.length && !smoke) {
+        if (shotIndex >= shotMarks.length && smoke == null) {
             game.window.requestClose();
         }
     }
@@ -291,57 +254,29 @@ final class AutomatedRunDriver {
                 + " khrErrors=" + game.window.glDebugErrorCount());
     }
 
-    /** Advances the scripted smoke session; inert outside a smoke run. */
-    void advanceSmokeRun(double now) {
+    /** Before the frame's input is polled: the smoke moves its player before the frame that shows it. */
+    void beforePoll(double rawDt, double now) {
+        if (smoke != null) {
+            smoke.recordFortressApproach(rawDt, now);
+        }
+    }
+
+    /** Once the frame has rendered: the smoke's statistics, then any capture that is due. */
+    void afterFrame(double now) {
+        if (smoke != null) {
+            smoke.sampleRenderStats();
+        }
+        captureDueScreenshots(now);
+    }
+
+    /** Last in the frame, after its input has ended: the keys a route presses belong to the next one. */
+    void endFrame(double now) {
         double elapsed = now - sessionStart;
         if (frontendRoute != null) {
             frontendRoute.advance(elapsed);
         }
-        if (smoke) game.creativeQa.sampleBody();
-        if (!smoke || game.world == null || game.appState != Game.AppState.PLAYING) {
-            return;
-        }
-        game.creativeQa.updateSmokeFlight(elapsed);
-        if (audioQa && elapsed > nextAudioProbe) {
-            nextAudioProbe = elapsed + 1;
-            game.audio.scheduleThunder(game.player.pos.x + 60, game.player.pos.y, game.player.pos.z);
-            for (int i = 0; i < 24; i++) game.audio.playFootstep(com.veylon.world.BlockType.GRASS, false);
-            game.audio.playExplosion(game.player.pos.x + 12, game.player.pos.y - 3, game.player.pos.z);
-            for (int i = 0; i < 3; i++) game.audio.playGunshot(i == 0,
-                    game.player.pos.x + 12 + i, game.player.pos.y - 3, game.player.pos.z);
-        }
-        if (smokePhase == 0 && elapsed > 2.5) {
-            smokePhase = 1;
-            game.world.setBlock((int) game.player.pos.x + 2, (int) game.player.pos.y + 1,
-                    (int) game.player.pos.z + 2, BlockType.TORCH, true);
-            game.player.inventory.add(ItemType.HIDE_COAT, 1);
-            game.qa.equipFromInventoryFirst(ItemType.HIDE_COAT);
-            game.creativeQa.beforeSave();
-            smokeSaveOk = smokeSlots.save(game, 1);
-            System.out.println("[smoke] isolated save=" + smokeSaveOk + " path=" + smokeSlots.current(1));
-        }
-        if (smokePhase == 1 && elapsed > 4.0) {
-            smokePhase = 2;
-            if (audioQa) game.audio.scheduleThunder(game.player.pos.x + 500, game.player.pos.y, game.player.pos.z);
-            smokeLoadOk = smokeSlots.open(game, 1).loaded();
-            game.creativeQa.afterLoad(smokeLoadOk);
-            if (audioQa && game.audio.pendingWeatherSounds() != 0) {
-                throw new IllegalStateException("Old-world weather audio survived load");
-            }
-            System.out.println("[smoke] isolated load=" + smokeLoadOk + " path=" + smokeSlots.current(1));
-        }
-        if (smokePhase == 2 && elapsed > 5.0) {
-            smokePhase = 3;
-            igniteStressStack();
-        }
-        if (smokePhase == 3 && elapsed > 7.0) {
-            smokePhase = 4;
-            game.qa.beginSmokeFortressApproach(now);
-        }
-        if (elapsed > smokeSeconds) {
-            game.window.pollGlErrors("smoke-gate");
-            smokeGateFailure = game.qa.emitSmokeReport(smokeSeconds, smokeSaveOk, smokeLoadOk);
-            game.window.requestClose();
+        if (smoke != null) {
+            smoke.advance(elapsed, now);
         }
     }
 
@@ -353,41 +288,15 @@ final class AutomatedRunDriver {
     /** Marks the wall-clock origin every scheduled phase is measured from. */
     void beginSession(double now) {
         sessionStart = now;
-        game.qa.resetSmokeRun();
+        if (smoke != null) {
+            smoke.begin();
+        }
     }
 
-    /** Stresses fire and storm together: a small wooden stack, then a torch to it. */
-    private void igniteStressStack() {
-        int fx = (int) game.player.pos.x + 4;
-        int fz = (int) game.player.pos.z + 4;
-        // A city's column top may be a tree crown; its plan knows the ground.
-        int fy = (game.world.isUrban() ? game.world.urban.groundY(fx, fz)
-                : game.world.surfaceHeight(fx, fz)) + 1;
-        game.world.setBlock(fx, fy, fz, BlockType.LOG, true);
-        game.world.setBlock(fx, fy + 1, fz, BlockType.LOG, true);
-        game.world.setBlock(fx + 1, fy, fz, BlockType.PLANK, true);
-        game.fire.ignite(game, fx, fy, fz);
-        System.out.println("[smoke] ignited log stack at " + fx + "," + fy + "," + fz);
-        game.weather.next = WeatherSystem.Weather.STORM;
-        game.weather.blend = 0.6f;
-    }
-
-    /**
-     * Fails the build if the smoke session found anything wrong. Called after
-     * resource teardown, so GL errors raised by deletion are counted too — that
-     * is a real class of leak and the last chance to see it.
-     */
+    /** Fails a smoke session that found anything wrong; called after resource teardown. */
     void assertSmokeGatePassed() {
-        if (!smoke) {
-            return;
-        }
-        if (game.window.glErrorCount() != 0 || game.window.glDebugErrorCount() != 0) {
-            smokeGateFailure = smokeGateFailure == null
-                    ? "OpenGL errors observed during resource cleanup"
-                    : smokeGateFailure + "OpenGL errors observed during resource cleanup; ";
-        }
-        if (smokeGateFailure != null) {
-            throw new IllegalStateException("Graphics smoke gate failed: " + smokeGateFailure);
+        if (smoke != null) {
+            smoke.assertGatePassed();
         }
     }
 }
