@@ -2,6 +2,8 @@
 
 This is the running record for the 26-package urban-survival roadmap. The pack is the `VEYLON Urban Survival — Agent Prompt Pack`, kept outside the repository, with `00_BASE_KNOWLEDGE.md` and prompts `01`–`26`. This file holds status, owners, gates and handoffs. The design is in [DESIGN.md](DESIGN.md), the decisions in [DECISIONS.md](DECISIONS.md), and the evidence in [VALIDATION.md](VALIDATION.md).
 
+**After 0.9.2.** This is the record of the 26 packages as they were built, on generators 4 to 20. Release 0.9.2 retired generators 4–19 and what selected between them ([0.9.2 design](../roadmap/v0.9.2/DESIGN.md)); they exist only in the Git history now, and the city is stored as 20. It also moved the QA scenes and the planner diagnostics to `src/qa/java`. The commands, class names and test counts below are those of their day.
+
 ## Current status
 
 | Item | Value |

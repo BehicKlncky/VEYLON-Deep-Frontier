@@ -10,6 +10,8 @@ This file covers:
 
 Design: [DESIGN.md](DESIGN.md). Decisions: [DECISIONS.md](DECISIONS.md). Status and handoffs: [PROGRESS.md](PROGRESS.md).
 
+**After 0.9.2.** This is the record of the 26 packages as they were built, on generators 4 to 20. Release 0.9.2 retired generators 4–19 and what selected between them ([0.9.2 design](../roadmap/v0.9.2/DESIGN.md)); they exist only in the Git history now, and the city is stored as 20. The commands and tests that name a retired generator, or an old save, no longer run.
+
 ## 1. Evidence rules
 
 - Source and build configuration are authoritative. Historical documents, release notes and old test counts are not current evidence.
