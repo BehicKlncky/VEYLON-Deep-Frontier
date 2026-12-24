@@ -86,6 +86,8 @@ public final class UrbanWorldState {
     /** The districts of the regions last asked for, one slot each, told apart by their region's id. */
     private final UrbanDistrict[] districts = new UrbanDistrict[DISTRICT_SLOTS];
     private final long[] districtRegions = new long[DISTRICT_SLOTS];
+    /** The starter refuge with its courtyard's utilities, planned once on first need. */
+    private UrbanStarterSite starter;
     /** The world's relay mast, planned once on first need (milestone 20). */
     private RelaySites.Site relay;
     private boolean relayPlanned;
@@ -295,6 +297,16 @@ public final class UrbanWorldState {
         return relay;
     }
 
+    /**
+     * The starter refuge and its courtyard's fire and collector, planned on first need and kept:
+     * every hostile body that would appear anywhere asks how near it is, long after region (0, 0)
+     * and the refuge have left the caches.
+     */
+    UrbanStarterSite starterSite() {
+        if (starter == null) { starter = UrbanStarterSite.plan(this); }
+        return starter;
+    }
+
     /** Whether a cell is the relay's cabinet or mast. Plans only. */
     public boolean relayAt(int x, int y, int z) {
         RelaySites.Site r = relay();
@@ -369,9 +381,9 @@ public final class UrbanWorldState {
     }
 
     /**
-     * Drops every cached plan and the relay, as if all had been evicted. For tests and QA: the
-     * plans come back identical, so nothing but time may differ afterwards. {@link #planned}
-     * counts on.
+     * Drops every cached plan, the starter site and the relay, as if all had been evicted. For tests
+     * and QA: the plans come back identical, so nothing but time may differ afterwards.
+     * {@link #planned} counts on.
      */
     public void forgetPlans() {
         regionPlans.clear();
@@ -383,6 +395,7 @@ public final class UrbanWorldState {
         vehicleSites.clear();
         threatBudgets.clear();
         java.util.Arrays.fill(districts, null);
+        starter = null;
         relay = null;
         relayPlanned = false;
     }

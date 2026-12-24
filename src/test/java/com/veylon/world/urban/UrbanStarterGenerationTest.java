@@ -10,6 +10,24 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class UrbanStarterGenerationTest {
     @Test
+    void theStarterSiteIsKeptWhenItsPlansAreEvictedAndIsWhatTheyWouldMake() {
+        for (long seed : new long[]{20260731, -4242, 7}) {
+            UrbanWorldState city = new World(seed, WorldKind.CITY).urban;
+            UrbanStarterSite site = UrbanStarterSite.of(city);
+            // Far enough away for region (0, 0) and its catalogue to leave the caches.
+            for (int i = 1; i <= UrbanWorldState.MAX_REGION_PLANS; i++) { city.routes(i, 5); }
+            PlanCounts before = city.planned();
+            assertSame(site, UrbanStarterSite.of(city));
+            assertEquals(before, city.planned(), "asking again plans nothing");
+            assertEquals(site, UrbanStarterSite.plan(city), "and it is what is planned anew, seed=" + seed);
+            assertEquals(1, city.planned().since(before).regions(), "whose region was gone");
+            city.forgetPlans();
+            assertNotSame(site, UrbanStarterSite.of(city), "forgetting forgets it");
+            assertEquals(site, UrbanStarterSite.of(city));
+        }
+    }
+
+    @Test
     void courtyardUtilityAndFurnishedStarterSlicesAreIndependentOfChunkOrder() {
         for (long seed : new long[]{20260731, -4242, 7, 0, 987654321, -9000000000000000000L}) {
             World a = new World(seed, WorldKind.CITY), b = new World(seed, WorldKind.CITY);

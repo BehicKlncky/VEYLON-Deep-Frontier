@@ -15,7 +15,13 @@ public record UrbanStarterSite(BuildingPlan refuge, Vec3i fire, Vec3i collector)
                 && parcel.superblock() == 5;
     }
 
+    /** The world's starter site, planned once and kept ({@link UrbanWorldState#starterSite}). */
     public static UrbanStarterSite of(UrbanWorldState urban) {
+        return urban.starterSite();
+    }
+
+    /** Plans the starter site from region (0, 0) and its refuge building. Pure in the seed. */
+    static UrbanStarterSite plan(UrbanWorldState urban) {
         DistrictPlan district = urban.regionPlan(0, 0);
         ParcelPlan parcel = district.refuge();
         ParcelPlan.Rect court = district.superblock(parcel.superblock()).open();
