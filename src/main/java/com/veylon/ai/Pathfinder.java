@@ -79,8 +79,7 @@ public final class Pathfinder {
         if (breach && (lockedWood(w, x, y, z, feet) || lockedWood(w, x, y + 1, z, head))) {
             return BREACH_DOOR_COST;
         }
-        if (breach && (feet == BlockType.BARRICADE || head == BlockType.BARRICADE)
-                && com.veylon.world.urban.SalvageTable.applies(w)) {
+        if (breach && (feet == BlockType.BARRICADE || head == BlockType.BARRICADE)) {
             return BREACH_BARRICADE_COST;
         }
         if (feet == BlockType.GATE || head == BlockType.GATE
@@ -324,7 +323,6 @@ public final class Pathfinder {
      * glass, walls and unloaded columns stop it as they stop anyone.
      */
     static com.veylon.world.VoxelAccess breachAccess(World w) {
-        boolean fortified = com.veylon.world.urban.SalvageTable.applies(w);
         return new com.veylon.world.VoxelAccess() {
             public boolean isColumnLoaded(int x, int z) { return w.isColumnLoaded(x, z); }
             public int fixtureLockAt(int x, int y, int z) {
@@ -333,7 +331,7 @@ public final class Pathfinder {
             }
             public BlockType getBlock(int x, int y, int z) {
                 BlockType b = w.getBlock(x, y, z);
-                return b == BlockType.BARRICADE && fortified ? BlockType.AIR : b;
+                return b == BlockType.BARRICADE ? BlockType.AIR : b;
             }
         };
     }
