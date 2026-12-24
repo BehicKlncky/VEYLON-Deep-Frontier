@@ -70,7 +70,7 @@ by `Renderer` and `Window`.
 |---|---|
 | `VEYLON_SEED` | Fixed seed of this session's scenes and staged screens, and the seed NEW FRONTIER offers at every opening, its rerolls (`R`) drawn from a generator seeded by it; a seed typed on NEW FRONTIER still makes that world. Read as NEW FRONTIER reads a typed seed (`world.WorldSeed`): trimmed, a whole number in the range of a `long` is the seed itself and any other text is hashed with `String.hashCode`. Without it NEW FRONTIER offers a new seed every time and scenes build a random one |
 | `VEYLON_GAME_MODE=survival\|creative` | Initial mode for automated world runs only; absent means Survival. Invalid values fail explicitly. Ignored for normal title sessions and frontend-only captures. |
-| `VEYLON_GENERATOR=wilderness\|urban-dev` | This session's new world, which NEW FRONTIER opens on, staged `VEYLON_FRONTEND` worlds use and automated worlds build. Absent is the ordinary default, the abandoned city (`World.DEFAULT_NEW_WORLD_GENERATOR`, stored generator 20). `wilderness` is the legacy world NEW FRONTIER also offers (`World.WILDERNESS_NEW_WORLD_GENERATOR`, stored generator 3). `urban-dev` is an alias of the city, kept because recorded QA commands name it, and needs an isolated data directory (see below). A scene made for the wilderness keeps it without a selector, so a new command needs `urban-dev` only to play such a scene in the city, as `day_curve` can. Any other value fails. The city tours' headless tests play the city. |
+| `VEYLON_GENERATOR=wilderness\|urban-dev` | This session's new world, which NEW FRONTIER opens on, staged `VEYLON_FRONTEND` worlds use and automated worlds build. Absent is the ordinary default, the abandoned city (`WorldKind.DEFAULT`). `wilderness` is the legacy world NEW FRONTIER also offers (`WorldKind.WILDERNESS`). `urban-dev` is an alias of the city, kept because recorded QA commands name it, and needs an isolated data directory (see below). A scene made for the wilderness keeps it without a selector, so a new command needs `urban-dev` only to play such a scene in the city, as `day_curve` can. Any other value fails. The city tours' headless tests play the city. |
 | `VEYLON_SMOKE=<seconds>` | Release smoke gate on this session's world (the city unless `VEYLON_GENERATOR=wilderness`): a world edit and an equip, an isolated save and load, fire and storm, then a pass/fail report; in the wilderness also a generated-fortress approach. Throws on failure |
 | `VEYLON_SCENE=<name>` | Stage a deterministic benchmark scene (`day`, `pinefog`, `nightfire`, `ruin`, `toxic`, `ao_shadow`, `phase4`, `ashwolf`, `silhouette30`, `vfx_blood`, `vfx_mining`, `vfx_beacon`, `death_ragdoll_showcase`, `death_ragdoll_sequence`, `dismember_showcase`, `dismember_wall`, `dismember_bomb` (a real scrap bomb thrown into a group of six, one outside the lethal radius; it goes off at 2.4 s), `dismember_player` (the Survival player's own scrap bomb goes off at their feet at 1 s, then the game's own death card over their remains; see "Defect sweep QA" below), `fort_captive` (with `VEYLON_GAME_MODE=creative`: a generated fort's caged captive seen through a window of broken bars and set alight at 2 s; the same section), `day_curve` (the air the debug overlay reads at noon and at 03:00 of the next day, on the `day` scene's meadow site or, with `VEYLON_GENERATOR=urban-dev`, at the city's industrial yards; see "Day temperature QA" below), `dismember_species`, `dismember_species_wall` and `dismember_species_close` (every species, a guard and the player's remains blown apart at 1 s; open meadow, a step and a wall, and a close view of the small bodies), `molotov_ground`, `molotov_tree` and `molotov_rain` (a real fire bomb thrown at 0.5 s onto a dry clearing at dusk, beside a round tree that catches, or with rain from 3 s that puts the pool out; shots `0.7,1.2,3,7,11`, `1,4,10,20` and `2,3.5,5`), the burning-body scenes `body_fire_row`, `body_fire_row_night`, `body_fire_close`, `body_fire_out`, `body_fire_blast`, `body_fire_panic`, `body_fire_bird`, `body_fire_rain`, `body_fire_ragdoll` and `body_fire_player` (see "Burning bodies QA" below), `movement`, `inventory`, `ui_cycle`, `held_*`, `creative_flight` with `VEYLON_GAME_MODE=creative`, which flies east at Shift speed and prints a `[flight]` streaming report at 29 s, and the urban scenes `urban_streets`, `urban_intersection`, `urban_seam_walk`, `urban_fixtures`, `urban_fixtures_night`, `urban_apartments`, `urban_apartments_night`, `urban_apartments_lit_night`, `urban_apartments_manual`, `urban_apartments_manual_night`, `urban_loot`, the playable-slice route `urban_slice`, the catalogue walk `urban_catalogue`, the district tour `urban_districts`, the route tour `urban_underground`, the ecology tour `urban_ecology`, the survivor tour `urban_survivors`, the stronghold tour `urban_strongholds`, the refuge tour `urban_refuge`, the utility tour `urban_utilities`, the mission tour `urban_missions`, the onboarding tour `urban_onboarding`, the atmosphere tour `urban_atmosphere`, the performance tour `urban_performance` and the autosave tour `urban_autosave` (which also needs `VEYLON_AUTOSAVE=on`; see "Autosave QA" below) on the default city (see "Urban planning QA" below), and the save audit `save_audit` on any save placed in an isolated slot (see the same table)). A city scene (`urban_*`) and `save_audit` play this session's world and refuse to start without an isolated data directory; every other scene was made for the wilderness and builds it unless `VEYLON_GENERATOR` names a world |
 | `VEYLON_SHOT="5,10"` | Capture screenshots at those elapsed seconds |
@@ -1012,6 +1012,7 @@ commands, checking that its death is paid for exactly once.
 2. Add selection to `WorldGenerator` (temperature/moisture thresholds).
 3. Add its vegetation pass and creature spawn table.
 4. Check `SettlementBuilder` adapts — layouts are biome-aware.
+5. The wilderness changes: follow "What a world generates" below.
 
 ### A settlement type
 
@@ -1020,6 +1021,7 @@ commands, checking that its death is paid for exactly once.
    stay a pure function of its arguments — see the invariant below).
 3. Add a layout to `SettlementBuilder`.
 4. Add its resident roster and defensive behaviour to `SettlementManager`.
+5. The wilderness changes: follow "What a world generates" below.
 
 ### An affliction
 
@@ -1106,8 +1108,7 @@ its reasons are in the
    read only the version the writer writes. Either write the section for every
    world its predicate names and fail the load in `finishLoad` without it, or
    write it only when it holds something and let absence mean exactly "nothing".
-   A city section applies to every city: ask `g.world.urban != null`, never a
-   generator number.
+   A city section applies to every city: ask `g.world.urban != null`.
 3. Let the writer read its own bytes back through the reader's checks before
    returning them, and hold the read in `V3ExtensionSections.read` until the
    sections it cross-checks are in, so the order sections appear in never matters.
@@ -1117,6 +1118,31 @@ its reasons are in the
    corruption case of urban package 25 then covers it.
 5. A new section changes the city's sample save, so re-record
    `SaveEpochGuardTest` as below.
+
+### What a world generates
+
+There is one city and one wilderness (`world.WorldKind`), and a change to what one of
+them generates changes that world itself: terrain, caves, plans, routes, loot tables,
+encounters, sites and settlements alike. There is no generator number, layout, template,
+catalogue or content revision to put the new output behind, and none may be added.
+
+1. Change the code. Give a new roll its own salt (`UrbanSalts` in the city), so the
+   rolls that exist keep their values, and keep plans pure functions of the seed and the
+   region: no result may depend on what was generated or planned before it. The numbers in
+   `UrbanDomains` are fixed hash inputs, not revisions; changing one regenerates every city.
+2. Run `WorldGeneratorFingerprintTest`. It names each pin that moved, with its new value.
+   Every one should be a pin the change means to move; a refactor or an optimization moves
+   none. Record the new values.
+3. Run `SaveEpochGuardTest`, which digests the same output and what containers hold. While
+   no release has shipped the current epoch, record the inputs it prints. Once one has, raise
+   `SaveHeader.EPOCH` by one and record the new epoch's inputs: a save keeps only what
+   changed, so an older one would open into another world and must not open at all.
+4. Say in `CHANGELOG.md` that the world changed and, with a new epoch, that older saves do
+   not open.
+
+A third world would be a new `WorldKind` with a stored id that no save has used (never 1, 2
+or 4–19, which named the generators 0.9.2 retired), its own branch in
+`WorldGenerator.generate` and its own pins.
 
 ### Saves and the save epoch
 
@@ -1156,7 +1182,7 @@ save holds, or historical fixtures, and none may be added.
   and gives the game its own slots.
 - **The guard.** `SaveEpochGuardTest` digests the layout (a sample save of each
   world kind), the enum tables a save stores, both world kinds' generation and,
-  as an input of its own, the generators a load accepts (`loadable`).
+  as an input of its own, the stored ids of the worlds a load accepts (`loadable`).
   The city sample holds the sections as a new city writes them, so most city
   sections reach it with no rows: when a section's rows change, raise that
   section's version, which the sample does carry.
@@ -1167,14 +1193,9 @@ save holds, or historical fixtures, and none may be added.
   Epoch 1 shipped with 0.9.1 and is in `RELEASED`. This build is at epoch 2,
   which 0.9.2 opened for its retirement of generators ([0.9.2
   D-11](roadmap/v0.9.2/DESIGN.md)) and which stays unreleased until 0.9.2 ships.
-- **Generation.** Only the city and the wilderness exist, stored as generators 20
-  and 3; 0.9.2 retired every other generator. A change to what one of them makes
-  changes that world itself: add no generator, layout, template, catalogue or
-  content revision to keep the old output. For an intended change, re-record the
-  world's pins in `WorldGeneratorFingerprintTest`, and the guard decides the epoch.
-  A refactor or an optimization moves no pin. The city's hash inputs
-  (`UrbanDomains`) are fixed numbers, not revisions: changing one regenerates
-  every city.
+- **Generation** is part of the contract, because a save keeps only what changed and
+  the rest is made again from its seed and its world's kind. An intended change
+  follows "What a world generates" above.
 
 ---
 

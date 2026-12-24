@@ -10,6 +10,8 @@ All notable user-facing changes to VEYLON: Deep Frontier are recorded here.
   world used. Saves written by 0.9.1 do not open in it: they are refused before
   anything is loaded, with the reason on the slot picker and from F9, and the file is
   left exactly as it is. Start a new world to play this version.
+- The abandoned city and the wilderness are the only two worlds the game can make or
+  open. The same seed still makes the same city and the same wilderness as in 0.9.1.
 
 ## [0.9.1] - 2026-11-27
 

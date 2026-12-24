@@ -111,7 +111,7 @@ notifications), not for reaching sideways into an unrelated subsystem.
    (`controls`, from `veylon_controls.properties`).
 6. Branch on environment:
    - **Automated** (`VEYLON_SMOKE` / `VEYLON_SCENE` / `VEYLON_SHOT` set):
-     `newWorld(seed, true, generator, mode)` with the session's world (the city
+     `newWorld(seed, true, kind, mode)` with the session's world (the city
      unless `VEYLON_GENERATOR` says otherwise; a wilderness scene keeps the
      wilderness), then `qa.applyBenchmarkScene(scene)`, then straight into
      `PLAYING` with the cursor captured.
@@ -125,15 +125,15 @@ notifications), not for reaching sideways into an unrelated subsystem.
 
 ### World creation
 
-`newWorld(seed, fresh, generatorVersion, mode)` is the single path that produces a
+`newWorld(seed, fresh, kind, mode)` is the single path that produces a
 playable world, used by New Game, by save loading and by the QA harness. The
 rules live in `WorldBootstrap`; `Game.newWorld` is the entry point every caller
-uses, always naming the generator it builds. Ordinary new worlds take
-`World.DEFAULT_NEW_WORLD_GENERATOR`, the abandoned city since urban package 26; the
-wilderness NEW FRONTIER also offers is `World.WILDERNESS_NEW_WORLD_GENERATOR`
-(generator 3); a load passes the version its save recorded.
-An unsupported version is refused before anything is reset. It **resets before it
-constructs**, in this order:
+uses, always naming the kind of world it builds. There are two (`world.WorldKind`):
+`CITY`, the abandoned city, which an ordinary new world has been since urban
+package 26 (`WorldKind.DEFAULT`), and `WILDERNESS`, which NEW FRONTIER offers
+beside it. A load passes the kind its save's header names. A missing kind is
+refused before anything is reset. It **resets before it constructs**, in this
+order:
 
 1. Release GPU meshes of the outgoing world (`releaseWorldMeshes`), and the renderer's
    camera shake and the chunks it last selected to draw or rebuild (`Renderer.releaseWorld`).
@@ -330,7 +330,7 @@ retired generator.
 #### The save epoch
 
 A save starts with a fixed header (`save.SaveHeader`): the magic `VEYL`, the
-format (4), the save epoch, the seed and the generator id. Formats 2 (0.1.0 to
+format (4), the save epoch, the seed and the stored id of the world's kind. Formats 2 (0.1.0 to
 0.2.0) and 3 (0.3.0 to 0.9.0) put the seed straight after the format and carry
 no epoch. Every later format keeps the magic, the format and the epoch at the
 same offsets, so any build can tell a save it must refuse from a damaged one.
@@ -357,8 +357,8 @@ everything else is on disk. `save.SaveSummary` is a length-prefixed record of
 at most 1 KiB: when the save was written and by which build, the real seconds
 played (`SaveSession` counts the frames that advance the world), the game mode
 and the Creative mark, the in-game clock, and where the survivor stood (the
-district and the HUD's building line in a city, the biome outside). The world
-kind follows from the header's generator. `SaveSummary.inspect` reads the
+district and the HUD's building line in a city, the biome outside). The world's
+kind is in the header. `SaveSummary.inspect` reads the
 header, the summary and the checksum of a file in bounded pieces and says
 whether it is intact or why it would not open.
 
@@ -404,11 +404,11 @@ session a folder of slots of their own.
 Two builds share an epoch only if each opens every save the other writes, into
 the same world and state (D-17). `SaveEpochGuardTest` digests what decides that:
 a sample save of each world kind (the layout and every section's version), the
-enum tables a save stores, what the new-world generators of both kinds make
+enum tables a save stores, what each kind of world makes
 from a seed, including what a city's containers hold on their first search, and
-the generators a load accepts with the layout, template and content numbers the
-city names. That last is an input of its own (`loadable`), so retiring a
-generator moves it alone (0.9.2 D-12). Its record of the current epoch may be
+the stored ids a load accepts with the layout, template and content numbers of
+the city. That last is an input of its own (`loadable`), so a change to which
+worlds may be loaded moves it alone (0.9.2 D-12). Its record of the current epoch may be
 re-recorded until a release ships the epoch; after that any change, an appended enum constant
 included, fails with the instruction to raise `SaveHeader.EPOCH`. Epoch 1
 shipped with 0.9.1 and is recorded as released. 0.9.2 retires generators, which
@@ -458,26 +458,25 @@ inherits the full reset above rather than merging into a live world
 (`GameLoopIntegrationTest.loadingOverALiveWorldReplacesItRatherThanMerging`).
 
 Structure is *re-derived*, not stored: settlement layouts and terrain come back
-from the seed plus the generator version. Only deltas and dynamic state are
-serialized. This is why `world.generatorVersion` is part of the save: a save
-names the generator its world was made with.
+from the seed and the world's kind. Only deltas and dynamic state are
+serialized. This is why the kind is part of the save: its header keeps the
+kind's stored id.
 
-A world is made by one of two generators (`World.isSupportedGenerator`): 3, the
-wilderness with its cave identities, and 20, the city. The numbers are stored ids, and
+A world is one of two kinds, `World.kind`: the city, stored as 20, or the wilderness
+with its cave identities, stored as 3. Code names the kind or asks `World.isUrban()`;
+the ids stand in `world.WorldKind` alone, which maps them both ways (`storedId`,
+`ofStoredId`). They are the numbers of the generators that first made each world, and
 0.9.2 retired the others without renumbering these: 1 (the terrain before 0.3.0), 2
 (the 0.3.0 development generator before the cave identities) and 4–19 (the city's
-development layouts). A world or a save that names a retired one is refused like any
-unknown version. New worlds use `World.DEFAULT_NEW_WORLD_GENERATOR`, the city since
-the urban rollout (package 26; the wilderness before it), or the wilderness when NEW
-FRONTIER's legacy choice is taken; the QA selector's `urban-dev` names the city too. A
-load rejects any other version, including anything above `MAX_SUPPORTED_GENERATOR`,
-before it replaces the live world. Generator gates name their versions
-(`isUrbanGenerator`) instead of comparing with `>=`, so a new generator inherits
-nothing by accident. The wilderness's own features (deep caves, underground POIs, cave
-mouths, settlements, fumaroles and the Gloomstalker depths) ask whether a world is a
-city (`World.isUrban`), so the city gets none of them. `WorldGeneratorFingerprintTest`
-pins what both make absolutely, the city by each kind of its plans as well as by its
-chunks. `ShapedStairGenerationTest` checks that a building across chunk borders has
+development layouts). A save that names any other id is refused before it replaces the
+live world. An ordinary new world is `WorldKind.DEFAULT`, the city since the urban
+rollout (package 26; the wilderness before it), or the wilderness when NEW FRONTIER's
+legacy choice is taken; the QA selector's `urban-dev` names the city too. The
+wilderness's own features (deep caves, underground POIs, cave mouths, settlements,
+fumaroles and the Gloomstalker depths) ask whether a world is a city, so the city gets
+none of them. `WorldGeneratorFingerprintTest` pins what the current version makes of
+both, the city by each kind of its plans as well as by its chunks, and its message says
+what to do when a pin moves (see [DEVELOPING.md](DEVELOPING.md#what-a-world-generates)). `ShapedStairGenerationTest` checks that a building across chunk borders has
 the same blocks in either chunk order. A building whose every attempt failed on
 a roof opening that faces its own stair house is planned once more without that
 opening (urban D-248); nothing that planned before reaches that step, and the two
@@ -489,7 +488,7 @@ everything a load re-derives: blocks, plans and stable ids. The content revision
 4, stands for what is rolled: the loot, encounter and trade tables. Each is the
 only value this build writes and the only one it accepts, and neither selects
 behaviour. A change to the city's blocks, plans, ids or tables changes the one
-city; it adds no generator and no revision, and the save epoch decides whether
+city; it adds no world kind and no revision, and the save epoch decides whether
 older saves may still open. The layout is known from the start. The content
 revision is resolved once per world: bootstrap records it for a fresh city before
 any chunk generates, and a loading city has none until `urban.meta` has been read;
@@ -1440,6 +1439,7 @@ Consequences for contributors:
 | a recipe | `CraftingSystem` | the `Station` it needs |
 | a creature | `Creature.CreatureType` | `CreatureModels`, `BodySkeleton`, a `BodyFamily` and its `FragmentAnatomy` table (append only, pinned in `SerializedEnumOrderTest`), spawn rules in `EntityManager`, `CreatureAI` if behaviour differs (after `FirePanic`) |
 | an NPC role | `NpcArchetype` | `SettledNpcAI` job schedule, `NpcModels` |
+| anything a world generates | `WorldGenerator` (the wilderness), its owner in `world/urban` (the city) | the pins of `WorldGeneratorFingerprintTest`, the inputs of `SaveEpochGuardTest`, the save epoch once a release has shipped it ([DEVELOPING.md](DEVELOPING.md#what-a-world-generates)) |
 | a biome | `Biome` | `WorldGenerator` selection, surface/subsurface blocks, spawn tables |
 | a settlement type | `SettlementType` | `SettlementPlanner` placement, `SettlementBuilder` layout |
 | an affliction | `Affliction` | `PlayerConstants` damage rate, `Player.tickAfflictions`, `PlayerTreatmentSystem` cure |
