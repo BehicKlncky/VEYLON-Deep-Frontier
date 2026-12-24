@@ -7,8 +7,8 @@ Resume at the first milestone below that is not complete.
 | Milestone | Status | Commits |
 | --- | --- | --- |
 | 01 Retirement audit and plan | Complete (documentation only) | `6fb68a2` |
-| 02 One wilderness generator | Complete | `a0b6244`, `cb81cbb`, `4007e02`, `b77012d`, `5c28eed`, `e1cbfd9`, `cf9629b`, the records commit |
-| 03 One city generator | Not started | |
+| 02 One wilderness generator | Complete | `a0b6244`, `cb81cbb`, `4007e02`, `b77012d`, `5c28eed`, `e1cbfd9`, `cf9629b`, `dddc5c3` |
+| 03 One city generator | Complete | `1ffe8d0` to `b3b4444` (66 commits, listed in its section), the records commit |
 | 04 World kinds and generation pins | Not started | |
 | 05 QA tooling out of the shipped game | Not started | |
 | 06 Smooth travel and faster saves | Not started | |
@@ -424,7 +424,7 @@ on a measured path changed but removed conditions and one lookup) and the packag
 | `5c28eed` | refactor(world): collapse the deep-frontier gates only the wilderness passed |
 | `e1cbfd9` | docs(save): describe save epoch 2 and the guard's loadable input |
 | `cf9629b` | docs(world): describe the wilderness as the only generator before the cities |
-| the records commit | docs(roadmap): record milestone 02 of 0.9.2 |
+| `dddc5c3` | docs(roadmap): record milestone 02 of 0.9.2 |
 
 No commit carries a co-author line. At the owner's request they are pushed to `origin/main`.
 
@@ -443,3 +443,298 @@ No commit carries a co-author line. At the owner's request they are pushed to `o
 the direct generator-20 pins of D-13, with the values in milestone 01's section, in a commit of
 their own; then move the test arenas to the city newest first (D-14). Through 03 the guard's
 `generation.*`, `enums` and `layout.*` keep the values above; only `loadable` may move.
+
+## Milestone 03 — One city generator
+
+**Status:** complete on 2026-12-24. **Base:** `main` at `dddc5c3`, milestone 02's records commit,
+equal to the remote `main`. The work was done on 2026-11-28 (the pins and the tests, pushed up to
+`b24a1ba`), 2026-12-07 (the collapse) and 2026-12-24 (the constants, the leftovers, the texts and
+this record).
+
+### What was done
+
+The steps of DESIGN §6 for 03, in its order.
+
+1. **Pins first** (D-13; `1ffe8d0`). One test checks all sixteen fingerprint kinds of generator 20
+   for the three pinned seeds against the values milestone 01 measured on 0.9.1.
+2. **The tests play the city** (D-14; `7ebb2af` to `21a5613`). The nine arenas moved newest first,
+   one commit each; then the QA scene tests, the save tests, the generation tests and the gameplay
+   tests. An expectation the city's later layers change was re-derived from the city and is named in
+   its commit; a test whose subject was an older generator, or the difference between two, was
+   deleted. `b24a1ba` retires the pins of generators 4–19, which nothing builds any more.
+3. **One city** (`2accaaa`). `World` accepts generator 20 alone among the cities and refuses 4–19
+   like any unknown number, so `loadable` moved to `loadable 3 20(17/7/4)`.
+4. **The predicates** (D-07; `3141472`). The fourteen `UrbanWorldState.hasX()` and their 127 call
+   sites are gone: the city keeps its branch and the wilderness its own.
+5. **The revisions** (D-08 to D-10; `3753661`, `ce3fdfe`, `1f39825`, `2c7b1ce`). Loot, containers
+   and the starter roll content 4 only; buildings come from `BuildingPlanner.planRoutes` and regions
+   from `CityPlanner.planDistricts` only; encounters come from one catalogue. The numbers that are
+   hash inputs are the named constants of `UrbanDomains`; the template numbers 1–5 and 7 remain as
+   plan data and layout 17, content 4, codec 2, catalogue 6 and `urban.refuges` version 2 as save
+   bytes.
+6. **The constants** (`c323d26`). `GEN_URBAN` to `GEN_URBAN_MISSIONS`, `DEVELOPMENT_GENERATOR` and
+   `UrbanPlaceholderTerrain` are gone, and `urban-dev` is an alias of the city (D-15).
+7. **The texts** (`72b4b0f` to `555d4f5`). Refusals and diagnostics name the city where they named a
+   layout or a generator number (fourteen message strings), the comments of 149 source files
+   describe one city, and 65 test files lost the old generators' names from their tests and
+   messages. ARCHITECTURE and DEVELOPING describe one city, and the urban records and HUD_VALIDATION
+   open with a note that the retired generators and revisions in them are history.
+8. **What the retirement left dead** (`3c909c7` to `341b841`). An audit of the finished collapse
+   listed 29 items: members nobody calls, conditions with one answer, parameters with one value and
+   rolls whose result was always overwritten. Twenty-six went, those already dead in 0.9.1 in
+   commits of their own that say so, and the other three needed nothing. A second pass over the
+   result took what those removals had orphaned in turn. The crafting screen reads one recipe list
+   instead of five, the starter block is planned in one step, and the city's sections are written
+   without being asked for.
+9. **Checks the retarget had lost** (`a8ec371`, `ddfaa7f`). See the findings.
+
+### Where this differs from the plan
+
+- **The content lifecycle stays**, against DESIGN §5.6, which said that it guards nothing.
+  `3753661` first removed it and 31 save and load tests failed: until `urban.meta` is read,
+  `contentRevisionResolved` keeps the container ledger from claiming the blocks a load restores and
+  the encounter and site directors from acting on a half-read city. §5.6 now says so.
+- **Three hash uses went**, against §5.6's table, which listed them as inputs to keep. Their rolls
+  never reached a city block: `EncounterAnchors.selected` stood beside a rule that already answers
+  for the starter's neighbours, and `planDistrict`'s variant and basement rolls were overwritten.
+  The numbers themselves stay with their other users.
+- **`DistrictPlan.layoutRevision`** is gone; §5.6 allowed that once nothing read it.
+
+### Identity (D-12)
+
+The guard's inputs, by their first eight hex digits; every full value is in
+`SaveEpochGuardTest.RECORDED`:
+
+| Input | After 02 | `2accaaa` and every revision after it |
+| --- | --- | --- |
+| `enums` | `b2c78dd0` | `b2c78dd0` |
+| `generation.city` | `6eb9e20c` | `6eb9e20c` |
+| `generation.wilderness` | `0d671ebd` | `0d671ebd` |
+| `layout.city` | `d92581c6` | `d92581c6` |
+| `layout.wilderness` | `2aa9698e` | `2aa9698e` |
+| `loadable` | `15958036` | `45da348e` |
+
+`generation.*`, `enums` and `layout.*` are D-12's values throughout, so a new city, a new wilderness
+and their saves are byte for byte 0.9.1's; only the list of generators a load accepts moved. The
+sixteen direct pins of the city and the two of the wilderness (`WorldGeneratorFingerprintTest`), the
+mesher's fingerprints and the determinism tests pass unchanged on every built revision.
+
+**A wider comparison** than the pins ran 0.9.1's classes (`2f78150`) beside this milestone's last
+code revision, `341b841`, with one program (`build/v092-m03c/diff/GeneratedWorlds.java`) that
+digests what each generates. For the seeds 20260731, −4242, 7 and 991 it covered the 49 regions
+round the spawn: 15,968 buildings with every fixture, the first roll of each of their 319,197
+containers, 3,011 encounter anchors, 282 survivor sites with their compounds, 769 wrecks, the growth
+sites, routes and district surfaces, and 1,808 generated chunks a seed (blocks, heights and
+moisture); then 1,280 chunks of the wilderness for each seed. Every digest is equal.
+
+### Native evidence
+
+Seed 20260731, 1280 × 720, on the owner's host; each run in its own data directory
+`build/qa/v092-m03-<phase>-<part>` (`build/v092-m03c/native.sh`; summary in
+`build/v092-m03c/native-summary.txt`). The 0.9.1 side ran from the `v0.9.1` worktree
+(`build/v092-m02-v091`, `2f78150`), this side from a revision with the tree of `c323d26`,
+before the leftovers and the texts. `route` is the default-path frontend route in two launches
+(`VEYLON_FRONTEND=route`, then `route-load`), `missions` the urban mission tour
+(`VEYLON_SCENE=urban_missions`, Survival).
+
+| Run | 0.9.1 | This side | This side again (control) | 0.9.1 again |
+| --- | --- | --- | --- | --- |
+| Route, Survival | 33 + 15 s | 23 + 13 s | 24 + 12 s | 23 + 12 s |
+| Route, Creative | 22 + 11 s | 23 + 14 s | 22 + 11 s | — |
+| Mission tour | 132 s | 134 s | 136 s | 138 s |
+
+Every run exited 0, printed `pass=true` and `glGetError=0`, and wrote its captures (15 and 7 for the
+route's launches, 15 for the tour). The tour's planned line, which names every place, person and
+part of the relay's missions, is the same text on both revisions.
+
+The captures, compared pixel by pixel (pixels that differ by more than 8 of 255 in a channel): the
+title, NEW FRONTIER with the city and with the wilderness, the slot picker and the loading card are
+identical. The captures of a world in play differ by timing, and as much between two runs of 0.9.1
+as between 0.9.1 and this side:
+
+| Capture | 0.9.1 against itself | This side against the nearer 0.9.1 run |
+| --- | ---: | ---: |
+| Route: the refuge / the search | 1.7 % / 0.02 % | 0.4 % / 0.06 % |
+| Route: the map / after the save | 1.6 % / 11.8 % | 0.3 % / 1.7 % |
+| Route: the death card (falling camera) | 50.7 % | 6.8 % |
+| Tour: the people below / the warden's codes | 23.9 % / 18.7 % | 4.8 % / 1.3 % |
+| Tour: the other thirteen captures | 0.0–1.6 % | 0.0–1.3 % |
+
+What moves is animation and the camera of a walk timed by frames: weather, breathing people, swaying
+plants and a step more or less. The binding proof of identical generation is the guard, the pins and
+the comparison above.
+
+**The last code revision, `341b841`,** ran the routes and the tour again after steps 7 to 9, and
+with them the scenes whose staging those steps changed (`build/v092-m03c/native-final.sh`; data
+directories `build/qa/v092-m03-final-<part>`, summary in `build/v092-m03c/native-final.txt`). Every
+launch exited 0 with `pass=true`, `glGetError=0` and no KHR_debug error:
+
+| Run | Time | What it shows |
+| --- | --- | --- |
+| Route, Survival / Creative | 21 + 10 s / 19 + 10 s | 15 and 7 captures each: title, new city, refuge, save, death and F9, then a load in a second launch |
+| Mission tour | 127 s | 15 captures; its planned line is 0.9.1's |
+| `urban_loot` | 17 s | 5 captures; a kitchen is searched, and taking from an owned cupboard costs reputation |
+| `urban_infected_street`, `urban_infected_apartment` | 20 s each | 6 captures each; the dead stay dead over a save |
+| `urban_navigation` | 87 s | 7 captures; the pursuer reaches both floors and gives up when it loses its target |
+| `urban_slice` | 177 s | 16 captures; six searches, one fight, a barred door, a craft, a load and three revisits in 278 game minutes |
+
+The title, NEW FRONTIER with both worlds, the slot picker and the loading card of a new world are
+again identical to 0.9.1's, pixel by pixel. The captures of a world in play stay within what two
+runs of one revision differ by: the death card 48.8 %, a flying camera 25.6 % (23.0 % between two
+runs of this side), every other capture of the routes and, against the nearer run, of the tour at
+most 7.8 %.
+
+### Findings
+
+- **B20, a QA scene that could not pass on the city** (DESIGN §9; `f946ca7`). `urban_loot`,
+  documented as a scene of the default city, took one item from slot 0 of the first cupboard; the
+  city's content leaves some cupboards empty and slot 0 free. Moving the tests' loot fixture showed
+  it.
+- **B21, a diagnostic that allowed too much** (DESIGN §9; `3748bf1`). `CityPlanDiagnostics` accepted
+  two open superblocks in every region where three districts plan one.
+- **The retarget lost checks.** The suites before and after it were compared by assertion and by
+  coverage, and nine rules of the city that only a pinned digest or nothing still covered came back
+  as tests: where a survivor without a usable home wakes, the walkable street network round the
+  spawn, the solid fill below the streets, the guards of clinics and security posts, a flat's
+  furnishing bounds, the pry tools of the starter block, what a conversation refuses, and what the
+  wilderness answers when city furniture stands in it or the HUD asks for a mission. The last two
+  had been proven only by worlds of the retired generators.
+- **Racks in the floor drawing.** `BuildingPlanDiagnostics` drew a warehouse's racks as empty floor
+  between `ce3fdfe` and `80c52ed`, because it asked for template 5, which no finished building
+  carries. The drawing is a diagnostic; no player sees it.
+- **Printed texts that changed:** the refusals and diagnostics of step 7, and the plan report, which
+  no longer prints `layout=9`. No player reads any of them in play; a refused save names the city
+  now.
+
+### Changed paths
+
+- Production (186 files, +1,432 −2,507): 67 files of `world/urban`, then the save sections (16),
+  `settlement` (11), `ui` and `ai` (8 each), `entity` (7), `world` (5) and the root package's
+  systems and QA scenes. New: `world/urban/UrbanDomains.java`; deleted:
+  `world/urban/UrbanPlaceholderTerrain.java`. Production went from 107,300 lines at 02 to 106,225.
+- Tests (144 files, +1,591 −2,703). New: `WildernessFurnitureTest`; deleted:
+  `save/UrbanCivicSaveTest`. The number of `@Test` methods went from 1,706 to 1,657.
+- `build.gradle` (the performance task's comment).
+- Documents: `docs/ARCHITECTURE.md`, `docs/DEVELOPING.md`, `docs/graphics/HUD_VALIDATION.md`, the
+  urban records' `BUILDING_PLANS`, `DECISIONS` and `DESIGN`, the save skill, this file and the 0.9.2
+  DESIGN.
+- Ignored by Git: the evidence and scripts in `build/v092-m03/`, `build/v092-m03b/`,
+  `build/v092-m03c/` and `build/v092-tools/`, the data directories `build/qa/v092-m03-*`, the
+  worktrees named `build/v092-m0*` and the pack's status line for 03.
+
+### Validation
+
+In Git Bash with `JAVA_HOME` set to `build/tools/jdk25/jdk-25.0.4.1+1`; every row ran on the
+revision it names. "Focused" is `build/v092-tools/jtest.sh`, which compiles a checkout with javac
+and runs the named classes with JUnit; each commit's message names its own checks.
+
+| Revision | Check | Result |
+| --- | --- | --- |
+| `7ebb2af` to `b24a1ba` | the classes each commit moves, and after the last retarget `./gradlew.bat build --console=plain` | passed as each message says; BUILD SUCCESSFUL in 4m 31s |
+| `2accaaa` | `./gradlew.bat build --console=plain` | BUILD SUCCESSFUL in 5m 34s |
+| `3141472` | the same build | BUILD SUCCESSFUL in 5m 37s |
+| `3753661` | the same build | BUILD SUCCESSFUL in 5m 7s: 2,467 tests in 344 classes, 2 skipped (both need symbolic links, which this host refuses) |
+| `ce3fdfe`, `1f39825`, `2c7b1ce`, `c323d26` | the same build on each | BUILD SUCCESSFUL in 6m 6s, 5m 13s, 4m 46s and 5m 34s: 2,463 tests in 344 classes, 2 skipped as above |
+| the texts (`72b4b0f` to `555d4f5`) | a comparison of the Java tokens before and after: the 149 files of `57de4e9` differ in comments only, the 65 test files in names, messages and labels only; focused on 7 and 70 classes (the save package, every QA scene test, the planners, the guard and the pins) | 25 and 285 tests passed |
+| the leftovers and the restored tests (`3c909c7` to `341b841`) | focused on each commit, always with `SaveEpochGuardTest`, `WorldGeneratorFingerprintTest`, `ChunkMesherFingerprintTest` and `WorldSeedDeterminismTest`; the first eighteen compiled one by one again in a second pass that read every diff | passed; the numbers are in the messages |
+| `341b841` | `./gradlew.bat build --console=plain` | BUILD SUCCESSFUL in 5m 45s: 2,474 tests in 345 classes, 2 skipped as above; Javadoc and doclint passed |
+| `341b841` | `build/v092-m03c/diff/compare.sh`, the comparison with 0.9.1 above | 8 worlds equal |
+| `b3b4444` | every relative link and anchor of the repository's Markdown files; `git diff --check` | 256 checked, 0 broken; clean |
+
+Between 02 and this revision 138 test methods went by name (the tests of the retired generators and
+of their differences, and renames) and 89 came. A first full build before the last code revision
+failed one test: a restored check called a mission event in the wilderness that another commit had
+just freed of a guard no caller needs; the call went from the test. After the code, `graphify update
+. --no-cluster` and `graphify cluster-only . --no-viz --no-label` rebuilt the graph: 13,001 nodes,
+54,501 edges. Not run: the performance tasks, which 06 measures on both sides, and the packaged
+builds (05 and 08).
+
+### Commits
+
+| Commit | Subject |
+| --- | --- |
+| `1ffe8d0` | test(world): pin every fingerprint of the city directly |
+| `7ebb2af` | test(urban): build the utility arena on the city |
+| `77b8be3` | test(urban): build the refuge arena on the city |
+| `def2992` | test(urban): build the compound arena on the city |
+| `05d31a6` | test(urban): build the survivor arena on the city |
+| `016ff63` | test(urban): build the ecology arena on the city |
+| `cdc86f7` | test(urban): build the encounter arena and the slice run on the city |
+| `f946ca7` | fix(qa): take loot from what the city's cupboards really hold |
+| `2d20898` | test(urban): build the loot fixture on the city |
+| `943aa7f` | test(urban): build the fixture arena on the city |
+| `26d1df7` | test(qa): play the city's scenes on the city and refuse the wilderness |
+| `468eb78` | test(save): prove the city's sections on the city alone |
+| `849b7e4` | test(world): generate the city in the generation tests |
+| `21a5613` | test(urban): play the gameplay tests in the city |
+| `b24a1ba` | test(world): retire the fingerprint pins of generators 4-19 |
+| `2accaaa` | refactor(world): build generator 20 as the only city |
+| `3141472` | refactor(urban): collapse the city's layout predicates |
+| `3753661` | refactor(urban): roll only the city's content revision |
+| `ce3fdfe` | refactor(urban): plan buildings and regions only as the city does |
+| `1f39825` | refactor(urban): plan encounters only by the city's catalogue |
+| `2c7b1ce` | refactor(urban): name the city's hash inputs as fixed domains |
+| `c323d26` | refactor(world): remove the retired city generators |
+| `72b4b0f` | refactor(urban): name the city in refusals and diagnostics |
+| `57de4e9` | docs(urban): describe one city in the source comments |
+| `ae47e52` | test(urban): name the tests after the city they play |
+| `ff9dcd7` | docs(architecture): describe the one city |
+| `637fa0d` | docs(developing): drop the retired generators from the guides |
+| `555d4f5` | docs(urban): mark the retired generators as history |
+| `3c909c7` | refactor(urban): drop constants and a field nothing reads |
+| `cbeeb0b` | refactor(urban): plan the starter block in one step |
+| `5a6fc07` | refactor(urban): plan routes and budgets only with compound claims |
+| `80c52ed` | refactor(urban): record the city's one template, content and catalogue |
+| `fee542c` | refactor(urban): let the street lattice name its own hash domain |
+| `e80349f` | refactor(urban): decide a planned surface's block in one place |
+| `4a5fe26` | refactor(urban): remove city code that was dead before 0.9.2 |
+| `df24ae3` | refactor(urban): name two city conditions for what they mean now |
+| `3748bf1` | fix(urban): check each district's own limit of open superblocks |
+| `48c37b3` | refactor(ui): remove city texts and markers that cannot show |
+| `45494ea` | refactor(save): write the city's sections without asking for each |
+| `1ec11fb` | refactor(crafting): keep one recipe list for the city |
+| `cf1097a` | test(urban): drop generator arguments that are always the city |
+| `48dd270` | refactor(entity): remove members that were already unused before 0.9.2 |
+| `25d0702` | refactor(urban): name the city spawn for the refuge it uses |
+| `624356a` | refactor(qa): refuse the wilderness once for the apartment scenes |
+| `c867256` | docs(urban): set two stranded comments right |
+| `2500b78` | docs(save): describe what today's readers do with a save |
+| `a8ec371` | test(urban): restore the city checks the retarget dropped |
+| `ddfaa7f` | test(world): cover what the wilderness answers for city things |
+| `7cb2412` | refactor: drop imports nothing uses |
+| `fede658` | fix(urban): skip the starter threat search for the shop and refuge |
+| `d05467d` | refactor(urban): drop city checks where the city is certain |
+| `14bc5a6` | refactor(urban): ask about the starter block only where it can occur |
+| `f5c4e88` | refactor(urban): remove two parameters no code reads |
+| `0dab8f6` | refactor(urban): lay a canal's lower water once |
+| `d1d7131` | docs(urban): name the passes that replace a surface's block |
+| `8a726b1` | docs(urban): say that a load only checks the content revision |
+| `a48f38c` | refactor(save): write discoveries and visits without asking |
+| `3a88f63` | test(save): name the withered Veilmaw's tombstone for what it is |
+| `4e527e7` | refactor(qa): pick the slice's apartment by one question |
+| `b686c10` | refactor(qa): stop asking three staged scenes for the city |
+| `becaf93` | refactor(urban): drop city tests where a city is proven |
+| `9aca689` | refactor(ai): plan a Breacher's route without asking for a city |
+| `2631a07` | test(world): drop two leftovers of the generator loops |
+| `f50d2c9` | test(urban): start city sessions through the arena's short form |
+| `341b841` | refactor(urban): remove unread leftovers older than 0.9.2 |
+| `b3b4444` | docs(urban): state the slice's apartment and the census bounds as they are |
+| the records commit | docs(roadmap): record milestone 03 of 0.9.2 |
+
+No commit carries a co-author line. At the owner's request they are pushed to `origin/main`.
+
+### Limitations and pending gates
+
+- **Q-01 is still open** (DESIGN §11): a build of `main` refuses 0.9.1's saves.
+- The side-by-side runs with 0.9.1 were made before steps 7 to 9. The last code revision ran the
+  same routes and tour again and passed the comparison of what the two versions generate.
+- DESIGN's inventory keeps its source line numbers of `2f78150`; the code they name is gone or
+  moved.
+- About seventy unread members outside the city code, older than 0.9.2, were seen and left alone:
+  removing them is not part of the retirement.
+
+### Next: milestone 04
+
+04 gives the two worlds a kind instead of a generator number and turns the pins into current-version
+regression pins (DESIGN §6). 04 must record this records commit's hash in the table above.
+`generation.*`, `enums` and `layout.*` stay at the values above; only `loadable` may move.

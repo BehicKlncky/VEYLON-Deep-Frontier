@@ -46,7 +46,7 @@ them. D-06 onward are this release's own.
 | D-06 | **The audit's actions.** Every item of §5 gets one action. *Delete*: only worlds of a retired generator reach it. *Collapse*: the branch new worlds take stays and its condition goes. *Keep*: new worlds need it as it is. A test is *deleted* when its subject is gone, *retargeted* to the city or the wilderness when what it proves still holds there, or *kept*. A collapse keeps the surviving branch's text as close to its current form as it can, so a review sees that nothing else moved. | 01 |
 | D-07 | **What a gate collapses to.** Every city predicate (`UrbanWorldState.hasX()`) is true for the one city. `urban != null && urban.hasX()` therefore becomes `urban != null`, and `urban.hasX()` where the world is known to be a city becomes true; the city keeps its branch and the wilderness keeps its own. The wilderness gates `World.hasDeepFrontier` and `World.hasCaveIdentities` are true for generator 3 and false for the city, so they collapse to "not a city", never to true: `World.settlementForRegion`, `World.isBasaltFumarole`, `EntityManager`'s basalt spawn rule and the smoke's fortress approach also run in a city and must keep answering there as they do now. Inside `WorldGenerator`, `deep()` and `caveIdentities()` are reached only after `generate` has returned for a city, so there they collapse to true. | 02, 03 |
 | D-08 | **Revision numbers that are hash inputs keep their values.** Many revision constants select nothing: they are the second argument of `UrbanHash` and so decide what the city is (§5.6). The street lattice hashes with layout 2; districts, overlays and the threat budget with 9; transit and routes with 10; ecology with 11; survivor sites with 12; compounds with 13; wrecks and salvage with 14; the relay with 16; building variants and basements with template 2; the civic and district catalogues with 5 and 6; loot with content 4; and two encounter rolls with the literals 1 and 2. 03 keeps every one of these numbers, renamed for what it is, a fixed hash domain of the one city, and never again as a revision. Changing one would regenerate every city. | 03 |
-| D-09 | **Plan data that names a template stays.** `BuildingPlan.templateRevision` (4 for walk-ups and the starter block, 5 for commercial and civic families, 7 for buildings planned with routes and for transit stations) and the template names are hashed by `BuildingPlanDiagnostics.fingerprint`, which the plan pins and the epoch guard read, and `AccessibilityValidator` branches on them. In the one city they tell kinds of plan apart, not versions. 03 keeps their values; renaming the field is fine as long as every fingerprint stays equal. | 03 |
+| D-09 | **Plan data that names a template stays.** `BuildingPlan.templateRevision` (4 for walk-ups and the starter block, 5 for commercial and civic families, 7 for buildings planned with routes and for transit stations) and the template names are hashed by `BuildingPlanDiagnostics.fingerprint`, which the plan pins and the epoch guard read, and `AccessibilityValidator` branches on them. In the one city they tell kinds of plan apart, not versions. 03 keeps their values; renaming the field is fine as long as every fingerprint stays equal. **Corrected in 03:** 5 is a stage, not a kind. A commercial or civic building carries it only until its routes are laid over it, so a finished building of the city is a 4 (the starter superblock) or a 7 (every other building and the transit stations). | 03 |
 | D-10 | **Save bytes that name a revision stay.** A city save writes layout 17 and content 4 in `urban.meta`, content 4 in `urban.containers`, codec 2 and catalogue 6 in `urban.population`, and version 2 of `urban.refuges`. They stay in the file as constants, and the readers accept only those values. Removing a field would change the save layout, which D-12 forbids in 02–04. Stored enums keep every constant. | 03 |
 | D-11 | **The epoch.** `SaveEpochGuardTest` digests, inside both of its generation inputs, the generators a load accepts and the layout, template and content revision of each city (`loadableGenerators`), and epoch 1's digest has shipped. Retiring generators 1 and 2 in 02 therefore changes a released input, and under 0.9.1's D-17 that needs a new epoch. **Default:** 02 raises `SaveHeader.EPOCH` to 2 and records epoch 2's inputs; 03 and 04 re-record only what D-12 lets change; 0.9.2 then refuses 0.9.1's saves as older, which O1 allows, and 08 says so in the release notes. **The alternative is the owner's** (Q-01): no run of the shipped 0.9.1 can make a world of any generator but 3 or 20 (§5.1), so 0.9.2 would still open every save a 0.9.1 player can have. Keeping epoch 1 needs the guard to accept loadable generators that are a subset of epoch 1's recorded line containing both world kinds, instead of equal to it. That weakens a released check, so it is not done without the owner. | 02, 08 |
 | D-12 | **What proves identity at each step.** (1) The guard: 02 moves the loadable line into an input of its own (`loadable`), so that `generation.city` and `generation.wilderness` digest only what the two generators make. From then on they must equal `6eb9e20cc2c825216b3daede0990e341857f3028599bc99954a5fb34a5338da8` and `0d671ebdb5a76c49210e4e89f1133886612cee2134f138153560d810a7f76eb0`, which 0.9.1's tree gives for the same text without that line, and `enums`, `layout.city` and `layout.wilderness` must keep their recorded values (`b2c78dd0…`, `d92581c6…`, `2aa9698e…`; the epoch's bytes are masked). Only `loadable` and the epoch may change in 02–04. (2) `WorldGeneratorFingerprintTest`'s generator-3 pins (terrain and column queries) and the generator-20 pins of D-13. (3) `ChunkMesherFingerprintTest`, which meshes generator 20. (4) The determinism and chunk-order tests of both worlds (`WorldSeedDeterminismTest`, the urban generation tests' chunk-order cases, `DeepCaveGenTest`'s order cases once retargeted). A step that moves any of them is a bug, not a simplification. | 02–04 |
@@ -214,6 +214,14 @@ Every revision number plays one or more of four parts, and each part has its own
 | 14 | `LAYOUT_REFUGES` | `VehicleSites`, `SalvageTable` |
 | 16 | `LAYOUT_MISSIONS` | `RelaySites` |
 
+**After 03** these numbers are the constants of `UrbanDomains`, and three of the uses above are gone,
+because their rolls never reached a city block (`refactor(urban): plan the starter block in one
+step`): `EncounterAnchors.selected` was asked only for the starter's neighbours, beside a rule that
+already returns the threatened one; and `planDistrict` planned only the starter superblock, whose
+variant and basement rolls were overwritten with an intact building over its basement. Domain 1
+stays with `UrbanEncounterDirector` and domain 2 with `DistrictCatalogue`'s walk-up variant and the
+street lattice.
+
 **The current city composes several revisions.** Its buildings come from
 `BuildingPlanner.planRoutes` (template 7), which plans the starter block and the refuge through
 `planDistrict` (template 6) and every other parcel on a template-4 or template-5 base. A template-4
@@ -231,6 +239,13 @@ guards nothing. 03 fixes the content at construction and removes the lifecycle a
 references; `urban.meta` still checks the stored value. This is borderline only because it
 changes when a load may read the content: before, never until `urban.meta` was read; after,
 always the same 4.
+
+**Corrected in 03: the lifecycle stays** (`3753661`). It guards a load, not a choice between
+revisions: `world.fixtures` and other block state are restored before `urban.meta` is read, and until
+then the unresolved revision keeps the container ledger from claiming the restored cells and the
+encounter and site directors from acting on a half-read city. The first attempt removed it, and 31
+save and load tests failed. The content is one constant now, so `resolveContentRevision` takes no
+number; `UrbanMetaSection` checks the stored one before it calls it.
 
 ### 5.7 Save code that names generators or revisions
 
@@ -392,8 +407,8 @@ follow [the shared workflow](../../COMMIT_WORKFLOW.md); a step may be several co
    state. From here every predicate is true for every city.
 4. Collapse the predicates from `hasEconomy` inward (§5.4, §5.5), deleting each false branch.
 5. Collapse the revisions (§5.6): selectors to their current branch; hash inputs renamed as fixed
-   domains with their numbers; plan data kept; the content lifecycle removed; save bytes kept as
-   constants (§5.7). Then delete `UrbanRevision`'s selector API, `UrbanPlaceholderTerrain`,
+   domains with their numbers; plan data kept; the content lifecycle removed (03 kept it, see
+   §5.6); save bytes kept as constants (§5.7). Then delete `UrbanRevision`'s selector API, `UrbanPlaceholderTerrain`,
    `CityPlanner.plan` and `planStarter`, the older `BuildingPlanner` entry points, the content-1
    to content-3 tables and codec 1 of `urban.population`, and version 1 of `urban.refuges`.
 6. Remove `GEN_URBAN` … `GEN_URBAN_MISSIONS` and `DEVELOPMENT_GENERATOR`; `urban-dev` becomes an
@@ -483,7 +498,9 @@ Numbers continue 0.9.1's ledger, so that an id names one defect across releases.
 
 | Id | Defect | Evidence | Owner |
 | --- | --- | --- | --- |
-| B19 | Comments in `World` still describe save compatibility that 0.9.1 removed: generator 2 "retained for existing v3 saves" (`world/World.java:34`), "legacy (v2) saves always load as `GEN_LEGACY`" (`:137`), and keg attribution kept in "the optional extension" so that "older v3 saves default safely" (`:178-182`); `UrbanWorldState`'s class comment still names `urban.meta`'s "absent default" (`world/urban/UrbanWorldState.java:18`), which 0.9.1 D-18 removed. | Source; 0.9.1 D-16 to D-18. Found by this audit. | 02 (`World`: fixed in `b77012d`), 03 (`UrbanWorldState`) |
+| B19 | Comments in `World` still describe save compatibility that 0.9.1 removed: generator 2 "retained for existing v3 saves" (`world/World.java:34`), "legacy (v2) saves always load as `GEN_LEGACY`" (`:137`), and keg attribution kept in "the optional extension" so that "older v3 saves default safely" (`:178-182`); `UrbanWorldState`'s class comment still names `urban.meta`'s "absent default" (`world/urban/UrbanWorldState.java:18`), which 0.9.1 D-18 removed. | Source; 0.9.1 D-16 to D-18. Found by this audit. | Fixed: 02 (`World`, `b77012d`), 03 (`UrbanWorldState`, `3141472`) |
+| B20 | The QA scene `urban_loot`, documented as a scene of the default city, stopped with "owned cupboard transfer failed" there: it took one item from slot 0 of the first kitchen cupboard, but the city's content revision rolls some cupboards empty and puts an item at its roll's index. QA tooling only; no player reaches it. | Thrown at 9 s on seed 20260731 before the fix, `pass=true` after it. Found when the tests' loot fixture moved to the city. | Fixed: 03 (`f946ca7`) |
+| B21 | `CityPlanDiagnostics` let every region open two superblocks, although the planner opens at most one in the residential, commercial and quarantine districts, so a second one there would have passed the check unnoticed. A diagnostic only: no planned region breaks the stricter limit. | Source; a new test puts each district one over its own limit. Found by 03's dead-code audit. | Fixed: 03 (`3748bf1`) |
 
 The audit found no behavioural defect. The pack's own errors (D-16, §10) are not defects of the
 game.
