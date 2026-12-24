@@ -141,6 +141,8 @@ final class AutomatedRunDriver {
         // Milestone 05: no scene, capture, route or smoke run autosaves unless VEYLON_AUTOSAVE=on asks.
         // Decided before any scene stages, since a scene may need to know.
         game.saves.autosave().startSession(session.automated(), System.getenv("VEYLON_AUTOSAVE"));
+        // The playtest journal follows the same rule with VEYLON_JOURNAL: a smoke may run beside a player's saves.
+        game.saves.playtest().startSession(session.automated(), System.getenv("VEYLON_JOURNAL"));
         String selector = System.getenv("VEYLON_GENERATOR");
         WorldKind kind = configuredWorld(selector, AppPaths.isolatedFromPlayerData());
         game.frontend.newWorldKind = kind;

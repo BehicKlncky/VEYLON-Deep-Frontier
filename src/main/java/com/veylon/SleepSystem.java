@@ -150,6 +150,8 @@ final class SleepSystem {
             game.log(refuge.shutTight() ? "Your refuge is shut tight."
                     : "Your refuge: " + RefugeSystem.exposureLine(refuge.exposure(), refuge.light()) + ".");
         }
+        game.saves.playtest().slept(campBed, sleepQuality, refuge == null ? PlaytestFormat.Refuge.NONE
+                : refuge.shutTight() ? PlaytestFormat.Refuge.TIGHT : PlaytestFormat.Refuge.EXPOSED);
     }
 
     /** The quality the current sleep was scored at. */
@@ -215,6 +217,7 @@ final class SleepSystem {
 
     /** Escape: the sleeper gets up before the night is over. */
     void wakeEarly() {
+        game.saves.playtest().woke(PlaytestFormat.Woke.EARLY);
         game.sleeping = false;
         disturbAt = -1;
         game.log("You wake up early.");
@@ -223,6 +226,8 @@ final class SleepSystem {
 
     /** Every waking asks for an autosave (milestone 05), which waits until the moment is safe. */
     private void wake(boolean attacked, boolean burning, boolean disturbed) {
+        game.saves.playtest().woke(burning ? PlaytestFormat.Woke.FIRE : attacked ? PlaytestFormat.Woke.ATTACKED
+                : disturbed ? PlaytestFormat.Woke.DISTURBED : PlaytestFormat.Woke.RESTED);
         game.sleeping = false;
         disturbAt = -1;
         game.saves.autosave().request(Autosave.Trigger.WAKE);

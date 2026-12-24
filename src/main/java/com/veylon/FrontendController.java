@@ -321,7 +321,7 @@ final class FrontendController {
         boolean bound = game.saves.bound();
         switch (action) {
             case SAVE_AND_RETURN -> {
-                if (game.saves.saveActive()) {
+                if (game.saves.saveActive(PlaytestFormat.SaveTrigger.RETURN)) {
                     returnToTitle();
                     game.titleScreen.notice(SaveSession.savedLine(slot));
                 } else {

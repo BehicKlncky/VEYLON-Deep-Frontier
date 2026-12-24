@@ -138,7 +138,7 @@ final class HotkeyRouter {
     private void handleQuickSaveLoad() {
         int slot = game.saves.activeSlot();
         if (game.input.wasKeyPressed(GLFW_KEY_F5)) {
-            game.log(game.saves.saveActive() ? SaveSession.savedLine(slot) : SaveSession.saveFailedLine(slot));
+            game.log(game.saves.saveActive(PlaytestFormat.SaveTrigger.MANUAL) ? SaveSession.savedLine(slot) : SaveSession.saveFailedLine(slot));
         }
         if (game.input.wasKeyPressed(GLFW_KEY_F9)) {
             // A refused or failed load leaves the live world as it was; the log says why.

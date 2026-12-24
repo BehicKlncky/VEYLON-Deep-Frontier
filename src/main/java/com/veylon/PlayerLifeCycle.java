@@ -30,6 +30,7 @@ final class PlayerLifeCycle {
     void enterDeathIfDue() {
         var player = game.player;
         if (player.dead && !player.abilities.invulnerable() && game.appState == Game.AppState.PLAYING) {
+            game.saves.playtest().died();
             game.appState = Game.AppState.DEATH;
             game.deathTimer = 3f;
             watchingRemains = !game.fragments.spawnPlayerRemains(game, player).isEmpty();
@@ -153,5 +154,6 @@ final class PlayerLifeCycle {
             game.camera.yaw = yawAtDeath;
             game.camera.pitch = pitchAtDeath;
         }
+        game.saves.playtest().respawned();
     }
 }

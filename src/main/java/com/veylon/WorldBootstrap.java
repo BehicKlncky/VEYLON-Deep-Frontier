@@ -110,6 +110,7 @@ final class WorldBootstrap {
      * then starts as it would have at launch.
      */
     void releaseWorld() {
+        game.saves.playtest().end(PlaytestFormat.Ended.TITLE);
         resetSystems();
         clearPerWorldState();
         game.world = null;
@@ -123,6 +124,7 @@ final class WorldBootstrap {
      * runs before the new one is constructed rather than after.
      */
     private void resetForNewWorld(long seed) {
+        game.saves.playtest().end(PlaytestFormat.Ended.LOAD);
         resetSystems();
         reseedSimulation(seed);
     }

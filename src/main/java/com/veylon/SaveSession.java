@@ -93,26 +93,35 @@ public final class SaveSession {
         return saved;
     }
 
+    /** {@link #saveActive()} for one of the reasons the playtest journal names. */
+    boolean saveActive(PlaytestFormat.SaveTrigger trigger) {
+        long start = System.nanoTime();
+        boolean saved = saveActive();
+        playtest.saved(trigger, saved, (System.nanoTime() - start) / 1e6);
+        return saved;
+    }
+
     /** F9: opens the active slot over the live world, which a refused or failed load keeps. */
     LoadResult openActive() {
-        return opened(slots.open(game, active), active);
+        return opened(slots.open(game, active), active, PlaytestFormat.From.RELOAD);
     }
 
     /** LOAD FRONTIER: opens {@code slot}; once it has loaded, it is the active slot. */
     LoadResult load(int slot) {
-        return opened(slots.open(game, slot), slot);
+        return opened(slots.open(game, slot), slot, PlaytestFormat.From.LOAD);
     }
 
     /** Restores a damaged slot from one of its backups; once it has loaded, it is the active slot. */
     LoadResult restore(int slot, int generation) {
-        return opened(slots.restore(game, slot, generation), slot);
+        return opened(slots.restore(game, slot, generation), slot, PlaytestFormat.From.RESTORE);
     }
 
-    /** A loaded world belongs to the slot it came from. */
-    private LoadResult opened(LoadResult result, int slot) {
+    /** A loaded world belongs to the slot it came from, and its playtest session begins. */
+    private LoadResult opened(LoadResult result, int slot, PlaytestFormat.From from) {
         if (result.loaded()) {
             active = slot;
             bound = true;
+            playtest.start(from);
         }
         return result;
     }
@@ -125,7 +134,9 @@ public final class SaveSession {
      */
     boolean startIn(int slot) {
         activate(slot);
-        return saveActive();
+        boolean saved = saveActive();
+        playtest.start(PlaytestFormat.From.NEW); // saved or not, the world plays on
+        return saved;
     }
 
     /** F5's line after a save. */

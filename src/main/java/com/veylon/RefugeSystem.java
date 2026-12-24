@@ -194,11 +194,11 @@ final class RefugeSystem {
         UrbanIndoorQueries.Location here = locate(bed);
         UrbanRefuges.Claim claim = here == null ? null : refuges.claim(here.floor().id());
         if (!game.player.crouching) {
-            if (claim != null) { chooseBed(claim, bed); }
+            if (claim != null) { chooseBed(claim, bed, here.building().family()); }
             return false;
         }
         if (claim != null) {
-            giveUp(claim);
+            giveUp(claim, bed, here.building().family());
             return true;
         }
         String refusal = claimRefusal(bed);
@@ -211,10 +211,16 @@ final class RefugeSystem {
         game.log("You claim " + describe(made.floor) + " as a refuge (" + refuges.size() + " of "
                 + UrbanRefuges.MAX_CLAIMS + "). It is home now: you will wake here.");
         game.saves.autosave().request(Autosave.Trigger.CLAIM); // milestone 05: kept once it is safe
+        journal(PlaytestFormat.Claimed.CLAIMED, here.building().family(), made, bed);
         return true;
     }
 
-    private void chooseBed(UrbanRefuges.Claim claim, Vec3i bed) {
+    private void journal(PlaytestFormat.Claimed action, BuildingPlan.Family building, UrbanRefuges.Claim claim, Vec3i bed) {
+        game.saves.playtest().refuge(action, building, UrbanIds.floorIndex(claim.floor),
+                game.world.urban.refuges.size(), bed);
+    }
+
+    private void chooseBed(UrbanRefuges.Claim claim, Vec3i bed, BuildingPlan.Family building) {
         UrbanRefuges refuges = game.world.urban.refuges;
         Vec3i cell = sleepCell(bed);
         boolean wasHome = refuges.homeFloor() == claim.floor;
@@ -222,10 +228,11 @@ final class RefugeSystem {
         refuges.setHome(claim.floor);
         if (!wasHome) {
             game.log(capitalize(describe(claim.floor)) + " is home now: you will wake here.");
+            journal(PlaytestFormat.Claimed.HOME, building, claim, bed);
         }
     }
 
-    private void giveUp(UrbanRefuges.Claim claim) {
+    private void giveUp(UrbanRefuges.Claim claim, Vec3i bed, BuildingPlan.Family building) {
         double now = game.time.totalMinutes;
         if (pendingGiveUp != claim.floor || now > pendingUntil) {
             pendingGiveUp = claim.floor;
@@ -237,6 +244,7 @@ final class RefugeSystem {
         game.world.urban.refuges.remove(claim.floor);
         game.player.forgetPlace();
         game.log("You give up " + describe(claim.floor) + ". What you built and stored there stays.");
+        journal(PlaytestFormat.Claimed.RELEASED, building, claim, bed);
     }
 
     /** The HUD line for an aimed bed in a city, or null elsewhere. */

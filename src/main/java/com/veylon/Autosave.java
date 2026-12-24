@@ -281,7 +281,7 @@ public final class Autosave {
     private void write(Trigger due) {
         int slot = session.activeSlot();
         long start = System.nanoTime();
-        boolean ok = session.saveActive();
+        boolean ok = session.saveActive(PlaytestFormat.SaveTrigger.valueOf(due.name()));
         lastMillis = (System.nanoTime() - start) / 1e6;
         // Written or not, this autosave is spent: a failed one tries again after the next interval.
         saved();

@@ -58,6 +58,8 @@ final class CrateTransactionSystem {
      */
     private Vec3i openUrbanContainer;
     private UrbanContainers.Entry openEntry;
+    /** Where the open container's contents were rolled from; null for storage the player put down. */
+    private UrbanContainers.Planned openPlan;
     private float searchDuration;
     /** Discrete harm already received when the search began; over-time drains do not interrupt it. */
     private int searchHarm;
@@ -102,7 +104,7 @@ final class CrateTransactionSystem {
                 return false;
             }
             openEntry = entry;
-            var plan = entry.id > 0 ? UrbanContainers.planned(game.world,pos) : null;
+            var plan = openPlan = entry.id > 0 ? UrbanContainers.planned(game.world,pos) : null;
             containerTitle = (plan == null ? entry.block.displayName : useTitle(plan)).toUpperCase(java.util.Locale.ROOT);
             searchHarm = game.player.harmEvents;
             rummageCooldown = 0;
@@ -123,6 +125,8 @@ final class CrateTransactionSystem {
         game.uiMode = Game.UiMode.CRATE;
         openUrbanContainer = Fixtures.isUrbanContainer(game.world.getBlock(pos.x(), pos.y(), pos.z()))
                 ? pos : null;
+        game.saves.playtest().opened(game.world.getBlock(pos.x(), pos.y(), pos.z()),
+                game.world.changedBlocks.containsKey(pos), pos);
         return true;
     }
 
@@ -241,6 +245,7 @@ final class CrateTransactionSystem {
     /** Transient session target only; durable progress remains on the world entry. */
     void closeSearch() {
         openEntry = null;
+        openPlan = null;
         rummageCooldown = 0;
         searchDuration = 0;
         containerTitle = null;
@@ -262,9 +267,22 @@ final class CrateTransactionSystem {
                 openEntry.progress = 0;
                 openEntry.state = UrbanContainers.State.SEARCHED;
                 game.world.urban.containers.compact(game.world,openEntry);
+                journal(PlaytestFormat.How.SEARCHED, openEntry, openPlan);
             }
         }
         game.openCrate = openEntry.state.revealed() ? game.world.crateContents.get(openEntry.position) : null;
+    }
+
+    /**
+     * Tells the playtest journal that an unsearched container gave up its contents. A search ends
+     * once for each container of a world, and so does taking one apart before that.
+     */
+    private void journal(PlaytestFormat.How how, UrbanContainers.Entry entry, UrbanContainers.Planned plan) {
+        if (!game.saves.playtest().writing() || plan == null) { return; }
+        Vec3i p = entry.position;
+        Inventory held = game.world.crateContents.get(p);
+        game.saves.playtest().container(how, plan.table(), entry.block, plan.building().family(), entry.owner,
+                held != null && !held.isEmpty(), game.world.urban.districtAt(p.x(), p.z()), p);
     }
 
     boolean searching() { return openEntry != null && !openEntry.state.revealed(); }
@@ -291,6 +309,9 @@ final class CrateTransactionSystem {
 
     /** Hand salvage is one consequential action, including an empty owned cupboard. */
     void onContainerSalvaged(UrbanContainers.Entry entry) {
+        if (game.saves.playtest().writing() && entry.id > 0 && !entry.state.revealed()) {
+            journal(PlaytestFormat.How.SALVAGED, entry, UrbanContainers.planned(game.world, entry.position));
+        }
         if (entry.owner == UrbanContainers.Owner.SURVIVOR
                 && !game.settlementManager.urbanSites.onStorageWrecked(game, entry.ownerId)) {
             game.settlementManager.addReputation(game,HumanFaction.FREE_SETTLERS,-15,

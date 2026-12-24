@@ -7,11 +7,19 @@ public final class Main {
         System.out.println("VEYLON: Deep Frontier "
                 + (version == null ? "(development)" : "v" + version)
                 + " - starting...");
+        Game game = null;
         try {
-            new Game().run();
+            game = new Game();
+            game.run();
         } catch (Throwable t) {
             t.printStackTrace();
-            System.exit(1);
+            try {
+                if (game != null) {
+                    game.saves.playtest().crashed(t);
+                }
+            } finally {
+                System.exit(1);
+            }
         }
     }
 }

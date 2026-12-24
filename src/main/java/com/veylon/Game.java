@@ -376,6 +376,7 @@ public class Game implements SimulationScheduler.Ticks, World.BlockListener {
             countFrame(rawDt);
             automation.endFrame(now);
         }
+        saves.playtest().end(PlaytestFormat.Ended.QUIT);
         renderer.delete();
         ui.delete();
         audio.shutdown();
@@ -566,6 +567,7 @@ public class Game implements SimulationScheduler.Ticks, World.BlockListener {
         audio.update(dt);
 
         enterDeathIfDue();
+        saves.playtest().frame();
         saves.autosave().frame(dt); // after the frame's outcome, so it judges where the frame left the player
     }
 
