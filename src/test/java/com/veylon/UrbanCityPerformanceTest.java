@@ -71,21 +71,25 @@ class UrbanCityPerformanceTest {
     /** One frame at 60 fps, in milliseconds. */
     static final double FRAME_MS = 1000.0 / 60.0;
 
-    // ---- Targets of 0.9.2 milestone 06: NOT SET YET ---------------------------------------------
-    // Each is a bound its test asserts, wide open until the milestone's after-figures are taken on
-    // an idle host. Set them here; the tests need no other change.
+    // ---- Targets of 0.9.2 milestone 06 ----------------------------------------------------------
+    // They come from the 60 fps frame, and the planners of 0.9.1 miss every one of them. What the
+    // owner's idle host measured on both sides is in docs/PERFORMANCE_BENCHMARKS.md.
     /** Slow ticks over 8.33 ms on one leg, each tick at its fastest over the repetitions. */
-    static final int TARGET_SLOW_TICKS_OVER_HALF_A_FRAME = Integer.MAX_VALUE;
-    /** The same in the worst single repetition of the leg, which also counts a tick late only once. */
-    static final int TARGET_SLOW_TICKS_OVER_HALF_A_FRAME_IN_ONE_RUN = Integer.MAX_VALUE;
+    static final int TARGET_SLOW_TICKS_OVER_HALF_A_FRAME = 0;
+    /** The same in the worst single repetition of the leg: one, since the host may pause in a tick. */
+    static final int TARGET_SLOW_TICKS_OVER_HALF_A_FRAME_IN_ONE_RUN = 1;
     /** Whole buildings planned inside the slow ticks of one leg, in its worst repetition; no clock involved. */
-    static final long TARGET_BUILDINGS_PLANNED_IN_SLOW_TICKS = Long.MAX_VALUE;
-    /** Median milliseconds of a cold save after eight kilometres. */
-    static final double TARGET_COLD_SAVE_MS = Double.POSITIVE_INFINITY;
+    static final long TARGET_BUILDINGS_PLANNED_IN_SLOW_TICKS = 0;
+    /** Median milliseconds of a cold save after eight kilometres: one frame. */
+    static final double TARGET_COLD_SAVE_MS = FRAME_MS;
     /** Median cold save after eight kilometres over the median after one. */
-    static final double TARGET_COLD_SAVE_GROWTH = Double.POSITIVE_INFINITY;
-    /** Median load into a fresh game after eight kilometres over the median after one. */
-    static final double TARGET_LOAD_GROWTH = Double.POSITIVE_INFINITY;
+    static final double TARGET_COLD_SAVE_GROWTH = 1.5;
+    /**
+     * Median milliseconds of a load after eight kilometres, into a fresh game or with F9. It checks every
+     * place the save names against its plan, so it still grows with them; a quarter of a second keeps
+     * it short behind the loading card or after a key.
+     */
+    static final double TARGET_LOAD_MS = 250;
 
     // ------------------------------------------------------------------
     // 1. Startup
@@ -848,7 +852,7 @@ class UrbanCityPerformanceTest {
         g.saves.activate(1);
         Path save = slots.current(1);
         float x = g.player.pos.x, z = g.player.pos.z, speed = PlayerMovementSystem.FLY_FAST_SPEED;
-        Samples coldAtOne = null, loadAtOne = null, cold = null, load = null;
+        Samples coldAtOne = null, loadAtOne = null, cold = null, load = null, over = null;
         int placesAtOne = 0, places = 0, searched = 0;
         for (int km = 1; km <= 8; km++) {
             for (int f = 0; f < Math.round(1000f / speed / DT); f++) {
@@ -870,7 +874,8 @@ class UrbanCityPerformanceTest {
             }
             cold = new Samples();
             load = new Samples();
-            Samples warm = new Samples(), over = new Samples();
+            over = new Samples();
+            Samples warm = new Samples();
             PlanCounts coldPlans = null, warmPlans = null, loadPlans = null;
             for (int i = 0; i < 5; i++) {
                 g.world.urban.forgetPlans();
@@ -907,7 +912,8 @@ class UrbanCityPerformanceTest {
         assertTrue(places > placesAtOne, "the journey explores: " + placesAtOne + " places, then " + places);
         assertTrue(cold.pct(.5) <= TARGET_COLD_SAVE_MS, "cold save after eight kilometres: " + spread(cold));
         assertTrue(saveGrowth <= TARGET_COLD_SAVE_GROWTH, "cold saves grow with the city explored: x" + saveGrowth);
-        assertTrue(loadGrowth <= TARGET_LOAD_GROWTH, "loads grow with the city explored: x" + loadGrowth);
+        assertTrue(load.pct(.5) <= TARGET_LOAD_MS, "load after eight kilometres: " + spread(load));
+        assertTrue(over.pct(.5) <= TARGET_LOAD_MS, "F9 after eight kilometres: " + spread(over));
     }
 
     /** Saves into the active slot, adds its milliseconds to {@code into} and returns what it planned. */
