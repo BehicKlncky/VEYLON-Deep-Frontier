@@ -36,9 +36,11 @@ final class HeadlessCityFrame {
     }
 
     /**
-     * The frame's planning ahead of the traveller, after its chunks. Nothing plans ahead yet, so this
-     * is empty; the planner of 0.9.2 milestone 06 is to be called here and not in {@link #stream},
-     * so that the work it does ahead is told from what chunk generation still plans on demand.
+     * The frame's planning ahead of the traveller, after its chunks as in the game. Apart from
+     * {@link #stream}, so that the work it does ahead is told from what chunk generation still plans
+     * on demand.
      */
-    static void lookAhead(Game g) { }
+    static void lookAhead(Game g) {
+        g.streaming.lookAhead();
+    }
 }

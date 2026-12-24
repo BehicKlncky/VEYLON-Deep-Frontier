@@ -467,6 +467,36 @@ class RuntimeBoundsTest {
     }
 
     @Test
+    void whatIsPlannedAheadStaysInsideItsQueueAndTheCaches() {
+        Game game = new Game();
+        game.newWorld(20260731, true, WorldKind.CITY, com.veylon.entity.GameMode.SURVIVAL);
+        int chunks = game.world.loadedCount(), settlements = game.world.settlements.size();
+        long[] clock = {0};
+        var ahead = new com.veylon.world.LookAhead(() -> clock[0] += com.veylon.world.LookAhead.FRAME_NANOS);
+        ahead.begin(java.util.List.of(new com.veylon.world.urban.CityLookAhead(game.world)));
+        int longest = 0;
+        // Teleports and a dash between them at the widest view, one unit a frame, so the queue stays long.
+        for (int i = 0; i < 1_200; i++) {
+            int leg = i / 300;
+            ahead.frame(leg * 5_000 + 4 * (i % 300), -leg * 700, 11);
+            longest = Math.max(longest, ahead.queued());
+            assertTrue(ahead.queued() <= com.veylon.world.LookAhead.MAX_QUEUED);
+            if (i % 50 == 0) {
+                RuntimeBudgetSnapshot snapshot = RuntimeBudgetSnapshot.capture(game);
+                assertTrue(snapshot.withinHardLimits(), snapshot.occupancySummary());
+            }
+        }
+        assertTrue(longest > 100, "the queue had to hold a view: " + longest);
+        assertEquals(0, RuntimeBudgetSnapshot.capture(game).plansAhead(), "the game's own queue has not begun");
+        assertTrue(RuntimeBudgetSnapshot.hardLimitSummary().contains("plansAhead=" + com.veylon.world.LookAhead.MAX_QUEUED));
+        assertTrue(RuntimeBudgetSnapshot.capture(game).occupancySummary().contains("plansAhead=0"));
+        assertEquals(chunks, game.world.loadedCount(), "planning ahead generates no chunk");
+        assertEquals(settlements, game.world.settlements.size(), "registers no site");
+        assertEquals(0, game.entities.encounters.size(), "and admits nobody");
+        assertTrue(game.world.changedBlocks.isEmpty());
+    }
+
+    @Test
     void fortificationLedgersStopAtTheirCaps() {
         Game game = new Game();
         game.newWorld(20260731, true, WorldKind.CITY, com.veylon.entity.GameMode.SURVIVAL);

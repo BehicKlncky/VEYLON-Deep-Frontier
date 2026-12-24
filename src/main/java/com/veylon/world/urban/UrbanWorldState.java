@@ -377,6 +377,20 @@ public final class UrbanWorldState {
         return regionPlans.size();
     }
 
+    /** Whether a plan is cached, marking it as just used. For {@link CityLookAhead} alone. */
+    boolean holds(CityLookAhead.Unit unit, long key) {
+        return switch (unit) {
+            case DISTRICT -> regionPlans.holds(key);
+            case ROUTES -> routeCatalogues.holds(key);
+            case BUILDING -> buildingPlans.holds(key);
+            case SITES -> survivorSites.holds(key);
+            case SEGMENT -> transitSegments.holds(key);
+            case VEHICLES -> vehicleSites.holds(key);
+            case ECOLOGY -> ecologySites.holds(key);
+            case BUDGET -> threatBudgets.holds(key);
+        };
+    }
+
     /**
      * The plans built since this state was made, by kind: planned, not looked up. An instrument
      * for tests and QA; nothing in the game may ask what is planned already.

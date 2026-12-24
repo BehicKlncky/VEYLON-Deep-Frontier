@@ -113,6 +113,11 @@ public final class TransitNetwork {
         return (northSouth ? 1L : 2L) << 60 | ((long) line & 0x3FF_FFFFL) << 30 | ((long) index & 0x3FF_FFFFL);
     }
 
+    /** The axis, line and index a {@link #key} was packed from. */
+    static boolean northSouth(long key) { return key >>> 60 == 1; }
+    static int line(long key) { return (int) (key << 8 >> 38); }
+    static int index(long key) { return (int) (key << 38 >> 38); }
+
     /** The region on one side of a segment: {rx, rz}. */
     public static int[] region(boolean northSouth, int line, int index, boolean positive) {
         int across = positive ? line : line - 1;

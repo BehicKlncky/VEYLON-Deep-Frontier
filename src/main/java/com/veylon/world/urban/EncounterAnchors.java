@@ -110,9 +110,7 @@ public final class EncounterAnchors {
     /** A building inside its region's budget keeps its two slots, any other none. */
     private static List<Anchor> budgeted(World world, ParcelPlan parcel) {
         DistrictPlan district = world.urban.regionPlan(UrbanIds.regionX(parcel.id()), UrbanIds.regionZ(parcel.id()));
-        // Every parcel of a region asks for the same budget, and the director asks a parcel at a time:
-        // the region's choice is planned once and cached beside its plan (milestone 24).
-        List<Integer> chosen = world.urban.threatBudget(district.rx, district.rz, () -> chosen(world, district));
+        List<Integer> chosen = threatBudget(world, district);
         if (!chosen.contains(parcel.index())) { return List.of(); }
         BuildingPlan plan = world.urban.buildingAt(parcel.x0(), parcel.z0());
         if (plan.variant() == BuildingPlan.Variant.OCCUPIED) { return List.of(); }
@@ -125,6 +123,15 @@ public final class EncounterAnchors {
             return out;
         }
         return anchors;
+    }
+
+    /**
+     * The parcels a region's budget keeps. Every parcel of a region asks for the same budget, and the
+     * director asks a parcel at a time: the choice is planned once and cached beside the region's plan
+     * (milestone 24).
+     */
+    static List<Integer> threatBudget(World world, DistrictPlan district) {
+        return world.urban.threatBudget(district.rx, district.rz, () -> chosen(world, district));
     }
 
     /** The parcel indices a region's budget keeps for its buildings, after its station and growth sites. Pure. */
@@ -285,7 +292,7 @@ public final class EncounterAnchors {
     }
 
     /** The one candidate segment a region owns, on the region's side of its line. */
-    private static TransitNetwork.Frame ownedFrame(int rx, int rz) {
+    static TransitNetwork.Frame ownedFrame(int rx, int rz) {
         int ns = TransitNetwork.candidate(rx) ? rx : rx + 1, ew = TransitNetwork.candidate(rz) ? rz : rz + 1;
         boolean positive = TransitNetwork.ownerPositive(true, rz);
         return java.util.Arrays.equals(TransitNetwork.region(true, ns, rz, positive), new int[]{rx, rz})

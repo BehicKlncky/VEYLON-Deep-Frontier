@@ -435,6 +435,9 @@ public class Game implements SimulationScheduler.Ticks, World.BlockListener {
         creativeControls.restore(frozen, locked, spawnsPaused);
     }
 
+    /** Plans waiting to be built ahead of the player, for the runtime bounds snapshot. */
+    public int plansQueuedAhead() { return streaming.ahead.queued(); }
+
     void releaseWorldMeshes() {
         if (world == null) {
             return;

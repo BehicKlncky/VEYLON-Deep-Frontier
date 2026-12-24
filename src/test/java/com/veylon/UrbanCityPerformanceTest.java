@@ -495,7 +495,7 @@ class UrbanCityPerformanceTest {
 
     /** Frames from 240, 120 and 60 fps: a slow tick longer than the last alone drops a frame. */
     private static final double[] OVER_MS = {1000.0 / 240, 1000.0 / 120, 1000.0 / 60};
-    /** Frames of the first second, which hold the opening burst of chunks and the first medium tick's relay. */
+    /** Frames of the first second, which hold the opening burst of chunks and what is planned round the start. */
     private static final int OPENING_FRAMES = 60;
     /** Times each leg is flown or walked, each in a new world. */
     private static final int REPETITIONS = 3;
@@ -536,7 +536,7 @@ class UrbanCityPerformanceTest {
      *   <li>{@code slow-tick}: how long each slow tick took by itself, which comes once in ten seconds;
      *       {@code simulation}, {@code generation}, {@code look-ahead} and {@code cpu-frame} are the
      *       control and simulation step it runs in, the frame's chunk generation, its planning ahead of
-     *       the traveller, and all three together. Before milestone 06 nothing plans ahead.</li>
+     *       the traveller, and all three together.</li>
      *   <li>{@code over8.33={raw=5/6/5 paired=5}}: how many took longer than that many milliseconds in
      *       each repetition, and how many did even at their fastest. The fastest is the fair figure only
      *       while tick 7 does the same work every time, so that a pause of the host is all that differs.

@@ -118,6 +118,7 @@ final class WorldBootstrap {
     private void resetSystems() {
         game.releaseWorldMeshes();
         game.renderer.releaseWorld();
+        game.streaming.reset();
         game.scheduler.reset();
         game.audio.resetWorld();
         game.time.reset();

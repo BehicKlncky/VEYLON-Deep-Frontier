@@ -17,6 +17,7 @@ import com.veylon.settlement.SettlementManager;
 import com.veylon.simulation.FireSystem;
 import com.veylon.simulation.LiquidFireConstants;
 import com.veylon.world.FixtureStates;
+import com.veylon.world.LookAhead;
 import com.veylon.world.urban.UrbanWorldState;
 
 /**
@@ -57,6 +58,7 @@ public record RuntimeBudgetSnapshot(
         int urbanEcologyPlans, int activeAliens, int activeWildlife, int urbanSitePlans, int urbanSiteRecords,
         int urbanVehiclePlans, int damagedBarricades, int doorBraces, int refugeClaims, int tappedBuildings,
         int utilityDevices, int missionRecords, int visitedPlaces, int sketchedFloors, int urbanThreatBudgets,
+        int plansAhead,
         int navigationRoutes, int pathQueries, int pathExpansions, int pathDeferred,
         int pathFailures, int unsupportedEntries, int hearingSamples, int retainedChunks, long unloadedChunks) {
 
@@ -122,6 +124,7 @@ public record RuntimeBudgetSnapshot(
                         : game.world.urban.visits.districtCount() + game.world.urban.visits.buildingCount(),
                 game.world.urban == null ? 0 : game.world.urban.visits.sketchedFloors(),
                 game.world.urban == null ? 0 : game.world.urban.cachedThreatBudgets(),
+                game.plansQueuedAhead(),
                 game.world.navigation.size(), game.world.navigation.budget.queries(),
                 game.world.navigation.budget.expansions(), game.world.navigation.budget.deferred(),
                 game.world.navigation.budget.failures(), game.world.navigation.budget.unsupportedEntries(),
@@ -143,6 +146,7 @@ public record RuntimeBudgetSnapshot(
                 && urbanSitePlans <= UrbanWorldState.MAX_REGION_PLANS
                 && urbanVehiclePlans <= UrbanWorldState.MAX_REGION_PLANS
                 && urbanThreatBudgets <= UrbanWorldState.MAX_REGION_PLANS
+                && plansAhead <= LookAhead.MAX_QUEUED
                 && damagedBarricades <= com.veylon.world.urban.UrbanFortifications.MAX_DAMAGED
                 && doorBraces <= com.veylon.world.urban.UrbanFortifications.MAX_BRACES
                 && refugeClaims <= com.veylon.world.urban.UrbanRefuges.MAX_CLAIMS
@@ -224,6 +228,7 @@ public record RuntimeBudgetSnapshot(
                 + " ecologyPlans=" + urbanEcologyPlans + " creatures={aliens=" + activeAliens
                 + ",wildlife=" + activeWildlife + "} sitePlans=" + urbanSitePlans + " sites=" + urbanSiteRecords
                 + " vehiclePlans=" + urbanVehiclePlans + " threatBudgets=" + urbanThreatBudgets
+                + " plansAhead=" + plansAhead
                 + " fortifications={damaged=" + damagedBarricades + ",braces=" + doorBraces + "}"
                 + " refuges=" + refugeClaims + " tapped=" + tappedBuildings + " devices=" + utilityDevices + " urbanMissions=" + missionRecords
                 + " visits={places=" + visitedPlaces + ",sketchedFloors=" + sketchedFloors + "}"
@@ -241,6 +246,7 @@ public record RuntimeBudgetSnapshot(
                 + " sitePlans=" + UrbanWorldState.MAX_REGION_PLANS
                 + " vehiclePlans=" + UrbanWorldState.MAX_REGION_PLANS
                 + " threatBudgets=" + UrbanWorldState.MAX_REGION_PLANS
+                + " plansAhead=" + LookAhead.MAX_QUEUED
                 + " damagedBarricades=" + com.veylon.world.urban.UrbanFortifications.MAX_DAMAGED
                 + " braces=" + com.veylon.world.urban.UrbanFortifications.MAX_BRACES
                 + " refuges=" + com.veylon.world.urban.UrbanRefuges.MAX_CLAIMS
