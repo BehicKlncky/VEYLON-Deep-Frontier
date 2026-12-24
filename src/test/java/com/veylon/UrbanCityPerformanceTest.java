@@ -144,7 +144,7 @@ class UrbanCityPerformanceTest {
             double buildingMs = ms(t);
             t = System.nanoTime();
             w.urban.routes(rx, rz);
-            w.urban.sites(rx, rz);
+            w.urban.sites(rx, rz).sites(); // each is planned when it is asked for
             w.urban.vehicles(rx, rz);
             w.urban.ecology(rx, rz);
             double sitesMs = ms(t);
