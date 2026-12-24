@@ -602,7 +602,9 @@ save (urban D-250). They compare each record with what the planners say of its
 place, which `world.urban.PlanFacts` keeps after the plans have left their caches,
 so a save does not plan the city explored again. Only a planner's answer is kept,
 never a value from a record, and a record that contradicts its fact still refuses
-the save (`PlanFactsSaveTest`).
+the save (`PlanFactsSaveTest`). What a save may still plan is the region and building
+the survivor stands in, which the summary names and play keeps cached, and a tap, claim
+or mission whose fact no save or load has asked for yet.
 
 A city's facts survive complete round trips (`UrbanIntegratedSaveTest`): its
 extension sections are written again byte for byte after a load. The core's
@@ -668,9 +670,13 @@ unaffected.
   `World.surfaceHeight`, which reports whatever is highest, a tree crown or a
   roof. `World.isColumnLoaded` tells an unloaded column from air
   without generating it.
-- **Bounds**: at most `UrbanWorldState.MAX_REGION_PLANS` (24) plans are cached, in
-  `BoundedPlanCache`, and `MAX_BUILDING_PLANS` (512) buildings; an evicted plan is
-  rebuilt identically. Plans hold nothing persistent. `RuntimeBudgetSnapshot` reports the cache against its cap.
+- **Bounds**: each kind of plan has its own `BoundedPlanCache`, least recently used
+  out first: `UrbanWorldState.MAX_REGION_PLANS` (24) district plans and as many route
+  catalogues, survivor sites, ecologies, wreck sets and threat budgets,
+  `MAX_BUILDING_PLANS` (512) buildings and `MAX_TRANSIT_SEGMENTS` (64) segments. An
+  evicted plan is rebuilt identically, and plans hold nothing persistent. The starter
+  site and the relay are planned once a world and kept. `RuntimeBudgetSnapshot` reports
+  every cache against its cap.
 - **Diagnostics**: `CityPlanDiagnostics.inspect` checks a region against its four
   neighbours (overlaps, parcel rules, routes, seams) with a bounded message list;
   the urban QA scenes print it. It is a developer tool of the QA source set.
@@ -879,7 +885,9 @@ creature list.
 
 `SurvivorSites` is a pure per-region
 plan of at most one camp (the reclaimed ground floor of a held walk-up, outside the
-quarantine) and one hidden refuge (the region's sealed cellar). Each site lists its
+quarantine) and one hidden refuge (the region's sealed cellar). Each is planned when it
+is first asked for, and so are the compounds below: `resolve`, `owner`, `compoundOf` and
+`refugeOf` plan only the site a building could be, `sites()` all of them. Each site lists its
 stable residents (`UrbanIds.resident`), their roles, beds and day cells, the way
 in, the safe cell, the lookout's post, its stash containers and, for a camp, spare
 beds upstairs. Sites stamp no block; `SurvivorStash` overrides the loot roll of a
@@ -1185,9 +1193,13 @@ long journey keeps. Nothing in it is saved, and no generator, plan or codec chan
   another chunk, turns, jumps or changes the render distance, or when a finished unit
   names new work, so an idle frame costs a few comparisons. `CityLookAhead` is the city's
   source: district plans, route catalogues, buildings, sites, transit segments, wrecks,
-  ecologies and threat budgets, the ones `UrbanWorldState.stamp` and the slow tick ask
-  for. The queue knows no city; a new kind of plan is a new `LookAhead.Kind` that a source
-  offers.
+  ecologies and threat budgets, the ones `UrbanWorldState.stamp`, meshing and the slow
+  tick ask for. The buildings a region's sites stand in are units of their own, and its
+  sites are done once the camp, the refuge and the compounds are all planned.
+  The queue knows no city. A new kind of plan joins it as a `LookAhead.Kind`, which says
+  whether a key's plan is there and builds one whole, and a source that offers its keys
+  with a priority; see "A plan built ahead of the traveller" in
+  [DEVELOPING.md](DEVELOPING.md).
   The queue decides when a plan is built, never what it is or what anybody gets: whoever
   needs a plan that is not there builds it on the spot, and no other code may ask whether
   one is cached. Only pure plans belong in it. Registering a site, generating a chunk or
@@ -1200,14 +1212,16 @@ long journey keeps. Nothing in it is saved, and no generator, plan or codec chan
   asks only regions within its activation distance for their sites, and
   `UrbanEncounterDirector` passes a station or superblock out of its scan without planning
   it, at the same cursor steps. `districtAt` answers from `DistrictMap`, the relay is
-  ranked by `RouteCatalogue.expected` and planned while the world is made or loaded, and
-  the starter site is kept once planned.
+  ranked by `RouteCatalogue.expected` and planned while the world is made or loaded. The
+  starter site, which creature spawns and every save ask for, and the starter block's one
+  threat (`PlanFacts`) are worked out once a world.
 - **Caches.** `EncounterAnchors` keeps each region's threat budget in
   `UrbanWorldState.threatBudget` (24 regions, rebuilt identically); the encounter
   director asked for it once per parcel. The snapshot reports `threatBudgets`, and
   `chunks={retained,unloaded}` in its occupancy line. `UrbanWorldState.facts`
   (`PlanFacts`) keeps the few numbers a save compares its records with, bounded by
-  the ledgers it describes and reported as `planFacts`; `forgetPlans` leaves it.
+  the ledgers it describes and reported as `planFacts`; `forgetPlans`, which stands for
+  eviction in tests, leaves it and the starter site.
 - **QA.** `runQa` with `VEYLON_SCENE=urban_performance` (`UrbanPerformanceQaScene`)
   reports measured legs; `cityPerformanceTest` runs `UrbanCityPerformanceTest` in its
   own worker under a 2 GiB heap.

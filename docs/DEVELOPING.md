@@ -1129,6 +1129,31 @@ its reasons are in the
    `V3ExtensionSections` rather than growing the core body, and follow "Saves and
    the save epoch" below.
 
+### A plan built ahead of the traveller
+
+`world.LookAhead` builds pure plans before chunks and ticks need them; how it works and
+what it costs is under "Dense-city streaming and chunk retention" in
+[ARCHITECTURE.md](ARCHITECTURE.md). To add a kind of plan:
+
+1. Make the plan a function of the seed and a `long` key, reached through one accessor
+   that builds it on a miss and keeps it in a bounded cache. Anything whose order is state
+   (a chunk, a registered site, a wilderness settlement) must not be planned ahead.
+2. If `UrbanWorldState` keeps it in a `BoundedPlanCache`, add the cache to `takePlans`,
+   `forgetPlans` and `planned` (`PlanCounts`), and its size and cap to
+   `RuntimeBudgetSnapshot` and `RuntimeBoundsTest`. The cap has to exceed what the widest
+   view and the way ahead hold at once, or planning ahead evicts what is needed next.
+3. Implement `LookAhead.Kind`. `ready(key)` says whether the whole plan is cached and
+   plans nothing; if a plan is built in parts, all of them count. `plan(key)` calls the
+   accessor and returns true only when that lets a source name more work. A unit is never
+   cut short, so split a plan of several milliseconds into several units where you can.
+4. Offer the keys in a `LookAhead.Source` from the `TravelWindow`, with a lower priority
+   number for what is needed sooner. For the city that is a `CityLookAhead.Unit` in the
+   order one row of chunks wants it; another subsystem adds its source to the list in
+   `ChunkStreaming.lookAhead`.
+5. Never ask outside the source whether a plan is cached. `LookAheadJourneyTest` compares
+   journeys with and without the queue and counts what ticks and chunks still plan;
+   extend it.
+
 ### A city save section
 
 1. Give the state one owner per world, normally a ledger on `UrbanWorldState`,
@@ -1356,9 +1381,13 @@ those three points.
   `rainPerformanceTest` (tag `rain-performance`) and `cityPerformanceTest` (tag
   `city-performance`, urban milestone 24: `UrbanCityPerformanceTest`, the dense
   city's startup, per-chunk planning, generation, lights and CPU meshing, streaming at
-  walking and flight pace, the simulation of the dense scenes and a long journey's
-  retained chunks, heap and save growth, under the launcher's 2 GiB heap).
-  `performanceTest` depends on both.
+  walking and flight pace, the simulation of the dense scenes, a long journey's
+  retained chunks, heap and save growth, the slow ticks and planning of five journeys
+  through unseen regions, and saves and loads of a city as more of it is explored, under
+  the launcher's 2 GiB heap). `performanceTest` depends on both.
+- Pin the cost of planning as a count rather than a time where you can:
+  `UrbanWorldState.planned()` says how many plans of each kind were built, whatever the
+  host, and `HeadlessCityFrame` plays a frame of travel with its streaming and planning.
 - Build an isolated arena rather than relying on generated terrain when the test
   is about mechanics — see `CombatSystemsTest.setUp`, which flattens four chunks
   to stone at y=40.
