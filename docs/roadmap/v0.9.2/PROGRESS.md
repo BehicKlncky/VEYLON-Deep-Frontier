@@ -1626,8 +1626,31 @@ with 0 `glGetError` and 0 KHR errors. macOS packages come from the tag workflow 
 | `14daf94` | chore(release): prepare v0.9.2 |
 | the records commit | docs(roadmap): record milestone 08 of 0.9.2 |
 
-No commit carries a co-author line. At the owner's request they are pushed to `origin/main`, and the
-tag `v0.9.2` follows on the records commit once the verify workflow has passed on it.
+No commit carries a co-author line. At the owner's request they were pushed to `origin/main` and
+released.
+
+### The release
+
+Written after the tag, on the same day, so the tagged revision does not hold this section.
+
+1. **Before the tag.** The Verify run of the records commit, `264c883` (51607766699, #22), passed on
+   Windows x64 and still shows as failed: no macOS arm64 runner was free within the 15 minutes
+   GitHub waits for one. The code had passed on macOS arm64 in run 51600806668. The two trees differ
+   only in three documents, which neither the build nor a test reads.
+2. **The tag.** `v0.9.2` ("VEYLON 0.9.2 - Clean Slate", annotated) is on `264c883`. Its own run
+   (51610652191, #23) shows as failed for the same reason: Windows x64 and macOS x64 passed, macOS
+   arm64 got no runner, so nothing was published. The branch `release-recovery/v0.9.2`, pushed at
+   the same commit, rebuilt the tag the way README.md describes (run 51613898308, #24): Windows x64,
+   macOS arm64 and macOS x64 passed in 14m 06s, 12m 02s and 20m 05s, and the release was published
+   at 15:53 UTC. The branch is deleted, and the tag never moved.
+3. **What was published** was downloaded and checked (`build/v092-m08/published-check.txt`). The
+   text is the tagged release note and the three archives match `SHA256SUMS.txt`. In each of them
+   all 793 files of the program JAR equal those of the JAR tested here, line ends in text files
+   aside, and none is a QA class. The macOS archives hold the right architecture, runtime, natives
+   and launcher options; nobody has run them. The archives carry Java 25.0.5.1, where the local
+   build had 25.0.4.1, so the 30-second smoke ran again from the published `Veylon.exe`: the city,
+   the wilderness and a Creative city passed (1,032.8, 1,472.7 and 1,088.0 FPS; save and load, zero
+   GL and KHR errors).
 
 ### Limitations and pending gates
 
@@ -1645,6 +1668,4 @@ tag `v0.9.2` follows on the records commit once the verify workflow has passed o
 
 ### Next
 
-The release itself: the annotated tag `v0.9.2` ("VEYLON 0.9.2 - Clean Slate"), which the tag
-workflow builds, checks and publishes for Windows x64, macOS Apple Silicon and macOS Intel. Then
 0.9.3, the next milestone pack of the roadmap.
