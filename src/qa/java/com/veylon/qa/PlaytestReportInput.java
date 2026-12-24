@@ -51,6 +51,8 @@ final class PlaytestReportInput {
     /** The starts that open a save. */
     private static final Set<String> LOADS = Set.of(PlaytestFormat.id(PlaytestFormat.From.LOAD),
             PlaytestFormat.id(PlaytestFormat.From.RESTORE), PlaytestFormat.id(PlaytestFormat.From.RELOAD));
+    /** Seconds a clock may be put right by, which no figure in days shows. */
+    private static final int CLOCK_SLACK = 60;
     /** How far below a named folder journals are looked for. */
     private static final int DEPTH = 4;
     private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9_-]{0,40}");
@@ -219,6 +221,23 @@ final class PlaytestReportInput {
             seed = Long.parseLong(start.get(Key.SEED));
             slot = Long.parseLong(start.get(Key.SLOT));
             whole = start.is(Key.FROM, PlaytestFormat.From.NEW);
+        }
+
+        /**
+         * Whether the tester's clock was set back while this world was played or between two sessions of
+         * it, so that no real date in it can be measured from another. Play never runs ahead of the
+         * wall clock, so a session cannot end before its play is over, nor the next begin before that.
+         */
+        boolean clockSetBack() {
+            Instant before = Instant.MIN;
+            for (Session session : sessions) {
+                if (session.began.plusSeconds(CLOCK_SLACK).isBefore(before)
+                        || session.ended().plusSeconds(CLOCK_SLACK).isBefore(session.when(session.lastPlay))) {
+                    return true;
+                }
+                before = session.ended();
+            }
+            return false;
         }
 
         Entry first() {

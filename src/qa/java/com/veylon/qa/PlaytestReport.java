@@ -184,6 +184,10 @@ public final class PlaytestReport {
         if (unseen > 0) {
             out("  never written: %s of play between sessions, with the journal off", clock(unseen));
         }
+        List<World> setBack = input.worlds.stream().filter(World::clockSetBack).toList();
+        if (!setBack.isEmpty()) {
+            list("clock set back", setBack, w -> "world " + w.number, " (its real days are left out)");
+        }
         int beheaded = (int) input.sessions.stream().filter(s -> s.beheaded).count();
         if (beheaded > 0) {
             out("  begins too late: %s, whose older file is missing", count(beheaded, "session"));
@@ -634,7 +638,7 @@ public final class PlaytestReport {
         final String name;
         final List<Double> played = new ArrayList<>();
         final List<Double> day = new ArrayList<>();
-        /** Real days since the world was begun; empty where its beginning is not in the journal. */
+        /** Real days since the world was begun, where its beginning is in the journal and the clock ran on. */
         final List<Double> real = new ArrayList<>();
         /** Worlds that reached it while the journal was off, so nobody knows when. */
         int unseen;
@@ -646,7 +650,7 @@ public final class PlaytestReport {
         void add(World world, Entry entry) {
             played.add((double) entry.played);
             day.add((double) entry.line.day());
-            if (world.whole) {
+            if (world.whole && !world.clockSetBack()) {
                 real.add(Duration.between(world.sessions.getFirst().began, entry.session.when(entry.line.play()))
                         .toSeconds() / 86_400.0);
             }

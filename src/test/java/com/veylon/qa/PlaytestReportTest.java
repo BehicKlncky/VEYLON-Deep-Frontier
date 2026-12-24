@@ -339,6 +339,31 @@ class PlaytestReportTest {
     }
 
     @Test
+    void aClockThatWasSetBackGivesNoRealDays() throws IOException {
+        String[] played = {city("day=1 time=08:00 play=0", A, "2026-12-24T10:15:30Z", "new", "none"),
+                "relay day=1 time=20:00 play=450 stage=rumoured",
+                end("day=2 time=08:00 play=900", A, "2026-12-24T10:30:30Z", "title"),
+                city("day=2 time=08:00 play=900", B, "2026-12-19T10:15:30Z", "load", "rumoured"),
+                "relay day=2 time=20:00 play=1350 stage=found",
+                end("day=2 time=20:00 play=1350", B, "2026-12-19T10:23:00Z", "title")};
+        Path between = journal("ann.txt", played);
+        assertSays(report(between), "clock set back: 1 (its real days are left out): world 1",
+                "rumoured 1 of 1 7m 1 -", "found 1 of 1 22m 2 -");
+
+        // The other worlds keep theirs, and the middle and the slowest are of them alone.
+        played[3] = city("day=2 time=08:00 play=900", B, "2026-12-26T10:15:30Z", "load", "rumoured");
+        played[5] = end("day=2 time=20:00 play=1350", B, "2026-12-26T10:23:00Z", "title");
+        String both = report(between, journal("bob.txt", played));
+        assertSays(both, "clock set back: 1 (its real days are left out): world 1", "found 2 of 2 22m 22m 22m 2 2.0 2.0");
+
+        // Within a session, and by a second or two, as a clock is put right over the network.
+        played[2] = end("day=2 time=08:00 play=900", A, "2026-12-24T09:30:30Z", "title");
+        assertSays(report(journal("cem.txt", played)), "clock set back: 1 (its real days are left out): world 1");
+        played[2] = end("day=2 time=08:00 play=900", A, "2026-12-24T10:30:28Z", "title");
+        assertFalse(report(journal("cem.txt", played)).contains("clock set back"));
+    }
+
+    @Test
     void theBandScanIsToldFromABroadcastWithCodes() throws IOException {
         String[] air = {"relay day=2 time=08:00 play=900 stage=broadcast_started",
                 "death day=2 time=09:00 play=937 cause=people area=civic place=none at=1,1,1 food=5 water=5",
