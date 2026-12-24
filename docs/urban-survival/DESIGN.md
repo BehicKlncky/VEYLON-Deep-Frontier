@@ -470,7 +470,7 @@ These are bounded starting scope, not a wish list. Packages may change a number 
 
 | Package | Quantity |
 | --- | --- |
-| 03 | Region plan cache ≤ 16 regions (LRU); 6 district ids defined; residential and commercial reservations implemented |
+| 03 | Region plan cache ≤ 16 regions (LRU), 24 since 0.9.2 (D-247); 6 district ids defined; residential and commercial reservations implemented |
 | 04 | ≤ 24 new block ids (budget in DECISIONS §3); ≤ 6 container visual forms; doors, windows and stairs from standard blocks plus a few dedicated ids |
 | 05 | Implemented revision 1: compact/standard/court apartment layouts adapting about 12 × 16, 16 × 20, 20 × 24 to reserved parcels, up to 5 storeys, optional B1, one flat per floor (D-59). Shop: 1 storey plus optional flat, sales floor, stockroom/utility, back door. 12 room functions; shallow parcels combine functions. |
 | 06 | ≤ 6 fixtures per room, of which ≤ 3 containers; 3–6 containers per apartment unit; decorative props are blocks, not entities |
@@ -553,8 +553,8 @@ The table is in dependency order: an item may depend only on items above it. Sec
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Generator version `GEN_URBAN` | Persistent | `World` | 02 | — | v3 base int; values above `MAX_SUPPORTED_GENERATOR` rejected | Fixed per `World` | — |
 | 2 | Urban content revision | Persistent | `UrbanRevision` | 02, 07–08 | 1 | `urban.meta`; absent means 1 for older layouts; generators 9–11 require content 3. **23:** a fresh world records its generator's revision (`UrbanRevision.contentFor`); generator 20 requires content 4 and no other layout accepts it (D-232) | New and load | — |
-| 3 | Region, district, street and parcel plans | Derived | `CityPlanner` | 03 | 1, 2 | Not saved | Cache per `World` | ≤ 16 regions |
-| 4 | Building, floor, room and fixture plans | Derived | `BuildingPlanner` / `BuildingPlan` | 05–06, 08 | 3 | Generator 6 selects template 1 / layout 3; 7 furnished template 2 / layout 4; 8 shaped template 3 / layout 5; 9 starter template 4 / layout 6; 10 same geometry plus encounter catalogue 1 / layout 7; 11 the commercial and civic catalogue, template 5 / layout 8, walk-ups unchanged. Unchanged `urban.meta` v1 validates the layout; plans not serialized | Cache per `World`, discarded on new/load | ≤ 256 buildings; ≤ 73,984 cells/plan |
+| 3 | Region, district, street and parcel plans | Derived | `CityPlanner` | 03 | 1, 2 | Not saved | Cache per `World` | ≤ 24 regions (16 before 0.9.2, D-247) |
+| 4 | Building, floor, room and fixture plans | Derived | `BuildingPlanner` / `BuildingPlan` | 05–06, 08 | 3 | Generator 6 selects template 1 / layout 3; 7 furnished template 2 / layout 4; 8 shaped template 3 / layout 5; 9 starter template 4 / layout 6; 10 same geometry plus encounter catalogue 1 / layout 7; 11 the commercial and civic catalogue, template 5 / layout 8, walk-ups unchanged. Unchanged `urban.meta` v1 validates the layout; plans not serialized | Cache per `World`, discarded on new/load | ≤ 512 buildings (256 before 0.9.2, D-247); ≤ 73,984 cells/plan |
 | 5 | Generated blocks plus edits | Derived plus deltas | Generator and `World` | 03, 06 | 3, 4 | `changedBlocks` (v3 base, last-write log, B-29) | — | 4,000,000 edits |
 | 6 | Fixture state: door or window open, keyed lock or one-sided bar (broken is a recorded block edit); barricade health later | Persistent, touched cells only | `FixtureStates` on `World` | 04, 06 | 4 | `world.fixtures` v1 (D-49); absent follows generated lock defaults, or unlocked for edited/player-placed fixtures; explicit saved unlock overrides the plan | Load replaces; reapplied after structure and recorded edits on chunk generation | ≤ 32,768 cells on write and read |
 | 7 | Container identity, state and owner; authoritative contents | Persistent, touched only | `UrbanContainers` metadata; `World.crateContents` inventory | 07–08 | 2, 4 | `urban.containers` v1; required for content ≥ 2; content-1 absence adopts core contents/empties and edited reservations | Load replaces; never re-rolled | ≤ 32,768 rows/core inventories; 12 slots; 20-byte header + 36 bytes/row metadata |
@@ -701,7 +701,8 @@ Measured on the second machine (VALIDATION, milestone 24): the economy city, see
 | Chunk selection and visibility | the render window, (2 r + 1)² lookups, a reused list | `Renderer` |
 | Light lists | one scan a generated chunk, one point update an edit | `Chunk` |
 | Retained chunks | 2,048 after a pass beside the kept window and pinned chunks; a pass every 256 new chunks | `ChunkRetention` |
-| Plan caches | 16 regions each of plans, route catalogues, ecology, sites, vehicles and threat budgets; 256 buildings; 64 transit segments | `UrbanWorldState` |
+| Plan caches | 24 regions each of plans, route catalogues, ecology, sites, vehicles and threat budgets; 512 buildings; 64 transit segments (16 regions and 256 buildings before 0.9.2, D-247) | `UrbanWorldState` |
+| Planning ahead (0.9.2) | 1 ms a frame and the unit begun; 256 units waiting; 1,024 units for one window | `LookAhead`, `ChunkStreaming` |
 | Path search | 4 queries and 2,800 expansions a fast tick; 64 cached routes | `PathBudget`, `NavigationCache` |
 | Encounter activation | 16 parcels, 16 snapshots and 2 admissions a slow tick; 12 infected, 4 aliens and 12 wildlife active | `UrbanEncounterDirector` |
 | Dormant updates | a site's hourly step only while its stash is loaded; utilities still beyond 128 blocks | `UrbanSiteDirector`, `UtilitySystem` |
@@ -719,7 +720,7 @@ Taken from the 60 fps frame and asserted in `UrbanCityPerformanceTest`, not cali
 
 ### 17.5 What remains open
 
-- **Planning hitches.** A first-touch building plan costs 1.1–2.5 ms and is bounded only by count. Fast travel still meets a 23–30 ms slow tick about every ten seconds where it enters new regions (their sites and anchors) and 6–10 ms generation frames; walking meets a 15 ms slow tick there. A main-thread planner working ahead of the streaming edge within a time budget is the next step (D-247).
+- **Planning hitches.** A first-touch building plan costs 1.1–2.5 ms and is bounded only by count. Fast travel still meets a 23–30 ms slow tick about every ten seconds where it enters new regions (their sites and anchors) and 6–10 ms generation frames; walking meets a 15 ms slow tick there. A main-thread planner working ahead of the streaming edge within a time budget is the next step (D-247). **After 0.9.2** that planner exists: the ticks of a journey, and after its first second nearly all its chunks, find their plans made (D-247).
 - **Save and load time** grow with the places a save names (D-246). **25:** the writers keep their read-back as the guard on the last good save (D-250).
 - **The reference machine** has not run the city profile or the calibrated gates for this package.
 - **The two unplannable parcels** (§16.6) were planned by package 25 (D-248).

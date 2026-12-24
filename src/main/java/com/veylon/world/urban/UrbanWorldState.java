@@ -39,8 +39,8 @@ import com.veylon.world.Chunk;
 public final class UrbanWorldState {
 
     /**
-     * Region plans kept at once, and as many of every other plan a region has one of (DESIGN §10,
-     * package 03). The widest view and what is planned ahead of it reach nine regions (0.9.2
+     * Region plans kept at once, and as many of every other plan a region has one of (urban
+     * D-47, D-247). The widest view and what is planned ahead of it reach nine regions (0.9.2
      * milestone 06); the rest is for those left behind and those that errands and saves name.
      */
     public static final int MAX_REGION_PLANS = 24;

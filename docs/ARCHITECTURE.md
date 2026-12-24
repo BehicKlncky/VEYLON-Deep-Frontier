@@ -1186,12 +1186,13 @@ long journey keeps. Nothing in it is saved, and no generator, plan or codec chan
 - **Planning ahead** (0.9.2 milestone 06). A frame's streaming ends with
   `ChunkStreaming.lookAheadAfter`, which needs no GL, so headless journeys play it too.
   `world.LookAhead` is a queue of at most 256 units of pure planning work. It starts
-  units until 1 ms has passed, always at least one, and never cuts one short; a frame
-  whose chunks and meshes took 4 ms or more leaves it to a later frame, four times in a
-  row at most, and not while the streamed square itself lacks a plan, which the next
-  chunks would build anyway. `world.TravelWindow` tells its sources what is wanted: the streamed square,
-  four chunk rows (64 blocks) ahead in the direction the player's position has been
-  moving, and one ring for a turn. The sources are asked only when the player enters
+  units until 1 ms has passed, always at least one, and never cuts one short, and starts
+  at most 1,024 for a player who stays in one chunk. A frame whose chunks and meshes took
+  4 ms or more leaves it to a later frame, four times in a row at most, and not while the
+  streamed square itself lacks a plan, which the next chunks would build anyway.
+  `world.TravelWindow` tells its sources what is wanted: the streamed square, four chunk
+  rows (64 blocks) ahead in the direction the player's position has been moving, and one
+  ring for a turn. The sources are asked only when the player enters
   another chunk, turns, jumps or changes the render distance, or when a finished unit
   names new work, so an idle frame costs a few comparisons. `CityLookAhead` is the city's
   source: district plans, route catalogues, buildings, sites, transit segments, wrecks,

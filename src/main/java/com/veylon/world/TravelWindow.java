@@ -13,7 +13,7 @@ package com.veylon.world;
 public final class TravelWindow {
     /** Chunk rows planned ahead of the streamed square in the direction of travel: 64 blocks. */
     public static final int LEAD_CHUNKS = 4;
-    /** {@link #steps} of ground that only a turn would bring near: planned between the second and third row ahead. */
+    /** {@link #steps} of ground that only a turn would bring near: planned with the second row ahead. */
     public static final int ASIDE = 2;
     /** {@link #steps} of ground that needs nothing yet. */
     public static final int OUT = -1;
