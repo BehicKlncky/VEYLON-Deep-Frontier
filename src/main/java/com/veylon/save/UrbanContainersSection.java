@@ -85,6 +85,21 @@ final class UrbanContainersSection {
         }
     }
 
+    /** The generated containers a payload names, for {@link UrbanLoadOrder}; a player's stand on edits. */
+    static void names(DataInputStream in, UrbanLoadOrder order) throws IOException {
+        in.skipNBytes(16);
+        for (int count=in.readInt();count>0;count--) {
+            long id=in.readLong(); Vec3i position=SaveSystem.readVec(in);
+            in.skipNBytes(10);
+            int status=in.readUnsignedByte();
+            in.skipNBytes(5);
+            if (id>=0) {
+                order.container(id,position,status!=UrbanContainers.State.MOVED.code
+                        && status!=UrbanContainers.State.DESTROYED.code);
+            }
+        }
+    }
+
     private static void validateIdentity(Game game, UrbanContainers.Entry entry) throws IOException {
         if (entry.position.y()<0 || entry.position.y()>=Chunk.SY || !Fixtures.isContainer(entry.block)
                 || !Float.isFinite(entry.progress) || entry.progress<0 || entry.progress>=4

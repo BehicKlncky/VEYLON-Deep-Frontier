@@ -502,7 +502,8 @@ public final class SaveSystem {
             SaveHeader.skipChecked(in);
             long seed = in.readLong();
             int storedId = in.readInt();
-            int checksum = in.readInt(); // compared once everything else has been read
+            // Refused only once everything else has been read, so that a refusal can name its own cause.
+            boolean intact = SaveChecksum.of(payload) == in.readInt();
             SaveSummary summary = SaveSummary.read(in);
             // Checked before newWorld replaces anything: the id says whether the
             // world is the city or the wilderness. A city's content revision
@@ -572,6 +573,9 @@ public final class SaveSystem {
             for (int i = 0; i < nBlocks; i++) {
                 blocks.add(new int[]{in.readInt(), in.readInt(), in.readInt(), in.readByte()});
             }
+            // A city plans region by region what the save names; the edits below keep the file's order.
+            // Damaged bytes are not looked ahead into: they could name any number of places.
+            if (g.world.isUrban() && intact) { UrbanLoadOrder.prepare(g, blocks, payload, plans != null); }
             for (int[] b : blocks) {
                 g.world.getOrCreateChunk(Math.floorDiv(b[0], 16), Math.floorDiv(b[2], 16));
                 g.world.setBlock(b[0], b[1], b[2], BlockType.byId((byte) b[3]), false);
@@ -780,7 +784,7 @@ public final class SaveSystem {
                 throw new IOException("the save summary's game mode disagrees with the save");
             }
             // Last, so every refusal above names its own cause; this catches damage that parses.
-            if (SaveChecksum.of(payload) != checksum) {
+            if (!intact) {
                 throw new IOException("the checksum does not match the save");
             }
             UrbanMetaSection.finishLoad(g);

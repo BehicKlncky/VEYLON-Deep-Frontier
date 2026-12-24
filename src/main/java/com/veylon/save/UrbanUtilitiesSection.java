@@ -84,6 +84,20 @@ final class UrbanUtilitiesSection {
         parse(g, bytes, true);
     }
 
+    /** The tapped buildings and the devices' cells a payload names, for {@link UrbanLoadOrder}. */
+    static void names(DataInputStream in, UrbanLoadOrder order) throws IOException {
+        in.skipNBytes(4);
+        for (int count = in.readInt(); count > 0; count--) {
+            order.building(in.readLong());
+            in.skipNBytes(4);
+        }
+        for (int count = in.readInt(); count > 0; count--) {
+            in.skipNBytes(1);
+            order.device(SaveSystem.readVec(in));
+            in.skipNBytes(13);
+        }
+    }
+
     /** Checks every row; restores them only when {@code apply}. */
     private static void parse(Game g, byte[] bytes, boolean apply) throws IOException {
         Map<Long, Integer> drawn = new HashMap<>();

@@ -91,6 +91,24 @@ final class UrbanMissionsSection {
         parse(g, bytes, true);
     }
 
+    /** The sites, clinics and module containers a payload names, for {@link UrbanLoadOrder}. */
+    static void names(DataInputStream in, UrbanLoadOrder order) throws IOException {
+        in.skipNBytes(5);
+        order.site(in.readLong());
+        in.skipNBytes(12);
+        order.site(in.readLong());
+        in.skipNBytes(12);
+        for (int count = in.readInt(); count > 0; count--) {
+            UrbanMissions.Kind kind = UrbanMissions.Kind.fromCode(in.readUnsignedByte());
+            long target = in.readLong(), giver = in.readLong();
+            in.skipNBytes(15);
+            order.site(giver);
+            if (kind == UrbanMissions.Kind.CLINIC_SUPPLIES) { order.building(target); }
+            if (kind == UrbanMissions.Kind.HIDDEN_AID) { order.site(target); }
+            if (kind == UrbanMissions.Kind.STRONGHOLD_COMPONENT) { order.module(giver); }
+        }
+    }
+
     /** Checks every field; restores them only when {@code apply}. */
     private static void parse(Game g, byte[] bytes, boolean apply) throws IOException {
         UrbanMissions.Comms c = new UrbanMissions.Comms();

@@ -18,8 +18,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -291,6 +293,36 @@ final class V3ExtensionSections {
             }
         }
         return new V3Section(V3_SECTION_KEG_FUSE_ATTRIBUTION, bytes.toByteArray());
+    }
+
+    /**
+     * The sections of a save, by id, looked up before the core body in front of them is read: the
+     * envelope is the place its magic stands at from which everything to the end of the file parses as
+     * sections. For {@link UrbanLoadOrder} alone, which decides nothing: a save in which none is found
+     * gives no section here and is judged by {@link #read}.
+     */
+    static Map<String, byte[]> lookAhead(byte[] save) {
+        ByteBuffer file = ByteBuffer.wrap(save);
+        for (int at = 0; at <= save.length - 8; at++) {
+            if (file.getInt(at) != V3_SECTION_ENVELOPE_MAGIC) { continue; }
+            int count = file.getInt(at + 4);
+            if (count < 0 || count > MAX_V3_EXTENSION_SECTIONS) { continue; }
+            Map<String, byte[]> sections = new HashMap<>();
+            try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(save, at + 8, save.length - at - 8))) {
+                for (int i = 0; i < count; i++) {
+                    String id = in.readUTF();
+                    int length = in.readInt();
+                    if (length < 0 || length > MAX_V3_SECTION_BYTES || length > in.available()) {
+                        throw new IOException("no section");
+                    }
+                    sections.put(id, in.readNBytes(length));
+                }
+                if (in.available() == 0) { return sections; }
+            } catch (IOException notHere) {
+                // These four bytes of the core spell the magic by chance.
+            }
+        }
+        return Map.of();
     }
 
     static void read(DataInputStream in, Game g) throws IOException {

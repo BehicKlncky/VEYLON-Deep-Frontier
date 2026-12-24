@@ -107,6 +107,16 @@ final class UrbanPopulationSection {
         }
     }
 
+    /** The encounters a payload names, for {@link UrbanLoadOrder}. */
+    static void names(DataInputStream in, UrbanLoadOrder order) throws IOException {
+        in.skipNBytes(8);
+        for (int count = in.readInt(); count > 0; count--) {
+            order.encounter(in.readLong());
+            in.skipNBytes(in.readUnsignedShort()); // the species
+            in.skipNBytes(28);
+        }
+    }
+
     private static void validate(Game g, Resident r, int index, Set<Integer> npcIndices,
                                  Set<Integer> creatureIndices) throws IOException {
         PlanFacts.Encounter anchor;

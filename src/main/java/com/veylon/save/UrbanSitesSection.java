@@ -116,6 +116,18 @@ final class UrbanSitesSection {
         g.settlementManager.urbanSites.restored = true;
     }
 
+    /** The sites a payload names, and the camps people moved to, for {@link UrbanLoadOrder}. */
+    static void names(DataInputStream in, UrbanLoadOrder order) throws IOException {
+        in.skipNBytes(4);
+        for (int count = in.readInt(); count > 0; count--) {
+            order.site(in.readLong());
+            in.skipNBytes(24); // kind, alignment, flags, trust, fear, alarm, needs clock, relocation
+            order.site(in.readLong());
+            in.skipNBytes(16);
+            in.skipNBytes(17L * in.readUnsignedByte());
+        }
+    }
+
     /** Reads and validates every row into fresh records, binding live bodies; the world is not changed. */
     private static List<UrbanSite> parse(Game g, byte[] bytes) throws IOException {
         List<UrbanSite> sites = new ArrayList<>();
