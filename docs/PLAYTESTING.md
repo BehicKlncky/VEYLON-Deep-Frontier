@@ -28,7 +28,7 @@ It is not the journal on the city map (`M`), which lists your missions and is al
 | Where in the game's world things happened: the district and the position | Words you typed as a seed, or any other text you typed |
 | What hurt you and how much, and what killed you | What you say, your screen, your mouse or your keys |
 | The containers you searched, and what kind they were | Anything about other programs |
-| Food, water, health and tiredness each morning in the game | |
+| Food, water, health and tiredness each morning in the game, and how much food and clean water you carry then; food and water again when you die | |
 | Sleep, refuges, missions, requests, the radio relay or the beacon | |
 | Saves and how long they took, and the kind of error if the game crashed | |
 
@@ -197,8 +197,9 @@ THE SIX MAIN QUESTIONS
    Answer:
 
 
-4. The radio relay needs codes. Did somebody give them to you, or did you
-   scan the band for them yourself? If you scanned, was it worth the wait?
+4. When you sent the call over the radio relay, had somebody given you the
+   relay's codes, or did your radio have to hunt the band without them? If
+   it hunted, was the long wait a fair price for doing without the codes?
    (If you did not get that far, say so.)
 
    Answer:
