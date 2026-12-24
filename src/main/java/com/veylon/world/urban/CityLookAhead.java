@@ -13,9 +13,9 @@ import java.util.Arrays;
  *
  * <p>A region's plans build on one another, so they are offered as they become nameable: its
  * district plan, then its route catalogue, then everything else. Work on the same row of chunks goes
- * in the order of {@link Unit}: the buildings, a region's survivor sites once the buildings that are
- * known to belong to them are there, and so on. A site plan may still plan the camp's own building,
- * which is chosen as it is planned.
+ * in the order of {@link Unit}: the buildings, a region's survivor sites once the buildings that can
+ * belong to them are there, and so on. A camp takes the first of its candidates that will do, nearly
+ * always the first of all, so only that one is offered; the site plan tries any others itself.
  *
  * <p>It asks {@link UrbanWorldState#holds} what is cached, which nothing else may, and builds plans only
  * through the accessors everybody uses.
@@ -60,7 +60,10 @@ public final class CityLookAhead implements LookAhead.Source {
                     int rx = UrbanIds.regionX(key), rz = UrbanIds.regionZ(key);
                     switch (unit) {
                         case DISTRICT -> city.regionPlan(rx, rz);
-                        case ROUTES -> city.routes(rx, rz);
+                        case ROUTES -> {
+                            city.routes(rx, rz);
+                            city.sites(rx, rz); // which names the sites' buildings and plans none
+                        }
                         case SITES -> city.sites(rx, rz).sites();
                         case VEHICLES -> city.vehicles(rx, rz);
                         case ECOLOGY -> city.ecology(rx, rz);
@@ -136,7 +139,8 @@ public final class CityLookAhead implements LookAhead.Source {
             need(c.b().parcel(), steps);
         }
         // The first chunk of a region asks for its sites, wherever in it their buildings stand.
-        if (routes.hiddenCellar() >= 0) { need(routes.hiddenCellar(), first); }
+        need(city.sites(rx, rz).likelyCamp(), first);
+        need(routes.hiddenCellar(), first);
         compound(routes.claims().stronghold(), first);
         compound(routes.claims().raiders(), first);
         for (ParcelPlan p : district.parcels()) {
@@ -156,11 +160,13 @@ public final class CityLookAhead implements LookAhead.Source {
     private void compound(CompoundClaims.Claim claim, int steps) {
         if (claim == null) { return; }
         for (int parcel : claim.members()) { need(parcel, steps); }
-        if (claim.backWay() >= 0) { need(claim.backWay(), steps); }
+        need(claim.backWay(), steps);
     }
 
+    /** Notes when a building is needed; -1 is no parcel. */
     private void need(int parcel, int steps) {
-        if (steps != TravelWindow.OUT && (needed[parcel] == TravelWindow.OUT || steps < needed[parcel])) { needed[parcel] = steps; }
+        if (parcel < 0 || steps == TravelWindow.OUT) { return; }
+        if (needed[parcel] == TravelWindow.OUT || steps < needed[parcel]) { needed[parcel] = steps; }
     }
 
     private void segment(TravelWindow window, LookAhead queue, boolean northSouth, int line, int index) {

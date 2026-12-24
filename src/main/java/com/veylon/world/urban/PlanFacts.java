@@ -67,8 +67,6 @@ public final class PlanFacts {
     private final BoundedPlanCache<Long, Storey> storeys = new BoundedPlanCache<>(UrbanRefuges.MAX_CLAIMS);
     private final BoundedPlanCache<Vec3i, Long> wirings = new BoundedPlanCache<>(UrbanUtilities.MAX_DEVICES);
     private final BoundedPlanCache<Long, Long> modules = new BoundedPlanCache<>(UrbanMissions.MAX_RECORDS);
-    /** The one whole plan kept: the respawn anchor may be any free cell of the refuge's ground floor. */
-    private BuildingPlan starterRefuge;
     /** The parcel of the starter block's one threat, or {@link #UNASKED}; -1 is an answer. */
     private int starterThreat = UNASKED;
     private static final int UNASKED = Integer.MIN_VALUE;
@@ -154,12 +152,6 @@ public final class PlanFacts {
         return id == UrbanIds.NONE ? null : id;
     }
 
-    /** The starter refuge's plan. */
-    public BuildingPlan starterRefuge() {
-        if (starterRefuge == null) { starterRefuge = UrbanStarterSite.of(state).refuge(); }
-        return starterRefuge;
-    }
-
     /** The parcel of the starter apartment that keeps a threat, chosen once ({@link EncounterAnchors}). */
     int starterThreat(World world) {
         if (starterThreat == UNASKED) { starterThreat = EncounterAnchors.starterThreat(world); }
@@ -174,7 +166,6 @@ public final class PlanFacts {
     /** Forgets every fact. For tests: each is planned again, identically, when it is next asked for. */
     public void forget() {
         for (BoundedPlanCache<?, ?> cache : all()) { cache.clear(); }
-        starterRefuge = null;
         starterThreat = UNASKED;
     }
 
@@ -191,9 +182,7 @@ public final class PlanFacts {
         storeys.takeAll(from.storeys);
         wirings.takeAll(from.wirings);
         modules.takeAll(from.modules);
-        starterRefuge = from.starterRefuge;
         starterThreat = from.starterThreat;
-        from.starterRefuge = null;
         from.starterThreat = UNASKED;
     }
 }

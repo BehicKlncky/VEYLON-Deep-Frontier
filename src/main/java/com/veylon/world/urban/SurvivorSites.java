@@ -207,6 +207,11 @@ public final class SurvivorSites {
         return camp.get(() -> campCandidates.isEmpty() ? null : camp(seed, state.regionPlan(rx, rz), state, campCandidates));
     }
 
+    /** The parcel a camp is tried in first, or -1. Plans nothing. */
+    int likelyCamp() {
+        return campCandidates.isEmpty() ? -1 : campCandidates.getFirst();
+    }
+
     /** The region's hidden refuge, or null. */
     public Site refuge() {
         return refuge.get(() -> hiddenCellar < 0 ? null : refuge(seed, state.regionPlan(rx, rz), state, hiddenCellar));

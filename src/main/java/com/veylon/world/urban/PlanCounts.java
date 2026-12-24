@@ -8,7 +8,8 @@ package com.veylon.world.urban;
  * @param regions district plans
  * @param routes route catalogues
  * @param buildings whole validated buildings, the dearest single plan
- * @param sites survivor camps, refuges and compounds of a region
+ * @param sites regions looked up for their survivor camp, refuge and compounds. Each of those is
+ *              planned when it is first asked for, and shows in the buildings it needed.
  * @param segments transit segments
  * @param budgets threat budgets
  * @param ecologies growth sites and habitats of a region

@@ -22,8 +22,10 @@ class UrbanStarterGenerationTest {
             assertEquals(site, UrbanStarterSite.plan(city), "and it is what is planned anew, seed=" + seed);
             assertEquals(1, city.planned().since(before).regions(), "whose region was gone");
             city.forgetPlans();
-            assertNotSame(site, UrbanStarterSite.of(city), "forgetting forgets it");
-            assertEquals(site, UrbanStarterSite.of(city));
+            before = city.planned();
+            assertSame(site, UrbanStarterSite.of(city), "no plan forgotten takes it along");
+            assertEquals(site, UrbanStarterSite.plan(city), "which every plan built anew makes again");
+            assertEquals(1, city.planned().since(before).buildings());
         }
     }
 

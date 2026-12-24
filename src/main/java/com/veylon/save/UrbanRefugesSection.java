@@ -5,6 +5,7 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.urban.PlanFacts;
 import com.veylon.world.urban.UrbanIds;
 import com.veylon.world.urban.UrbanRefuges;
+import com.veylon.world.urban.UrbanStarterSite;
 
 import java.io.*;
 import java.util.ArrayList;
@@ -119,7 +120,7 @@ final class UrbanRefugesSection {
 
     private static void validate(Game game, long building, Vec3i anchor) throws IOException {
         if (anchor == null) { return; }
-        var plan = game.world.urban.facts.starterRefuge();
+        var plan = UrbanStarterSite.of(game.world.urban).refuge();
         if (building != plan.id() || anchor.y() != 41 || !plan.parcel().contains(anchor.x(), anchor.z())
                 || plan.voxels().getBlock(anchor.x(), 41, anchor.z()).solid
                 || plan.voxels().getBlock(anchor.x(), 42, anchor.z()).solid

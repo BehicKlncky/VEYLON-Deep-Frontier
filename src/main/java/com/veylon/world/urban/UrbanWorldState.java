@@ -308,8 +308,8 @@ public final class UrbanWorldState {
 
     /**
      * The starter refuge and its courtyard's fire and collector, planned on first need and kept:
-     * every hostile body that would appear anywhere asks how near it is, long after region (0, 0)
-     * and the refuge have left the caches.
+     * every hostile body that would appear anywhere asks how near it is, and every save checks the
+     * respawn anchor against it, long after region (0, 0) and the refuge have left the caches.
      */
     UrbanStarterSite starterSite() {
         if (starter == null) { starter = UrbanStarterSite.plan(this); }
@@ -407,9 +407,9 @@ public final class UrbanWorldState {
     }
 
     /**
-     * Drops every cached plan, the starter site and the relay, as if all had been evicted. For tests
-     * and QA: the plans come back identical, so nothing but time may differ afterwards.
-     * {@link #planned} counts on, and {@link #facts}, which no travel evicts, stay.
+     * Drops every cached plan and the relay, as if all had been evicted. For tests and QA: the
+     * plans come back identical, so nothing but time may differ afterwards. {@link #planned}
+     * counts on, and the starter site and the {@link #facts}, which no travel evicts, stay.
      */
     public void forgetPlans() {
         regionPlans.clear();
@@ -421,7 +421,6 @@ public final class UrbanWorldState {
         vehicleSites.clear();
         threatBudgets.clear();
         java.util.Arrays.fill(districts, null);
-        starter = null;
         relay = null;
         relayPlanned = false;
     }
