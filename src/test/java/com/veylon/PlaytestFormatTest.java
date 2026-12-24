@@ -56,7 +56,7 @@ class PlaytestFormatTest {
     @Test
     void nothingButPlainWordsGetsIntoALine() {
         for (String odd : new String[]{"C:\\Users\\someone\\saves", "/Users/someone/Library", "..\\saves", "two words",
-                "a\nstart", "a\tb", "a=b", "\"a\"", "", "büro", "x".repeat(81), null}) {
+                "a\nstart", "a\tb", "a=b", "\"a\"", "", "büro", "x".repeat(201), null}) {
             assertEquals("mission day=1 time=08:00 play=0 kind=unfit",
                     new Line(Event.MISSION, 1, 8, 0, 0).with(Key.KIND, odd).toString(), odd);
         }

@@ -32,7 +32,7 @@ public final class PlaytestFormat {
     /** What stands in for a value that is not plain. */
     public static final String UNFIT = "unfit";
 
-    private static final Pattern PLAIN = Pattern.compile("[A-Za-z0-9_.,:+-]{1,80}");
+    private static final Pattern PLAIN = Pattern.compile("[A-Za-z0-9_.,:+-]{1,200}");
 
     /** What a value says; the id stands before the equals sign. */
     public enum Key {

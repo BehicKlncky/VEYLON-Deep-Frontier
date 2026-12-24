@@ -16,12 +16,14 @@ import java.util.Objects;
  * world belongs to, how long that world has been played, and the words a save's summary uses for
  * where the survivor stands. The active slot is the one a world was loaded from or started in;
  * F5 saves into it and F9 opens it. Since milestone 05 the session also owns the {@link Autosave}
- * that writes into that slot by itself. None of this changes anything the simulation does.
+ * that writes into that slot by itself, and since 0.9.2 the {@link PlaytestJournal}. None of this
+ * changes anything the simulation does.
  */
 public final class SaveSession {
 
     private final Game game;
     private final Autosave autosave;
+    private final PlaytestJournal playtest;
     /** Real seconds the live world has been simulated, over every session that played it. */
     private double playSeconds;
     /** The player's slots, or a test's or QA run's own folder of them. */
@@ -34,11 +36,17 @@ public final class SaveSession {
     SaveSession(Game game) {
         this.game = game;
         this.autosave = new Autosave(game, this);
+        this.playtest = new PlaytestJournal(game);
     }
 
     /** The autosave that writes the live world into its slot. */
     public Autosave autosave() {
         return autosave;
+    }
+
+    /** The playtest journal: off unless the player turned it on, and no part of any save. */
+    public PlaytestJournal playtest() {
+        return playtest;
     }
 
     /**
