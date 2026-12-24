@@ -33,9 +33,9 @@ public final class BodyPose {
     public final float[] boneRotZ = new float[BodySkeleton.MAX_BONES];
     public int boneCount;
     /**
-     * False for a body that never ran through the solver — a carcass restored
-     * from an older save, or one a QA scene placed directly. Those fall back to
-     * the fixed keeled-over pose instead of reading garbage bone angles.
+     * False for a body that never ran through the solver, such as a carcass a
+     * QA scene placed directly; a save keeps the flag. Such a carcass falls back
+     * to the fixed keeled-over pose instead of reading garbage bone angles.
      */
     public boolean solved;
 

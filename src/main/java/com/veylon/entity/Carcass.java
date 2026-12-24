@@ -9,10 +9,10 @@ import org.joml.Vector3f;
  *
  * <p>A carcass produced by a ragdoll is positioned by its <em>torso</em> and
  * carries the {@link BodyPose} the body actually came to rest in. One placed
- * directly — restored from a save written before 0.7.2, or staged by a QA
- * scene — is positioned by its feet and keeps the fixed keeled-over pose the
- * game has always drawn, with an orientation derived from where it lies so two
- * carcasses in the same clearing do not face identically.
+ * directly, as a QA scene stages it, is positioned by its feet and keeps the
+ * fixed keeled-over pose the game has always drawn, with an orientation derived
+ * from where it lies so two carcasses in the same clearing do not face
+ * identically.
  *
  * <p>An animal a blast blew apart leaves no whole body, but it still leaves
  * exactly one carcass: the harvest record, created on the tick it died and
@@ -38,9 +38,9 @@ public class Carcass {
      * blew the animal apart; null for a whole carcass. Set once by
      * {@code BodyFragmentSystem}; the piece links back through
      * {@link BodyFragment#harvest} for as long as the record is in the world.
-     * A save stores the link, and the lodged arrows with it, in
-     * {@code world.remains}; a build or save without that section loads the
-     * record as a whole carcass.
+     * A save stores the link in {@code world.remains} and the record, its
+     * lodged arrows included, in the core body; a record whose torso could not
+     * be written loads as a whole carcass.
      */
     public BodyFragment remains;
     /**

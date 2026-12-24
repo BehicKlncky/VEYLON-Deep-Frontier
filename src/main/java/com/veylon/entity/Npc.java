@@ -68,7 +68,7 @@ public class Npc extends Entity {
     public int patrolIndex;
     /** Set while this NPC belongs to a traveling war/hunter party. */
     public boolean warParty;
-    /** Party budget/category. Existing saves default safely to a regular patrol. */
+    /** Party budget/category: a regular patrol until a party of another kind is formed. */
     public PartyKind partyKind = PartyKind.PATROL;
     /** Stable shared mission id; blank for legacy patrols. */
     public String partyMissionId = "";

@@ -27,18 +27,12 @@ import java.util.Set;
  * saves to the same bytes every time. A resident's door, open only while they
  * pass, is written closed.
  *
- * <p>Written only when some fixture has state, so a save without doors or
- * windows keeps exactly the sections it had. Absent means every door and
+ * <p>Written only when some fixture has state; absent means every door and
  * window stands as generated or edited, unlocked. A cell outside the chunk
  * height, an invalid state byte, a duplicate cell, a count above the cap, an
  * unknown section version or trailing bytes fail the whole load (C-5, C-10).
  * A valid entry whose cell no longer holds a door or window is dropped, never
  * applied to something else ({@link World#restoreFixtureState}).
- *
- * <p>Compatibility: builds without this section skip it by its length and
- * load the doors and windows closed and unlocked (and, before package 04,
- * read their block ids as air); a later incompatible change gets a new
- * section id.
  */
 final class FixtureStatesSection {
 

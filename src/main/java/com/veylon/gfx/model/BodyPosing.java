@@ -68,7 +68,7 @@ public final class BodyPosing {
 
     /**
      * An animal's body at rest, in the pose it settled in, or the fixed
-     * sprawl for one no solver ran for (an older save, a QA stage).
+     * sprawl for one no solver ran for, as a QA scene stages it.
      */
     public static ModelPart carcass(Carcass c, Matrix4f frame) {
         EntityModel m = CreatureModels.of(c.type);

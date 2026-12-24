@@ -868,9 +868,8 @@ public class FactionSystem {
         if (q.targetPoiId.equals(eventStorageId)) {
             return true;
         }
-        // Pre-extension v3 quests used only the settlement-wide storage ID.
-        // Keep those saves completable inside their bound settlement without
-        // weakening exact matching for newly issued coordinate-bound quests.
+        // Every offered recovery quest names one crate. An ID of the whole settlement
+        // would match any storage inside it.
         String legacy = settlementStorageId(settlement.id);
         return q.targetPoiId.equals(legacy)
                 && eventStorageId.startsWith(legacy + ":");

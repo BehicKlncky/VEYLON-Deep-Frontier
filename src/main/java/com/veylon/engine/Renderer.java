@@ -851,7 +851,7 @@ public class Renderer {
             float rot = c.rotten() ? 0.6f : 1f;
             entityShader.set("uTintMul", rot, rot * 0.9f, rot * 0.85f);
             // The pose the body settled in, carried off the ragdoll, or the
-            // fixed sprawl for one restored from an older save or staged by QA.
+            // fixed sprawl for one no solver ran for, as a QA scene stages it.
             ModelPart root = BodyPosing.carcass(c, model);
             fireMaterial(fireLook.remains(c.burn));
             drawPart(root, model);

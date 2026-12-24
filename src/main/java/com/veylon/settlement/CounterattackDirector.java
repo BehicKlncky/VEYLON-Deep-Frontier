@@ -366,10 +366,10 @@ public final class CounterattackDirector {
         }
     }
 
-    /** Reconciles bounded live views after all optional save sections are read. */
+    /** Reconciles bounded live views after every save section is read. */
     public void reconcileLoaded(Game g) {
-        // Unknown/orphan group members are never allowed to become immortal
-        // hostile entities after a partial or old save.
+        // A member whose mission the save does not hold is never allowed to
+        // become an immortal hostile entity.
         g.entities.removeNpcs(g, n -> n.partyKind == Npc.PartyKind.COUNTERATTACK
                 && (n.partyMissionId == null || !missions.containsKey(n.partyMissionId)));
         for (CounterattackMission mission : new ArrayList<>(missions.values())) {

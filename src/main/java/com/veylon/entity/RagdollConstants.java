@@ -81,7 +81,7 @@ public final class RagdollConstants {
     public static final float ANGULAR_KICK = 1.4f;
     public static final float MIN_TOPPLE_SPEED = 1.5f;
 
-    /** Only for unsolved legacy/QA carcasses; never read by the physics solver. */
+    /** Only for carcasses no solver ran for ({@link BodyPose#solved}); never read by the physics solver. */
     public static final float FALLBACK_CREATURE_ROLL = 1.45f;
 
     // ---- Presentation ------------------------------------------------

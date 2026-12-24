@@ -9,9 +9,8 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 
 /**
- * Optional v3 state: the Creative world controls (R25). An absent section means
- * every control is off, which is what a Survival world and every save written
- * before 0.7.0 mean.
+ * The Creative world controls (R25). Every save writes the section, with every
+ * control off in a Survival world, and a save without it is refused.
  *
  * <p>Written after {@link GameModeSection} so a load restores the mode first;
  * the mode's restore releases the controls again if the world is Survival.

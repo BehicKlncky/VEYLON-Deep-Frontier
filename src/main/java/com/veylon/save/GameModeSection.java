@@ -9,7 +9,10 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-/** Optional v3 state: older saves default to Survival through world reset. */
+/**
+ * The world's game mode, its permanent Creative mark and whether the player was flying. Every save
+ * writes the section; one without it, or with a mode this build does not know, is refused.
+ */
 final class GameModeSection {
     static final String ID = "player.game-mode";
     private static final int VERSION = 1;

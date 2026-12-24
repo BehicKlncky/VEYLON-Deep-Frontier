@@ -12,7 +12,7 @@ import com.veylon.util.Vec3i;
  */
 public final class CounterattackMission {
 
-    /** Stable phase names are persisted in the optional v3 save tail. */
+    /** Stable phase names are persisted in the {@code missions.counterattacks} save section. */
     public enum Phase {
         DISPATCH,
         OUTBOUND,

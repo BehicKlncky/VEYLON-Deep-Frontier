@@ -10,8 +10,8 @@ import java.util.Set;
  *
  * <p>{@link Type} remains ordinal-persisted for compatibility, so its members
  * are append-only. All extensible identity/state added in 0.3.0 is represented
- * by stable strings or explicit longs and is written by the optional save
- * extension.</p>
+ * by stable strings or explicit longs and is written to the save's
+ * {@code quest.target-state} section.</p>
  */
 public class Quest {
 
@@ -43,7 +43,7 @@ public class Quest {
         }
     }
 
-    /** Stored by name in the optional save extension, never by ordinal. */
+    /** Stored by name in {@code quest.target-state}, never by ordinal. */
     public enum Status {
         ACTIVE,
         READY_TO_TURN_IN,
@@ -81,7 +81,7 @@ public class Quest {
     public int rewardCount;
     public String giverName;
 
-    // ---- Targeted 0.3.0 identity/state (optional save extension) ----
+    // ---- Targeted 0.3.0 identity/state (saved in quest.target-state) ----
     public String instanceId = "";
     public Status status = Status.LEGACY_UNBOUND;
     public String giverId = "";
