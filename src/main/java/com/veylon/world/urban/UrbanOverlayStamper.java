@@ -28,7 +28,7 @@ public final class UrbanOverlayStamper {
                 int x = x0 + lx;
                 int z = z0 + lz;
                 if (district.surfaceAt(x, z) == UrbanSurface.CANAL) {
-                    chunk.set(lx, GROUND, lz, BlockType.WATER);
+                    // The street pass laid the lower water with the surfaces.
                     chunk.set(lx, GROUND + 1, lz, BlockType.WATER);
                 }
                 switch (district.overlayAt(x, z)) {
