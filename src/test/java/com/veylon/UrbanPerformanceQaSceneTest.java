@@ -50,7 +50,8 @@ class UrbanPerformanceQaSceneTest {
         }
         for (String leg : tour.legs()) {
             if (leg.startsWith("leg=save-and-load") || leg.startsWith("leg=long-travel-end")) { continue; }
-            assertTrue(leg.matches(".* particles=\\d+ slowTicks=\\d+ slowTickMs=\\{mean=.*} over4\\.17=\\{slowTick=\\d+,step=\\d+,gen=\\d+,frame=\\d+}"
+            assertTrue(leg.matches(".* meshMs=\\{mean=.*} aheadMs=\\{mean=.*} renderMs=.* particles=\\d+ slowTicks=\\d+ slowTickMs=\\{mean=.*}"
+                    + " over4\\.17=\\{slowTick=\\d+,step=\\d+,gen=\\d+,ahead=\\d+,frame=\\d+}"
                     + " over8\\.33=\\{.*} over16\\.7=\\{.*}"), "the counts follow the older fields: " + leg);
         }
         // One slow tick in ten seconds, whatever the host: a minute of travel holds six.
