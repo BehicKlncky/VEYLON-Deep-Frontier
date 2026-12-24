@@ -186,7 +186,6 @@ class UrbanCivicGameplayTest {
         assertTrue(SaveSystem.save(g, save));
         assertTrue(SaveSystem.load(g, save));
         assertNotNull(g.entities.encounters.resident(guard.id()), "the guard is a durable resident");
-        assertEquals(6, EncounterAnchors.catalogue(g.world));
     }
 
     // ------------------------------------------------------------------

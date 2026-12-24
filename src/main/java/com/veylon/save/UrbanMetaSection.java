@@ -70,8 +70,8 @@ final class UrbanMetaSection {
                         + " is not the city's, " + written);
             }
             try {
-                urban.resolveContentRevision(contentRevision);
-            } catch (IllegalArgumentException | IllegalStateException invalid) {
+                urban.resolveContentRevision();
+            } catch (IllegalStateException invalid) {
                 throw new IOException(invalid.getMessage(), invalid);
             }
         }

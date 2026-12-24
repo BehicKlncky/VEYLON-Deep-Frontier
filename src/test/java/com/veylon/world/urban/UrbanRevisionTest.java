@@ -16,7 +16,6 @@ class UrbanRevisionTest {
     void theCityBuildsLayoutSeventeenAndNoOtherGeneratorBuildsACity() {
         UrbanWorldState city = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
         assertEquals(UrbanRevision.LAYOUT_ECONOMY, city.layoutRevision());
-        assertEquals(UrbanRevision.BUILDING_TEMPLATE_ROUTES, city.buildingTemplateRevision());
         // 1 and 2 are the retired generators before the wilderness, 4-19 the retired urban
         // development layouts (0.9.2): no city at all.
         for (int version = -1; version <= World.MAX_SUPPORTED_GENERATOR + 1; version++) {
@@ -38,32 +37,21 @@ class UrbanRevisionTest {
         assertThrows(IllegalStateException.class, state::contentRevision,
                 "content must not be rolled against a revision a load is about to replace");
 
-        assertThrows(IllegalArgumentException.class,
-                () -> state.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT + 1));
-        assertFalse(state.contentRevisionResolved(), "a refused revision leaves it unresolved");
-
-        state.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
+        state.resolveContentRevision();
         assertEquals(UrbanRevision.ECONOMY_CONTENT, state.contentRevision());
-        assertThrows(IllegalStateException.class,
-                () -> state.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT),
+        assertThrows(IllegalStateException.class, state::resolveContentRevision,
                 "a world resolves its content revision once");
         assertThrows(IllegalArgumentException.class,
                 () -> new UrbanWorldState(1L, World.GEN_CAVE_IDENTITIES));
     }
 
     @Test
-    void theCityAcceptsOnlyItsOwnContentRevision() {
+    void theCitysOneContentRevisionIsFour() {
         assertEquals(4, UrbanRevision.ECONOMY_CONTENT, "urban.meta and urban.containers record it");
         UrbanWorldState city = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
-        for (int other : new int[]{1, 2, 3}) {
-            IllegalArgumentException refused = assertThrows(IllegalArgumentException.class,
-                    () -> city.resolveContentRevision(other));
-            assertTrue(refused.getMessage().contains("requires urban content revision"), refused.getMessage());
-        }
-        city.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
+        city.resolveContentRevision();
         assertEquals(UrbanRevision.ECONOMY_CONTENT, city.contentRevision());
     }
-
 
     @Test
     void theDatumMatchesTheRecordedBandsAndFitsTheChunk() {

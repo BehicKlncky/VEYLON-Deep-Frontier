@@ -10,7 +10,6 @@ import com.veylon.settlement.NpcArchetype;
 import com.veylon.simulation.SimulationScheduler;
 import com.veylon.world.BlockType;
 import com.veylon.world.urban.EcologySites;
-import com.veylon.world.urban.EncounterAnchors;
 import com.veylon.world.urban.UrbanSpecies;
 import org.junit.jupiter.api.Test;
 
@@ -175,6 +174,5 @@ class UrbanEcologyPopulationTest {
         assertEquals(0, c.entities.encounters.activeAliens(c) + c.entities.encounters.activeWildlife(c));
         assertEquals(EcologySites.ROOM_GROWTH, com.veylon.world.urban.UrbanIds.roomIndex(
                 EcologyWorldArena.first(c, UrbanSpecies.VEILMAW).id()));
-        assertEquals(6, EncounterAnchors.catalogue(c.world));
     }
 }

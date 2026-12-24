@@ -9,7 +9,6 @@ import com.veylon.world.Raycaster;
 import com.veylon.world.World;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.ParcelPlan;
-import com.veylon.world.urban.UrbanRevision;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +21,7 @@ class GeneratedEntranceGeometryTest {
         for (GameMode mode : GameMode.values()) {
             Game game = new Game();
             game.world = new World(20260731, World.GEN_URBAN_ECONOMY);
-            game.world.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
+            game.world.urban.resolveContentRevision();
             game.player = new Player(game.world);
             game.restoreGameMode(mode, mode == GameMode.CREATIVE, false);
             for (ParcelPlan.Side frontage : ParcelPlan.Side.values()) {

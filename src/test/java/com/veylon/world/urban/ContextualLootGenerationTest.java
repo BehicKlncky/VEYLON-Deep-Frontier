@@ -54,7 +54,7 @@ class ContextualLootGenerationTest {
     void boundarySpanningBuildingLootAndIdsDoNotDependOnChunkOrSearchOrder() {
         World forward=new World(20260731,World.GEN_URBAN_ECONOMY);
         World reverse=new World(20260731,World.GEN_URBAN_ECONOMY);
-        forward.urban.resolveContentRevision(4); reverse.urban.resolveContentRevision(4); // the city's content
+        forward.urban.resolveContentRevision(); reverse.urban.resolveContentRevision();
         var parcel=forward.urban.regionPlan(0,0).parcels().stream().filter(p -> Math.floorDiv(p.x0(),16)!=Math.floorDiv(p.x1(),16)
                 && forward.urban.buildingAt(p.x0(),p.z0()).variant()==BuildingPlan.Variant.INTACT).findFirst().orElseThrow();
         var building=forward.urban.buildingAt(parcel.x0(),parcel.z0());

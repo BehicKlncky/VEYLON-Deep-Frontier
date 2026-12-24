@@ -165,7 +165,6 @@ class UrbanDistrictGenerationTest {
     void eachDistrictSpendsItsThreatBudgetOnUnheldBuildings() {
         for (long seed : new long[]{SEED, -4242L, 7L}) {
             World world = new World(seed, GEN);
-            assertEquals(6, EncounterAnchors.catalogue(world));
             for (UrbanDistrict district : UrbanDistrict.values()) {
                 DistrictPlan plan = region(world, district);
                 DistrictRules.Profile rules = DistrictRules.of(district);

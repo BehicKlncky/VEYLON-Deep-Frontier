@@ -4,7 +4,6 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.World;
 import com.veylon.world.urban.EncounterAnchors;
 import com.veylon.world.urban.ParcelPlan;
-import com.veylon.world.urban.UrbanRevision;
 import com.veylon.world.urban.UrbanStarterSite;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class UrbanEconomyEncounterTest {
     private static World city(long seed, int generator) {
         World w = new World(seed, generator);
-        w.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
+        w.urban.resolveContentRevision();
         return w;
     }
 
@@ -38,7 +37,6 @@ class UrbanEconomyEncounterTest {
     void theStarterBlockHoldsOneApartmentsTwoSlotsFarFromTheRefugeDoor() {
         for (long seed : UrbanStarterProgressionTest.SEEDS) {
             World w = city(seed, World.GEN_URBAN_ECONOMY);
-            assertEquals(6, EncounterAnchors.catalogue(w));
             List<EncounterAnchors.Anchor> slots = starter(w);
             Vec3i door = UrbanStarterSite.of(w.urban).refuge().approaches().getLast();
             double nearest = Double.MAX_VALUE;

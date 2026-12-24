@@ -41,17 +41,6 @@ public final class EncounterAnchors {
     }
     private EncounterAnchors() { }
 
-    /**
-     * The encounter catalogue number a city's save records beside the population codec, and the only
-     * one a load accepts: six. The wilderness has no encounter ledger, so the number it gets here is never written.
-     */
-    public static int catalogue(World world) {
-        if (world.urban == null) {
-            return 1;
-        }
-        return 6;
-    }
-
     public static List<Anchor> forParcel(World world, ParcelPlan parcel) {
         if (!UrbanStarterSite.isNeighbour(parcel)) {
             return budgeted(world, parcel);

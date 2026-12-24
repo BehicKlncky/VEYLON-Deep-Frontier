@@ -340,10 +340,7 @@ public final class AccessibilityValidator {
                     }
                 }
             }
-            if (violations == 0 && !plan.family().walkUp() && (plan.templateRevision() == UrbanRevision.BUILDING_TEMPLATE_CIVIC
-                    || plan.templateRevision() == UrbanRevision.BUILDING_TEMPLATE_ROUTES)) {
-                civicBounds();
-            }
+            if (violations == 0 && !plan.family().walkUp()) { civicBounds(); }
             // No structure is allowed to spill into the approach halo, even if its route still works.
             if (!worldContext) {
                 for (int x = volume.x0; x < volume.x0 + volume.width; x++) {

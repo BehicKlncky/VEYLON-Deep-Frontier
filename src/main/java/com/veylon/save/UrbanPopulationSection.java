@@ -35,6 +35,8 @@ final class UrbanPopulationSection {
 
     /** The codec version the section writes and the only one it reads. */
     static final int CODEC = 2;
+    /** The encounter catalogue the section records and the only one it reads: the city's six ({@link EncounterAnchors}). */
+    static final int CATALOGUE = 6;
 
     static byte[] write(Game g) throws IOException {
         var director = g.entities.encounters;
@@ -43,7 +45,7 @@ final class UrbanPopulationSection {
         var bytes = new ByteArrayOutputStream();
         Set<Integer> npcIndices = new HashSet<>(), creatureIndices = new HashSet<>();
         try (var out = new DataOutputStream(bytes)) {
-            out.writeInt(CODEC); out.writeInt(EncounterAnchors.catalogue(g.world)); // codec and catalogue
+            out.writeInt(CODEC); out.writeInt(CATALOGUE);
             out.writeInt(director.size());
             var ordered = director.residents().stream().sorted(java.util.Comparator.comparingLong(r -> r.id)).toList();
             for (Resident r : ordered) {
@@ -66,7 +68,7 @@ final class UrbanPopulationSection {
         Set<Integer> npcIndices = new HashSet<>(), creatureIndices = new HashSet<>();
         try (var in = new DataInputStream(new ByteArrayInputStream(bytes))) {
             // The city writes one codec and one catalogue; any other is rejected, never reinterpreted (D-83).
-            if (in.readInt() != CODEC || in.readInt() != EncounterAnchors.catalogue(g.world)) {
+            if (in.readInt() != CODEC || in.readInt() != CATALOGUE) {
                 throw new IOException("unsupported population version/catalogue");
             }
             int count = SaveSystem.readCount(in, "urban encounters", UrbanEncounterDirector.MAX_RECORDS);

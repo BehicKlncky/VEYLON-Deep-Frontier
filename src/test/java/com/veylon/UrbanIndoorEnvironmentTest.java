@@ -11,7 +11,6 @@ import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
 import com.veylon.world.urban.BuildingPlan;
-import com.veylon.world.urban.UrbanRevision;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -198,7 +197,7 @@ class UrbanIndoorEnvironmentTest {
     private static Game scene() {
         Game game = new Game();
         game.world = new World(SEED, World.GEN_URBAN_ECONOMY);
-        game.world.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
+        game.world.urban.resolveContentRevision();
         game.player = new Player(game.world);
         return game;
     }

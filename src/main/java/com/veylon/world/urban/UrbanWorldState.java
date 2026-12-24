@@ -11,10 +11,11 @@ import com.veylon.world.Chunk;
  * can never inherit the previous world's.
  *
  * <p>The layout revision is the city's, {@value UrbanRevision#LAYOUT_ECONOMY}. The content revision
- * is resolved separately: bootstrap records it for a fresh world before any chunk generates, while
- * a load leaves it unresolved until the {@code urban.meta} section has been read. Until then reading
- * it throws, and the container ledger and the encounter and site directors stand still, so the
- * blocks a load restores first are never taken for changes made in play.
+ * is always {@value UrbanRevision#ECONOMY_CONTENT} and is resolved separately: bootstrap resolves
+ * it for a fresh world before any chunk generates, while a load leaves it unresolved until the
+ * {@code urban.meta} section has been read and checked. Until then reading it throws, and the
+ * container ledger and the encounter and site directors stand still, so the blocks a load restores
+ * first are never taken for changes made in play.
  *
  * <h2>Plans and queries</h2>
  *
@@ -129,22 +130,17 @@ public final class UrbanWorldState {
     }
 
     /**
-     * Fixes this world's content revision. A world resolves it exactly once.
+     * Opens this world's content: from now on it rolls the city's one content revision,
+     * {@value UrbanRevision#ECONOMY_CONTENT}. A world resolves it exactly once.
      *
-     * @throws IllegalArgumentException for any revision but {@link UrbanRevision#ECONOMY_CONTENT}, the city's own
      * @throws IllegalStateException if the revision was already resolved
      */
-    public void resolveContentRevision(int revision) {
-        // The survival economy's tables (milestone 23) are the only ones.
-        if (revision != UrbanRevision.ECONOMY_CONTENT) {
-            throw new IllegalArgumentException("the city requires urban content revision "
-                    + UrbanRevision.ECONOMY_CONTENT);
-        }
+    public void resolveContentRevision() {
         if (contentRevision != UNRESOLVED) {
             throw new IllegalStateException("urban content revision is already resolved ("
                     + contentRevision + ")");
         }
-        contentRevision = revision;
+        contentRevision = UrbanRevision.ECONOMY_CONTENT;
     }
 
     // ---- generation ----------------------------------------------------------
@@ -188,9 +184,6 @@ public final class UrbanWorldState {
         long key = UrbanIds.district(rx, rz);
         return regionPlans.get(key, ignored -> CityPlanner.planDistricts(seed, rx, rz));
     }
-
-    /** The template number of a building planned with its routes; the starter superblock's plans record four. */
-    public int buildingTemplateRevision() { return UrbanRevision.BUILDING_TEMPLATE_ROUTES; }
 
     public int cachedBuildingPlans() { return buildingPlans.size(); }
 

@@ -5,7 +5,6 @@ import com.veylon.world.Chunk;
 import com.veylon.world.World;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.ParcelPlan;
-import com.veylon.world.urban.UrbanRevision;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -23,7 +22,7 @@ class GeneratedApartmentTraversalTest {
 
     private static void walkGenerated(int generator) {
         World world = new World(20260731, generator);
-        world.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
+        world.urban.resolveContentRevision();
         for (ParcelPlan.Side side : ParcelPlan.Side.values()) {
             BuildingPlan plan = world.urban.regionPlan(0, 0).parcels().stream()
                     .filter(p -> p.frontage() == side && p.use() != ParcelPlan.Use.COMMERCIAL)

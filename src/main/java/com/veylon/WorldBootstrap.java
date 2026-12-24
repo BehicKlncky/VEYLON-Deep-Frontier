@@ -9,7 +9,6 @@ import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.Chunk;
 import com.veylon.world.World;
-import com.veylon.world.urban.UrbanRevision;
 
 import java.util.Random;
 
@@ -69,8 +68,8 @@ final class WorldBootstrap {
         game.gameModes.reset(initialMode);
         game.world = new World(seed, generatorVersion);
         if (fresh && game.world.isUrban()) {
-            // Fixed before any chunk generates; a load restores the saved one instead.
-            game.world.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
+            // Resolved before any chunk generates; a load does it once it has checked the saved one.
+            game.world.urban.resolveContentRevision();
         }
         game.audio.bindWorld(game.world);
         game.world.listener = game;

@@ -51,7 +51,7 @@ public final class BuildingPlanDiagnostics {
                     case SHELF, CABINET, LOCKER -> 'C';
                     case TABLE -> 'T';
                     case STAIRS, STAIRS_NORTH, STAIRS_SOUTH, STAIRS_WEST, STAIRS_EAST -> '1';
-                    case SHEET_METAL -> p.templateRevision() == UrbanRevision.BUILDING_TEMPLATE_CIVIC ? 'R' : '.';
+                    case SHEET_METAL -> p.family().walkUp() ? '.' : 'R';
                     case CAGE_BARS -> '=';
                     default -> '.';
                 };

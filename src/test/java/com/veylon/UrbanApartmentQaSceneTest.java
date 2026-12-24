@@ -12,7 +12,6 @@ import com.veylon.world.VoxelClearance;
 import com.veylon.world.World;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.AccessibilityValidator;
-import com.veylon.world.urban.UrbanRevision;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -214,7 +213,7 @@ class UrbanApartmentQaSceneTest {
     private static Game game(long seed) {
         Game game = new Game();
         game.world = new World(seed, World.GEN_URBAN_ECONOMY);
-        game.world.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
+        game.world.urban.resolveContentRevision();
         game.player = new Player(game.world);
         return game;
     }

@@ -367,7 +367,7 @@ class SaveEpochGuardTest {
      */
     private static long firstSearches(long seed, int generator) {
         World world = new World(seed, generator);
-        world.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
+        world.urban.resolveContentRevision();
         long hash = 0xcbf29ce484222325L;
         for (int[] region : new int[][]{{0, 0}, {-1, -1}, {1, -1}}) {
             for (ParcelPlan parcel : world.urban.regionPlan(region[0], region[1]).parcels()) {
@@ -412,7 +412,7 @@ class SaveEpochGuardTest {
             if (World.isUrbanGenerator(generator)) {
                 UrbanWorldState city = new UrbanWorldState(0L, generator);
                 text.append('(').append(city.layoutRevision()).append('/')
-                        .append(city.buildingTemplateRevision()).append('/')
+                        .append(UrbanRevision.BUILDING_TEMPLATE_ROUTES).append('/')
                         .append(UrbanRevision.ECONOMY_CONTENT).append(')');
             }
         }

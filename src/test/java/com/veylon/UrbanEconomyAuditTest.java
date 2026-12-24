@@ -17,7 +17,6 @@ import com.veylon.world.urban.EncounterAnchors;
 import com.veylon.world.urban.SalvageTable;
 import com.veylon.world.urban.SurvivorSites;
 import com.veylon.world.urban.UrbanContainers;
-import com.veylon.world.urban.UrbanRevision;
 import com.veylon.world.urban.UrbanSpecies;
 import com.veylon.world.urban.VehicleSites;
 import org.junit.jupiter.api.Test;
@@ -47,7 +46,7 @@ class UrbanEconomyAuditTest {
 
     private static World city(long seed) {
         World w = new World(seed, World.GEN_URBAN_ECONOMY);
-        w.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
+        w.urban.resolveContentRevision();
         return w;
     }
 

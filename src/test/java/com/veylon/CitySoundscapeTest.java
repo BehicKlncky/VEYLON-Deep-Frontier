@@ -8,7 +8,6 @@ import com.veylon.entity.Player;
 import com.veylon.settlement.NpcArchetype;
 import com.veylon.world.World;
 import com.veylon.world.urban.UrbanDistrict;
-import com.veylon.world.urban.UrbanRevision;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -200,7 +199,7 @@ class CitySoundscapeTest {
     private static Game scene() {
         Game game = new Game();
         game.world = new World(SEED, World.GEN_URBAN_ECONOMY);
-        game.world.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
+        game.world.urban.resolveContentRevision();
         game.player = new Player(game.world);
         game.player.pos.set(8.5f, 41f, 8.5f);
         return game;

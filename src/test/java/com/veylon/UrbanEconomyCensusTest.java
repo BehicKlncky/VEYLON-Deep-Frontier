@@ -17,7 +17,6 @@ import com.veylon.world.urban.ParcelPlan;
 import com.veylon.world.urban.UrbanContainers;
 import com.veylon.world.urban.UrbanDatum;
 import com.veylon.world.urban.UrbanDistrict;
-import com.veylon.world.urban.UrbanRevision;
 import com.veylon.world.urban.UrbanStarterSite;
 import org.junit.jupiter.api.Test;
 
@@ -103,7 +102,7 @@ class UrbanEconomyCensusTest {
 
     private static World city(long seed) {
         World w = new World(seed, World.GEN_URBAN_ECONOMY);
-        w.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
+        w.urban.resolveContentRevision();
         return w;
     }
 
