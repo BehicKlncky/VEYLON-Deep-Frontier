@@ -653,6 +653,8 @@ The audit (`UrbanEconomyAuditTest`) holds the "never needs" column: no recipe of
 | Trade | finite, never starving the seller | stops at a ration and a skin a mouth; resumes from foraging | trade |
 | Salvage loops | nothing mints value | nine recipe-made pieces never return more than they cost | salvage |
 
+**After 0.9.2** content 3 is gone, and so are the two comparisons with it. The census holds the starter block's food to 3–12 waking days and its pry tools to at most eleven, the tightest bound the comparison ever gave.
+
 ### 16.3 Time and the long game
 
 - **First session (§3.1).** The slice route still completes on generator 20 on every slice seed: the first trip to the quiet apartment (its inner door forced), the shop, the spear at the refuge's bench, the starter threat met from across the block.
