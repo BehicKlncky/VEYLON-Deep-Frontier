@@ -153,6 +153,31 @@ class GameLoopIntegrationTest {
                 "reset drops banked time instead of firing a burst on the next frame");
     }
 
+    @Test
+    void theSchedulerCountsItsTicksAndTimesTheLastOfEach() {
+        SimulationScheduler scheduler = new SimulationScheduler();
+        TickRecorder ticks = new TickRecorder();
+        SimulationScheduler.Ticks slowOnes = new SimulationScheduler.Ticks() {
+            @Override public void fastTick(float dt) { ticks.fastTick(dt); }
+            @Override public void mediumTick(float dt) { spin(1); ticks.mediumTick(dt); }
+            @Override public void slowTick(float dt) { spin(3); ticks.slowTick(dt); }
+
+            private void spin(int millis) {
+                for (long began = System.nanoTime(); System.nanoTime() - began < millis * 1_000_000L; ) { Thread.onSpinWait(); }
+            }
+        };
+        for (int i = 0; i < 25 * 60; i++) {
+            scheduler.update(1.0 / 60.0, slowOnes);
+            assertEquals(ticks.medium, scheduler.mediumTicks(), "a tick is counted in the frame it ran");
+            assertEquals(ticks.slow, scheduler.slowTicks());
+        }
+        assertEquals(2, scheduler.slowTicks());
+        assertTrue(scheduler.mediumNanos() >= 1_000_000L, "the last medium tick's own time: " + scheduler.mediumNanos());
+        assertTrue(scheduler.slowNanos() >= 3_000_000L, "the last slow tick's own time: " + scheduler.slowNanos());
+        scheduler.reset();
+        assertEquals(2, scheduler.slowTicks(), "a new world restarts the cadence, not the count");
+    }
+
     // ------------------------------------------------------------------
     // World lifecycle
     // ------------------------------------------------------------------

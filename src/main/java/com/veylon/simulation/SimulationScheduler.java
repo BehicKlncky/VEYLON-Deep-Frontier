@@ -19,6 +19,28 @@ public class SimulationScheduler {
     }
 
     private double fastAcc, mediumAcc, slowAcc;
+    /** Instruments: ticks run and what the last one cost. They time the simulation and never steer it. */
+    private long mediumTicks, slowTicks, mediumNanos, slowNanos;
+
+    /** Medium ticks run since this scheduler was made; {@link #reset} does not start the count again. */
+    public long mediumTicks() {
+        return mediumTicks;
+    }
+
+    /** Slow ticks run since this scheduler was made; {@link #reset} does not start the count again. */
+    public long slowTicks() {
+        return slowTicks;
+    }
+
+    /** Nanoseconds the last medium tick took. */
+    public long mediumNanos() {
+        return mediumNanos;
+    }
+
+    /** Nanoseconds the last slow tick took, apart from the fast and medium ticks of its frame. */
+    public long slowNanos() {
+        return slowNanos;
+    }
 
     public void reset() {
         fastAcc = mediumAcc = slowAcc = 0;
@@ -41,14 +63,20 @@ public class SimulationScheduler {
             if (mediumAcc > MEDIUM_DT) {
                 mediumAcc = 0;
             }
+            long began = System.nanoTime();
             ticks.mediumTick(MEDIUM_DT);
+            mediumNanos = System.nanoTime() - began;
+            mediumTicks++;
         }
         if (slowAcc >= SLOW_DT) {
             slowAcc -= SLOW_DT;
             if (slowAcc > SLOW_DT) {
                 slowAcc = 0;
             }
+            long began = System.nanoTime();
             ticks.slowTick(SLOW_DT);
+            slowNanos = System.nanoTime() - began;
+            slowTicks++;
         }
     }
 }
