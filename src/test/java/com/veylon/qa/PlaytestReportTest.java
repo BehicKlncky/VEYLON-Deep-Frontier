@@ -600,13 +600,25 @@ class PlaytestReportTest {
         assertSays(report, "4 journals, 2 sessions, 2 worlds, 45m of play on 1 date (UTC), version 0.9.2",
                 "no play found (empty, no start line or another encoding): " + wide,
                 "no play found (empty, no start line or another encoding): " + headless,
-                "not read: 1 (neither named nor begun as a journal): " + renamed);
+                "not read: 1 (no journal by name or header): " + renamed);
 
         // A file that is named itself is read whatever it is called.
         String named = report(dir, renamed);
         assertFalse(named.contains("not read:"), named);
         assertSays(named, "5 journals, 3 sessions, 3 worlds, 1h07m of play on 1 date (UTC), version 0.9.2");
         assertFalse(report(whole).contains("no play found in"));
+    }
+
+    @Test
+    void aFolderWhoseFormatLineWasCutOffAndWrittenAgainIsRead() throws IOException {
+        Path folder = Files.createDirectories(dir.resolve("playtest"));
+        Files.writeString(folder.resolve("journal.txt"), "# VEYLON playt");
+        PlaytestSample play = new PlaytestSample(folder, 1 << 20, WorldKind.WILDERNESS);
+        play.play(900);
+        play.quit();
+        String report = report(folder);
+        assertSays(report, "WILDERNESS, SURVIVAL: 1 world, 1.0 days lived, 15m played");
+        assertFalse(report.contains("left out:"), report);
     }
 
     @Test

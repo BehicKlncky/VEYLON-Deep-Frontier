@@ -7,6 +7,7 @@ import com.veylon.PlaytestFormat.RelayStage;
 import com.veylon.entity.GameMode;
 import com.veylon.simulation.TimeConstants;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -46,8 +47,10 @@ final class PlaytestReportInput {
 
     /** A journal's files from the oldest to the current one, as the game names them. */
     private static final List<String> SET = List.of("journal-2.txt", "journal-1.txt", "journal.txt");
-    /** Every file's first line up to its format number. */
+    /** The line that names a file's format, up to the number. */
     private static final String HEADER = PlaytestFormat.HEADER.substring(0, PlaytestFormat.HEADER.lastIndexOf(' '));
+    /** The bytes of UTF-8's byte order mark. */
+    private static final String MARK = "\u00EF\u00BB\u00BF";
     /** The starts that open a save. */
     private static final Set<String> LOADS = Set.of(PlaytestFormat.id(PlaytestFormat.From.LOAD),
             PlaytestFormat.id(PlaytestFormat.From.RESTORE), PlaytestFormat.id(PlaytestFormat.From.RELOAD));
@@ -342,7 +345,7 @@ final class PlaytestReportInput {
     final List<World> worlds = new ArrayList<>();
     /** Files that were read and gave no line to any session. */
     final List<Path> fruitless = new ArrayList<>();
-    /** Text files in a searched folder that are neither named nor begun as a journal is, by their real path. */
+    /** Text files in a searched folder that are no journal by name or header, by their real path. */
     final Map<Path, Path> passedOver = new LinkedHashMap<>();
     /** Lines that were cut off or altered. */
     int broken;
@@ -414,7 +417,7 @@ final class PlaytestReportInput {
         List<Path> found = new ArrayList<>();
         try (Stream<Path> below = Files.walk(path, DEPTH)) {
             for (Path file : below.filter(PlaytestReportInput::isText).sorted().toList()) {
-                if (SET.contains(file.getFileName().toString()) || beginsAsJournal(file)) {
+                if (SET.contains(file.getFileName().toString()) || holdsHeader(file)) {
                     found.add(file);
                 } else {
                     passedOver.put(file.toRealPath(), file);
@@ -433,11 +436,19 @@ final class PlaytestReportInput {
         return path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".txt") && Files.isRegularFile(path);
     }
 
-    /** Whether it starts as the game's files do, whatever it is called now. */
-    private static boolean beginsAsJournal(Path path) throws IOException {
-        try (var in = Files.newInputStream(path)) {
-            String head = new String(in.readNBytes(HEADER.length() + 3), StandardCharsets.UTF_8);
-            return withoutMark(head).startsWith(HEADER);
+    /**
+     * Whether a line of it is a journal's header, whatever the file is called now. The game writes
+     * the header again further down where the first line was lost, so every line counts.
+     */
+    private static boolean holdsHeader(Path path) throws IOException {
+        // One byte is one character here, so any file can be read; a byte order mark is three.
+        try (BufferedReader in = Files.newBufferedReader(path, StandardCharsets.ISO_8859_1)) {
+            for (String line = in.readLine(); line != null; line = in.readLine()) {
+                if (line.startsWith(HEADER) || line.startsWith(MARK + HEADER)) {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 

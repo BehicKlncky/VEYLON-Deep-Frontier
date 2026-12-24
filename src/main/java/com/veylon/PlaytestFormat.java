@@ -23,7 +23,7 @@ public final class PlaytestFormat {
     public static final int VERSION = 1;
     /** What a line that is no event starts with. */
     public static final String COMMENT = "#";
-    /** Every file's first line. */
+    /** Every file's first line, or a later one where the first was lost. */
     public static final String HEADER = COMMENT + " VEYLON playtest journal, format " + VERSION;
     /** The value where there is nothing to name. */
     public static final String NONE = "none";

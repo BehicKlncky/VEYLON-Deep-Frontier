@@ -159,7 +159,7 @@ public final class PlaytestReport {
     private void unusual() {
         input.fruitless.forEach(file -> out("  no play found (empty, no start line or another encoding): %s", file));
         if (!input.passedOver.isEmpty()) {
-            list("not read", input.passedOver.values(), Path::toString, " (neither named nor begun as a journal)");
+            list("not read", input.passedOver.values(), Path::toString, " (no journal by name or header)");
         }
         List<Session> open = input.sessions.stream().filter(s -> s.end == null).toList();
         if (!open.isEmpty()) {

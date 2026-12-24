@@ -1,5 +1,6 @@
 package com.veylon;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
@@ -37,9 +38,10 @@ final class PlaytestJournalFile implements AutoCloseable {
     }
 
     /**
-     * Opens the file for appending, with its folder and its first line if they are missing. A last
-     * line that was cut off by a power cut or a full disk is ended first, so the next one does not
-     * run into it.
+     * Opens the file for appending, with its folder and the line that names the format if they are
+     * missing. A last line that was cut off by a power cut or a full disk is ended first, so the
+     * next one does not run into it. Where the format's own line was the one cut off, or somebody
+     * took it out, it is written again after what the file holds.
      */
     void open() throws IOException {
         if (channel != null) {
@@ -47,13 +49,13 @@ final class PlaytestJournalFile implements AutoCloseable {
         }
         Files.createDirectories(folder);
         Path current = folder.resolve(CURRENT);
-        boolean cut = endsInsideALine(current);
+        boolean cut = endsInsideALine(current), named = namesTheFormat(current);
         channel = FileChannel.open(current, StandardOpenOption.CREATE, StandardOpenOption.WRITE,
                 StandardOpenOption.APPEND);
         if (cut) {
             write("\n");
         }
-        if (channel.size() == 0) {
+        if (!named) {
             write(PlaytestFormat.HEADER + "\n");
         }
     }
@@ -103,6 +105,22 @@ final class PlaytestJournalFile implements AutoCloseable {
         try (FileChannel in = FileChannel.open(path, StandardOpenOption.READ)) {
             ByteBuffer last = ByteBuffer.allocate(1);
             return in.size() > 0 && in.read(last, in.size() - 1) == 1 && last.get(0) != '\n';
+        }
+    }
+
+    /** Whether a line of the file is the header: the first one, unless something happened to it. */
+    private static boolean namesTheFormat(Path path) throws IOException {
+        if (!Files.exists(path)) {
+            return false;
+        }
+        // One byte is one character here, so a damaged file is read and not refused.
+        try (BufferedReader in = Files.newBufferedReader(path, StandardCharsets.ISO_8859_1)) {
+            for (String line = in.readLine(); line != null; line = in.readLine()) {
+                if (line.equals(PlaytestFormat.HEADER)) {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 

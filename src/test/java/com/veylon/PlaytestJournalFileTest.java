@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -55,6 +56,29 @@ class PlaytestJournalFileTest {
             file.append("two");
         }
         assertEquals(HEADER + "one\nmorning day=3 ti\ntwo\n", text("journal.txt"));
+    }
+
+    @Test
+    void aFileThatLostItsFormatLineGetsItAgainOnce() throws IOException {
+        String cut = "# VEYLON playt";
+        String whole = PlaytestFormat.HEADER;
+        String[][] files = {
+                {cut, cut + "\n" + HEADER},                       // the first write of all failed half way
+                {cut + "\none\n", cut + "\none\n" + HEADER},     // and sessions followed it
+                {"one\n", "one\n" + HEADER},                     // somebody took it out
+                {whole, whole + "\n"},                           // only its line break is missing
+                {"\u00e9\n", "\u00e9\n" + HEADER}};
+        for (String[] file : files) {
+            Files.createDirectories(folder());
+            Files.writeString(folder().resolve("journal.txt"), file[0], StandardCharsets.ISO_8859_1);
+            for (String line : List.of("two", "three")) {
+                try (PlaytestJournalFile again = new PlaytestJournalFile(folder(), PlaytestJournalFile.CAP)) {
+                    again.append(line);
+                }
+            }
+            assertEquals(file[1] + "two\nthree\n", Files.readString(folder().resolve("journal.txt"),
+                    StandardCharsets.ISO_8859_1), file[0]);
+        }
     }
 
     @Test
