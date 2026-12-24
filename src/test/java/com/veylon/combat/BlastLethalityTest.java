@@ -17,6 +17,7 @@ import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -383,6 +384,25 @@ class BlastLethalityTest {
         assertEquals(2, g.entities.carcasses.size(), "each leaves one harvest record");
     }
 
+    @Test
+    void theAttackedAreReportedInTheOrderTheBlastReachedThem() {
+        // One home each, so no home turns hostile before its own villager is reported.
+        List<String> expected = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            Settlement home = settlement(g, -40 - i, HumanFaction.FREE_SETTLERS, Settlement.Alignment.NEUTRAL);
+            double angle = i * Math.PI / 4;
+            Npc n = resident(home, NpcArchetype.VILLAGER, "Villager " + i,
+                    BX + 2f * (float) Math.cos(angle), BZ + 2f * (float) Math.sin(angle));
+            expected.add("You attacked " + n.name + "!");
+        }
+
+        scrapBlast(g, true);
+
+        assertEquals(expected, g.eventLog.all().stream().filter(line -> line.contains("You attacked "))
+                        .map(line -> line.substring(line.indexOf("You attacked "))).toList(),
+                "the log a save keeps must not depend on the identity hashes of the process");
+    }
+
     // ------------------------------------------------------------------
 
     /** A scrap bomb's blast at {@code (BX, BY, BZ)}, thrown by the player. */
@@ -447,7 +467,11 @@ class BlastLethalityTest {
     }
 
     private static Npc person(Game game, NpcArchetype archetype, float x, float z) {
-        Npc n = game.entities.spawnNpc(game.world, archetype.displayName, x, FEET, z);
+        return person(game, archetype, archetype.displayName, x, z);
+    }
+
+    private static Npc person(Game game, NpcArchetype archetype, String name, float x, float z) {
+        Npc n = game.entities.spawnNpc(game.world, name, x, FEET, z);
         n.archetype = archetype;
         n.maxHealth = archetype.maxHealth;
         n.health = archetype.maxHealth;
@@ -465,9 +489,13 @@ class BlastLethalityTest {
     }
 
     private Npc resident(Settlement home, NpcArchetype archetype, float x, float z) {
-        Settlement.Resident record = new Settlement.Resident(archetype.displayName, archetype);
+        return resident(home, archetype, archetype.displayName, x, z);
+    }
+
+    private Npc resident(Settlement home, NpcArchetype archetype, String name, float x, float z) {
+        Settlement.Resident record = new Settlement.Resident(name, archetype);
         home.residents.add(record);
-        Npc n = person(g, archetype, x, z);
+        Npc n = person(g, archetype, name, x, z);
         n.settlementId = home.id;
         n.residentIndex = home.residents.size() - 1;
         record.live = n;

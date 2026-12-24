@@ -12,8 +12,8 @@ import com.veylon.world.BlockType;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -60,10 +60,12 @@ public class ExplosionSystem {
     /** Kegs waiting to sympathetically detonate (bounded, no recursion). */
     private final ArrayDeque<Vec3i> chainQueue = new ArrayDeque<>();
     private int chainBudget = MAX_CHAIN;
-    /** Crime attribution is collected across the whole sympathetic chain. */
-    private final Set<Npc> playerHitNpcs = java.util.Collections.newSetFromMap(
-            new IdentityHashMap<>());
-    private final Map<Settlement, PropertyDamage> playerPropertyDamage = new HashMap<>();
+    /**
+     * Crime attribution is collected across the whole sympathetic chain and applied in the order the
+     * blast reached each person and settlement, so that a seed replays it.
+     */
+    private final Set<Npc> playerHitNpcs = new LinkedHashSet<>();
+    private final Map<Settlement, PropertyDamage> playerPropertyDamage = new LinkedHashMap<>();
     private boolean playerDamagedLegacyCamp;
 
     /** Seeded per world so a given world seed replays identically. */
