@@ -346,7 +346,7 @@ public final class CombustionSystem implements FastTickSystem {
 
     private static void burn(Entity e, BodyCombustion b, float damage, float intensity) {
         if (e instanceof Player p) {
-            p.hurt(damage, false);
+            p.hurt(damage, HarmSource.FIRE);
             p.damageFlash = Math.max(p.damageFlash, b.contact ? 1f : AFTERBURN_FLASH * intensity);
         } else {
             e.hurt(damage, b.ownerByPlayer);

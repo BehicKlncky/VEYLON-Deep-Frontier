@@ -2,6 +2,7 @@ package com.veylon;
 
 import com.veylon.entity.Affliction;
 import com.veylon.entity.GameMode;
+import com.veylon.entity.HarmSource;
 import com.veylon.entity.PlayerMovementSystem;
 import com.veylon.item.*;
 import com.veylon.save.SaveSystem;
@@ -78,7 +79,7 @@ class UrbanStarterProgressionTest {
             assertTrue(g.player.inventory.has(ItemType.ANTISEPTIC, 1));
 
             walk(g, home);
-            g.player.hurtPhysical(g, 4, true);
+            g.player.hurtPhysical(g, 4, true, HarmSource.UNKNOWN);
             g.player.addAffliction(Affliction.BLEEDING, 120);
             use(g, ItemType.BANDAGE);
             assertFalse(g.player.has(Affliction.BLEEDING));
@@ -126,7 +127,7 @@ class UrbanStarterProgressionTest {
             assertEquals(a == null ? null : a.type, b == null ? null : b.type);
             assertEquals(a == null ? 0 : a.count, b == null ? 0 : b.count);
         }
-        creative.player.hurtPhysical(creative, 1000, true);
+        creative.player.hurtPhysical(creative, 1000, true, HarmSource.UNKNOWN);
         assertFalse(creative.player.dead); assertTrue(creative.player.abilities.invulnerable());
         assertSame(CraftingSystem.RECIPES, CraftingSystem.recipesFor(new World(7, WorldKind.WILDERNESS)));
         assertSame(UrbanCrafting.RECIPES, CraftingSystem.recipesFor(survival.world));

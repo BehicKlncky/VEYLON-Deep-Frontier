@@ -1,6 +1,7 @@
 package com.veylon;
 
 import com.veylon.entity.GameMode;
+import com.veylon.entity.HarmSource;
 import com.veylon.item.ItemStack;
 import com.veylon.item.ItemType;
 import com.veylon.save.SaveSystem;
@@ -105,7 +106,7 @@ class UrbanLootGameplayTest {
             var f=UrbanLootFixture.create(BuildingPlan.Variant.INTACT); Game g=f.game(); g.switchGameMode(mode);
             assertTrue(g.openCrateAt(f.position())); simulate(g,.5f);
             float progress=g.world.urban.containers.at(f.position()).progress;
-            g.player.hurtPhysical(g,5,true); simulate(g,.1f);
+            g.player.hurtPhysical(g,5,true,HarmSource.UNKNOWN); simulate(g,.1f);
             if (mode==GameMode.SURVIVAL) {
                 assertEquals(Game.UiMode.NONE,g.uiMode);
                 assertEquals(progress,g.world.urban.containers.at(f.position()).progress);

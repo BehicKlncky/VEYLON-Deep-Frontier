@@ -3,6 +3,7 @@ package com.veylon.combat;
 import com.veylon.Game;
 import com.veylon.entity.Creature;
 import com.veylon.entity.Entity;
+import com.veylon.entity.HarmSource;
 import com.veylon.entity.Npc;
 import com.veylon.entity.Player;
 import com.veylon.settlement.Settlement;
@@ -218,7 +219,7 @@ public class ExplosionSystem {
                 continue;
             }
             if (e instanceof Player p) {
-                p.hurtPhysical(g, dmg, true);
+                p.hurtPhysical(g, dmg, true, HarmSource.BLAST);
                 g.renderer.addShake(Math.min(1f, falloff));
             } else {
                 e.hurt(dmg, byPlayer);
@@ -333,7 +334,11 @@ public class ExplosionSystem {
      */
     private void killOutright(Game g, Entity e, float x, float y, float z, float power,
                               boolean byPlayer, float falloff) {
-        e.killBy(byPlayer);
+        if (e instanceof Player p) {
+            p.killBy(byPlayer, HarmSource.BLAST);
+        } else {
+            e.killBy(byPlayer);
+        }
         e.recordBlastDeath(x, y, z, power);
         if (e instanceof Npc n) {
             if (byPlayer && n.settled()) {

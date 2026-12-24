@@ -1,6 +1,7 @@
 package com.veylon;
 
 import com.veylon.entity.GameMode;
+import com.veylon.entity.HarmSource;
 import com.veylon.entity.PlayerMovementSystem;
 import com.veylon.world.Chunk;
 
@@ -62,7 +63,7 @@ final class SmokeFlight {
         if (!creative) return;
         game.player.abilities.setFlying(true);
         game.player.hurt(200, false);
-        game.player.hurtPhysical(game, 200, true);
+        game.player.hurtPhysical(game, 200, true, HarmSource.UNKNOWN);
         sampleBody();
     }
 

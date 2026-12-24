@@ -5,6 +5,7 @@ import com.veylon.item.EquipSlot;
 import com.veylon.item.Inventory;
 import com.veylon.item.ItemStack;
 import com.veylon.item.ItemType;
+import com.veylon.settlement.NpcArchetype;
 import com.veylon.simulation.FireConstants;
 import com.veylon.simulation.ShelterSystem;
 import com.veylon.util.MathUtil;
@@ -222,11 +223,20 @@ public class Player extends Entity {
         afflictions.remove(a);
     }
 
-    /** Damage with armor applied; wears down worn gear. */
-    public void hurtPhysical(Game g, float dmg, boolean canBleed) {
+    /** Damage with armor applied from anything but a person; wears down worn gear. */
+    public void hurtPhysical(Game g, float dmg, boolean canBleed, HarmSource source) {
+        hurtPhysical(g, dmg, canBleed, source, null);
+    }
+
+    /**
+     * Damage with armor applied; wears down worn gear.
+     *
+     * @param role the attacker's role when a person strikes, or null when it has none
+     */
+    public void hurtPhysical(Game g, float dmg, boolean canBleed, HarmSource source, NpcArchetype role) {
         if (abilities.invulnerable()) return;
         float reduced = Math.max(dmg * MIN_DAMAGE_FRACTION, dmg - armor());
-        hurt(reduced, false);
+        hurt(reduced, false, source, role);
         damageFlash = 1f;
         for (ItemStack s : equipment) {
             if (s != null && s.type.armor > 0 && s.type.hasDurability()) {
@@ -253,12 +263,35 @@ public class Player extends Entity {
                 : (fall - FALL_SAFE_DISTANCE) * FALL_DAMAGE_PER_BLOCK;
     }
 
-    /** Direct environmental damage shares the same body gate as weapon damage. */
+    /** Harm nobody names; the game itself always names one through the other forms. */
     @Override
     public void hurt(float dmg, boolean byPlayer) {
+        hurt(dmg, byPlayer, HarmSource.UNKNOWN, null);
+    }
+
+    /** Direct environmental damage shares the same body gate as weapon damage. */
+    public void hurt(float dmg, HarmSource source) {
+        hurt(dmg, false, source, null);
+    }
+
+    private void hurt(float dmg, boolean byPlayer, HarmSource source, NpcArchetype role) {
         if (abilities.invulnerable()) return;
-        if (dmg > 0 && !dead) harmEvents++;
+        if (!dead) {
+            if (dmg > 0) harmEvents++;
+            harm.add(source, role, health, dmg);
+        }
         super.hurt(dmg, byPlayer);
+    }
+
+    /** {@link #killBy(boolean)} by a named source. */
+    public void killBy(boolean byPlayer, HarmSource source) {
+        hurt(health + 1f, byPlayer, source, null);
+    }
+
+    /** Over-time harm, which no armour and no gate stands before: the needs tick has asked already. */
+    private void drain(HarmSource source, float amount) {
+        harm.add(source, null, health, amount);
+        health -= amount;
     }
 
     @Override
@@ -334,8 +367,8 @@ public class Player extends Entity {
         tickWetness(g, dt);
         tickBodyTemperature(g, dt);
 
-        if (hunger <= 0) health -= STARVATION_DAMAGE_PER_SECOND * dt;
-        if (thirst <= 0) health -= DEHYDRATION_DAMAGE_PER_SECOND * dt;
+        if (hunger <= 0) drain(HarmSource.STARVATION, STARVATION_DAMAGE_PER_SECOND * dt);
+        if (thirst <= 0) drain(HarmSource.DEHYDRATION, DEHYDRATION_DAMAGE_PER_SECOND * dt);
 
         tickAfflictions(g, dt);
         updateScent();
@@ -352,7 +385,7 @@ public class Player extends Entity {
         if (pendingFallDamage <= 0) {
             return;
         }
-        hurtPhysical(g, pendingFallDamage, false);
+        hurtPhysical(g, pendingFallDamage, false, HarmSource.FALL);
         g.log("You hit the ground hard (-" + (int) pendingFallDamage + " HP)");
         g.audio.playHurt();
         if (pendingFallDamage > SPRAIN_DAMAGE_THRESHOLD && rng.nextDouble() < SPRAIN_CHANCE
@@ -444,9 +477,9 @@ public class Player extends Entity {
         bodyTemp = MathUtil.clamp(bodyTemp, MIN_BODY_TEMP, MAX_BODY_TEMP);
 
         if (bodyTemp < FREEZING_THRESHOLD) {
-            health -= (FREEZING_THRESHOLD - bodyTemp) * FREEZING_DAMAGE_PER_DEGREE * dt;
+            drain(HarmSource.COLD, (FREEZING_THRESHOLD - bodyTemp) * FREEZING_DAMAGE_PER_DEGREE * dt);
         } else if (bodyTemp > OVERHEAT_THRESHOLD) {
-            health -= (bodyTemp - OVERHEAT_THRESHOLD) * OVERHEAT_DAMAGE_PER_DEGREE * dt;
+            drain(HarmSource.HEAT, (bodyTemp - OVERHEAT_THRESHOLD) * OVERHEAT_DAMAGE_PER_DEGREE * dt);
             thirst = Math.max(0, thirst - OVERHEAT_THIRST_DRAIN_PER_SECOND * dt);
         }
     }
@@ -500,15 +533,15 @@ public class Player extends Entity {
             }
             float left = e.getValue() - dt;
             switch (a) {
-                case BLEEDING -> health -= BLEEDING_DAMAGE_PER_SECOND * dt;
-                case INFECTION -> health -= INFECTION_DAMAGE_PER_SECOND * dt;
-                case BURN -> health -= BURN_DAMAGE_PER_SECOND * dt;
+                case BLEEDING -> drain(HarmSource.BLEEDING, BLEEDING_DAMAGE_PER_SECOND * dt);
+                case INFECTION -> drain(HarmSource.INFECTION, INFECTION_DAMAGE_PER_SECOND * dt);
+                case BURN -> drain(HarmSource.BURN, BURN_DAMAGE_PER_SECOND * dt);
                 case FOOD_POISONING -> {
-                    health -= FOOD_POISONING_DAMAGE_PER_SECOND * dt;
+                    drain(HarmSource.FOOD_POISONING, FOOD_POISONING_DAMAGE_PER_SECOND * dt);
                     hunger = Math.max(0, hunger - FOOD_POISONING_HUNGER_DRAIN_PER_SECOND * dt);
                 }
-                case SICKNESS -> health -= SICKNESS_DAMAGE_PER_SECOND * dt;
-                case SMOKE -> health -= SMOKE_DAMAGE_PER_SECOND * dt;
+                case SICKNESS -> drain(HarmSource.SICKNESS, SICKNESS_DAMAGE_PER_SECOND * dt);
+                case SMOKE -> drain(HarmSource.SMOKE, SMOKE_DAMAGE_PER_SECOND * dt);
                 case SPRAIN -> {
                 }
             }

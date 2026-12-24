@@ -3,6 +3,7 @@ package com.veylon;
 import com.veylon.entity.CombustionSystem;
 import com.veylon.entity.Creature;
 import com.veylon.entity.Entity;
+import com.veylon.entity.HarmSource;
 import com.veylon.entity.Npc;
 import com.veylon.entity.PlayerConstants;
 import com.veylon.item.BlockItemForms;
@@ -307,7 +308,7 @@ final class PlayerBlockActions {
         if (!creative) game.combat.consumeDurability(held, BREAK_DURABILITY_COST);
         if (shattered && FixtureActions.bareHanded(held)) {
             // Punching out a pane cuts; the damage gate spares a Creative body.
-            game.player.hurtPhysical(game, FixtureActions.BARE_HAND_GLASS_DAMAGE, true);
+            game.player.hurtPhysical(game, FixtureActions.BARE_HAND_GLASS_DAMAGE, true, HarmSource.GLASS);
             game.log("The glass cuts your hand.");
         }
         if (game.player.isPerceivableByAi()) {

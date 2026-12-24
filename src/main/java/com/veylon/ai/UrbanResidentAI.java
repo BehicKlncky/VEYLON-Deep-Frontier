@@ -2,6 +2,7 @@ package com.veylon.ai;
 
 import com.veylon.Game;
 import com.veylon.combat.WorldNoise;
+import com.veylon.entity.HarmSource;
 import com.veylon.entity.Npc;
 import com.veylon.entity.Npc.NpcState;
 import com.veylon.entity.Player;
@@ -232,7 +233,7 @@ public final class UrbanResidentAI {
             face(n, p.pos.x, p.pos.z);
             if (n.attackCooldown <= 0 && !p.abilities.invulnerable()) {
                 n.attackCooldown = 1.3f;
-                p.hurtPhysical(g, n.archetype.meleeDamage, true);
+                p.hurtPhysical(g, n.archetype.meleeDamage, true, HarmSource.PEOPLE, n.archetype);
                 p.knockback(n.pos.x, n.pos.z, 3f);
                 g.audio.playHit();
                 g.log(n.name + " strikes you!");

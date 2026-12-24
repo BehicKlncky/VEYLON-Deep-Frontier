@@ -3,6 +3,7 @@ package com.veylon;
 import com.veylon.entity.Affliction;
 import com.veylon.entity.Carcass;
 import com.veylon.entity.Creature;
+import com.veylon.entity.HarmSource;
 import com.veylon.item.ItemStack;
 import com.veylon.item.ItemType;
 import com.veylon.simulation.EventSystem;
@@ -109,7 +110,7 @@ class PlayerOutcomeDeterminismTest {
         for (int i = 0; i < 60; i++) {
             game.player.cure(Affliction.BLEEDING);
             game.player.health = 100f;
-            game.player.hurtPhysical(game, 12f, true);
+            game.player.hurtPhysical(game, 12f, true, HarmSource.UNKNOWN);
             if (game.player.has(Affliction.BLEEDING)) {
                 bleeds++;
             }

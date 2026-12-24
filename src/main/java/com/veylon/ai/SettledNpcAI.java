@@ -5,6 +5,7 @@ import com.veylon.combat.WeaponDefinition;
 import com.veylon.combat.WeaponRegistry;
 import com.veylon.combat.WorldNoise;
 import com.veylon.entity.Creature;
+import com.veylon.entity.HarmSource;
 import com.veylon.entity.Npc;
 import com.veylon.entity.Npc.NpcState;
 import com.veylon.settlement.NpcArchetype;
@@ -563,7 +564,7 @@ public final class SettledNpcAI {
             faceToward(n, p.pos.x, p.pos.z);
             if (n.attackCooldown <= 0 && !p.abilities.invulnerable()) {
                 n.attackCooldown = a == NpcArchetype.BRUTE ? 1.8f : 1.2f;
-                p.hurtPhysical(g, a.meleeDamage, true);
+                p.hurtPhysical(g, a.meleeDamage, true, HarmSource.PEOPLE, a);
                 p.knockback(n.pos.x, n.pos.z, a == NpcArchetype.BRUTE ? 5f : 3f);
                 g.audio.playHit();
                 g.log(n.name + " strikes you!");

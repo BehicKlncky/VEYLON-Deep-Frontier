@@ -5,6 +5,7 @@ import com.veylon.entity.Carcass;
 import com.veylon.entity.Creature;
 import com.veylon.entity.Creature.CreatureState;
 import com.veylon.entity.Creature.CreatureType;
+import com.veylon.entity.HarmSource;
 import com.veylon.entity.Player;
 import com.veylon.entity.Track;
 import com.veylon.util.Vec3i;
@@ -222,7 +223,7 @@ public final class CreatureAI {
                 Steering.stop(c);
                 if (c.attackCooldown <= 0 && !p.abilities.invulnerable()) {
                     c.attackCooldown = 1.6f;
-                    p.hurtPhysical(g, 9, false);
+                    p.hurtPhysical(g, 9, false, HarmSource.THORNHORN);
                     p.knockback(c.pos.x, c.pos.z, 6.5f);
                     g.audio.playHit();
                     g.noise.emit(g, c.pos.x, c.pos.y, c.pos.z,
@@ -328,7 +329,7 @@ public final class CreatureAI {
                 Steering.stop(c);
                 if (c.attackCooldown <= 0 && !p.abilities.invulnerable()) {
                     c.attackCooldown = 1.3f;
-                    p.hurtPhysical(g, 6, true);
+                    p.hurtPhysical(g, 6, true, HarmSource.ASHWOLF);
                     p.knockback(c.pos.x, c.pos.z, 3.5f);
                     g.audio.playHit();
                     g.audio.playHurt();
@@ -465,7 +466,7 @@ public final class CreatureAI {
                 Steering.stop(c);
                 if (c.attackCooldown <= 0 && !p.abilities.invulnerable()) {
                     c.attackCooldown = 1.2f;
-                    p.hurtPhysical(g, 8, true);
+                    p.hurtPhysical(g, 8, true, HarmSource.GLOOMSTALKER);
                     p.knockback(c.pos.x, c.pos.z, 3f);
                     g.audio.playHit();
                     g.audio.playHurt();

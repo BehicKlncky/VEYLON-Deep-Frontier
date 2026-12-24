@@ -3,6 +3,7 @@ package com.veylon.ai;
 import com.veylon.Game;
 import com.veylon.UrbanFixtureArena;
 import com.veylon.entity.GameMode;
+import com.veylon.entity.HarmSource;
 import com.veylon.entity.Npc;
 import com.veylon.gfx.model.Animator;
 import com.veylon.gfx.model.NpcModels;
@@ -50,7 +51,7 @@ class InfectedBehaviorTest {
         for (int i = 0; i < 30; i++) { g.entities.fastTick(g, 0.05f); }
         assertEquals(g.player.maxHealth, g.player.health);
         assertEquals(0, n.searchTimer);
-        g.player.hurtPhysical(g, 6, true);
+        g.player.hurtPhysical(g, 6, true, HarmSource.VEILBOUND);
         assertEquals(g.player.maxHealth, g.player.health);
         n.searchTimer = 10;
         n.strikeWindup = 0.05f;

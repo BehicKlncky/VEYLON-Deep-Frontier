@@ -7,6 +7,7 @@ import com.veylon.entity.Affliction;
 import com.veylon.entity.Creature;
 import com.veylon.entity.Creature.CreatureState;
 import com.veylon.world.urban.Habitat;
+import com.veylon.entity.HarmSource;
 import com.veylon.entity.Player;
 import com.veylon.simulation.FireSystem;
 import com.veylon.util.Vec3i;
@@ -359,7 +360,7 @@ public final class VeilmawAI {
     /** The one blow of a lunge, through the player's own damage and affliction gates. */
     private static void strike(Game g, Creature c, Player p) {
         boolean exposed = !p.abilities.invulnerable();
-        p.hurtPhysical(g, STRIKE_DAMAGE, true);
+        p.hurtPhysical(g, STRIKE_DAMAGE, true, HarmSource.VEILMAW);
         if (g.entities.nextCreatureAiFloat() < SICKNESS_CHANCE) {
             boolean ill = p.has(Affliction.SICKNESS);
             p.addAffliction(Affliction.SICKNESS, SICKNESS_SECONDS);

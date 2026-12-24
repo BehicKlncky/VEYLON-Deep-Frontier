@@ -3,6 +3,7 @@ package com.veylon;
 import com.veylon.engine.AudioManager;
 import com.veylon.entity.Affliction;
 import com.veylon.entity.GameMode;
+import com.veylon.entity.HarmSource;
 import com.veylon.entity.Player;
 import com.veylon.entity.PlayerMovementSystem;
 import com.veylon.item.EquipSlot;
@@ -83,7 +84,7 @@ class CreativeBodyTest {
             ItemStack coat = new ItemStack(ItemType.HIDE_COAT, 1);
             p.equipment[EquipSlot.TORSO.ordinal()] = coat;
             float durability = coat.durability;
-            p.hurtPhysical(game, 15, true);
+            p.hurtPhysical(game, 15, true, HarmSource.UNKNOWN);
             p.knockback(p.pos.x - 1, p.pos.z, 5);
             if (mode == GameMode.CREATIVE) {
                 assertFull(p);

@@ -4,6 +4,7 @@ import com.veylon.Game;
 import com.veylon.entity.CombustionSource;
 import com.veylon.entity.Creature;
 import com.veylon.entity.Entity;
+import com.veylon.entity.HarmSource;
 import com.veylon.entity.Npc;
 import com.veylon.item.ItemType;
 import com.veylon.world.BlockType;
@@ -417,7 +418,7 @@ public class ProjectileSystem {
         }
         if (victim instanceof com.veylon.entity.Player player) {
             if (player.abilities.invulnerable()) return true;
-            player.hurtPhysical(g, p.damage, true);
+            player.hurtPhysical(g, p.damage, true, p.kind == Kind.ARROW ? HarmSource.ARROW : HarmSource.BULLET);
             g.audio.playHurt();
             g.log("You are hit by " + (p.kind == Kind.ARROW ? "an arrow!" : "a shot!"));
         } else {

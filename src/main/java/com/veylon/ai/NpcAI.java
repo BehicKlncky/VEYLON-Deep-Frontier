@@ -2,8 +2,10 @@ package com.veylon.ai;
 
 import com.veylon.Game;
 import com.veylon.entity.Creature;
+import com.veylon.entity.HarmSource;
 import com.veylon.entity.Npc;
 import com.veylon.entity.Npc.NpcState;
+import com.veylon.settlement.NpcArchetype;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
 import com.veylon.world.World;
@@ -96,7 +98,7 @@ public final class NpcAI {
                 faceEntity(n, g.player.pos.x, g.player.pos.z);
                 if (n.attackCooldown <= 0 && !g.player.abilities.invulnerable()) {
                     n.attackCooldown = 1.4f;
-                    g.player.hurtPhysical(g, 5, true);
+                    g.player.hurtPhysical(g, 5, true, HarmSource.PEOPLE, n.archetype);
                     g.player.knockback(n.pos.x, n.pos.z, 3f);
                     g.audio.playHit();
                     g.log(n.name + " strikes you!");
@@ -396,7 +398,7 @@ public final class NpcAI {
                 faceEntity(n, g.player.pos.x, g.player.pos.z);
                 if (n.attackCooldown <= 0 && !g.player.abilities.invulnerable()) {
                     n.attackCooldown = 1.3f;
-                    g.player.hurtPhysical(g, 6, true);
+                    g.player.hurtPhysical(g, 6, true, HarmSource.PEOPLE, NpcArchetype.SCAVENGER);
                     g.player.knockback(n.pos.x, n.pos.z, 3f);
                     g.audio.playHit();
                     g.log("A scavenger slashes at you!");

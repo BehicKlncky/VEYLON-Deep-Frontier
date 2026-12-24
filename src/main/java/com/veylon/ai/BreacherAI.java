@@ -5,6 +5,7 @@ import com.veylon.Game;
 import com.veylon.combat.WorldNoise;
 import com.veylon.engine.EcologySounds;
 import com.veylon.engine.InfectedSounds.Cue;
+import com.veylon.entity.HarmSource;
 import com.veylon.entity.Npc;
 import com.veylon.entity.Player;
 import com.veylon.util.Vec3i;
@@ -94,7 +95,7 @@ public final class BreacherAI {
                 n.attackCooldown = CADENCE;
                 // Range and mode are checked again at impact, so stepping away works.
                 if (touches(n, p) && n.distSqTo(p) <= REACH * REACH) {
-                    p.hurtPhysical(g, n.archetype.meleeDamage, true);
+                    p.hurtPhysical(g, n.archetype.meleeDamage, true, HarmSource.BREACHER);
                     if (!p.abilities.invulnerable()) {
                         p.knockback(n.pos.x, n.pos.z, 3f);
                         g.audio.playHit();

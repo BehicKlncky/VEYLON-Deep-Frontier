@@ -35,7 +35,7 @@ public enum HarmSource {
     FOOD_POISONING("food_poisoning"),
     SICKNESS("sickness"),
     SMOKE("smoke"),
-    /** Harm nobody named; only tests and QA staging do this. */
+    /** Harm nobody named: tests, QA staging and the smoke's check that a Creative body takes none. */
     UNKNOWN("unknown");
 
     public final String id;

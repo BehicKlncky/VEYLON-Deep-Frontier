@@ -3,6 +3,7 @@ package com.veylon.ai;
 import com.veylon.Game;
 import com.veylon.combat.WorldNoise;
 import com.veylon.engine.InfectedSounds.Cue;
+import com.veylon.entity.HarmSource;
 import com.veylon.entity.Npc;
 import com.veylon.util.Vec3i;
 import com.veylon.world.World;
@@ -65,7 +66,7 @@ public final class InfectedAI {
                 n.attackCooldown = CADENCE;
                 // Recheck range, occlusion and mode at impact, so dodging/closing a door works.
                 if (canStrike) {
-                    g.player.hurtPhysical(g, n.archetype.meleeDamage, true);
+                    g.player.hurtPhysical(g, n.archetype.meleeDamage, true, HarmSource.VEILBOUND);
                     if (!g.player.abilities.invulnerable()) {
                         g.player.knockback(n.pos.x, n.pos.z, 2f);
                         g.audio.playHit();
