@@ -344,7 +344,6 @@ final class RefugeSystem {
      * in by breaking through. A body anywhere inside the building, on any storey, is never kept out.
      */
     boolean keepsOut(Npc n) {
-        if (!applies(game.world)) { return false; }
         Vec3i feet = feet(game.player.pos.x, game.player.pos.y, game.player.pos.z);
         UrbanRefuges.Claim claim = game.world.urban.refuges.at(game.world, feet.x(), feet.y(), feet.z());
         RefugeExposure.Assessment exposure = claim == null ? null : RefugeExposure.assess(game.world, claim);
@@ -383,7 +382,6 @@ final class RefugeSystem {
      * @return false when there is no home or no safe cell on it
      */
     boolean restoreRespawn() {
-        if (!applies(game.world)) { return false; }
         UrbanRefuges.Claim home = game.world.urban.refuges.home();
         if (home == null || home.sleep == null) { return false; }
         Vec3i sleep = home.sleep;

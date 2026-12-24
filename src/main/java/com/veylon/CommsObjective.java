@@ -164,7 +164,6 @@ final class CommsObjective {
 
     /** A radio workstation was put down: the objective's radio exists. */
     void radioPlaced(Device d) {
-        if (!applies(game.world)) { return; }
         comms().radioBuilt = true;
         game.log("Radio workstation put down. Switch it on with [F] while a generator in this building runs.");
     }
@@ -211,7 +210,7 @@ final class CommsObjective {
      */
     void broadcast(Device generator, float run, java.util.List<Device> all) {
         UrbanMissions.Comms c = comms();
-        if (!applies(game.world) || c.complete || !c.relayRepaired() || run <= 0f) { return; }
+        if (c.complete || !c.relayRepaired() || run <= 0f) { return; }
         for (int i = 0; i < all.size(); i++) {
             Device radio = all.get(i);
             if (radio.kind != com.veylon.world.urban.UrbanUtilities.Kind.RADIO || radio.feeder() != generator

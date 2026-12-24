@@ -392,7 +392,7 @@ public final class UrbanSiteDirector {
      * registered, its people brought in if the slow tick has not yet, and it is discovered.
      */
     public void onCellarFound(Game g, long room) {
-        if (!manages(g.world) || !g.world.urban.contentRevisionResolved()) { return; }
+        if (!g.world.urban.contentRevisionResolved()) { return; }
         int rx = com.veylon.world.urban.UrbanIds.regionX(room), rz = com.veylon.world.urban.UrbanIds.regionZ(room);
         SurvivorSites.Site plan = g.world.urban.sites(rx, rz).refuge();
         // The discovery ledger is the record of what was found: a refuge is met only once it is there.
@@ -415,7 +415,7 @@ public final class UrbanSiteDirector {
 
     /** The player stepped into a compound's yard or one of its buildings ({@code UrbanPlaces}): it is known. */
     public void onCompoundEntered(Game g, int x, int y, int z) {
-        if (!manages(g.world) || !g.world.urban.contentRevisionResolved()) { return; }
+        if (!g.world.urban.contentRevisionResolved()) { return; }
         int rx = com.veylon.world.urban.StreetNetwork.regionOf(x), rz = com.veylon.world.urban.StreetNetwork.regionOf(z);
         if (!CityPlanner.isPlannable(rx, rz)) { return; }
         for (com.veylon.world.urban.CompoundSites.Compound c : g.world.urban.sites(rx, rz).compounds()) {
@@ -428,7 +428,7 @@ public final class UrbanSiteDirector {
 
     /** The player stepped onto a camp's held storeys ({@code UrbanPlaces.Place.CAMP}): it is known. */
     public void onCampEntered(Game g, int x, int y, int z) {
-        if (!manages(g.world) || !g.world.urban.contentRevisionResolved()) { return; }
+        if (!g.world.urban.contentRevisionResolved()) { return; }
         com.veylon.world.urban.BuildingPlan b = g.world.urban.buildingAt(x, z);
         UrbanSite s = b == null ? null : site(g, b.id());
         if (s != null && s.camp() && s.plan.holds(x, y, z)) { discover(g, s); }
@@ -550,7 +550,6 @@ public final class UrbanSiteDirector {
 
     /** An infected the player put down within sight of a site's people. */
     public void onInfectedKilled(Game g, Npc infected) {
-        if (!manages(g.world)) { return; }
         for (UrbanSite s : sites(g.world)) {
             if (!anyLive(s) || s.raiders()) { continue; }
             Vec3i a = s.home(g.world.urban).anchor();

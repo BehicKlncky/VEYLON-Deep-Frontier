@@ -237,8 +237,7 @@ public final class UrbanSiteDialogue {
      * back of anything else.
      */
     static int keepsBack(Game g, UrbanSite s, ItemType item) {
-        if (g.world.urban == null
-                || !(UrbanSiteNeeds.ration(item) || item == ItemType.WATERSKIN_CLEAN)) {
+        if (!(UrbanSiteNeeds.ration(item) || item == ItemType.WATERSKIN_CLEAN)) {
             return 0;
         }
         int mouths = s.present();

@@ -81,7 +81,7 @@ public final class UrbanMissionBoard {
     /** The conversation choice about work for a camp's or stronghold's person, or null. */
     public static String missionOption(Game g, Npc n) {
         UrbanSite s = UrbanSiteDirector.siteOf(g.world, n);
-        if (!applies(g.world) || s == null || !(s.camp() || s.stronghold())) { return null; }
+        if (s == null || !(s.camp() || s.stronghold())) { return null; }
         Mission ready = mission(g, s, Status.READY);
         if (ready != null) { return "[0] Report: " + ready.kind.title; }
         Mission pay = mission(g, s, Kind.STRONGHOLD_COMPONENT, Status.ACTIVE);
@@ -95,7 +95,7 @@ public final class UrbanMissionBoard {
      */
     public static String askForWork(Game g, Npc n) {
         UrbanSite s = UrbanSiteDirector.siteOf(g.world, n);
-        if (!applies(g.world) || s == null || n.dead || !(s.camp() || s.stronghold())) { return "..."; }
+        if (s == null || n.dead || !(s.camp() || s.stronghold())) { return "..."; }
         g.settlementManager.urbanSites.onResidentSeen(g, s);
         if (s.hostile()) { return "We've nothing for you."; }
         Mission ready = mission(g, s, Status.READY);
@@ -143,7 +143,7 @@ public final class UrbanMissionBoard {
      * object is still there to be had and was never asked for. Reads plans and the live world.
      */
     public static Offer offer(Game g, UrbanSite s) {
-        if (!applies(g.world) || s.present() == 0 || s.hostile()) { return null; }
+        if (s.present() == 0 || s.hostile()) { return null; }
         UrbanMissions ledger = ledger(g);
         Vec3i home = s.plan.anchor();
         if (s.stronghold()) {
@@ -425,7 +425,7 @@ public final class UrbanMissionBoard {
      * module from the container the Wardens keep it in, by a friend or (failing the mission) a thief.
      */
     public static void onTaken(Game g, UrbanContainers.Entry entry, ItemType type, int count) {
-        if (!applies(g.world) || entry == null || count <= 0) { return; }
+        if (entry == null || count <= 0) { return; }
         BuildingPlan b = g.world.urban.buildingAt(entry.position.x(), entry.position.z());
         for (Mission m : ledger(g).missions()) {
             if (m.status != Status.ACTIVE) { continue; }
@@ -444,7 +444,7 @@ public final class UrbanMissionBoard {
 
     /** Supplies the hidden people a mission names received from the survivor, beyond anything owed. */
     static void onAided(Game g, UrbanSite s, int items) {
-        if (!applies(g.world) || !s.refuge() || items <= 0) { return; }
+        if (!s.refuge() || items <= 0) { return; }
         for (Mission m : ledger(g).missions()) {
             if (m.status == Status.ACTIVE && m.kind == Kind.HIDDEN_AID && m.target == s.id) {
                 advance(g, m, Math.min(m.kind.required, m.progress + items));
@@ -454,7 +454,6 @@ public final class UrbanMissionBoard {
 
     /** The hidden people a mission names agreed to move to a camp the survivor told them of. */
     static void onGuided(Game g, UrbanSite refuge) {
-        if (!applies(g.world)) { return; }
         for (Mission m : ledger(g).missions()) {
             if (m.status == Status.ACTIVE && m.kind == Kind.HIDDEN_AID && m.target == refuge.id) {
                 advance(g, m, m.kind.required);
@@ -464,7 +463,7 @@ public final class UrbanMissionBoard {
 
     /** Litres a purifier treated on a building's wiring this tick. */
     public static void onTreated(Game g, long building, float litres) {
-        if (!applies(g.world) || litres <= 0f) { return; }
+        if (litres <= 0f) { return; }
         for (Mission m : ledger(g).missions()) {
             if (m.status == Status.ACTIVE && m.kind == Kind.CAMP_UTILITY && m.target == building) {
                 advance(g, m, Math.min(m.kind.required, m.progress + litres));
@@ -594,7 +593,7 @@ public final class UrbanMissionBoard {
      * ready mission's givers, is a place the survivor knows exactly.
      */
     public static UrbanComms.Target target(Game g, Mission m) {
-        if (!applies(g.world) || !m.active()) { return null; }
+        if (!m.active()) { return null; }
         Vec3i at;
         boolean exact = true;
         if (m.status == Status.READY) {

@@ -56,7 +56,7 @@ public final class UrbanComms {
     /** The conversation choice about the radio for a site's person, or null where it is no subject. */
     public static String radioOption(Game g, Npc n) {
         UrbanSite s = UrbanSiteDirector.siteOf(g.world, n);
-        if (!applies(g.world) || s == null || s.raiders()) { return null; }
+        if (s == null || s.raiders()) { return null; }
         return "[9] Ask about the old radio relay";
     }
 
@@ -67,7 +67,7 @@ public final class UrbanComms {
      */
     public static String askAboutRadio(Game g, Npc n) {
         UrbanSite s = UrbanSiteDirector.siteOf(g.world, n);
-        if (!applies(g.world) || s == null || n.dead || s.raiders()) { return "..."; }
+        if (s == null || n.dead || s.raiders()) { return "..."; }
         // Talking to one of them makes their site known, as any conversation does (D-144).
         g.settlementManager.urbanSites.onResidentSeen(g, s);
         if (s.hostile()) { return "We've nothing to say to you."; }
@@ -169,7 +169,7 @@ public final class UrbanComms {
     /** A stack taken from a container into the pack: a part of a kind not yet recovered is recovered. */
     public static void onTaken(Game g, ItemType type, int count) {
         CommsComponents.Kind kind = CommsComponents.Kind.of(type);
-        if (!applies(g.world) || kind == null || count <= 0) { return; }
+        if (kind == null || count <= 0) { return; }
         UrbanMissions.Comms c = comms(g);
         if ((c.recovered & kind.bit) != 0) { return; }
         c.recovered |= kind.bit;

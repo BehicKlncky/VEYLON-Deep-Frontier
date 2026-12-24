@@ -107,8 +107,7 @@ final class InteractPromptBuilder {
         } else if (RefugeSystem.isBed(t)) {
             // A bed's own line already says what crouching does to it: claim or give up a refuge.
             return game.interactPrompt != null;
-        } else if (game.interactPrompt != null && com.veylon.world.Fixtures.isContainer(t)
-                && com.veylon.ui.CityMap.applies(game.world)) {
+        } else if (game.interactPrompt != null && com.veylon.world.Fixtures.isContainer(t)) {
             // In a city a container's line says what searching costs; crouching shows what it yields (urban 21).
             return true;
         } else {
