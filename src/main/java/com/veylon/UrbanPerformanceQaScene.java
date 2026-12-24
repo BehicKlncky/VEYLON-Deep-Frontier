@@ -30,7 +30,10 @@ import static org.lwjgl.glfw.GLFW.GLFW_KEY_F9;
  * streaming, meshing and rendering are the game's own. Each leg prints frames, frame-time
  * percentiles, the CPU milliseconds of the control and simulation step, chunk generation, mesh
  * rebuilds and world rendering, chunks generated and meshed, draw calls, triangles, retained
- * chunks, resident chunk meshes, heap and populations. Failures throw.
+ * chunks, resident chunk meshes, heap and populations; then how many slow ticks the leg saw and
+ * what they cost by themselves, and how many slow ticks, simulation steps, generation steps and
+ * whole frames took longer than a frame at 240, 120 and 60 fps, since a slow tick is one frame in
+ * thousands and no percentile shows it. Failures throw.
  */
 final class UrbanPerformanceQaScene extends UrbanRouteScene {
     static final double DEADLINE_SECONDS = 900;
@@ -127,6 +130,13 @@ final class UrbanPerformanceQaScene extends UrbanRouteScene {
             return sorted[Math.max(0, Math.min(n - 1, (int) Math.ceil(f * n) - 1))];
         }
 
+        /** How many samples took longer than {@code ms}. */
+        int over(double ms) {
+            int count = 0;
+            for (int i = 0; i < n; i++) { if (v[i] > ms) { count++; } }
+            return count;
+        }
+
         String line() {
             return String.format(Locale.ROOT, "{mean=%.2f,p50=%.2f,p95=%.2f,p99=%.2f,max=%.2f}",
                     n == 0 ? 0 : sum / n, pct(.5), pct(.95), pct(.99), pct(1));
@@ -142,7 +152,9 @@ final class UrbanPerformanceQaScene extends UrbanRouteScene {
         private final Vec3i start;
         private final float heading, pace, seconds;
         private final boolean fire;
-        private Track frame, step, gen, mesh, render;
+        private Track frame, step, gen, mesh, render, slow;
+        /** The scheduler's slow-tick count when the last frame was read. */
+        private long slowSeen;
         private long generated, meshed, draws, triangles, chunksDrawn, peakDraws, peakTriangles;
         private int frames, part;
         private float partStart;
@@ -185,6 +197,8 @@ final class UrbanPerformanceQaScene extends UrbanRouteScene {
                 report(label + "-" + ++part);
                 reset();
                 partStart = age;
+                // The report sorted, walked the chunks and printed inside this frame: not the next minute's cost.
+                lastUpdate = System.nanoTime();
             }
             if (age < WARMUP + seconds) { return false; }
             report(part == 0 ? label : label + "-" + ++part);
@@ -218,6 +232,8 @@ final class UrbanPerformanceQaScene extends UrbanRouteScene {
 
         private void reset() {
             frame = new Track(); step = new Track(); gen = new Track(); mesh = new Track(); render = new Track();
+            slow = new Track();
+            slowSeen = game.scheduler.slowTicks();
             generated = meshed = draws = triangles = chunksDrawn = peakDraws = peakTriangles = 0;
             frames = 0;
         }
@@ -231,6 +247,10 @@ final class UrbanPerformanceQaScene extends UrbanRouteScene {
             gen.add(game.streaming.generationNanos / 1e6);
             mesh.add(game.streaming.meshNanos / 1e6);
             render.add(game.renderer.renderNanos / 1e6);
+            if (game.scheduler.slowTicks() != slowSeen) {
+                slowSeen = game.scheduler.slowTicks();
+                slow.add(game.scheduler.slowNanos() / 1e6);
+            }
             generated += game.streaming.generatedLastFrame;
             meshed += game.renderer.chunkMeshRebuildsLastFrame;
             draws += game.renderer.drawCalls;
@@ -248,15 +268,24 @@ final class UrbanPerformanceQaScene extends UrbanRouteScene {
             String line = String.format(Locale.ROOT, "leg=%s frames=%d avgFps=%.1f frameMs=%s stepMs=%s genMs=%s meshMs=%s"
                             + " renderMs=%s generated=%d meshed=%d drawCalls={avg=%.0f,peak=%d}"
                             + " triangles={avg=%.0f,peak=%d} chunksDrawn=%.1f retained=%d residentMeshes=%d heapMiB=%.1f"
-                            + " npcs=%d creatures=%d fires=%d particles=%d",
+                            + " npcs=%d creatures=%d fires=%d particles=%d"
+                            + " slowTicks=%d slowTickMs=%s over4.17=%s over8.33=%s over16.7=%s",
                     name, frames, seconds > 0 ? frames / seconds : 0, frame.line(), step.line(), gen.line(), mesh.line(),
                     render.line(), generated, meshed, frames == 0 ? 0 : draws / (double) frames, peakDraws,
                     frames == 0 ? 0 : triangles / (double) frames, peakTriangles,
                     frames == 0 ? 0 : chunksDrawn / (double) frames, game.world.loadedCount(), resident,
                     (rt.totalMemory() - rt.freeMemory()) / 1048576.0, game.entities.npcCount(),
-                    game.entities.creatureCount(), game.fire.count(), game.particles.count);
+                    game.entities.creatureCount(), game.fire.count(), game.particles.count,
+                    slow.n, slow.line(), over(240), over(120), over(60));
             legs.add(line);
             System.out.println("[urban-performance] " + line);
+        }
+
+        /** How many of the leg's slow ticks and frames, and of the frames' parts, missed a frame at {@code fps}. */
+        private String over(int fps) {
+            double ms = 1000.0 / fps;
+            return String.format(Locale.ROOT, "{slowTick=%d,step=%d,gen=%d,frame=%d}",
+                    slow.over(ms), step.over(ms), gen.over(ms), frame.over(ms));
         }
 
         @Override boolean threatsInterrupt() { return false; }

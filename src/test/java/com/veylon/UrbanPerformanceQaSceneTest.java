@@ -48,6 +48,16 @@ class UrbanPerformanceQaSceneTest {
                 assertFalse(leg.contains(" frames=0 "), "every leg measured frames: " + leg);
             }
         }
+        for (String leg : tour.legs()) {
+            if (leg.startsWith("leg=save-and-load") || leg.startsWith("leg=long-travel-end")) { continue; }
+            assertTrue(leg.matches(".* particles=\\d+ slowTicks=\\d+ slowTickMs=\\{mean=.*} over4\\.17=\\{slowTick=\\d+,step=\\d+,gen=\\d+,frame=\\d+}"
+                    + " over8\\.33=\\{.*} over16\\.7=\\{.*}"), "the counts follow the older fields: " + leg);
+        }
+        // One slow tick in ten seconds, whatever the host: a minute of travel holds six.
+        for (String minute : List.of("long-travel-1", "long-travel-2")) {
+            String leg = tour.legs().stream().filter(l -> l.startsWith("leg=" + minute + " ")).findFirst().orElseThrow();
+            assertTrue(leg.contains(" slowTicks=6 "), "the minute's slow ticks are all counted: " + leg);
+        }
         assertTrue(tour.legs().getLast().contains("loadFrameMs="), "F9 ran: " + tour.legs().getLast());
     }
 
