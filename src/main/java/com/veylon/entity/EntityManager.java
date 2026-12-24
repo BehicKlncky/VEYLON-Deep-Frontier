@@ -570,10 +570,8 @@ public class EntityManager {
         // retain ordinary wildlife and do not inherit this spawn pressure.
         WorldGenerator.CaveZone playerZone = g.world.generator.caveZoneAt(
                 (int) px, (int) g.player.pos.y, (int) pz);
-        // Urban worlds have no Basalt depths: a basement under a roof is not one.
-        boolean playerInBasalt = !g.world.isUrban()
-                && (playerZone == WorldGenerator.CaveZone.BASALT
-                || playerZone == WorldGenerator.CaveZone.RESONANT);
+        boolean playerInBasalt = playerZone == WorldGenerator.CaveZone.BASALT
+                || playerZone == WorldGenerator.CaveZone.RESONANT;
         if (playerInBasalt && stalkers < 2 && rng.nextFloat() < 0.4f) {
             trySpawnStalker(g, px, pz);
         }

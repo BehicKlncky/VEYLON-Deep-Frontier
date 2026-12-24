@@ -27,7 +27,7 @@ import java.util.Map;
  * be admitted withers instead: its record becomes a tombstone and it never appears.
  */
 public final class UrbanEncounterDirector {
-    public static final int MAX_ACTIVE = 12, MAX_PER_ENCOUNTER = 2, MAX_RECORDS = 32_768;
+    public static final int MAX_ACTIVE = 12, MAX_RECORDS = 32_768;
     /** Veilmaws and wildlife active at once, each against its own cap. */
     public static final int MAX_ACTIVE_ALIENS = 4, MAX_ACTIVE_WILDLIFE = 12;
     public static final int MAX_PARCELS_PER_TICK = 16, MAX_SPAWNS_PER_TICK = 2;
@@ -47,9 +47,6 @@ public final class UrbanEncounterDirector {
         public int torsoWounds;
         public Npc live;
         public Creature creature;
-        public Resident(long id, float health, float x, float y, float z, float yaw, int wounds) {
-            this(id, UrbanSpecies.VEILBOUND, health, x, y, z, yaw, wounds);
-        }
         public Resident(long id, UrbanSpecies species, float health, float x, float y, float z, float yaw, int wounds) {
             this.id = id; this.species = species; this.health = health; this.x = x; this.y = y; this.z = z;
             this.yaw = yaw; this.torsoWounds = wounds;
