@@ -224,10 +224,9 @@ class UrbanCityPerformanceTest {
         ChunkMesher mesher = new ChunkMesher();
         Game g = city(GameMode.CREATIVE);
         g.player.abilities.setFlying(true);
-        int radius = g.renderer.renderRadius();
         float x = g.player.pos.x, z = g.player.pos.z;
         Samples sim = new Samples(), gen = new Samples(), select = new Samples(), mesh = new Samples(),
-                visible = new Samples(), frame = new Samples();
+                ahead = new Samples(), visible = new Samples(), frame = new Samples();
         int generated = 0, meshed = 0, holes = 0;
         for (int f = 0; f < seconds * 60; f++) {
             x += speed * DT;
@@ -236,10 +235,7 @@ class UrbanCityPerformanceTest {
             long t0 = System.nanoTime();
             g.playStep(DT, DT);
             long t1 = System.nanoTime();
-            int made = g.world.ensureChunks((int) g.player.pos.x, (int) g.player.pos.z,
-                    ChunkStreaming.generationRadius(radius), ChunkStreaming.GENERATE_PER_FRAME);
-            if (made > 0) { g.streaming.retention.afterStreaming(); }
-            generated += made;
+            generated += HeadlessCityFrame.stream(g);
             long t2 = System.nanoTime();
             int pcx = Math.floorDiv((int) g.player.pos.x, 16), pcz = Math.floorDiv((int) g.player.pos.z, 16);
             List<Chunk> dirty = g.renderer.selectDirty(g.world, pcx, pcz, ChunkStreaming.MESH_PER_FRAME);
@@ -250,14 +246,17 @@ class UrbanCityPerformanceTest {
                 meshed++;
             }
             long t4 = System.nanoTime();
-            g.renderer.selectVisible(g.world, pcx, pcz);
+            HeadlessCityFrame.lookAhead(g, t4 - t1); // yields after a long frame, as in the game
             long t5 = System.nanoTime();
+            g.renderer.selectVisible(g.world, pcx, pcz);
+            long t6 = System.nanoTime();
             sim.add((t1 - t0) / 1e6);
             gen.add((t2 - t1) / 1e6);
             select.add((t3 - t2) / 1e6);
             mesh.add((t4 - t3) / 1e6);
-            visible.add((t5 - t4) / 1e6);
-            frame.add((t5 - t0) / 1e6);
+            ahead.add((t5 - t4) / 1e6);
+            visible.add((t6 - t5) / 1e6);
+            frame.add((t6 - t0) / 1e6);
             holes += hole(g.world, pcx, pcz) ? 1 : 0;
         }
         report("stream", "%s speed=%.1f b/s seconds=%d generated=%d meshed=%d holeFrames=%d retained=%d",
@@ -266,10 +265,12 @@ class UrbanCityPerformanceTest {
         report("stream", "%s generation %s", label, gen);
         report("stream", "%s dirty-select %s", label, select);
         report("stream", "%s tessellate %s", label, mesh);
+        report("stream", "%s look-ahead %s", label, ahead);
         report("stream", "%s visible-select %s", label, visible);
         report("stream", "%s cpu-frame %s", label, frame);
-        // Target (milestone 24): streaming and the simulation together keep under half a 60 fps frame at
-        // the 99th percentile, leaving the other half to rendering, the interface and the swap.
+        // Target (milestone 24): streaming, with its planning ahead since 0.9.2, and the simulation
+        // together keep under half a 60 fps frame at the 99th percentile, leaving the other half to
+        // rendering, the interface and the swap.
         assertTrue(frame.pct(0.99) < FRAME_MS / 2, label + " streaming CPU frame p99 above half a frame: " + frame);
         assertTrue(RuntimeBudgetSnapshot.capture(g).withinHardLimits(), RuntimeBudgetSnapshot.capture(g).occupancySummary());
     }
@@ -429,10 +430,9 @@ class UrbanCityPerformanceTest {
                 g.player.vel.zero();
                 long t0 = System.nanoTime();
                 g.playStep(DT, DT);
-                if (g.world.ensureChunks((int) g.player.pos.x, (int) g.player.pos.z,
-                        ChunkStreaming.generationRadius(radius), ChunkStreaming.GENERATE_PER_FRAME) > 0) {
-                    g.streaming.retention.afterStreaming();
-                }
+                long stepped = System.nanoTime();
+                HeadlessCityFrame.stream(g);
+                HeadlessCityFrame.lookAhead(g, System.nanoTime() - stepped);
                 long t1 = System.nanoTime();
                 int pcx = Math.floorDiv((int) g.player.pos.x, 16), pcz = Math.floorDiv((int) g.player.pos.z, 16);
                 g.renderer.selectDirty(g.world, pcx, pcz, ChunkStreaming.MESH_PER_FRAME);
@@ -460,7 +460,7 @@ class UrbanCityPerformanceTest {
                     snap.urbanEncounterRecords(), snap.urbanSiteRecords(), snap.visitedPlaces(),
                     g.world.urban.containers.size(), g.world.changedBlocks.size(), g.world.fixtures.size(), searched);
             report("travel", "km=%d save=%d bytes in %.1fms (slot, backups rotated) load=%.1fms (%d chunks regenerated)"
-                    + " step+stream %s chunk-scans %s", km, bytes, saveMs, loadMs, loadedChunks, frame, scans);
+                    + " step+stream+ahead %s chunk-scans %s", km, bytes, saveMs, loadMs, loadedChunks, frame, scans);
             // Target (milestone 24): the journey holds a bounded city, whatever its length. A checkpoint's
             // building search may generate a few chunks between two passes.
             assertTrue(g.world.loadedCount() <= ChunkRetention.RETAIN_LIMIT + 32, "retained chunks unbounded: " + g.world.loadedCount());
