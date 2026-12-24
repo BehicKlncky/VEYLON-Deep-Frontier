@@ -150,7 +150,7 @@ class UrbanDevelopmentSelectorTest {
         city.frontend.seeds = NewWorldSeeds.fixed(SEED);
         city.saves.useSlots(new SaveSlots(temporary.resolve("slots")));
         startNewFrontier(city);
-        assertEquals(World.GEN_URBAN_ECONOMY, city.world.generatorVersion, "the default is the economy city");
+        assertEquals(World.GEN_URBAN_ECONOMY, city.world.generatorVersion, "the default is the city");
         assertEquals(UrbanRevision.ECONOMY_CONTENT, city.world.urban.contentRevision());
         assertEquals(com.veylon.world.urban.ParcelPlan.Use.REFUGE, city.world.urban.parcelAt((int) Math.floor(city.player.pos.x),
                 (int) Math.floor(city.player.pos.z)).use(), "the survivor wakes in the starter refuge");

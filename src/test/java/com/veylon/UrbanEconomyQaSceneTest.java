@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The {@code urban_economy} tour, played headlessly in {@link Game#run}'s frame order: two and a half
- * real-time days of survival in the economy city, nights slept in the refuge, a load at the end. The
+ * real-time days of survival in the city, nights slept in the refuge, a load at the end. The
  * native run is the extended-play evidence; this keeps its route honest between native runs.
  */
 class UrbanEconomyQaSceneTest {

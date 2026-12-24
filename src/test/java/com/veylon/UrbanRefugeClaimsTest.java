@@ -28,12 +28,12 @@ import static com.veylon.RefugeWorldArena.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Claimed refuges in a generator-17 city (urban milestone 18), through the F key at a bed: the
+ * Claimed refuges in the city (urban milestone 18), through the F key at a bed: the
  * starter refuge's ground floor is the first claim; an abandoned flat is claimed at its bed and
  * becomes home; a claim needs its own storey under foot, never a roof, nothing hostile on it and
  * nobody's rooms; survivors keep theirs until they are gone; three refuges at most, and giving one
  * up takes a second press; sleeping chooses home and death wakes there; claims outlast edits,
- * saves and loads; nothing new appears inside a claim; and generator 16 has no claims at all.
+ * saves and loads; nothing new appears inside a claim; and Creative claims alike.
  */
 class UrbanRefugeClaimsTest {
     @TempDir Path directory;
@@ -71,7 +71,7 @@ class UrbanRefugeClaimsTest {
         assertEquals(g.world.urban.refugeAnchor, home.sleep, "slept in at the starter bed");
         assertEquals(UrbanPlaces.Place.REFUGE, UrbanPlaces.at(g.world, home.sleep.x(), home.sleep.y(), home.sleep.z()).place());
         String line = prompt(g, bed(starter, 0).position());
-        // The starter's bed is worn, so under the economy's salvage any hold takes it apart.
+        // The starter's bed is worn, so any hold takes it apart.
         assertTrue(line.startsWith("[F] Sleep in your refuge  (")
                 && line.endsWith("; crouch: give it up)  ·  hold LMB for 3 fiber"), line);
         // Its cupboards are the refuge's storage; the storey above it was never claimed.

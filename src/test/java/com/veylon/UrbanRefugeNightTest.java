@@ -300,7 +300,7 @@ class UrbanRefugeNightTest {
         aim(g, bed.position());
         g.updatePrompt();
         int open = exposure(g).count(RefugeExposure.State.OPEN) + exposure(g).count(RefugeExposure.State.UNBARRED);
-        // The bed is worn, so the economy's salvage follows the sleep line.
+        // The bed is worn, so its salvage line follows the sleep line.
         assertEquals("[F] Sleep in your refuge  (" + open + (open == 1 ? " way in open" : " ways in open")
                 + "; crouch: give it up)  ·  hold LMB for 3 fiber", g.interactPrompt);
         shutTight(g, List.of());

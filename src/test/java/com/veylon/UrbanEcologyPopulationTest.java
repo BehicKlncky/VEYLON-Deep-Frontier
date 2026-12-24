@@ -17,10 +17,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The ecology of encounter catalogue five on generated cities (urban milestone 15): the production
- * gate admits the quarantine's Veilmaws, the city's wildlife and the Breacher from their planned
- * anchors, under their own caps; dormancy keeps injuries; deaths are permanent; a Veilmaw whose
- * node is gone withers instead of returning; wildlife keeps to its habitat and hunting it is finite.
+ * The ecology of generated cities (urban milestone 15): the production gate admits the
+ * quarantine's Veilmaws, the city's wildlife and the Breacher from their planned anchors, under
+ * their own caps; dormancy keeps injuries; deaths are permanent; a Veilmaw whose node is gone withers
+ * instead of returning; wildlife keeps to its habitat and hunting it is finite.
  */
 class UrbanEcologyPopulationTest {
     private static final float DT = SimulationScheduler.FAST_DT;

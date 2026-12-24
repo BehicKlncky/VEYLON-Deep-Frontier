@@ -29,10 +29,10 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The city map of a layout-sixteen world (urban milestone 21) shows what the survivor knows and
+ * The city map (urban milestone 21) shows what the survivor knows and
  * nothing more: home and the district they woke in, the buildings they entered by name, camps once
  * found, hidden people only once their cellar is found, rumours as rough areas, and a journal read
- * from the saved ledger, so a load shows exactly what is true. Earlier worlds keep their map.
+ * from the saved ledger, so a load shows exactly what is true. The wilderness keeps its own map.
  */
 class CityMapTest {
     private static final long SEED = SurvivorWorldArena.SEED;

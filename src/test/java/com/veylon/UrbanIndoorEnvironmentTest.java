@@ -187,12 +187,12 @@ class UrbanIndoorEnvironmentTest {
         for (int y = 0; y < Chunk.SY; y++) { chunk.set(8, y, 8, BlockType.AIR); }
         chunk.set(8, 80, 8, BlockType.WINDOW);
         chunk.recomputeHeight(8, 8);
-        assertTrue(world.isSkyExposed(8, 60, 8), "legacy glass exposure, generator " + generator);
-        assertEquals(1f, world.skyLight(8, 60, 8), "legacy glass lighting, generator " + generator);
+        assertTrue(world.isSkyExposed(8, 60, 8), "wilderness glass exposure, generator " + generator);
+        assertEquals(1f, world.skyLight(8, 60, 8), "wilderness glass lighting, generator " + generator);
         chunk.set(8, 80, 8, BlockType.CONCRETE);
         chunk.recomputeHeight(8, 8);
-        assertEquals(20f, world.environmentDepth(8, 60, 8), "legacy roof depth, generator " + generator);
-        assertEquals(0.04f, world.skyLight(8, 60, 8), "legacy depth attenuation, generator " + generator);
+        assertEquals(20f, world.environmentDepth(8, 60, 8), "wilderness roof depth, generator " + generator);
+        assertEquals(0.04f, world.skyLight(8, 60, 8), "wilderness depth attenuation, generator " + generator);
     }
 
     private static Game scene() {

@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Milestone 14: a transit station is a purposeful place. Its service room holds maintenance
  * lockers searched once from the utility table (light and pry tools for the dark below), and
- * encounter catalogue four keeps two Veilbound slots in every station outside the spawn region,
+ * the city keeps two Veilbound slots in every station outside the spawn region,
  * paid for out of the district's own threat budget.
  */
 class UrbanStationTest {
@@ -71,7 +71,7 @@ class UrbanStationTest {
     }
 
     @Test
-    void catalogueFourSpendsAStationOutOfEachDistrictsBudget() {
+    void aStationsSlotsAreSpentOutOfItsDistrictsBudget() {
         int stations = 0;
         for (long seed : new long[]{SEED, -4242L, 7L}) {
             Game g = underground(seed);
@@ -104,7 +104,7 @@ class UrbanStationTest {
     }
 
     @Test
-    void aVeilboundWaitsOnAStationPlatformAndItsCatalogueIsSaved() {
+    void aVeilboundWaitsOnAStationPlatformAndIsSaved() {
         Game g = underground(SEED);
         EncounterAnchors.Anchor platform = null;
         for (int rz = -1; rz <= 1 && platform == null; rz++) {
@@ -124,7 +124,7 @@ class UrbanStationTest {
         Path file = directory.resolve("platform.sav");
         assertTrue(SaveSystem.save(g, file));
         Game loaded = new Game();
-        assertTrue(SaveSystem.load(loaded, file), "catalogue four is generator 13's own");
+        assertTrue(SaveSystem.load(loaded, file), "a save with a station's resident loads");
         assertNotNull(loaded.entities.encounters.resident(platform.id()));
     }
 }

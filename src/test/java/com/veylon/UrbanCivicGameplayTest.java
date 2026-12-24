@@ -31,7 +31,7 @@ import java.util.function.Predicate;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Milestone 12 through production commands on generated generator-11 buildings: the F sweep,
+ * Milestone 12 through production commands on the generated city's buildings: the F sweep,
  * the break command, container search and transfer, prompts, encounters, save and load.
  * Only the player's pose is staged.
  */
@@ -94,7 +94,7 @@ class UrbanCivicGameplayTest {
                 && UrbanIds.parent(f.id()) == UrbanIds.parent(door.id())).findFirst().orElseThrow();
         assertEquals(LootTables.Table.SECURED, UrbanContainers.planned(g.world, locker.position()).table());
         stand(g, locker.target());
-        // Content revision 4's secured table (scrap, balls, a bandage and, rarely, a pistol), and the relay's
+        // The secured table (scrap, balls, a bandage and, rarely, a pistol), and the relay's
         // transmitter module, which the city's missions put in a security post's armoury.
         Set<ItemType> stock = takeAll(g, locker.position());
         assertTrue(EnumSet.of(ItemType.SCRAP, ItemType.MUSKET_BALL, ItemType.BANDAGE, ItemType.FLINTLOCK_PISTOL,
@@ -123,7 +123,7 @@ class UrbanCivicGameplayTest {
         aim(g, sign);
         String text = CivicCatalogue.signText(SEED, clinic);
         assertTrue(text.endsWith("Clinic & Pharmacy"), text);
-        // The sign is worn: under the economy's salvage any hold takes it apart.
+        // The sign is worn, so any hold takes it apart.
         assertEquals("Sign: \"" + text + "\"  ·  hold LMB for 1 plank", prompt(g));
         aim(g, cell(clinic, BlockType.CAGE_BARS));
         assertEquals("Security bars over a window", prompt(g));

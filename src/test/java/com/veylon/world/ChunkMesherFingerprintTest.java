@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The CPU half of chunk meshing is pinned on city chunks (urban milestone 24): every float the
- * mesher writes for a 7 x 7 block of the economy city's spawn, where torches stand near some chunks
+ * mesher writes for a 7 x 7 block of the city's spawn, where torches stand near some chunks
  * and no light near others, hashes to the value recorded before any meshing optimization. A faster
  * mesher that changes one vertex is a different picture, not an optimization.
  */

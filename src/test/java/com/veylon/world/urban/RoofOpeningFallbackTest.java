@@ -12,7 +12,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Package 25 (D-248): in the city's buildings (template seven, with routes) a parapet opening between
+ * Package 25 (D-248): in the city's buildings with routes (template seven) a parapet opening between
  * two abutting roofs could stand where the roof's stair house was right inside it, a notch nobody on
  * that roof can reach. Every attempt of its building failed on it, so planning the building threw and
  * generating its chunks crashed the game. A last pass without such openings plans it; the roof next

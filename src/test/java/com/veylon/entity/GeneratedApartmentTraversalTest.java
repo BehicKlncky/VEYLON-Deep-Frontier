@@ -53,7 +53,7 @@ class GeneratedApartmentTraversalTest {
             }
         }
         assertTrue(world.changedBlocks.isEmpty(), "test uses generated structures only");
-        assertTrue(world.crateContents.isEmpty(), "contextual loot is a later milestone");
+        assertTrue(world.crateContents.isEmpty(), "containers roll on their first search, never while the city generates");
     }
 
     private static void walk(Player player, World world, PlayerMovementSystem movement,

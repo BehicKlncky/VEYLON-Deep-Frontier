@@ -29,7 +29,7 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Generator 12: the six districts, their overlays and climates, as actually generated. */
+/** The city's six districts, their overlays and climates, as actually generated. */
 class UrbanDistrictGenerationTest {
     private static final int GEN = World.GEN_URBAN_ECONOMY;
     private static final int Y = UrbanDatum.STREET_Y;

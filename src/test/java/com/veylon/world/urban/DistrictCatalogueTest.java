@@ -14,8 +14,8 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The district catalogue (template revision 6, milestone 13) chooses proven template-four and
- * template-five plans per district, and every district of the city keeps its basics.
+ * The district catalogue (milestone 13) chooses each parcel's family and variant by its district,
+ * and every district of the city keeps its basics.
  */
 class DistrictCatalogueTest {
     private static final long[] SEEDS = {20_260_731L, -4_242L, 7L};
@@ -122,7 +122,7 @@ class DistrictCatalogueTest {
 
 
     @Test
-    void theCatalogueIsPureAndNeedsItsDistrict() {
+    void theCatalogueIsPureAndItsWeightsAddUpToAHundred() {
         DistrictPlan plan = region(SEEDS[0], UrbanDistrict.CIVIC);
         for (ParcelPlan parcel : plan.parcels()) {
             assertEquals(DistrictCatalogue.family(SEEDS[0], plan, parcel), DistrictCatalogue.family(SEEDS[0],

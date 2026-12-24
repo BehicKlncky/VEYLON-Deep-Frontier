@@ -25,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * A generated city's far chunks are dropped and come back identical (urban milestone 24, D-241):
  * with every recorded edit, opened door and searched container, with no stale reference left to
- * them, and with nothing lost or changed in what a save holds, however the journey ran; legacy
- * worlds keep every chunk.
+ * them, and with nothing lost or changed in what a save holds, however the journey ran; the
+ * wilderness keeps every chunk.
  */
 class ChunkRetentionTest {
     private static final long SEED = 20260731L;
@@ -139,7 +139,7 @@ class ChunkRetentionTest {
     }
 
     @Test
-    void legacyWorldsKeepEveryChunkTheyGenerate() {
+    void theWildernessKeepsEveryChunkItGenerates() {
         Game g = new Game();
         g.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES, GameMode.CREATIVE);
         assertFalse(g.world.evictsChunks());
@@ -148,7 +148,7 @@ class ChunkRetentionTest {
         int held = g.world.loadedCount();
         assertTrue(held > ChunkRetention.RETAIN_LIMIT, "beyond the city's limit: " + held);
         g.streaming.retention.afterStreaming();
-        assertEquals(held, g.world.loadedCount(), "a legacy world drops nothing");
+        assertEquals(held, g.world.loadedCount(), "the wilderness drops nothing");
         assertEquals(0, g.world.chunkUnloads());
     }
 

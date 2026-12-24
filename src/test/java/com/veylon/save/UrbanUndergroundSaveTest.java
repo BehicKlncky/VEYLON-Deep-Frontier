@@ -17,7 +17,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Generator 13 (milestone 14) persists through the existing codecs: its layout revision in
+ * The city's routes (milestone 14) persist through the existing codecs: the layout revision in
  * {@code urban.meta}, what a survivor does to tunnels, stations and service passages as
  * recorded block edits, and an opened door's state in {@code world.fixtures}. Nothing is
  * refilled or re-closed by regeneration after a load.

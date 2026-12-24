@@ -33,7 +33,7 @@ public final class SurvivorWorldArena {
         return session(seed, mode, World.GEN_URBAN_ECONOMY, new AudioManager());
     }
 
-    /** A session of any generator whose sound requests a probe observes. */
+    /** A session of either world whose sound requests a probe observes. */
     public static Game session(long seed, GameMode mode, int generator, AudioManager audio) {
         Game g = new Game(audio);
         g.newWorld(seed, true, generator, mode);

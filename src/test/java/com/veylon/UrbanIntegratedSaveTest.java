@@ -125,7 +125,7 @@ class UrbanIntegratedSaveTest {
         SurvivorWorldArena.standAt(same, tap.target());
         SurvivorWorldArena.pressF(same, tap.position());
         assertNotEquals(described, IntegratedCityFixture.describe(same, facts), "precondition: the live city moved on");
-        // Another seed's economy city with a searched cupboard of its own, and a legacy world.
+        // Another seed's city with a searched cupboard of its own, and a wilderness.
         Game other = IntegratedCityFixture.sessionOf(IntegratedCityFixture.SEED + 1);
         BuildingPlan refuge = UrbanStarterSite.of(other.world.urban).refuge();
         BuildingPlan.Fixture cupboard = RefugeWorldArena.piece(refuge, 0, BlockType.CABINET);

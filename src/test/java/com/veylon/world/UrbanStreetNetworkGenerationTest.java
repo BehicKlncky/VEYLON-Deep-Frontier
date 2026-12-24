@@ -140,7 +140,7 @@ class UrbanStreetNetworkGenerationTest {
             assertTrue(world.crateContents.isEmpty(), "no generated loot crate");
             for (int rx = -2; rx <= 2; rx++) {
                 for (int rz = -2; rz <= 2; rz++) {
-                    assertNull(world.settlementForRegion(rx, rz), "no legacy settlement");
+                    assertNull(world.settlementForRegion(rx, rz), "no wilderness settlement");
                 }
             }
             Set<Long> trunks = new HashSet<>();

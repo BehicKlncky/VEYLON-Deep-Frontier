@@ -24,7 +24,7 @@ import static com.veylon.SurvivorWorldArena.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Urban milestone 16 on a generated generator-15 city, through the production ticks and commands:
+ * Urban milestone 16 on a generated city, through the production ticks and commands:
  * the people of a camp and of a hidden refuge appear on their planned cells inside the resident
  * budget, keep to them, go dormant without losing health or needs, are found only through play,
  * and answer theft, aid and harm with lasting consequences in both modes.

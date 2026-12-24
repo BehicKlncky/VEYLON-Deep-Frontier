@@ -38,11 +38,11 @@ class UrbanSliceRouteTest {
     @TempDir Path directory;
 
     /**
-     * The loop completes on what the city's content revision four, the survival economy's leaner
-     * supplies (milestone 23), leaves in the starter block.
+     * The loop completes on the lean supplies the survival economy (milestone 23) leaves in the
+     * starter block.
      */
     @Test
-    void theSliceLoopStillCompletesOnTheEconomyGenerator() {
+    void theSliceLoopCompletesOnTheStarterBlocksLeanSupplies() {
         for (long seed : SLICE_SEEDS) {
             UrbanSliceRun run = new UrbanSliceRun(seed, GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY).play();
             assertTrue(run.slice().passed(), "seed=" + seed);
@@ -107,7 +107,7 @@ class UrbanSliceRouteTest {
             assertEquals(BuildingPlan.Family.APARTMENT, plan.apartment().family());
             assertTrue(plan.apartment().storeys() >= 3 && plan.apartment().basement(), context);
             assertEquals(BuildingPlan.Family.SHOP, plan.shop().family());
-            // Catalogue six keeps the starter block's threat in one apartment, the one farthest from home.
+            // The city keeps the starter block's threat in one apartment, the one farthest from home.
             assertTrue(g.world.urban.regionPlan(0, 0).parcels().stream().filter(UrbanStarterSite::isNeighbour)
                     .anyMatch(p -> !EncounterAnchors.forParcel(g.world, p).isEmpty()), context);
             assertEquals(BlockType.CAMPFIRE, g.world.getBlock(site.fire().x(), site.fire().y(), site.fire().z()));

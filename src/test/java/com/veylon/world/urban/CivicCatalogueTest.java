@@ -21,7 +21,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Milestone 12: the commercial and civic catalogue of template revision five, as pure plans. */
+/** Milestone 12: the commercial and civic catalogue on building template five, as pure plans. */
 class CivicCatalogueTest {
     private static final int CIVIC = UrbanRevision.BUILDING_TEMPLATE_CIVIC;
     private static final int[][] SIZES = {{12, 12}, {16, 12}, {16, 16}, {20, 12}, {20, 16}, {24, 20}, {28, 14}, {32, 32}};

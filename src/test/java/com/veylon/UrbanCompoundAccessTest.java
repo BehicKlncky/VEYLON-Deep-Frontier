@@ -21,7 +21,7 @@ import static com.veylon.CompoundWorldArena.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Urban milestone 17's access rules and their consequences on a generated generator-16 city,
+ * Urban milestone 17's access rules and their consequences on a generated city,
  * through the production ticks, the conversation screen's command, the storage seam and the F key:
  * a visitor let in by day and kept to the yard and the clinic, warned and then put out; an intruder
  * seen without leave; theft caught in sight and theft blamed only on evidence; forced entry heard

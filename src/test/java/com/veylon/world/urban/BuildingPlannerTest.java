@@ -49,7 +49,7 @@ class BuildingPlannerTest {
             }
         }
         assertEquals(EnumSet.range(BuildingPlan.Function.ENTRY, BuildingPlan.Function.BASEMENT_UTILITY), functions,
-                "all twelve initial room functions exist");
+                "walk-ups hold all twelve of their room functions");
     }
 
     @Test

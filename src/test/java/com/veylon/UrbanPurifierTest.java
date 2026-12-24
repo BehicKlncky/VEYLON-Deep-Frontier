@@ -18,7 +18,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The water utility of a layout-fifteen refuge (urban milestone 19): a purifier built with its
+ * The water utility of a city refuge (urban milestone 19): a purifier built with its
  * filter spent works only once packed with fibre, then, fed by a running generator, pumps its
  * building's stale tap water and treats it into clean water; every litre only moves, from the pipes
  * and the player's skins through its two tanks into clean skins; without power it does nothing, a

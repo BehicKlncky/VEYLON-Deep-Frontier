@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The survival economy's supply bands (urban milestone 23, DESIGN §16) on the six design seeds of the
- * economy city: generator 20 with content revision 4, read through the production first-touch roll
+ * city (generator 20, content revision 4), read through the production first-touch roll
  * ({@link UrbanContainers#firstRoll}) without touching a ledger or generating a chunk.
  *
  * <p>Bands, not snapshots. A tuning change inside a band keeps these green; a change that breaks the
@@ -101,7 +101,7 @@ class UrbanEconomyCensusTest {
         }
     }
 
-    private static World economyCity(long seed) {
+    private static World city(long seed) {
         World w = new World(seed, World.GEN_URBAN_ECONOMY);
         w.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
         return w;
@@ -153,7 +153,7 @@ class UrbanEconomyCensusTest {
         Recipe spear = UrbanCrafting.RECIPES.getFirst();
         assertEquals(ItemType.IRON_SPEAR, spear.result, "the first upgrade (DESIGN §4.4)");
         for (long seed : UrbanStarterProgressionTest.SEEDS) {
-            World w = economyCity(seed);
+            World w = city(seed);
             List<BuildingPlan> block = starterBlock(w);
             assertEquals(6, block.size(), "seed " + seed + ": the refuge, four apartments and the shop");
             Tally groundFloors = new Tally(), refuge = new Tally(), all = new Tally();
@@ -200,7 +200,7 @@ class UrbanEconomyCensusTest {
     @Test
     void aStockedFlatHoldsAServingOrTwoOfFoodAndAboutHalfALitreOfWater() {
         for (long seed : UrbanStarterProgressionTest.SEEDS) {
-            World w = economyCity(seed);
+            World w = city(seed);
             Tally flats = new Tally();
             int buildings = 0, pickedClean = 0;
             for (int rz = -1; rz <= 1; rz++) {
@@ -240,7 +240,7 @@ class UrbanEconomyCensusTest {
                 {ItemType.DRIED_BERRY, ItemType.DRIED_MEAT}, {ItemType.WATERSKIN_CLEAN},
                 {ItemType.BANDAGE, ItemType.ANTISEPTIC, ItemType.MEDICINE}, {ItemType.TORCH}, {ItemType.IRON_PICKAXE}};
         for (long seed : UrbanStarterProgressionTest.SEEDS) {
-            World w = economyCity(seed);
+            World w = city(seed);
             Map<UrbanDistrict, int[]> nearest = new EnumMap<>(UrbanDistrict.class);
             for (int rz = -3; rz <= 3; rz++) {
                 for (int rx = -3; rx <= 3; rx++) {

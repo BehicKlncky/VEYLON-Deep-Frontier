@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.lwjgl.stb.STBTruetype.*;
 
 /**
- * The interaction line in a layout-sixteen city (urban milestone 21) explains what a press does and
+ * The interaction line in the city (urban milestone 21) explains what a press does and
  * what it costs in the words the player sees: the pry tool a lock asks for is the item the pack calls
  * a pry tool; a locked or barred door names the control that forces it; a container says what it is,
  * whose it is and what searching costs, without touching the container; and no line carries an
@@ -112,7 +112,7 @@ class UrbanInteractionPromptsTest {
     void cityContainersSayWhatTheyAreWhoseAndWhatSearchingCostsWithoutTouchingThem() {
         Game g = city();
         BuildingPlan neighbour = RefugeWorldArena.neighbour(g);
-        // A sound cupboard: under the economy a worn one comes apart under any hold, and says so standing.
+        // A sound cupboard: a worn one comes apart under any hold, and says so standing.
         BuildingPlan.Fixture cupboard = RefugeWorldArena.fixture(neighbour, 0, f -> f.block() == BlockType.CABINET
                 && f.kind() == BuildingPlan.FixtureKind.CONTAINER
                 && SalvageTable.condition(g.world, f.position(), BlockType.CABINET) == SalvageTable.Condition.SOUND);

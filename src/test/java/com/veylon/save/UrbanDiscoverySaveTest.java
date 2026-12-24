@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@code urban.discovery} v1 (milestone 14): what a survivor in the city has found survives a save
- * and a load, absence means nothing found, a world without routes refuses the section, and a
+ * and a load, absence means nothing found, the wilderness refuses the section, and a
  * damaged section fails the whole load while the live world carries on.
  */
 class UrbanDiscoverySaveTest {
@@ -96,12 +96,12 @@ class UrbanDiscoverySaveTest {
         }
         Game wild = new Game();
         wild.newWorld(SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
-        Path older = directory.resolve("wild.sav");
-        assertTrue(SaveSystem.save(wild, older));
+        Path plain = directory.resolve("wild.sav");
+        assertTrue(SaveSystem.save(wild, plain));
         Path foreign = directory.resolve("wild-with-discovery.sav");
-        Files.write(foreign, CreativeSaveSections.append(Files.readAllBytes(older), UrbanDiscoverySection.ID, payload(1)));
+        Files.write(foreign, CreativeSaveSections.append(Files.readAllBytes(plain), UrbanDiscoverySection.ID, payload(1)));
         var world = wild.world;
-        assertFalse(SaveSystem.load(wild, foreign), "a world without routes has nothing to discover");
+        assertFalse(SaveSystem.load(wild, foreign), "the wilderness has nothing to discover");
         assertSame(world, wild.world);
     }
 }

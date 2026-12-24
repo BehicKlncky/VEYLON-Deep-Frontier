@@ -19,7 +19,7 @@ class GeneratedShapedStairStateTest {
     @TempDir Path directory;
 
     @Test
-    void aBrokenGeneratedTreadStaysAbsentAfterLoadingOverALiveOldWorld() {
+    void aBrokenGeneratedTreadStaysAbsentAfterLoadingOverALiveWorld() {
         Game game = new Game();
         game.newWorld(20260731, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         var parcel = game.world.urban.regionPlan(0, 0).refuge();

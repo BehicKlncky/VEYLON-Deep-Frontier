@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Actual generated geometry, with camera staging kept separate from navigation evidence. */
 class UrbanApartmentQaSceneTest {
     @Test
-    void fullQaDispatchReportsTheInheritedStreetPlanBeforeShowingGeneratedApartments() {
+    void fullQaDispatchReportsTheStreetPlanBeforeShowingGeneratedApartments() {
         Game game = game(20260731);
         assertDoesNotThrow(() -> game.qa.applyBenchmarkScene("urban_apartments"));
         assertTrue(game.world.loadedCount() > 0);
@@ -54,7 +54,7 @@ class UrbanApartmentQaSceneTest {
                 assertTrue(game.world.getBlock(feet.x(), feet.y() - 1, feet.z()).solid);
             }
             assertTrue(game.world.changedBlocks.isEmpty(), "scene never stamps a showcase house");
-            assertTrue(game.world.crateContents.isEmpty(), "no placeholder contents before milestone 07");
+            assertTrue(game.world.crateContents.isEmpty(), "containers roll on their first search, never while the city generates");
             Vec3i groundRoom = building.floors().stream().filter(f -> f.index() == 0).findFirst()
                     .orElseThrow().rooms().getFirst().anchor();
             assertNotEquals(BlockType.AIR,

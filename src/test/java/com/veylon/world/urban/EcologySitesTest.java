@@ -10,10 +10,10 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Layout eleven's living sites (urban milestone 15) on the design seeds: growth sites only in
+ * The city's living sites (urban milestone 15) on the design seeds: growth sites only in
  * the quarantine, on open ground that keeps every building and route clear, wildlife only
- * outside it, in parks, residential courtyards, canals and over roofs, and encounter catalogue
- * five's anchors: stable ids, Breachers only at street doors of the districts that hold them, and
+ * outside it, in parks, residential courtyards, canals and over roofs, and the
+ * encounter anchors: stable ids, Breachers only at street doors of the districts that hold them, and
  * a quarantine threat budget that counts its Veilmaws.
  */
 class EcologySitesTest {

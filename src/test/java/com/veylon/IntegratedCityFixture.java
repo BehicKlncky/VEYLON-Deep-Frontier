@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The integrated urban fixture of package 25: one economy city (generator 20, seed 20260731,
+ * The integrated urban fixture of package 25: one city (generator 20, seed 20260731,
  * Survival) carrying every kind of irreversible fact a city records, each made through the game's
  * own commands. In the abandoned flat beside the starter refuge: a cupboard searched and partly
  * emptied, a search left half done, a container broken open, a door opened, another barred and
@@ -70,7 +70,7 @@ public final class IntegratedCityFixture {
         return sessionOf(SEED);
     }
 
-    /** A fresh Survival session of an economy city of any seed. */
+    /** A fresh Survival session of a city of any seed. */
     public static Game sessionOf(long seed) {
         return SurvivorWorldArena.session(seed, GameMode.SURVIVAL, GENERATOR, new AudioManager());
     }

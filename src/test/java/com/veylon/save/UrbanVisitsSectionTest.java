@@ -19,9 +19,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@code urban.visits} v1 (urban milestone 21): the districts walked and buildings entered survive a
- * save and a load; absence (a save written before package 21) means nothing walked or entered; an
- * wilderness refuses the section; and a damaged section fails the whole load while the live world
- * carries on.
+ * save and a load; absence means nothing walked or entered; the wilderness refuses the section; and
+ * a damaged section fails the whole load while the live world carries on.
  */
 class UrbanVisitsSectionTest {
     private static final long SEED = 20260731L;
@@ -116,9 +115,9 @@ class UrbanVisitsSectionTest {
     void theWildernessRefusesTheSectionAndWritesNone() throws Exception {
         Game wild = new Game();
         wild.newWorld(SEED, true, World.WILDERNESS_NEW_WORLD_GENERATOR, GameMode.SURVIVAL);
-        Path older = directory.resolve("wild.sav");
-        assertTrue(SaveSystem.save(wild, older));
-        byte[] saved = Files.readAllBytes(older);
+        Path plain = directory.resolve("wild.sav");
+        assertTrue(SaveSystem.save(wild, plain));
+        byte[] saved = Files.readAllBytes(plain);
         assertThrows(IOException.class, () -> CreativeSaveSections.replace(saved, UrbanVisitsSection.ID, null),
                 "a wilderness save carries no urban.visits");
         Path foreign = directory.resolve("wild-with-visits.sav");

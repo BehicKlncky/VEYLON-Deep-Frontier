@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Milestone 14: the HUD names the route place underfoot, and a station or hidden cellar is
  * discovered only when the survivor observes it: by standing in it, or for a cellar by sliding
  * its loose panel aside. Nothing is found at the start or from outside, each discovery is
- * announced once, and earlier worlds name no route place at all.
+ * announced once, and tunnels, service passages and roofs are named without being recorded.
  */
 class UrbanDiscoveryTest {
     private static final long SEED = 20260731L;

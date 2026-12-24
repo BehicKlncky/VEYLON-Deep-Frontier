@@ -22,7 +22,7 @@ import static com.veylon.CompoundWorldArena.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Urban milestone 17 on a generated generator-16 city, through the production ticks: a
+ * Urban milestone 17 on a generated city, through the production ticks: a
  * stronghold's guards keep their posts, pass their own gate and shut and lock it behind them, walk
  * their patrol and keep watch by night; raiders notice a Survival player only through fair senses,
  * go at them within their leash and give up; guards fight an infected that comes to the gate and it
@@ -210,12 +210,12 @@ class UrbanCompoundPeopleTest {
     }
 
     @Test
-    void earlierGeneratorsKeepTheirInfectedOutOfFightsWithTheLiving() {
+    void theSpawnRegionHoldsNoCompoundAndTheNearestCampBelongsToNone() {
         Game g = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL);
         SurvivorSites.Site camp = SurvivorWorldArena.nearest(g, SurvivorSites.Kind.CAMP);
         assertTrue(g.world.urban.sites(0, 0).compounds().isEmpty());
         assertNull(com.veylon.world.urban.SurvivorSites.compoundOf(g.world.urban, camp.id()));
         List<SurvivorSites.Site> sites = g.world.urban.sites(0, 0).sites();
-        for (SurvivorSites.Site site : sites) { assertFalse(site.kind().compound(), "generator 15 lists no compound"); }
+        for (SurvivorSites.Site site : sites) { assertFalse(site.kind().compound(), "the spawn region lists no compound"); }
     }
 }

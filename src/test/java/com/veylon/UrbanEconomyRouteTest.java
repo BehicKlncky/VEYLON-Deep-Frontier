@@ -84,7 +84,7 @@ class UrbanEconomyRouteTest {
 
         // The refuge's own stores feed and treat the survivor, but fund no upgrade: no scrap in them.
         searchAll(g, refuge, -99, any -> true);
-        assertEquals(0, count(g, ItemType.SCRAP), "content four keeps scrap out of the refuge: " + deeds);
+        assertEquals(0, count(g, ItemType.SCRAP), "the refuge's own stores hold no scrap: " + deeds);
         assertNull(tryCraft(g, bench, "Reinforced Spear"), "the refuge alone cannot fund the first upgrade");
         // One trip next door does.
         BuildingPlan neighbour = starterApartments(g).getFirst();

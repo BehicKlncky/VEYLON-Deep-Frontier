@@ -80,7 +80,7 @@ class UrbanGeneratorDispatchTest {
         assertTrue(world.crateContents.isEmpty(), "no generated loot crate");
         for (int rx = -3; rx <= 3; rx++) {
             for (int rz = -3; rz <= 3; rz++) {
-                assertNull(world.settlementForRegion(rx, rz), "legacy settlement planned");
+                assertNull(world.settlementForRegion(rx, rz), "wilderness settlement planned");
             }
         }
         assertTrue(world.settlements.isEmpty());

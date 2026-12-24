@@ -129,7 +129,7 @@ class UrbanDistrictPresenceTest {
         wild.player.tickNeeds(wild, 0.05f);
         env.update(wild, 0.05f);
         assertTrue(wild.player.toxicFogHarmfulHere());
-        assertTrue(env.fogEnd <= 40f, "other worlds keep the toxic look everywhere");
+        assertTrue(env.fogEnd <= 40f, "the wilderness keeps the toxic look everywhere");
     }
 
     @Test

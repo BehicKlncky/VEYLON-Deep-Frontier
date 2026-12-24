@@ -141,7 +141,7 @@ class CityOnboardingScreensTest {
     @Test
     void thePauseMenuKeepsTheWildernessReferenceAndGivesACityItsOwn() {
         String[] wild = PauseMenu.controls(false, false);
-        assertTrue(Arrays.stream(wild).anyMatch(l -> l.contains("Repair the distress beacon")), "historical worlds unchanged");
+        assertTrue(Arrays.stream(wild).anyMatch(l -> l.contains("Repair the distress beacon")), "the wilderness keeps its own goals");
         assertTrue(Arrays.stream(wild).anyMatch(l -> l.contains("Map (POIs)")));
         String[] city = PauseMenu.controls(true, true);
         assertTrue(Arrays.stream(city).noneMatch(l -> l.contains("beacon") || l.contains("blueprint")), "no wilderness goals");

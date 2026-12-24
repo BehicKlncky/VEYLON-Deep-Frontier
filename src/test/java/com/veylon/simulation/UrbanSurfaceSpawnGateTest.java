@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Urban worlds place no wildlife and no event at the column top, which in a
- * city is a roof or a tree crown (decision D-28); legacy worlds keep both.
+ * city is a roof or a tree crown (decision D-28); the wilderness keeps both.
  */
 class UrbanSurfaceSpawnGateTest {
 
@@ -51,8 +51,8 @@ class UrbanSurfaceSpawnGateTest {
 
     @Test
     void aMeteorShowerRestoredIntoACityDropsNoShard() {
-        // A development save written mid-shower before the urban gates existed
-        // restores the active event; its continuation must not carve the street.
+        // No shower starts in a city, but one that is already active there, as a load
+        // would restore it, must not carve the street.
         Game g = new Game();
         g.newWorld(4_242L, true, World.GEN_URBAN_ECONOMY, GameMode.SURVIVAL);
         g.events.active.add(new EventSystem.ActiveEvent(EventType.METEOR_SHOWER, 90f, 1f));
@@ -68,17 +68,17 @@ class UrbanSurfaceSpawnGateTest {
         for (int i = 0; i < 12; i++) {
             legacy.events.slowTick(legacy, 10f);
         }
-        assertFalse(legacy.world.changedBlocks.isEmpty(), "a legacy shower still drops shards");
+        assertFalse(legacy.world.changedBlocks.isEmpty(), "a wilderness shower still drops shards");
     }
 
     @Test
-    void legacyWorldsStillRollTheGatedEvents() {
+    void theWildernessStillRollsTheGatedEvents() {
         Game g = new Game();
         g.newWorld(4_242L, true, World.GEN_CAVE_IDENTITIES, GameMode.SURVIVAL);
         Set<EventType> rolled = roll(g);
         // The two gated rungs whose only other condition is "not already active".
         assertTrue(rolled.containsAll(EnumSet.of(EventType.PREDATOR_MIGRATION,
-                EventType.METEOR_SHOWER)), "legacy events: " + rolled);
+                EventType.METEOR_SHOWER)), "wilderness events: " + rolled);
     }
 
     @Test

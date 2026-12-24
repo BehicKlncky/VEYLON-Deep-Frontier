@@ -34,7 +34,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The missions of a layout-sixteen city (urban milestone 20), through the conversation screen's own
+ * The missions of the city (urban milestone 20), through the conversation screen's own
  * command, the storage screen's transfers and the game's ticks: each offer names a real object still
  * there to be had, once in a world; at most four are in hand; only the deed on the named object after
  * accepting counts; a report rewards once, across saves and loads; the Wardens' module comes by price

@@ -40,7 +40,7 @@ class UrbanSaltsTest {
         long base = UrbanHash.mix(7L, 2, UrbanSalts.DISTRICT, 1, 2, 3);
         assertEquals(base, UrbanHash.mix(7L, 2, UrbanSalts.DISTRICT, 1, 2, 3));
         assertNotEquals(base, UrbanHash.mix(8L, 2, UrbanSalts.DISTRICT, 1, 2, 3), "seed");
-        assertNotEquals(base, UrbanHash.mix(7L, 3, UrbanSalts.DISTRICT, 1, 2, 3), "revision");
+        assertNotEquals(base, UrbanHash.mix(7L, 3, UrbanSalts.DISTRICT, 1, 2, 3), "domain");
         assertNotEquals(base, UrbanHash.mix(7L, 2, UrbanSalts.TREE, 1, 2, 3), "salt");
         assertNotEquals(base, UrbanHash.mix(7L, 2, UrbanSalts.DISTRICT, 2, 1, 3), "coordinate order");
         assertNotEquals(base, UrbanHash.mix(7L, 2, UrbanSalts.DISTRICT, 1, 2, 4), "last coordinate");

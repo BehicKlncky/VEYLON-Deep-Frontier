@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Urban milestone 22: a generated city tells the terrain shader it is one (so rain and frost mark
- * only open sky and rooms get a little daylight) and its standing water is murky; other worlds
- * keep the clear lake water and the old shading.
+ * only open sky and rooms get a little daylight) and its standing water is murky; the wilderness
+ * keeps its clear lake water and the old shading.
  */
 class CityEnvironmentTest {
     @Test

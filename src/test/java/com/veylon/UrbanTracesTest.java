@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Urban milestone 22: the marks survivors leave beside street doors stand on real wall cells of
- * the right buildings, say what they are in a line the HUD can show, are read by looking at them,
- * and exist only in cities with survivor sites.
+ * the right buildings, say what they are in a line the HUD can show, and are read by looking at them;
+ * a stronghold keeps its own sign instead.
  */
 class UrbanTracesTest {
     private static final long SEED = 20260731L;

@@ -79,7 +79,7 @@ class UrbanSurvivorCluesTest {
 
     @ParameterizedTest
     @EnumSource(value = GameMode.class, names = {"SURVIVAL", "CREATIVE"})
-    void steppingIntoACampNamesItAndMakesItKnownWhereEarlierCitiesHaveNone(GameMode mode) {
+    void steppingIntoACampNamesItAndMakesItKnown(GameMode mode) {
         Game g = session(SEED, mode);
         SurvivorSites.Site camp = nearest(g, SurvivorSites.Kind.CAMP), refuge = nearest(g, SurvivorSites.Kind.REFUGE);
         standAt(g, hall(g, refuge));

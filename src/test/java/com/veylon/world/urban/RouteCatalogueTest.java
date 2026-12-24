@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Milestone 14: building template seven and the region routes it carries, as pure plans.
- * Every parcel of a region of each district validates; the starter superblock is exactly its
- * template-six plan; apartments always have a basement; service doors, cellars, guarded roofs,
+ * Every parcel of a region of each district validates; the starter superblock keeps its
+ * template-four walk-ups; apartments always have a basement; service doors, cellars, guarded roofs,
  * bulkheads, fire escapes and roof connectors are declared by every building they touch.
  */
 class RouteCatalogueTest {
@@ -52,7 +52,7 @@ class RouteCatalogueTest {
     }
 
     @Test
-    void everyParcelOfEveryDistrictValidatesAndTheStarterSuperblockIsUnchanged() {
+    void everyParcelOfEveryDistrictValidatesAndTheStarterSuperblockKeepsItsWalkUps() {
         int buildings = 0;
         for (long seed : SEEDS) {
             for (DistrictPlan district : regions(seed).values()) {

@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * What the dense city costs, part by part, measured through production entry points on the
- * economy city (generator 20, seed 20260731): world startup; planning, chunk generation, light
+ * city (generator 20, seed 20260731): world startup; planning, chunk generation, light
  * lists and CPU meshing per chunk in each district; the streaming half of a frame at walking and
  * flight pace; the simulation half in an apartment, a basement, a transit platform, a stronghold
  * yard, a quarantine growth site and a storm with a building fire; and a long journey's retained

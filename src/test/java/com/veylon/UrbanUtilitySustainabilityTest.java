@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Scarcity in a layout-fifteen city must not make sustained survival impossible (urban milestone
+ * Scarcity in the city must not make sustained survival impossible (urban milestone
  * 19). Water is the need that comes back every day, so the arithmetic is made on the production
  * systems: the city's own weather, rolled from each design seed, filling the starter courtyard's
  * rain collector through the ordinary collector rule, against what a waking day of thirst costs;

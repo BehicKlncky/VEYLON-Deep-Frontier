@@ -37,18 +37,18 @@ class UrbanEconomyEncounterTest {
     @Test
     void theStarterBlockHoldsOneApartmentsTwoSlotsFarFromTheRefugeDoor() {
         for (long seed : UrbanStarterProgressionTest.SEEDS) {
-            World economy = city(seed, World.GEN_URBAN_ECONOMY);
-            assertEquals(6, EncounterAnchors.catalogue(economy));
-            List<EncounterAnchors.Anchor> eased = starter(economy);
-            Vec3i door = UrbanStarterSite.of(economy.urban).refuge().approaches().getLast();
+            World w = city(seed, World.GEN_URBAN_ECONOMY);
+            assertEquals(6, EncounterAnchors.catalogue(w));
+            List<EncounterAnchors.Anchor> slots = starter(w);
+            Vec3i door = UrbanStarterSite.of(w.urban).refuge().approaches().getLast();
             double nearest = Double.MAX_VALUE;
-            for (EncounterAnchors.Anchor a : eased) {
+            for (EncounterAnchors.Anchor a : slots) {
                 nearest = Math.min(nearest, Math.sqrt(a.cell().distSq(door.x() + .5, door.y(), door.z() + .5)));
             }
             System.out.printf("[economy-encounters] seed=%d starter slots %d, nearest %.1f blocks from"
-                    + " the refuge door%n", seed, eased.size(), nearest);
-            assertEquals(2, eased.size(), "seed " + seed + ": one apartment's street and room slots");
-            assertEquals(1, eased.stream().map(EncounterAnchors.Anchor::building).distinct().count());
+                    + " the refuge door%n", seed, slots.size(), nearest);
+            assertEquals(2, slots.size(), "seed " + seed + ": one apartment's street and room slots");
+            assertEquals(1, slots.stream().map(EncounterAnchors.Anchor::building).distinct().count());
             assertTrue(nearest >= 16, "seed " + seed + ": the threat stands across the block, " + nearest + " blocks away");
         }
     }

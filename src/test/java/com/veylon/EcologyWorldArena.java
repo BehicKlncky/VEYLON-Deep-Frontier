@@ -26,7 +26,7 @@ public final class EcologyWorldArena {
         return g;
     }
 
-    /** Every catalogue-five anchor within three regions of the spawn: buildings, stations and ecology. */
+    /** Every encounter anchor within three regions of the spawn: buildings, stations and ecology. */
     public static List<EncounterAnchors.Anchor> anchors(Game g) {
         List<EncounterAnchors.Anchor> out = new ArrayList<>();
         for (int rz = -3; rz <= 3; rz++) {

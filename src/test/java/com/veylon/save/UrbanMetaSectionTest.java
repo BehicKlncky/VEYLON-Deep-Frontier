@@ -51,7 +51,7 @@ class UrbanMetaSectionTest {
         Game original = city(SEED);
         assertEquals(World.GEN_URBAN_ECONOMY, original.world.generatorVersion);
         assertEquals(CONTENT, original.world.urban.contentRevision(),
-                "a fresh world records its generator's content revision before generating");
+                "a fresh city records its content revision before generating");
         Vec3i edit = new Vec3i(10, UrbanDatum.STREET_Y + 1, 10);
         original.world.setBlock(edit.x(), edit.y(), edit.z(), BlockType.PLANK, true);
         Path save = save(original, "urban.sav");
@@ -97,7 +97,7 @@ class UrbanMetaSectionTest {
                 loaded.world.urban.parcelAt(spawn[0] - 2, spawn[1]), "the refuge parcel keeps its identity");
         assertTrue(loaded.entities.creatures.isEmpty(), "no surface wildlife after a load either");
 
-        // urban.meta that names another generator's layout under the city's is refused.
+        // urban.meta that names any layout but the city's is refused.
         byte[] bytes = Files.readAllBytes(save);
         Game live = new Game();
         live.newWorld(SEED + 9, true, World.GEN_CAVE_IDENTITIES);
@@ -122,13 +122,13 @@ class UrbanMetaSectionTest {
     }
 
     @Test
-    void aLegacySaveCarriesNoUrbanStateInEitherDirection() throws IOException {
+    void aWildernessSaveCarriesNoUrbanStateInEitherDirection() throws IOException {
         Game legacy = new Game();
         legacy.newWorld(SEED, true, World.GEN_CAVE_IDENTITIES);
         assertNull(legacy.world.urban);
         Path save = save(legacy, "legacy.sav");
         assertFalse(sections(Files.readAllBytes(save)).containsKey(UrbanMetaSection.ID),
-                "legacy saves keep the sections older builds already read");
+                "a wilderness save carries no urban.meta");
 
         Game loaded = new Game();
         assertTrue(SaveSystem.load(loaded, save));
@@ -146,7 +146,7 @@ class UrbanMetaSectionTest {
 
         Map<String, byte[]> damaged = new LinkedHashMap<>();
         damaged.put("newer section version", withPayload(urban, meta(2, LAYOUT, CONTENT)));
-        damaged.put("layout of another generator", withPayload(urban, meta(1, LAYOUT - 1, CONTENT)));
+        damaged.put("a layout the city does not have", withPayload(urban, meta(1, LAYOUT - 1, CONTENT)));
         damaged.put("layout zero", withPayload(urban, meta(1, 0, CONTENT)));
         damaged.put("newer content revision", withPayload(urban, meta(1, LAYOUT, UrbanRevision.ECONOMY_CONTENT + 1)));
         damaged.put("an earlier content revision", withPayload(urban, meta(1, LAYOUT, CONTENT - 1)));
@@ -154,7 +154,7 @@ class UrbanMetaSectionTest {
         damaged.put("negative content revision", withPayload(urban, meta(1, LAYOUT, -1)));
         damaged.put("trailing bytes", withPayload(urban, meta(1, LAYOUT, CONTENT, 0)));
         damaged.put("truncated", withPayload(urban, meta(1, LAYOUT)));
-        damaged.put("urban.meta in a legacy world",
+        damaged.put("urban.meta in a wilderness save",
                 withExtraSection(legacy, UrbanMetaSection.ID, meta(1, LAYOUT, CONTENT)));
         damaged.put("generator above the supported maximum",
                 withInt(urban, SaveHeader.LENGTH - Integer.BYTES, World.MAX_SUPPORTED_GENERATOR + 1));

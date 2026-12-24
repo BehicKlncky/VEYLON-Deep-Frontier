@@ -45,7 +45,7 @@ class UrbanEconomyAuditTest {
             ItemType.SALTPETER, ItemType.BLACK_POWDER, ItemType.HIDE, ItemType.LEATHER, ItemType.BONE, ItemType.BERRY,
             ItemType.HERB);
 
-    private static World economyCity(long seed) {
+    private static World city(long seed) {
         World w = new World(seed, World.GEN_URBAN_ECONOMY);
         w.urban.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
         return w;
@@ -66,7 +66,7 @@ class UrbanEconomyAuditTest {
 
     @Test
     void theCityRecipeListAsksForNoTreeOreOrSmelter() {
-        World w = economyCity(20_260_731L);
+        World w = city(20_260_731L);
         List<Recipe> recipes = CraftingSystem.recipesFor(w);
         assertFalse(recipes.isEmpty());
         for (Recipe r : recipes) {
@@ -148,7 +148,7 @@ class UrbanEconomyAuditTest {
     @Test
     void eachSpecialistInputOfTheObjectiveHasTwoSourcesOutsideAnyCompoundOnEveryDesignSeed() {
         for (long seed : UrbanStarterProgressionTest.SEEDS) {
-            World w = economyCity(seed);
+            World w = city(seed);
             Map<CommsComponents.Kind, Set<Long>> parts = new EnumMap<>(CommsComponents.Kind.class);
             for (int rz = -3; rz <= 3; rz++) {
                 for (int rx = -3; rx <= 3; rx++) {
@@ -188,7 +188,7 @@ class UrbanEconomyAuditTest {
     @Test
     void optionalNatureNeverOutweighsTheCity() {
         for (long seed : UrbanStarterProgressionTest.SEEDS) {
-            World w = economyCity(seed);
+            World w = city(seed);
             float cityFood = 0, cityFuel = 0;
             for (BuildingPlan b : buildings(w, 0, 0)) {
                 for (BuildingPlan.Fixture f : b.fixtures()) {

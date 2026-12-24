@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Layout revision 9 (milestone 13): six districts on the frozen street lattice, with their
+ * The six districts (milestone 13) on the street lattice, with their
  * overlays, as pure plans across the urban design seeds.
  */
 class DistrictPlannerTest {

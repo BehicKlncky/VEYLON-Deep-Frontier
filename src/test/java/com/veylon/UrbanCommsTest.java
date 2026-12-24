@@ -30,11 +30,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The communications objective of a layout-sixteen city (urban milestone 20), learned and gathered
+ * The communications objective of the city (urban milestone 20), learned and gathered
  * for through the game's own seams: a survivor speaks of the relay, never naming the building; the
  * relay found by standing on its roof counts as hearing of it; each kind of part lies in the first
  * roll of its real source containers and is recovered when taken; the codes come from a friendly
- * stronghold or trusting hidden civilians, and nobody else. Earlier cities have no radio to ask about.
+ * stronghold or trusting hidden civilians, and nobody else.
  */
 class UrbanCommsTest {
     static final long SEED = SurvivorWorldArena.SEED;

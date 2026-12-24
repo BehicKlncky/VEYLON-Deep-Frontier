@@ -88,7 +88,7 @@ class UrbanContainersSectionTest {
     }
 
     @Test
-    void newContentRequiresItsLedgerAndSectionOrderDoesNotChangeResolution() throws Exception {
+    void aCitySaveRequiresItsContainerLedgerAndSectionOrderDoesNotChangeResolution() throws Exception {
         var f=UrbanLootFixture.create(BuildingPlan.Variant.INTACT); Game g=f.game();
         g.world.urban.containers.touch(g.world,f.position());
         Path save=directory.resolve("required.sav"); assertTrue(SaveSystem.save(g,save));

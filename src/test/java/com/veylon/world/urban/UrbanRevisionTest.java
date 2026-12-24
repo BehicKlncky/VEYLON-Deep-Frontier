@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The revision policy, the per-world revision state and the vertical datum. */
+/** The revision numbers the city records, the content revision a world resolves and the datum. */
 class UrbanRevisionTest {
 
     @Test
@@ -52,16 +52,16 @@ class UrbanRevisionTest {
     }
 
     @Test
-    void theCityRollsOnlyTheEconomysContentRevision() {
+    void theCityAcceptsOnlyItsOwnContentRevision() {
         assertEquals(4, UrbanRevision.ECONOMY_CONTENT, "urban.meta and urban.containers record it");
-        UrbanWorldState economy = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
+        UrbanWorldState city = new UrbanWorldState(1L, World.GEN_URBAN_ECONOMY);
         for (int other : new int[]{1, 2, 3}) {
             IllegalArgumentException refused = assertThrows(IllegalArgumentException.class,
-                    () -> economy.resolveContentRevision(other));
+                    () -> city.resolveContentRevision(other));
             assertTrue(refused.getMessage().contains("requires urban content revision"), refused.getMessage());
         }
-        economy.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
-        assertEquals(UrbanRevision.ECONOMY_CONTENT, economy.contentRevision());
+        city.resolveContentRevision(UrbanRevision.ECONOMY_CONTENT);
+        assertEquals(UrbanRevision.ECONOMY_CONTENT, city.contentRevision());
     }
 
 

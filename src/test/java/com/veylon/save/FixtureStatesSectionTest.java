@@ -137,7 +137,7 @@ class FixtureStatesSectionTest {
         byte[] legacyBytes = Files.readAllBytes(save(legacy, "legacy.sav"));
         assertThrows(IOException.class,
                 () -> CreativeSaveSections.replace(legacyBytes, FixtureStatesSection.ID, null),
-                "a legacy save keeps exactly its sections");
+                "a wilderness save keeps exactly its sections");
     }
 
     @Test

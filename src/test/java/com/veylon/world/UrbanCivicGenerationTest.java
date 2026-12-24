@@ -21,7 +21,7 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Generator 11: the commercial and civic catalogue as actually generated, in any chunk order. */
+/** The city's commercial and civic catalogue as actually generated, in any chunk order. */
 class UrbanCivicGenerationTest {
     private static final long[] SEEDS = {20260731, -4242, 7, 0, 987654321, -9000000000000000000L};
 

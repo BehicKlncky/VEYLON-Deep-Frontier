@@ -61,7 +61,7 @@ class WorldGeneratorFingerprintTest {
     /**
      * Generator 20, the city every new city world is built with: each kind of
      * {@link WorldFingerprints}, measured on {@code 2f78150} (0.9.1) by 0.9.2 milestone 01 and
-     * pinned here before the pins of generators 4–19, which covered parts of this city, are retired
+     * pinned here before 0.9.2 retired generators 4–19, whose pins covered parts of this city
      * (0.9.2 D-13). Its column queries equal the wilderness's: the city reads the same noise.
      */
     private static final List<Pin> CITY_PINS = List.of(
@@ -114,8 +114,8 @@ class WorldGeneratorFingerprintTest {
                 The city (generator 20) changed:
                   %s
 
-                Generator 20 is what every new city world generates. A refactor, an optimization
-                or the retirement of an older generator must leave it bit-identical (0.9.2 D-02):
+                Generator 20 is what every new city world generates. A refactor or an
+                optimization must leave it bit-identical (0.9.2 D-02):
                 if the change was not meant to alter the city, it is a bug. A change meant to
                 alter it re-records these pins, and SaveEpochGuardTest decides whether the save
                 epoch must rise.""".formatted(String.join("\n  ", moved)));

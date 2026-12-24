@@ -48,7 +48,7 @@ class DefaultCityAcceptanceTest {
     void newFrontiersDefaultsBuildTheWorldEveryCityRouteTestPlays() {
         Game front = newFrontier(SEED, directory.resolve("slots"));
         Game direct = SurvivorWorldArena.session(SEED, GameMode.SURVIVAL, World.GEN_URBAN_ECONOMY, new AudioManager());
-        assertEquals(World.GEN_URBAN_ECONOMY, front.world.generatorVersion, "the default is the economy city");
+        assertEquals(World.GEN_URBAN_ECONOMY, front.world.generatorVersion, "the default is the city");
         assertEquals(GameMode.SURVIVAL, front.gameMode(), "Survival is the default mode");
         assertEquals(direct.world.urban.contentRevision(), front.world.urban.contentRevision());
         assertEquals(direct.spawnPos, front.spawnPos, "the same refuge bed");

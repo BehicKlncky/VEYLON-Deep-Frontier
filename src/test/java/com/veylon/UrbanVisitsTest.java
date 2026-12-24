@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * What a layout-sixteen survivor has walked and entered (urban milestone 21), recorded only from
+ * What a survivor in the city has walked and entered (urban milestone 21), recorded only from
  * where their body stands: the district under a loaded column, a building only from inside one of
  * its rooms. Planning, generating and passing in the street add nothing, and the ledger is bounded.
  */

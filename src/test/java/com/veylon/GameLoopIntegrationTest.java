@@ -460,9 +460,9 @@ class GameLoopIntegrationTest {
     }
 
     @Test
-    void urbanAndLegacyWorldsInheritNothingFromEachOther() {
+    void theCityAndTheWildernessInheritNothingFromEachOther() {
         // The legacy camp lives partly outside World (the faction's camp
-        // position) and the urban revision lives inside it; new worlds and loads
+        // position) and the city's state lives inside it; new worlds and loads
         // over a live world, in both directions, must start clean of the other.
         Game game = new Game();
         game.newWorld(777L, true, World.GEN_CAVE_IDENTITIES);
@@ -480,18 +480,18 @@ class GameLoopIntegrationTest {
         game.world.fixtures.transitTimers().put(new com.veylon.util.Vec3i(5, 41, 5), 3f);
 
         game.newWorld(777L, true, World.GEN_CAVE_IDENTITIES);
-        assertNull(game.world.urban, "a legacy world carries no urban state");
+        assertNull(game.world.urban, "the wilderness carries no urban state");
         assertNotNull(game.faction.campPos);
         assertTrue(game.world.fixtures.isEmpty(), "no fixture state carried over");
         assertTrue(game.world.fixtures.transitTimers().isEmpty(), "no residents' doors carried over");
 
-        assertTrue(SaveSystem.load(game, urbanSave), "an urban load over a live legacy world");
+        assertTrue(SaveSystem.load(game, urbanSave), "a city load over a live wilderness");
         assertUrbanFoundationOnly(game);
 
-        assertTrue(SaveSystem.load(game, legacySave), "a legacy load over a live urban world");
+        assertTrue(SaveSystem.load(game, legacySave), "a wilderness load over a live city");
         assertNull(game.world.urban);
         assertEquals(World.GEN_CAVE_IDENTITIES, game.world.generatorVersion);
-        assertNotNull(game.faction.campPos, "the legacy load raises its own camp again");
+        assertNotNull(game.faction.campPos, "the wilderness load raises its own camp again");
     }
 
     @Test

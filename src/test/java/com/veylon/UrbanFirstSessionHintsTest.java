@@ -17,7 +17,7 @@ import static org.lwjgl.stb.STBTruetype.*;
 /**
  * A new city's first lines (urban milestone 21): five short lines in Survival and
  * Creative's own, each whole on the HUD's log beside its timestamp; and
- * NEW FRONTIER describes the city when the development selector makes this session's worlds cities.
+ * NEW FRONTIER opens on the world the session makes, the city or the wilderness.
  */
 class UrbanFirstSessionHintsTest {
 

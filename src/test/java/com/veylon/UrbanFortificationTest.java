@@ -28,7 +28,7 @@ import static com.veylon.RefugeWorldArena.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Fortification in a generator-17 city (urban milestone 18), on the abandoned apartment beside the
+ * Fortification in the city (urban milestone 18), on the abandoned apartment beside the
  * starter refuge and through the production commands: barricades made from salvage and put up
  * with the use button stop bodies, sight and light and are loud to put up; a Breacher hammers a
  * barricaded doorway down blow by blow while a Veilbound waits outside, and walks round half of
