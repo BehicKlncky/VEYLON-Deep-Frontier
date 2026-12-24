@@ -370,11 +370,17 @@ public class FactionSystem {
         questCooldown = 0;
     }
 
-    /** Clears cross-world request identity/cooldown state for a newly created world. */
-    public void resetQuestRuntime() {
+    /**
+     * Clears what no save holds or a load restores later, for a world about to be made or loaded: the
+     * request's identity and cooldown, and the camp's meal, fire and building timers.
+     */
+    public void resetForNewWorld() {
         quest = null;
         questCooldown = 60;
         questSequence = 0;
+        foodTimer = 0;
+        fireTimer = 0;
+        buildTimer = 0;
     }
 
     public long questSequence() {

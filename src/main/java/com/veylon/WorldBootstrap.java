@@ -227,7 +227,7 @@ final class WorldBootstrap {
         game.faction.upgradeStage = 0;
         // The camp is per world; only setupCamp places a new one.
         game.faction.campPos = null;
-        game.faction.resetQuestRuntime();
+        game.faction.resetForNewWorld();
         game.faction.alliedGiftGiven = false;
         game.sleeping = false;
         game.sleepFade = 0;

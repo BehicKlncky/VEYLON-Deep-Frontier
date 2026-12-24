@@ -43,6 +43,8 @@ All notable user-facing changes to VEYLON: Deep Frontier are recorded here.
 - The question on the way back to the title names all the play that returning without
   saving would lose. After an autosave that failed it counted from the failed attempt
   and so named less.
+- The camp in the wilderness no longer takes its next meal, tends its fire or goes on
+  building by the timers of the world you played before it in the same session.
 
 ## [0.9.1] - 2026-11-27
 

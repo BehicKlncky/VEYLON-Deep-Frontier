@@ -1,10 +1,13 @@
 package com.veylon;
 
 import com.veylon.entity.GameMode;
+import com.veylon.save.SaveSystem;
 import com.veylon.simulation.SimulationScheduler;
 import com.veylon.world.WorldKind;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -77,6 +80,46 @@ class WorldSeedDeterminismTest {
                 "the city must not inherit RNG state from a wilderness world before it");
         assertNotEquals(first, simulate(20260716L, null, WorldKind.WILDERNESS),
                 "the fingerprint must see which kind of world was built");
+    }
+
+    @Test
+    void aSavedCampKeepsTheSameHoursWhateverWasPlayedBefore(@TempDir Path directory) {
+        Path save = directory.resolve("camp.sav");
+        Game saved = new Game();
+        saved.newWorld(20260716L, true, WorldKind.WILDERNESS);
+        saved.world.campfireFuel.put(saved.faction.campPos, 10f); // so the fire's upkeep shows
+        assertTrue(SaveSystem.save(saved, save));
+
+        // Leave another world with a meal and the fire's upkeep due soon and a stage being built.
+        Game used = new Game();
+        used.newWorld(4242L, true, WorldKind.WILDERNESS);
+        used.faction.trust = 50;
+        used.faction.woodStock = 20;
+        for (int second = 0; second < 50; second++) {
+            used.faction.slowTick(used, 1f);
+        }
+        assertEquals(1, used.faction.upgradeStage, "precondition: the camp built its first stage");
+        assertTrue(used.faction.buildTimer > 0, "precondition: and still works on it");
+
+        Game fresh = new Game();
+        assertTrue(SaveSystem.load(fresh, save));
+        assertTrue(SaveSystem.load(used, save));
+        List<String> expected = campHours(fresh);
+        assertTrue(expected.stream().distinct().count() >= 3,
+                "precondition: a meal and the fire's upkeep fall into the time compared");
+        assertEquals(expected, campHours(used), "a load must not inherit the camp timers of another world");
+    }
+
+    /** The camp's stocks, fire and building time over the next 100 seconds, one entry a second. */
+    private static List<String> campHours(Game game) {
+        List<String> hours = new ArrayList<>();
+        for (int second = 0; second < 100; second++) {
+            game.faction.slowTick(game, 1f);
+            hours.add("food=" + game.faction.foodStock + " wood=" + game.faction.woodStock
+                    + " fuel=" + game.world.campfireFuel.get(game.faction.campPos)
+                    + " building=" + game.faction.buildTimer);
+        }
+        return hours;
     }
 
     @Test
