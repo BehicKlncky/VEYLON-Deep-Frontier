@@ -45,7 +45,10 @@ public final class EncounterAnchors {
         if (!UrbanStarterSite.isNeighbour(parcel)) {
             return budgeted(world, parcel);
         }
-        if (parcel.index() != starterThreat(world)) { return List.of(); }
+        // Only an apartment can be the one: the block's shop and its refuge need no search.
+        if (parcel.use() != ParcelPlan.Use.RESIDENTIAL || parcel.index() != starterThreat(world)) {
+            return List.of();
+        }
         return walkUp(world.urban.buildingAt(parcel.x0(), parcel.z0()));
     }
 
