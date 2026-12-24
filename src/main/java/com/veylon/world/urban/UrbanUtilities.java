@@ -358,7 +358,7 @@ public final class UrbanUtilities {
      */
     public Device add(World w, Vec3i p, BlockType t) {
         if (placementRefusal(w, p, t) != null || devices.containsKey(p)) { return null; }
-        Device d = new Device(Kind.of(t), p, buildingOf(w, p));
+        Device d = new Device(Kind.of(t), p, w.urban.facts.wiring(w, p));
         if (d.kind == Kind.PURIFIER) { d.condition = 0f; }
         devices.put(p, d);
         order.add(d);

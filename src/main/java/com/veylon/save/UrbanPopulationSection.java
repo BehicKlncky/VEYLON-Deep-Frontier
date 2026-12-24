@@ -7,6 +7,7 @@ import com.veylon.entity.Npc;
 import com.veylon.entity.UrbanEncounterDirector;
 import com.veylon.entity.UrbanEncounterDirector.Resident;
 import com.veylon.world.urban.EncounterAnchors;
+import com.veylon.world.urban.PlanFacts;
 import com.veylon.world.urban.UrbanSpecies;
 import java.io.*;
 import java.util.ArrayList;
@@ -99,7 +100,7 @@ final class UrbanPopulationSection {
             if (r.creature != null) {
                 Creature c = r.creature;
                 c.encounterId = r.id;
-                c.home = EncounterAnchors.resolve(g.world, r.id).habitat();
+                c.home = g.world.urban.facts.encounter(g.world, r.id).habitat();
                 c.yaw = r.yaw;
                 c.lastHealth = c.health;
             }
@@ -108,8 +109,8 @@ final class UrbanPopulationSection {
 
     private static void validate(Game g, Resident r, int index, Set<Integer> npcIndices,
                                  Set<Integer> creatureIndices) throws IOException {
-        EncounterAnchors.Anchor anchor;
-        try { anchor = EncounterAnchors.resolve(g.world, r.id); }
+        PlanFacts.Encounter anchor;
+        try { anchor = g.world.urban.facts.encounter(g.world, r.id); }
         catch (IllegalArgumentException bad) { throw new IOException("invalid encounter identity", bad); }
         if (anchor.species() != r.species) {
             throw new IOException("encounter species does not match its planned anchor");

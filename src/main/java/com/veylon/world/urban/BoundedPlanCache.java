@@ -48,10 +48,16 @@ public final class BoundedPlanCache<K, V> {
      * @throws NullPointerException if the planner returns null
      */
     public V get(K key, Function<? super K, ? extends V> planner) {
+        return Objects.requireNonNull(find(key, planner), "planner returned no plan");
+    }
+
+    /** As {@link #get}, for a key that may name nothing: a planner's null is returned and not kept. */
+    V find(K key, Function<? super K, ? extends V> planner) {
         Objects.requireNonNull(key, "key");
         V plan = entries.get(key);
         if (plan == null) {
-            plan = Objects.requireNonNull(planner.apply(key), "planner returned no plan");
+            plan = planner.apply(key);
+            if (plan == null) { return null; }
             entries.put(key, plan);
             planned++;
         }

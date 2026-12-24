@@ -165,7 +165,8 @@ public final class UrbanContainers {
     }
 
     private Entry generated(World world, Planned plan, State state) {
-        boolean owned = survivorOwned(world, plan);
+        // Kept with the entry: the plan is at hand now, and every save asks for it again.
+        boolean owned = world.urban.facts.container(world, plan).survivors();
         return new Entry(plan.fixture.id(),plan.fixture.position(),plan.fixture.block(),
                 owned ? Owner.SURVIVOR : Owner.ABANDONED, owned ? plan.building.id() : UrbanIds.NONE,state,0);
     }

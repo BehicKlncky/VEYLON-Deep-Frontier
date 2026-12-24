@@ -2,10 +2,9 @@ package com.veylon.save;
 
 import com.veylon.Game;
 import com.veylon.util.Vec3i;
-import com.veylon.world.urban.BuildingPlan;
+import com.veylon.world.urban.PlanFacts;
 import com.veylon.world.urban.UrbanIds;
 import com.veylon.world.urban.UrbanRefuges;
-import com.veylon.world.urban.UrbanStarterSite;
 
 import java.io.*;
 import java.util.ArrayList;
@@ -106,15 +105,9 @@ final class UrbanRefugesSection {
         for (UrbanRefuges.Claim c : earlier) {
             if (c.floor == floor) { throw new IOException("a storey claimed twice"); }
         }
-        BuildingPlan plan = game.world.urban.buildingById(UrbanIds.parent(floor));
-        BuildingPlan.Floor storey = null;
-        if (plan != null && plan.family() != BuildingPlan.Family.TRANSIT) {
-            for (BuildingPlan.Floor f : plan.floors()) {
-                if (f.id() == floor && f.index() < plan.storeys()) { storey = f; }
-            }
-        }
+        PlanFacts.Storey storey = game.world.urban.facts.storey(floor);
         if (storey == null) { throw new IOException("a refuge claim names no planned storey"); }
-        if (sleep != null && (sleep.y() != storey.slabY() + 1 || !plan.parcel().contains(sleep.x(), sleep.z()))) {
+        if (sleep != null && (sleep.y() != storey.slabY() + 1 || !storey.lot().contains(sleep.x(), sleep.z()))) {
             throw new IOException("a refuge's bed is not on its storey");
         }
         if (!Double.isFinite(minute) || minute < 0 || minute > game.time.totalMinutes) {
@@ -128,7 +121,7 @@ final class UrbanRefugesSection {
             if (building != 0) { throw new IOException("refuge identity without anchor"); }
             return;
         }
-        var plan = UrbanStarterSite.of(game.world.urban).refuge();
+        var plan = game.world.urban.facts.starterRefuge();
         if (building != plan.id() || anchor.y() != 41 || !plan.parcel().contains(anchor.x(), anchor.z())
                 || plan.voxels().getBlock(anchor.x(), 41, anchor.z()).solid
                 || plan.voxels().getBlock(anchor.x(), 42, anchor.z()).solid

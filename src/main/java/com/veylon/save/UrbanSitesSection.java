@@ -130,7 +130,7 @@ final class UrbanSitesSection {
                 long id = in.readLong();
                 if (i > 0 && id <= previous) { throw new IOException("survivor sites out of order or repeated"); }
                 previous = id;
-                SurvivorSites.Site plan = SurvivorSites.resolve(g.world.urban, id);
+                SurvivorSites.Site plan = g.world.urban.facts.site(id);
                 SurvivorSites.Kind kind = SurvivorSites.Kind.fromCode(in.readUnsignedByte());
                 if (plan == null || kind != plan.kind()) { throw new IOException("no such planned survivor site"); }
                 UrbanSite s = new UrbanSite(plan);
@@ -190,7 +190,7 @@ final class UrbanSitesSection {
         }
         for (int i = 0; i < g.entities.npcs.size(); i++) {
             Npc n = g.entities.npcs.get(i);
-            if (n.settled() && SurvivorSites.resolve(g.world.urban, n.settlementId) != null && !bound.contains(i)) {
+            if (n.settled() && g.world.urban.facts.site(n.settlementId) != null && !bound.contains(i)) {
                 throw new IOException("a survivor body no saved resident claims");
             }
         }
@@ -224,7 +224,7 @@ final class UrbanSitesSection {
     }
 
     private static boolean plannedCamp(Game g, long id) {
-        SurvivorSites.Site plan = SurvivorSites.resolve(g.world.urban, id);
+        SurvivorSites.Site plan = g.world.urban.facts.site(id);
         return plan != null && plan.kind() == SurvivorSites.Kind.CAMP;
     }
 

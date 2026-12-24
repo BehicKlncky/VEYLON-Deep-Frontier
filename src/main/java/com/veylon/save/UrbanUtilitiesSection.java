@@ -3,7 +3,7 @@ package com.veylon.save;
 import com.veylon.Game;
 import com.veylon.util.Vec3i;
 import com.veylon.world.BlockType;
-import com.veylon.world.urban.BuildingPlan;
+import com.veylon.world.urban.PlanFacts;
 import com.veylon.world.urban.UrbanIds;
 import com.veylon.world.urban.UrbanUtilities;
 import com.veylon.world.urban.UrbanUtilities.Device;
@@ -97,9 +97,9 @@ final class UrbanUtilitiesSection {
                 if (!UrbanIds.isValid(building) || UrbanIds.kind(building) != UrbanIds.Kind.BUILDING) {
                     throw new IOException(ID + " names no building");
                 }
-                BuildingPlan plan = g.world.urban.buildingById(building);
+                PlanFacts.Building plan = g.world.urban.facts.building(building);
                 if (plan == null) { throw new IOException(ID + " names a building nothing planned"); }
-                if (litres < 1 || litres > UrbanUtilities.capacity(plan) || drawn.put(building, litres) != null) {
+                if (litres < 1 || litres > plan.litres() || drawn.put(building, litres) != null) {
                     throw new IOException("invalid " + ID + " tap row");
                 }
             }
@@ -116,7 +116,7 @@ final class UrbanUtilitiesSection {
                 if (edit == null || BlockType.byId(edit) != kind.block || !cells.add(cell)) {
                     throw new IOException(ID + " device stands on no " + kind.noun);
                 }
-                long building = UrbanUtilities.buildingOf(g.world, cell);
+                long building = g.world.urban.facts.wiring(g.world, cell);
                 if (building == UrbanIds.NONE) { throw new IOException(ID + " device outside every building"); }
                 if (on > 1 || !finite(condition, a, b) || condition < 0 || condition > UrbanUtilities.SOUND) {
                     throw new IOException("invalid " + ID + " device row");

@@ -269,8 +269,7 @@ public final class UrbanEncounterDirector {
             r = new Resident(anchor.id(), anchor.species(), n.maxHealth, x, y, z,
                     UrbanHash.range(0, 359, g.world.seed, UrbanDomains.ENCOUNTERS, UrbanSalts.ENCOUNTERS,
                             anchor.id(), 1, 0), 0);
-            residents.put(r.id, r);
-            snapshots.add(r);
+            record(g, r);
         }
         n.health = r.health; n.yaw = r.yaw; n.torsoWounds = r.torsoWounds; r.live = n;
         return n;
@@ -304,8 +303,7 @@ public final class UrbanEncounterDirector {
                 if (r == null) {
                     r = new Resident(anchor.id(), species, 0, anchor.cell().x() + 0.5f, anchor.cell().y(),
                             anchor.cell().z() + 0.5f, 0, 0);
-                    residents.put(r.id, r);
-                    snapshots.add(r);
+                    record(g, r);
                 } else {
                     r.health = 0;
                 }
@@ -325,12 +323,18 @@ public final class UrbanEncounterDirector {
             r = new Resident(anchor.id(), species, type.maxHealth, x, y, z,
                     UrbanHash.range(0, 359, g.world.seed, UrbanDomains.ENCOUNTERS, UrbanSalts.ENCOUNTERS,
                             anchor.id(), 1, 0), 0);
-            residents.put(r.id, r);
-            snapshots.add(r);
+            record(g, r);
         }
         c.health = r.health; c.yaw = r.yaw; c.lastHealth = c.health; c.onGround = !type.flying;
         r.creature = c;
         return c;
+    }
+
+    /** A new record, with what its plan says of it kept for the saves while the plan is at hand. */
+    private void record(Game g, Resident r) {
+        residents.put(r.id, r);
+        snapshots.add(r);
+        g.world.urban.facts.encounter(g.world, r.id);
     }
 
     /** The infected archetype of a humanoid species. */

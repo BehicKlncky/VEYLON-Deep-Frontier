@@ -497,6 +497,45 @@ class RuntimeBoundsTest {
     }
 
     @Test
+    void planFactsStopAtTheCapsOfTheRecordsTheyDescribe() {
+        assertEquals(com.veylon.entity.UrbanEncounterDirector.MAX_RECORDS, com.veylon.world.urban.PlanFacts.MAX_ENCOUNTERS);
+        assertEquals(com.veylon.settlement.UrbanSiteDirector.MAX_SITES + 2 * com.veylon.world.urban.UrbanMissions.MAX_RECORDS,
+                com.veylon.world.urban.PlanFacts.MAX_SITES);
+        Game game = new Game();
+        game.newWorld(20260731, true, WorldKind.CITY, com.veylon.entity.GameMode.SURVIVAL);
+        var facts = game.world.urban.facts;
+        int chunks = game.world.loadedCount(), before = facts.size();
+        // Storeys and wired cells: the two kinds with small caps, each asked for past its cap.
+        List<com.veylon.world.urban.PlanFacts.Storey> storeys = new ArrayList<>();
+        List<Long> floors = new ArrayList<>();
+        int wired = 0;
+        for (var parcel : game.world.urban.regionPlan(0, 0).parcels()) {
+            var building = game.world.urban.buildingAt(parcel.x0(), parcel.z0());
+            floors.add(building.floors().getFirst().id());
+            storeys.add(facts.storey(floors.getLast()));
+            assertTrue(storeys.getLast() != null, "a planned storey");
+            for (int d = 0; d < 4; d++) {
+                assertEquals(building.id(), facts.wiring(game.world, new com.veylon.util.Vec3i(parcel.x0() + d, 42, parcel.z0())));
+                wired++;
+            }
+            assertNull(facts.building(com.veylon.world.urban.UrbanIds.building(parcel.id(), 1)), "no such building");
+            RuntimeBudgetSnapshot snapshot = RuntimeBudgetSnapshot.capture(game);
+            assertTrue(snapshot.withinHardLimits(), snapshot.occupancySummary());
+        }
+        assertTrue(floors.size() > com.veylon.world.urban.UrbanRefuges.MAX_CLAIMS
+                && wired > com.veylon.world.urban.UrbanUtilities.MAX_DEVICES);
+        int full = before + com.veylon.world.urban.UrbanRefuges.MAX_CLAIMS + com.veylon.world.urban.UrbanUtilities.MAX_DEVICES;
+        assertEquals(full, facts.size(), "what names nothing is not kept, and neither kind passes its cap");
+        for (int i = 0; i < floors.size(); i++) {
+            assertEquals(storeys.get(i), facts.storey(floors.get(i)), "a fact let go comes back identical");
+        }
+        assertEquals(chunks, game.world.loadedCount(), "facts generate no chunk");
+        assertTrue(RuntimeBudgetSnapshot.capture(game).occupancySummary().contains("planFacts=" + full));
+        assertTrue(RuntimeBudgetSnapshot.hardLimitSummary().contains(
+                "planFacts=" + com.veylon.world.urban.PlanFacts.MAX_FACTS));
+    }
+
+    @Test
     void fortificationLedgersStopAtTheirCaps() {
         Game game = new Game();
         game.newWorld(20260731, true, WorldKind.CITY, com.veylon.entity.GameMode.SURVIVAL);

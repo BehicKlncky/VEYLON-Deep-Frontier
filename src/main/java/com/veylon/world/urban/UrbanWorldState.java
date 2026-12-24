@@ -90,6 +90,8 @@ public final class UrbanWorldState {
     public final UrbanMissions missions = new UrbanMissions();
     /** The districts walked and buildings entered, which the map labels (milestone 21). */
     public final UrbanVisits visits = new UrbanVisits();
+    /** What the plans say about the places those records name, kept so that a save plans nothing. */
+    public final PlanFacts facts = new PlanFacts(this);
     /** The districts of the regions last asked for, one slot each, told apart by their region's id. */
     private final UrbanDistrict[] districts = new UrbanDistrict[DISTRICT_SLOTS];
     private final long[] districtRegions = new long[DISTRICT_SLOTS];
@@ -407,7 +409,7 @@ public final class UrbanWorldState {
     /**
      * Drops every cached plan, the starter site and the relay, as if all had been evicted. For tests
      * and QA: the plans come back identical, so nothing but time may differ afterwards.
-     * {@link #planned} counts on.
+     * {@link #planned} counts on, and {@link #facts}, which no travel evicts, stay.
      */
     public void forgetPlans() {
         regionPlans.clear();
@@ -425,10 +427,11 @@ public final class UrbanWorldState {
     }
 
     /**
-     * Takes over the cached plans of another state of this seed, which is left with none. Plans are
-     * pure, so this only saves building them again: a load that has proved a save in a throwaway
-     * world hands what it planned there to the world it then builds. Nothing but plans moves: every
-     * ledger, the refuge's identity and the content revision stay each world's own.
+     * Takes over the cached plans of another state of this seed and its {@link #facts} about them,
+     * and leaves it with none. Both are pure, so this only saves planning them again: a load that has
+     * proved a save in a throwaway world hands what it planned there to the world it then builds.
+     * Nothing else moves: every ledger, the refuge's identity and the content revision stay each
+     * world's own.
      *
      * @throws IllegalArgumentException if the other state plans another seed's city
      */
@@ -448,6 +451,7 @@ public final class UrbanWorldState {
             relay = from.relay;
             relayPlanned = true;
         }
+        facts.takeAll(from.facts);
         from.forgetPlans();
     }
 

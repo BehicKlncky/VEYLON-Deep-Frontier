@@ -100,15 +100,14 @@ final class UrbanContainersSection {
             if (!UrbanIds.isValid(entry.id) || UrbanIds.kind(entry.id)!=UrbanIds.Kind.FIXTURE) {
                 throw new IOException("invalid generated container id");
             }
-            var plan=UrbanContainers.planned(game.world,entry.position);
-            boolean occupied=plan!=null && UrbanContainers.survivorOwned(game.world,plan);
-            if (plan==null || plan.fixture().id()!=entry.id || plan.fixture().block()!=entry.block
+            var plan=game.world.urban.facts.container(game.world,entry.id,entry.position);
+            if (plan==null || !plan.position().equals(entry.position) || plan.block()!=entry.block
                     || entry.owner==UrbanContainers.Owner.PLAYER
-                    || (entry.owner==UrbanContainers.Owner.SURVIVOR)!=occupied
-                    || entry.owner==UrbanContainers.Owner.SURVIVOR && entry.ownerId!=plan.building().id()
+                    || (entry.owner==UrbanContainers.Owner.SURVIVOR)!=plan.survivors()
+                    || entry.owner==UrbanContainers.Owner.SURVIVOR && entry.ownerId!=plan.building()
                     || entry.owner==UrbanContainers.Owner.ABANDONED && entry.ownerId!=UrbanIds.NONE
                     || entry.state==UrbanContainers.State.SEARCHING
-                    && entry.progress>=com.veylon.world.urban.LootTables.searchSeconds(plan.table())) {
+                    && entry.progress>=plan.searchSeconds()) {
                 throw new IOException("container identity, owner or progress mismatch");
             }
         }

@@ -3,6 +3,7 @@ package com.veylon.save;
 import com.veylon.Game;
 import com.veylon.world.urban.BuildingPlan;
 import com.veylon.world.urban.CommsComponents;
+import com.veylon.world.urban.PlanFacts;
 import com.veylon.world.urban.SurvivorSites;
 import com.veylon.world.urban.UrbanIds;
 import com.veylon.world.urban.UrbanMissions;
@@ -179,14 +180,13 @@ final class UrbanMissionsSection {
         };
         boolean targetOk = switch (kind) {
             case CLINIC_SUPPLIES -> {
-                BuildingPlan b = UrbanIds.isValid(target) && UrbanIds.kind(target) == UrbanIds.Kind.BUILDING
-                        ? g.world.urban.buildingById(target) : null;
+                PlanFacts.Building b = g.world.urban.facts.building(target);
                 yield b != null && b.family() == BuildingPlan.Family.CLINIC;
             }
             case HIDDEN_AID -> siteKind(g, target) == SurvivorSites.Kind.REFUGE;
             case CAMP_UTILITY -> target == giver;
             case LANDMARK -> g.world.urban.relay() != null && g.world.urban.relay().building() == target;
-            case STRONGHOLD_COMPONENT -> target != UrbanIds.NONE && CommsComponents.strongholdModule(g.world.urban, giver) == target;
+            case STRONGHOLD_COMPONENT -> target != UrbanIds.NONE && g.world.urban.facts.module(giver) == target;
         };
         if (!giverOk || !targetOk) { throw new IOException(ID + " mission names no " + kind + " giver or object"); }
         boolean done = Math.abs(progress - kind.required) < 1e-4f;
@@ -214,9 +214,8 @@ final class UrbanMissionsSection {
 
     /** The kind of planned site an id names, or null when it names none. Plans only. */
     private static SurvivorSites.Kind siteKind(Game g, long id) {
-        if (!UrbanIds.isValid(id) || UrbanIds.kind(id) != UrbanIds.Kind.BUILDING) { return null; }
-        SurvivorSites.Site site = SurvivorSites.owner(g.world.urban, id);
-        return site != null && site.id() == id ? site.kind() : null;
+        SurvivorSites.Site site = g.world.urban.facts.site(id);
+        return site == null ? null : site.kind();
     }
 
     /** A city's save without the section would forget what its survivor learned: reject it. */

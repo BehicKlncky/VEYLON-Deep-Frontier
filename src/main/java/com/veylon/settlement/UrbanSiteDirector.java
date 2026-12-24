@@ -122,6 +122,8 @@ public final class UrbanSiteDirector {
         if (count >= MAX_SITES) { return null; }
         UrbanSite site = new UrbanSite(plan);
         g.world.settlements.put(site.id, site);
+        // Every save checks the record against its plan: ask for that while the plan is at hand.
+        if (g.world.urban != null) { g.world.urban.facts.site(site.id); }
         return site;
     }
 
