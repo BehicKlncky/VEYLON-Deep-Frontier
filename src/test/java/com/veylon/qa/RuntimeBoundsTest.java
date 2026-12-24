@@ -345,7 +345,7 @@ class RuntimeBoundsTest {
         assertEquals(com.veylon.world.urban.UrbanWorldState.MAX_REGION_PLANS,
                 RuntimeBudgetSnapshot.capture(game).urbanRegionPlans(), "the cache filled and stayed at its cap");
         assertTrue(RuntimeBudgetSnapshot.hardLimitSummary().contains("urbanPlans="));
-        assertTrue(RuntimeBudgetSnapshot.capture(game).occupancySummary().contains("urbanPlans=16"));
+        assertTrue(RuntimeBudgetSnapshot.capture(game).occupancySummary().contains("urbanPlans=24"));
         assertTrue(game.entities.creatures.isEmpty(), "no surface wildlife spawned on the way");
     }
 
