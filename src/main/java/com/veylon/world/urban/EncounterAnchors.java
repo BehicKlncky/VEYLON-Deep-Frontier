@@ -46,7 +46,7 @@ public final class EncounterAnchors {
             return budgeted(world, parcel);
         }
         // Only an apartment can be the one: the block's shop and its refuge need no search.
-        if (parcel.use() != ParcelPlan.Use.RESIDENTIAL || parcel.index() != starterThreat(world)) {
+        if (parcel.use() != ParcelPlan.Use.RESIDENTIAL || parcel.index() != world.urban.facts.starterThreat(world)) {
             return List.of();
         }
         return walkUp(world.urban.buildingAt(parcel.x0(), parcel.z0()));
@@ -55,7 +55,8 @@ public final class EncounterAnchors {
     /**
      * The one starter apartment that keeps a walk-up's two slots (milestone 23): the one whose street
      * door lies farthest from the refuge's courtyard door (ties by parcel index), so the first session
-     * meets the one or two bodies DESIGN §4.4 asks for. Pure in the plans.
+     * meets the one or two bodies DESIGN §4.4 asks for. Pure in the plans, and read from every apartment
+     * of the block, so {@link PlanFacts} asks once.
      */
     static int starterThreat(World world) {
         UrbanStarterSite site = UrbanStarterSite.of(world.urban);

@@ -69,6 +69,9 @@ public final class PlanFacts {
     private final BoundedPlanCache<Long, Long> modules = new BoundedPlanCache<>(UrbanMissions.MAX_RECORDS);
     /** The one whole plan kept: the respawn anchor may be any free cell of the refuge's ground floor. */
     private BuildingPlan starterRefuge;
+    /** The parcel of the starter block's one threat, or {@link #UNASKED}; -1 is an answer. */
+    private int starterThreat = UNASKED;
+    private static final int UNASKED = Integer.MIN_VALUE;
 
     PlanFacts(UrbanWorldState state) {
         this.state = state;
@@ -157,6 +160,12 @@ public final class PlanFacts {
         return starterRefuge;
     }
 
+    /** The parcel of the starter apartment that keeps a threat, chosen once ({@link EncounterAnchors}). */
+    int starterThreat(World world) {
+        if (starterThreat == UNASKED) { starterThreat = EncounterAnchors.starterThreat(world); }
+        return starterThreat;
+    }
+
     /** Facts kept now, for the runtime bounds snapshot; never above {@value #MAX_FACTS}. */
     public int size() {
         return all().stream().mapToInt(BoundedPlanCache::size).sum();
@@ -166,6 +175,7 @@ public final class PlanFacts {
     public void forget() {
         for (BoundedPlanCache<?, ?> cache : all()) { cache.clear(); }
         starterRefuge = null;
+        starterThreat = UNASKED;
     }
 
     private List<BoundedPlanCache<?, ?>> all() {
@@ -182,6 +192,8 @@ public final class PlanFacts {
         wirings.takeAll(from.wirings);
         modules.takeAll(from.modules);
         starterRefuge = from.starterRefuge;
+        starterThreat = from.starterThreat;
         from.starterRefuge = null;
+        from.starterThreat = UNASKED;
     }
 }

@@ -33,7 +33,8 @@ final class UrbanRefugesSection {
 
     static byte[] write(Game game) throws IOException {
         var urban = game.world.urban;
-        validate(game, urban.refugeBuilding, urban.refugeAnchor);
+        // The bytes below hold no identity without an anchor, so only here is one seen; parse checks the rest.
+        if (urban.refugeAnchor == null && urban.refugeBuilding != 0) { throw new IOException("refuge identity without anchor"); }
         var bytes = new ByteArrayOutputStream();
         try (var out = new DataOutputStream(bytes)) {
             out.writeInt(CLAIMS_VERSION);
@@ -117,10 +118,7 @@ final class UrbanRefugesSection {
     }
 
     private static void validate(Game game, long building, Vec3i anchor) throws IOException {
-        if (anchor == null) {
-            if (building != 0) { throw new IOException("refuge identity without anchor"); }
-            return;
-        }
+        if (anchor == null) { return; }
         var plan = game.world.urban.facts.starterRefuge();
         if (building != plan.id() || anchor.y() != 41 || !plan.parcel().contains(anchor.x(), anchor.z())
                 || plan.voxels().getBlock(anchor.x(), 41, anchor.z()).solid
