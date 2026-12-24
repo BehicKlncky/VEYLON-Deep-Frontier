@@ -80,7 +80,7 @@ final class WorldBootstrap {
 
         if (game.world.isUrban()) {
             // No crash camp or camp faction track in a city (decision D-22).
-            UrbanBootstrap.placePlayerOnStreet(game, fresh);
+            UrbanBootstrap.placePlayerInRefuge(game, fresh);
         } else {
             placePlayerOnDryLand();
             setupCamp(fresh);
